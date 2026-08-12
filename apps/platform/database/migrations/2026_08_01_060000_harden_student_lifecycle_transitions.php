@@ -4,7 +4,6 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use RuntimeException;
 
 return new class extends Migration
 {
@@ -40,7 +39,7 @@ return new class extends Migration
         });
 
         if (DB::getDriverName() !== 'pgsql') {
-            throw new RuntimeException('Student lifecycle hardening requires PostgreSQL.');
+            throw new \RuntimeException('Student lifecycle hardening requires PostgreSQL.');
         }
 
         DB::statement('ALTER TABLE sis_student_lifecycle_operation_receipts ENABLE ROW LEVEL SECURITY');

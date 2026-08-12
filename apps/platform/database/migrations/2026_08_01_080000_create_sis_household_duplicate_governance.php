@@ -4,7 +4,6 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use RuntimeException;
 
 return new class extends Migration
 {
@@ -81,7 +80,7 @@ return new class extends Migration
         });
 
         if (DB::getDriverName() !== 'pgsql') {
-            throw new RuntimeException('SIS household and duplicate governance requires PostgreSQL.');
+            throw new \RuntimeException('SIS household and duplicate governance requires PostgreSQL.');
         }
 
         DB::statement("CREATE UNIQUE INDEX sis_household_transfer_one_pending_student ON sis_household_transfer_requests (tenant_id, student_id) WHERE status = 'pending'");

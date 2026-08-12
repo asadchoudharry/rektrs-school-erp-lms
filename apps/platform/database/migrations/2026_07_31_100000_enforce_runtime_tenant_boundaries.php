@@ -4,7 +4,6 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use RuntimeException;
 
 return new class extends Migration
 {
@@ -21,7 +20,7 @@ return new class extends Migration
         });
 
         if (DB::getDriverName() !== 'pgsql') {
-            throw new RuntimeException('The production schema requires PostgreSQL.');
+            throw new \RuntimeException('The production schema requires PostgreSQL.');
         }
 
         $tables = DB::select(
@@ -38,7 +37,7 @@ return new class extends Migration
         foreach ($tables as $record) {
             $table = (string) $record->table_name;
             if (! preg_match('/^[a-z][a-z0-9_]*$/', $table)) {
-                throw new RuntimeException('Unsafe tenant table identifier detected.');
+                throw new \RuntimeException('Unsafe tenant table identifier detected.');
             }
 
             DB::statement("ALTER TABLE {$table} ENABLE ROW LEVEL SECURITY");
@@ -75,7 +74,7 @@ return new class extends Migration
     private function quoteIdentifier(string $identifier): string
     {
         if (! preg_match('/^[a-z_][a-z0-9_]*$/', $identifier)) {
-            throw new RuntimeException('Unsafe PostgreSQL identifier detected.');
+            throw new \RuntimeException('Unsafe PostgreSQL identifier detected.');
         }
 
         return '"'.$identifier.'"';

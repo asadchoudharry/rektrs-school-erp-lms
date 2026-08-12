@@ -4,6 +4,20 @@ This file is the compact human-readable memory of the School ERP + LMS rebuild.
 The structured source of truth is `docs/project-memory.json`; use
 `node scripts/project-context.mjs` to retrieve only the active module context.
 
+## 12 August 2026 — PHP 8.4 migration-loader staging hotfix
+
+- The first Dokploy PostgreSQL/Valkey deployment reached Laravel migration
+  discovery, created the migration repository table and then failed closed
+  before application migrations ran.
+- Root cause was `use RuntimeException;` in six global-namespace migration
+  files. PHP 8.4 reports that non-compound import as ineffective and Laravel's
+  staging error handler promoted the warning to an exception.
+- Removed every affected import, changed the throws to explicit
+  `\RuntimeException` references and added a regression test across the full
+  migration directory.
+- Runtime acceptance remains pending until the corrected `staging` image
+  redeploys and the complete migration/health evidence passes.
+
 ## 12 August 2026 — private GitHub and Dokploy delivery contract
 
 - Established `asadchoudharry/rektrs-school-erp-lms` as the private source of

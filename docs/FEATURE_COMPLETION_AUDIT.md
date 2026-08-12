@@ -21,6 +21,10 @@ At this checkpoint:
   ledger, adjustment and operations reads plus a partial connected command desk;
 - all nine indexed verticals now have source-connected runtime adapters; several
   command forms and the platform/tenancy administration surface remain partial;
+- the first Dokploy runtime reached Laravel migration discovery but failed
+  before application migrations because PHP 8.4 rejected ineffective global
+  exception imports; the six-file compatibility hotfix is source-verified and
+  awaiting redeployment;
 - zero modules have passed the full completion definition below; and
 - production remains NO-GO.
 

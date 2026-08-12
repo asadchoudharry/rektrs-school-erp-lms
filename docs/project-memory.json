@@ -10,13 +10,20 @@
   "staging_bundle": {
     "domain": "staging.rektrs.com",
     "source_checkpoint": 61,
-    "bundle_revision": 2,
-    "status": "github_dokploy_source_prepared_runtime_unverified",
+    "bundle_revision": 3,
+    "status": "dokploy_redeploy_pending_after_php84_migration_hotfix",
     "entrypoint": "INSTALL-DOKPLOY.md",
     "repository": "asadchoudharry/rektrs-school-erp-lms",
     "stable_branch": "main",
     "deployment_branch": "staging",
-    "compose_file": "compose.dokploy.yaml"
+    "compose_file": "compose.dokploy.yaml",
+    "last_runtime_attempt": {
+      "date": "2026-08-12",
+      "result": "migration_loader_blocked",
+      "cause": "PHP 8.4 treats a global non-compound RuntimeException import as ineffective and Laravel promoted the warning to an exception",
+      "remediation": "Removed all six ineffective migration imports, used fully qualified RuntimeException references and added a repository-wide migration compatibility regression test",
+      "next": "Redeploy the staging branch and capture the next migration/runtime result"
+    }
   },
   "truth_model": {
     "layers": [
