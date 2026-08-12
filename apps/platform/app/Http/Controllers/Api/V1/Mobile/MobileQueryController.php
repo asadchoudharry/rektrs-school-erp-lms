@@ -43,8 +43,8 @@ final class MobileQueryController extends Controller
                 'queued_background_jobs' => $this->related('mobile_background_jobs', $scope, $installationIds)->where('status', 'queued')->count(),
             ],
             'journeys' => [
-                'accepted' => $this->journeys($scope)->where('status', 'source_accepted')->count(),
-                'runtime_verified' => $this->journeys($scope)->where('status', 'runtime_verified')->count(),
+                'accepted' => $this->journeyQuery($scope)->where('status', 'source_accepted')->count(),
+                'runtime_verified' => $this->journeyQuery($scope)->where('status', 'runtime_verified')->count(),
             ],
             'capabilities' => $this->capabilities($request),
             'privacy_boundary' => $this->privacyBoundary(),
@@ -162,7 +162,7 @@ final class MobileQueryController extends Controller
     {
         $scope = $this->scope($request);
         $this->authorizeRead($request, $scope, 'mobile.journeys.read');
-        $rows = $this->journeys($scope)->select([
+        $rows = $this->journeyQuery($scope)->select([
             'id', 'journey_group', 'role_scope', 'legacy_screen_count', 'api_operation_count',
             'offline_policy', 'locales', 'accessibility_status', 'status', 'updated_at',
         ])->orderBy('journey_group')->orderBy('role_scope')->get()
@@ -255,7 +255,7 @@ final class MobileQueryController extends Controller
     }
 
     /** @param array<string,mixed> $scope */
-    private function journeys(array $scope): Builder
+    private function journeyQuery(array $scope): Builder
     {
         return DB::table('mobile_journey_acceptances')->where('tenant_id', $scope['tenant_id'])
             ->when($scope['role_scope'] !== 'institution', fn (Builder $query) => $query->where('role_scope', $scope['role_scope']));
