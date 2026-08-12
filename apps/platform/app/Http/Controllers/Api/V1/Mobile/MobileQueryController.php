@@ -20,7 +20,7 @@ final class MobileQueryController extends Controller
     {
         $scope = $this->scope($request);
         $this->authorizeRead($request, $scope, 'mobile.overview.read');
-        $installations = $this->installations($scope);
+        $installations = $this->installationQuery($scope);
         $installationIds = (clone $installations)->pluck('id');
 
         return $this->document('mobile_overviews', $scope, [
@@ -55,7 +55,7 @@ final class MobileQueryController extends Controller
     {
         $scope = $this->scope($request);
         $this->authorizeRead($request, $scope, 'mobile.installations.read');
-        $rows = $this->installations($scope)->select([
+        $rows = $this->installationQuery($scope)->select([
             'id', 'platform', 'app_version', 'os_version', 'attestation_status', 'trust_state',
             'last_seen_at', 'revoked_at', 'created_at',
         ])->orderByDesc('last_seen_at')->limit(25)->get();
@@ -241,7 +241,7 @@ final class MobileQueryController extends Controller
     }
 
     /** @param array<string,mixed> $scope */
-    private function installations(array $scope): Builder
+    private function installationQuery(array $scope): Builder
     {
         return DB::table('mobile_device_installations')->where('tenant_id', $scope['tenant_id'])
             ->where('institution_id', $scope['institution_id'])->where('user_id', $scope['user_id'])
