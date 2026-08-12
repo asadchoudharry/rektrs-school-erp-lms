@@ -59,6 +59,8 @@ x-platform-service: &platform-service
     migrate:
       condition: service_completed_successfully
   restart: unless-stopped
+  networks:
+    - school-internal
   volumes:
     - school-storage:/app/storage/app
 
@@ -75,6 +77,8 @@ services:
       frontend:
         condition: service_healthy
     restart: unless-stopped
+    networks:
+      - school-internal
 
   frontend:
     build:
@@ -85,6 +89,8 @@ services:
     environment:
       PORT: "3000"
     restart: unless-stopped
+    networks:
+      - school-internal
 
   postgres:
     build:
@@ -103,6 +109,8 @@ services:
     volumes:
       - school-postgres:/var/lib/postgresql/data
     restart: unless-stopped
+    networks:
+      - school-internal
 
   valkey:
     image: valkey/valkey:9.1.1-trixie@sha256:3acc0687f2a2e1091fae6450d7842dd658c941338cf0a873ddd9e14b9e4ea4dd
@@ -115,6 +123,8 @@ services:
     volumes:
       - school-valkey:/data
     restart: unless-stopped
+    networks:
+      - school-internal
 
   migrate:
     build: *platform-build
@@ -126,6 +136,8 @@ services:
       valkey:
         condition: service_healthy
     restart: "no"
+    networks:
+      - school-internal
 
   app:
     <<: *platform-service
@@ -157,6 +169,10 @@ services:
       timeout: 4s
       retries: 8
       start_period: 30s
+
+networks:
+  school-internal:
+    driver: bridge
 
 volumes:
   school-postgres:
