@@ -60,4 +60,3 @@ final class RequestTenantContext implements TenantContext
         $this->academicSessionId = null;
     }
 }
-

@@ -12,7 +12,7 @@ use Illuminate\Validation\ValidationException;
 final class UpsertTenantRole
 {
     /**
-     * @param array{role_key:string,name:string,permissions:list<string>,expected_version:?int} $input
+     * @param  array{role_key:string,name:string,permissions:list<string>,expected_version:?int}  $input
      * @return array{role:TenantRole,created:bool}
      */
     public function handle(User $actor, array $input): array

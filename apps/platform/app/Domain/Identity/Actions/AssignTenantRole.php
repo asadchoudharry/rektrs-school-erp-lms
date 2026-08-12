@@ -14,7 +14,7 @@ use Illuminate\Validation\ValidationException;
 final class AssignTenantRole
 {
     /**
-     * @param array{assignment_key:string,role_key:string,evidence_checksum:string} $input
+     * @param  array{assignment_key:string,role_key:string,evidence_checksum:string}  $input
      * @return array{membership:TenantMembership,event:TenantRoleAssignmentEvent,replayed:bool}
      */
     public function handle(User $actor, TenantMembership $membership, array $input): array

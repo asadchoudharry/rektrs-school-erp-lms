@@ -20,7 +20,7 @@ final class ReturnLibraryLoan
 
         return DB::transaction(function () use ($actor, $input, $loan): LibraryLoan {
             $locked = LibraryLoan::query()->lockForUpdate()->findOrFail($loan->getKey());
-            if (!in_array($locked->status, ['issued', 'overdue'], true)) {
+            if (! in_array($locked->status, ['issued', 'overdue'], true)) {
                 throw ValidationException::withMessages(['loan' => 'Only an issued or overdue loan may be returned.']);
             }
             $item = LibraryItem::query()->lockForUpdate()->findOrFail($locked->library_item_id);

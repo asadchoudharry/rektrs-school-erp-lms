@@ -55,6 +55,7 @@ final class QueueMobileCommandBatch
                     }
                     $records[] = $existing;
                     $replayed++;
+
                     continue;
                 }
 

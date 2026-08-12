@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+
 final class RequestStudentProfileCorrectionRequest extends FormRequest
 {
     public function authorize(): bool

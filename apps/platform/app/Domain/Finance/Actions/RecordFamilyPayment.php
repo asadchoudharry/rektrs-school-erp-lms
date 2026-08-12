@@ -25,7 +25,7 @@ final class RecordFamilyPayment
     ) {}
 
     /**
-     * @param array<string, mixed> $input
+     * @param  array<string, mixed>  $input
      * @return array{payment:FinancePayment,replayed:bool}
      */
     public function handle(User $actor, FamilyAccount $account, array $input, string $idempotencyKey): array

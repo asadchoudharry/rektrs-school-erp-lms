@@ -52,8 +52,7 @@ final class LearningExtensionsController extends Controller
     public function ingestXapi(
         IngestLmsXapiStatementRequest $request,
         IngestLmsXapiStatement $ingest,
-    ): JsonResponse
-    {
+    ): JsonResponse {
         $result = $ingest->handle($request->user(), $request->validated());
 
         return response()->json(
@@ -103,8 +102,7 @@ final class LearningExtensionsController extends Controller
     public function realtime(
         QueueLearningRealtimeEventRequest $request,
         QueueLearningRealtimeEvent $queue,
-    ): JsonResponse
-    {
+    ): JsonResponse {
         $result = $queue->handle($request->user(), $request->validated());
 
         return response()->json(

@@ -328,7 +328,9 @@ final class MobileQueryController extends Controller
     private function jsonFields(array $row, array $fields): array
     {
         foreach ($fields as $field) {
-            if (is_string($row[$field] ?? null)) $row[$field] = json_decode($row[$field], true) ?: [];
+            if (is_string($row[$field] ?? null)) {
+                $row[$field] = json_decode($row[$field], true) ?: [];
+            }
         }
 
         return $row;

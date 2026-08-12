@@ -44,6 +44,7 @@ final class GovernedFamilyEngagementOperations
                     || ! hash_equals($existing->resolution_rules_checksum, $input['resolution_rules_checksum'])) {
                     throw ValidationException::withMessages(['policy_key' => 'Family-engagement policy replay conflicts with governed evidence.']);
                 }
+
                 return ['data' => $existing, 'replayed' => true];
             }
             $latest = (int) DB::table('family_engagement_policy_versions')->where('tenant_id', $tenantId)->max('version');
@@ -62,6 +63,7 @@ final class GovernedFamilyEngagementOperations
                 'effective_at' => $input['effective_at'] ?? null, 'created_at' => now(), 'updated_at' => now(),
             ]);
             $this->receipt($actor, 'family.policy.staged', 'family_policy', $id, $input['authority_rules_checksum']);
+
             return ['data' => DB::table('family_engagement_policy_versions')->where('id', $id)->first(), 'replayed' => false];
         }, attempts: 3);
     }
@@ -85,6 +87,7 @@ final class GovernedFamilyEngagementOperations
                 'approved_by_hash' => $actorHash, 'status' => 'published', 'updated_at' => now(),
             ]);
             $this->receipt($actor, 'family.policy.published', 'family_policy', $policyId, $input['approval_evidence_checksum']);
+
             return DB::table('family_engagement_policy_versions')->where('id', $policyId)->first();
         }, attempts: 3);
     }
@@ -102,6 +105,7 @@ final class GovernedFamilyEngagementOperations
                 if (! hash_equals($existing->authority_evidence_checksum, $input['authority_evidence_checksum'])) {
                     throw ValidationException::withMessages(['authority_key' => 'Guardian-authority replay conflicts with verified evidence.']);
                 }
+
                 return ['data' => $existing, 'replayed' => true];
             }
             if (Carbon::parse($input['expires_at'])->lessThanOrEqualTo(Carbon::parse($input['verified_at']))) {
@@ -118,6 +122,7 @@ final class GovernedFamilyEngagementOperations
                 'created_at' => now(), 'updated_at' => now(),
             ]);
             $this->receipt($actor, 'family.guardian_authority.verified', 'guardian_authority', $id, $input['authority_evidence_checksum']);
+
             return ['data' => DB::table('family_engagement_guardian_authorities')->where('id', $id)->first(), 'replayed' => false];
         }, attempts: 3);
     }
@@ -135,6 +140,7 @@ final class GovernedFamilyEngagementOperations
                 if (! hash_equals($existing->summary_checksum, $input['summary_checksum'])) {
                     throw ValidationException::withMessages(['request_key' => 'Family request replay conflicts with the original evidence.']);
                 }
+
                 return ['data' => $existing, 'replayed' => true];
             }
             $authority = $this->activeAuthority($input['authority_id'], $input['student_reference'], 'submit_request');
@@ -157,6 +163,7 @@ final class GovernedFamilyEngagementOperations
                 'created_at' => now(), 'updated_at' => now(),
             ]);
             $this->receipt($actor, 'family.request.submitted', 'family_request', $id, $input['summary_checksum']);
+
             return ['data' => DB::table('family_engagement_requests')->where('id', $id)->first(), 'replayed' => false];
         }, attempts: 3);
     }
@@ -189,6 +196,7 @@ final class GovernedFamilyEngagementOperations
                 'updated_at' => now(),
             ]);
             $this->receipt($actor, 'family.request.transitioned', 'family_request', $requestId, $input['evidence_checksum']);
+
             return DB::table('family_engagement_requests')->where('id', $requestId)->first();
         }, attempts: 3);
     }
@@ -202,7 +210,9 @@ final class GovernedFamilyEngagementOperations
             $keyHash = $this->hash($input['appointment_key']);
             $existing = DB::table('family_engagement_appointments')->where('tenant_id', $tenantId)
                 ->where('appointment_key_hash', $keyHash)->lockForUpdate()->first();
-            if ($existing) return ['data' => $existing, 'replayed' => true];
+            if ($existing) {
+                return ['data' => $existing, 'replayed' => true];
+            }
             $this->activeAuthority($input['authority_id'], $input['student_reference'], 'book_appointment');
             $startsAt = Carbon::parse($input['starts_at']);
             $endsAt = Carbon::parse($input['ends_at']);
@@ -213,7 +223,9 @@ final class GovernedFamilyEngagementOperations
             $overlap = DB::table('family_engagement_appointments')->where('tenant_id', $tenantId)
                 ->where('staff_reference_hash', $staffHash)->whereNotIn('status', ['cancelled', 'declined'])
                 ->where('starts_at', '<', $endsAt)->where('ends_at', '>', $startsAt)->lockForUpdate()->exists();
-            if ($overlap) throw ValidationException::withMessages(['starts_at' => 'Family appointment overlaps an active staff slot.']);
+            if ($overlap) {
+                throw ValidationException::withMessages(['starts_at' => 'Family appointment overlaps an active staff slot.']);
+            }
             $id = (string) Str::uuid7();
             DB::table('family_engagement_appointments')->insert([
                 'id' => $id, 'tenant_id' => $tenantId, 'campus_id' => $input['campus_id'] ?? null,
@@ -224,6 +236,7 @@ final class GovernedFamilyEngagementOperations
                 'created_at' => now(), 'updated_at' => now(),
             ]);
             $this->receipt($actor, 'family.appointment.offered', 'family_appointment', $id, $input['slot_checksum']);
+
             return ['data' => DB::table('family_engagement_appointments')->where('id', $id)->first(), 'replayed' => false];
         }, attempts: 3);
     }
@@ -242,6 +255,7 @@ final class GovernedFamilyEngagementOperations
                 'confirmed_at' => $input['confirmed_at'], 'updated_at' => now(),
             ]);
             $this->receipt($actor, 'family.appointment.confirmed', 'family_appointment', $appointmentId, $input['confirmation_checksum']);
+
             return DB::table('family_engagement_appointments')->where('id', $appointmentId)->first();
         }, attempts: 3);
     }
@@ -255,7 +269,9 @@ final class GovernedFamilyEngagementOperations
             $tenantId = $this->tenantContext->tenantId();
             $existing = DB::table('family_engagement_consent_campaigns')->where('tenant_id', $tenantId)
                 ->where('campaign_key_hash', $keyHash)->lockForUpdate()->first();
-            if ($existing) return ['data' => $existing, 'replayed' => true];
+            if ($existing) {
+                return ['data' => $existing, 'replayed' => true];
+            }
             $latest = (int) DB::table('family_engagement_consent_campaigns')->where('tenant_id', $tenantId)
                 ->where('purpose_code', $input['purpose_code'])->max('version');
             if ($input['version'] !== $latest + 1 || Carbon::parse($input['closes_at'])->lessThanOrEqualTo(Carbon::parse($input['opens_at']))) {
@@ -274,6 +290,7 @@ final class GovernedFamilyEngagementOperations
                 throw ValidationException::withMessages(['approved_by_hash' => 'Consent campaign publication requires a different authorized approver.']);
             }
             $this->receipt($actor, 'family.consent_campaign.published', 'consent_campaign', $id, $input['notice_checksum']);
+
             return ['data' => DB::table('family_engagement_consent_campaigns')->where('id', $id)->first(), 'replayed' => false];
         }, attempts: 3);
     }
@@ -291,7 +308,9 @@ final class GovernedFamilyEngagementOperations
             $existing = DB::table('family_engagement_consent_receipts')->where('campaign_id', $campaignId)
                 ->where('authority_id', $input['authority_id'])->where('student_reference_hash', $this->hash($input['student_reference']))
                 ->lockForUpdate()->first();
-            if ($existing) return ['data' => $existing, 'replayed' => true];
+            if ($existing) {
+                return ['data' => $existing, 'replayed' => true];
+            }
             $id = (string) Str::uuid7();
             DB::table('family_engagement_consent_receipts')->insert([
                 'id' => $id, 'tenant_id' => $this->tenantContext->tenantId(), 'campaign_id' => $campaignId,
@@ -301,6 +320,7 @@ final class GovernedFamilyEngagementOperations
                 'withdrawn_at' => $input['withdrawn_at'] ?? null, 'created_at' => now(), 'updated_at' => now(),
             ]);
             $this->receipt($actor, 'family.consent.decided', 'consent_receipt', $id, $input['decision_checksum']);
+
             return ['data' => DB::table('family_engagement_consent_receipts')->where('id', $id)->first(), 'replayed' => false];
         }, attempts: 3);
     }
@@ -314,7 +334,9 @@ final class GovernedFamilyEngagementOperations
             $keyHash = $this->hash($input['complaint_key']);
             $existing = DB::table('family_engagement_complaints')->where('tenant_id', $tenantId)
                 ->where('complaint_key_hash', $keyHash)->lockForUpdate()->first();
-            if ($existing) return ['data' => $existing, 'replayed' => true];
+            if ($existing) {
+                return ['data' => $existing, 'replayed' => true];
+            }
             $this->activeAuthority($input['authority_id'], $input['student_reference'], 'submit_complaint');
             $submittedBy = $this->actorHash($actor);
             $investigator = $this->hash($input['investigator_reference']);
@@ -335,6 +357,7 @@ final class GovernedFamilyEngagementOperations
                 'created_at' => now(), 'updated_at' => now(),
             ]);
             $this->receipt($actor, 'family.complaint.submitted', 'family_complaint', $id, $input['summary_checksum']);
+
             return ['data' => DB::table('family_engagement_complaints')->where('id', $id)->first(), 'replayed' => false];
         }, attempts: 3);
     }
@@ -354,7 +377,9 @@ final class GovernedFamilyEngagementOperations
             $keyHash = $this->hash($input['appeal_key']);
             $existing = DB::table('family_engagement_appeals')->where('tenant_id', $this->tenantContext->tenantId())
                 ->where('appeal_key_hash', $keyHash)->lockForUpdate()->first();
-            if ($existing) return ['data' => $existing, 'replayed' => true];
+            if ($existing) {
+                return ['data' => $existing, 'replayed' => true];
+            }
             $id = (string) Str::uuid7();
             DB::table('family_engagement_appeals')->insert([
                 'id' => $id, 'tenant_id' => $this->tenantContext->tenantId(), 'complaint_id' => $complaintId,
@@ -365,6 +390,7 @@ final class GovernedFamilyEngagementOperations
                 'created_at' => now(), 'updated_at' => now(),
             ]);
             $this->receipt($actor, 'family.appeal.decided', 'family_appeal', $id, $input['decision_checksum']);
+
             return ['data' => DB::table('family_engagement_appeals')->where('id', $id)->first(), 'replayed' => false];
         }, attempts: 3);
     }
@@ -383,7 +409,9 @@ final class GovernedFamilyEngagementOperations
             }
             $existing = DB::table('family_engagement_resolution_receipts')->where('source_type', $input['source_type'])
                 ->where('source_id', $input['source_id'])->lockForUpdate()->first();
-            if ($existing) return ['data' => $existing, 'replayed' => true];
+            if ($existing) {
+                return ['data' => $existing, 'replayed' => true];
+            }
             $id = (string) Str::uuid7();
             DB::table('family_engagement_resolution_receipts')->insert([
                 'id' => $id, 'tenant_id' => $this->tenantContext->tenantId(), 'source_type' => $input['source_type'],
@@ -394,6 +422,7 @@ final class GovernedFamilyEngagementOperations
                 'created_at' => now(), 'updated_at' => now(),
             ]);
             $this->receipt($actor, 'family.resolution.recorded', 'family_resolution', $id, $input['resolution_checksum']);
+
             return ['data' => DB::table('family_engagement_resolution_receipts')->where('id', $id)->first(), 'replayed' => false];
         }, attempts: 3);
     }
@@ -409,7 +438,9 @@ final class GovernedFamilyEngagementOperations
         return DB::transaction(function () use ($actor, $input, $keyHash): array {
             $existing = DB::table('family_engagement_reconciliations')->where('tenant_id', $this->tenantContext->tenantId())
                 ->where('reconciliation_key_hash', $keyHash)->lockForUpdate()->first();
-            if ($existing) return ['data' => $existing, 'replayed' => true];
+            if ($existing) {
+                return ['data' => $existing, 'replayed' => true];
+            }
             $id = (string) Str::uuid7();
             DB::table('family_engagement_reconciliations')->insert([
                 'id' => $id, 'tenant_id' => $this->tenantContext->tenantId(), 'reconciliation_key_hash' => $keyHash,
@@ -422,6 +453,7 @@ final class GovernedFamilyEngagementOperations
                 'verified_at' => $input['verified_at'], 'created_at' => now(), 'updated_at' => now(),
             ]);
             $this->receipt($actor, 'family.reconciliation.recorded', 'family_reconciliation', $id, $input['snapshot_checksum']);
+
             return ['data' => DB::table('family_engagement_reconciliations')->where('id', $id)->first(), 'replayed' => false];
         }, attempts: 3);
     }
@@ -435,6 +467,7 @@ final class GovernedFamilyEngagementOperations
             || ! in_array($purpose, $purposes, true)) {
             throw ValidationException::withMessages(['authority_id' => 'Guardian authority must be active, child-scoped, purpose-scoped and unexpired.']);
         }
+
         return $authority;
     }
 

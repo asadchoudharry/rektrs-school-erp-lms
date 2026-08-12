@@ -14,7 +14,7 @@ use Illuminate\Validation\ValidationException;
 final class EnrollLmsStudent
 {
     /**
-     * @param array<string, mixed> $input
+     * @param  array<string, mixed>  $input
      * @return array{enrollment:LmsEnrollment,replayed:bool}
      */
     public function handle(User $actor, LmsCourse $course, array $input): array

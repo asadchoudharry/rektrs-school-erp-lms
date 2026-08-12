@@ -15,7 +15,7 @@ use Illuminate\Validation\ValidationException;
 final class SubmitLmsAssignment
 {
     /**
-     * @param array<string, mixed> $input
+     * @param  array<string, mixed>  $input
      * @return array{submission:LmsSubmission,replayed:bool}
      */
     public function handle(User $actor, LmsAssignment $assignment, array $input): array

@@ -47,7 +47,7 @@ return new class extends Migration
         });
 
         if (DB::getDriverName() !== 'pgsql') {
-            throw new \RuntimeException('Direct student enrollment hardening requires PostgreSQL.');
+            throw new RuntimeException('Direct student enrollment hardening requires PostgreSQL.');
         }
 
         DB::statement(

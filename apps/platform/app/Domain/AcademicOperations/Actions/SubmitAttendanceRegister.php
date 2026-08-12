@@ -10,6 +10,7 @@ use App\Domain\Sis\Models\Enrollment;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 final class SubmitAttendanceRegister
@@ -24,7 +25,7 @@ final class SubmitAttendanceRegister
     ];
 
     /**
-     * @param array<string, mixed> $input
+     * @param  array<string, mixed>  $input
      * @return array{register:AttendanceRegister,replayed:bool}
      */
     public function handle(User $actor, array $input, string $idempotencyKey): array
@@ -140,7 +141,7 @@ final class SubmitAttendanceRegister
             ]);
 
             DB::table('idempotency_keys')->insert([
-                'id' => (string) \Illuminate\Support\Str::uuid7(),
+                'id' => (string) Str::uuid7(),
                 'scope' => $scope,
                 'key_hash' => $keyHash,
                 'resource_type' => 'attendance_register',

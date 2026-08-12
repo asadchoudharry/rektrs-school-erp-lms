@@ -80,7 +80,7 @@ return new class extends Migration
         });
 
         if (DB::getDriverName() !== 'pgsql') {
-            throw new \RuntimeException('SIS household and duplicate governance requires PostgreSQL.');
+            throw new RuntimeException('SIS household and duplicate governance requires PostgreSQL.');
         }
 
         DB::statement("CREATE UNIQUE INDEX sis_household_transfer_one_pending_student ON sis_household_transfer_requests (tenant_id, student_id) WHERE status = 'pending'");
@@ -90,8 +90,8 @@ return new class extends Migration
             DB::statement("ALTER TABLE {$table} ENABLE ROW LEVEL SECURITY");
             DB::statement("ALTER TABLE {$table} FORCE ROW LEVEL SECURITY");
             DB::statement(
-                "CREATE POLICY tenant_isolation ON {$table} AS PERMISSIVE FOR ALL " .
-                "USING (tenant_id::text = nullif(current_setting('app.tenant_id', true), '')) " .
+                "CREATE POLICY tenant_isolation ON {$table} AS PERMISSIVE FOR ALL ".
+                "USING (tenant_id::text = nullif(current_setting('app.tenant_id', true), '')) ".
                 "WITH CHECK (tenant_id::text = nullif(current_setting('app.tenant_id', true), ''))",
             );
         }

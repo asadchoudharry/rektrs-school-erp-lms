@@ -8,16 +8,16 @@ use App\Support\Tenancy\TenantSupportAccess;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\HasApiTokens;
 
 final class User extends Authenticatable implements FilamentUser
 {
-    use HasFactory;
     use HasApiTokens;
+    use HasFactory;
     use Notifiable;
 
     public $incrementing = false;
@@ -63,7 +63,7 @@ final class User extends Authenticatable implements FilamentUser
 
     protected static function booted(): void
     {
-        static::creating(function (self $user): void {
+        self::creating(function (self $user): void {
             $user->id ??= (string) Str::uuid7();
         });
     }

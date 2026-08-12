@@ -2,13 +2,14 @@
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 uses(RefreshDatabase::class);
 
 /** @param array<string, mixed> $context */
 function academicSisEnrollmentSequence(array $context, string $code, string $prefix): string
 {
-    $id = (string) \Illuminate\Support\Str::uuid7();
+    $id = (string) Str::uuid7();
     DB::table('tenant_number_sequences')->insert([
         'id' => $id,
         'tenant_id' => $context['tenant_id'],

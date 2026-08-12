@@ -139,7 +139,7 @@ final class DecideStudentProfileCorrection
             $hash = $value === null ? null : hash('sha256', $value);
             if ($hash !== null) {
                 DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', [
-                    "guardian-profile-contact:" . app(TenantContext::class)->tenantId() . ":{$kind}:{$hash}",
+                    'guardian-profile-contact:'.app(TenantContext::class)->tenantId().":{$kind}:{$hash}",
                 ]);
                 $collision = Guardian::query()
                     ->whereKeyNot($guardian->getKey())

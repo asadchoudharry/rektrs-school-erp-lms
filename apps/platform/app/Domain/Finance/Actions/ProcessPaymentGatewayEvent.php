@@ -9,6 +9,7 @@ use App\Domain\Finance\Models\PaymentGatewayEvent;
 use App\Domain\Finance\Support\InvoiceRequestFingerprint;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 final class ProcessPaymentGatewayEvent
@@ -16,7 +17,7 @@ final class ProcessPaymentGatewayEvent
     public function __construct(private readonly InvoiceRequestFingerprint $fingerprint) {}
 
     /**
-     * @param array<string, mixed> $payload
+     * @param  array<string, mixed>  $payload
      * @return array{event:PaymentGatewayEvent,replayed:bool}
      */
     public function handle(
@@ -150,7 +151,7 @@ final class ProcessPaymentGatewayEvent
             }
 
             DB::table('finance_outbox')->insert([
-                'id' => (string) \Illuminate\Support\Str::uuid7(),
+                'id' => (string) Str::uuid7(),
                 'tenant_id' => $context->tenantId(),
                 'event_type' => 'finance.gateway_event.processed',
                 'aggregate_type' => 'payment_gateway_event',

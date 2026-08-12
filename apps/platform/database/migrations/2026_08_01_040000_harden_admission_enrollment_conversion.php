@@ -60,7 +60,7 @@ return new class extends Migration
         });
 
         if (DB::getDriverName() !== 'pgsql') {
-            throw new \RuntimeException('Admission conversion requires PostgreSQL.');
+            throw new RuntimeException('Admission conversion requires PostgreSQL.');
         }
 
         DB::statement(

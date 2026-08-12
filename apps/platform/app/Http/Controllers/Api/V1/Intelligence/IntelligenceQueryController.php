@@ -307,8 +307,13 @@ final class IntelligenceQueryController extends Controller
     /** @return array<mixed> */
     private function jsonArray(mixed $value): array
     {
-        if (is_array($value)) return $value;
-        if (is_string($value)) return json_decode($value, true) ?: [];
+        if (is_array($value)) {
+            return $value;
+        }
+        if (is_string($value)) {
+            return json_decode($value, true) ?: [];
+        }
+
         return [];
     }
 }

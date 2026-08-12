@@ -34,6 +34,7 @@ final class RecordTenantDataLifecycleReconciliation
                         'run_key' => 'Data-lifecycle reconciliation was replayed with a different report.',
                     ]);
                 }
+
                 return ['run' => $existing, 'replayed' => true];
             }
 

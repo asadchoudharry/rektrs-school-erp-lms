@@ -74,6 +74,7 @@ final class RequestTenantOffboarding
                         'request_key' => 'Offboarding request was replayed with a different inventory.',
                     ]);
                 }
+
                 return ['request' => $existing, 'replayed' => true];
             }
 

@@ -21,4 +21,3 @@ interface TenantContext
 
     public function clear(): void;
 }
-

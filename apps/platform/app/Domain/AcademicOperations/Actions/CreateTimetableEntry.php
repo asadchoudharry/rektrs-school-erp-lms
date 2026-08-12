@@ -14,7 +14,7 @@ use Illuminate\Validation\ValidationException;
 final class CreateTimetableEntry
 {
     /**
-     * @param array<string, mixed> $input
+     * @param  array<string, mixed>  $input
      * @return array{entry:TimetableEntry,conflicts:list<array<string,mixed>>,replayed:bool}
      */
     public function handle(User $actor, array $input, string $idempotencyKey): array

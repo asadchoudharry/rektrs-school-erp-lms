@@ -16,7 +16,7 @@ use Illuminate\Validation\ValidationException;
 final class IssueLearningCertificate
 {
     /** @param array<string, mixed> $input
-     *  @return array{issuance: LearningCertificateIssuance, replayed: bool}
+     * @return array{issuance: LearningCertificateIssuance, replayed: bool}
      */
     public function handle(
         User $actor,

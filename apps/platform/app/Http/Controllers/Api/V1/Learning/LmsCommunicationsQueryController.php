@@ -9,7 +9,6 @@ use App\Http\Controllers\Controller;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
@@ -23,11 +22,15 @@ final class LmsCommunicationsQueryController extends Controller
         $courses = $this->courseScope($scope);
         $courseIds = (clone $courses)->select('courses.id');
         $enrollments = DB::table('lms_enrollments')->whereIn('lms_course_id', (clone $courseIds));
-        if ($scope['portal_scoped']) $enrollments->whereIn('student_id', $scope['student_ids']);
+        if ($scope['portal_scoped']) {
+            $enrollments->whereIn('student_id', $scope['student_ids']);
+        }
         $submissions = DB::table('lms_submissions as submissions')
             ->join('lms_assignments as assignments', 'assignments.id', '=', 'submissions.lms_assignment_id')
             ->whereIn('assignments.lms_course_id', (clone $courseIds));
-        if ($scope['portal_scoped']) $submissions->whereIn('submissions.student_id', $scope['student_ids']);
+        if ($scope['portal_scoped']) {
+            $submissions->whereIn('submissions.student_id', $scope['student_ids']);
+        }
         $live = $this->liveSessionScope($scope);
         $campaigns = $this->communicationScope($scope);
 
@@ -78,7 +81,9 @@ final class LmsCommunicationsQueryController extends Controller
             ->leftJoin('subject_offerings as offerings', 'offerings.id', '=', 'courses.subject_offering_id')
             ->leftJoin('subjects', 'subjects.id', '=', 'offerings.subject_id')
             ->leftJoin('users as teachers', 'teachers.id', '=', 'offerings.teacher_user_id');
-        if (isset($validated['status'])) $query->where('courses.status', $validated['status']);
+        if (isset($validated['status'])) {
+            $query->where('courses.status', $validated['status']);
+        }
         if (isset($validated['q'])) {
             $term = '%'.str_replace(['%', '_'], ['\\%', '\\_'], $validated['q']).'%';
             $query->where(fn (Builder $query) => $query->whereILike('courses.code', $term)->orWhereILike('courses.title', $term));
@@ -114,6 +119,7 @@ final class LmsCommunicationsQueryController extends Controller
         return response()->json([
             'data' => $rows->map(function ($row) use ($sections, $enrollmentSummary, $scope): array {
                 $summary = $enrollmentSummary->get($row->id);
+
                 return [
                     'type' => 'lms_courses', 'id' => $row->id,
                     'attributes' => [
@@ -339,6 +345,7 @@ final class LmsCommunicationsQueryController extends Controller
                         ->where('teacher_user_id', $scope['user_id']));
             });
         }
+
         return $query;
     }
 
@@ -364,6 +371,7 @@ final class LmsCommunicationsQueryController extends Controller
                         ->where('academic_session_id', $scope['academic_session_id'])->where('teacher_user_id', $scope['user_id']));
             });
         }
+
         return $query;
     }
 
@@ -389,16 +397,20 @@ final class LmsCommunicationsQueryController extends Controller
                     });
             });
         }
+
         return $query;
     }
 
     /** @param array<string,mixed> $scope */
     private function deliveryScope(Builder $query, array $scope): Builder
     {
-        if ($scope['portal_scoped']) return $this->deliveryRecipientScope($query, $scope);
+        if ($scope['portal_scoped']) {
+            return $this->deliveryRecipientScope($query, $scope);
+        }
         if ($scope['teacher_scoped']) {
             return $query->where('recipient_type', 'user')->where('recipient_id', $scope['user_id']);
         }
+
         return $query;
     }
 
@@ -438,8 +450,13 @@ final class LmsCommunicationsQueryController extends Controller
     /** @return array<mixed> */
     private function jsonArray(mixed $value): array
     {
-        if (is_array($value)) return $value;
-        if (is_string($value)) return json_decode($value, true) ?: [];
+        if (is_array($value)) {
+            return $value;
+        }
+        if (is_string($value)) {
+            return json_decode($value, true) ?: [];
+        }
+
         return [];
     }
 

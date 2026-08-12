@@ -4,10 +4,10 @@ namespace App\Domain\Sis\Actions;
 
 use App\Contracts\Tenancy\TenantContext;
 use App\Domain\ControlPlane\Models\AuditEvent;
+use App\Domain\Identity\Models\TenantMembership;
 use App\Domain\Sis\Models\Guardian;
 use App\Domain\Sis\Models\SisPortalIdentity;
 use App\Domain\Sis\Models\Student;
-use App\Domain\Identity\Models\TenantMembership;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;

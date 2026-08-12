@@ -114,7 +114,9 @@ final class AcademicOperationsQueryController extends Controller
         if (isset($validated['academic_section_id'])) {
             $query->where('registers.academic_section_id', $validated['academic_section_id']);
         }
-        if (isset($validated['scope'])) $query->where('registers.scope', $validated['scope']);
+        if (isset($validated['scope'])) {
+            $query->where('registers.scope', $validated['scope']);
+        }
         $query = $this->teacherAttendanceScope($query, $scope, 'registers');
         $total = (clone $query)->count();
         $registers = $query->select([
@@ -184,7 +186,9 @@ final class AcademicOperationsQueryController extends Controller
                 ->join('tenant_memberships as memberships', 'memberships.id', '=', 'entries.tenant_membership_id')
                 ->join('users', 'users.id', '=', 'memberships.user_id')
                 ->where('entries.staff_attendance_register_id', $staffRegister->id);
-            if ($scope['teacher_scoped']) $staffEntriesQuery->where('entries.tenant_membership_id', $scope['membership_id']);
+            if ($scope['teacher_scoped']) {
+                $staffEntriesQuery->where('entries.tenant_membership_id', $scope['membership_id']);
+            }
             $staffEntries = $staffEntriesQuery->select([
                 'entries.id', 'entries.tenant_membership_id', 'entries.status', 'entries.source',
                 'entries.recorded_at', 'memberships.role_key', 'users.name',
@@ -255,8 +259,12 @@ final class AcademicOperationsQueryController extends Controller
             ->where('entries.institution_id', $scope['institution_id'])
             ->where('entries.campus_id', $scope['campus_id'])
             ->where('entries.academic_session_id', $scope['academic_session_id']);
-        if (isset($validated['weekday'])) $query->where('entries.weekday', $validated['weekday']);
-        if (isset($validated['academic_section_id'])) $query->where('entries.academic_section_id', $validated['academic_section_id']);
+        if (isset($validated['weekday'])) {
+            $query->where('entries.weekday', $validated['weekday']);
+        }
+        if (isset($validated['academic_section_id'])) {
+            $query->where('entries.academic_section_id', $validated['academic_section_id']);
+        }
         $query = $this->teacherTimetableScope($query, $scope, 'entries');
         $total = (clone $query)->count();
         $entries = $query->select([
@@ -283,7 +291,7 @@ final class AcademicOperationsQueryController extends Controller
                 'substitutions.status', 'substitutions.reason', 'substitutions.created_at as requested_at',
                 'replacement_users.name as replacement_teacher_name',
             ])->orderByRaw("CASE WHEN substitutions.status = 'proposed' THEN 0 ELSE 1 END")
-                ->orderBy('substitutions.occurs_on')->get();
+            ->orderBy('substitutions.occurs_on')->get();
 
         $offeringQuery = DB::table('subject_offerings as offerings')
             ->join('subjects', 'subjects.id', '=', 'offerings.subject_id')
@@ -291,7 +299,9 @@ final class AcademicOperationsQueryController extends Controller
             ->join('academic_classes as classes', 'classes.id', '=', 'sections.academic_class_id')
             ->where('offerings.academic_session_id', $scope['academic_session_id'])
             ->where('sections.campus_id', $scope['campus_id'])->where('offerings.status', 'active');
-        if ($scope['teacher_scoped']) $offeringQuery->where('offerings.teacher_user_id', $request->user()->getKey());
+        if ($scope['teacher_scoped']) {
+            $offeringQuery->where('offerings.teacher_user_id', $request->user()->getKey());
+        }
         $offerings = $offeringQuery->select([
             'offerings.id', 'offerings.academic_section_id', 'offerings.teacher_user_id',
             'subjects.code as subject_code', 'subjects.name as subject_name',
@@ -331,7 +341,9 @@ final class AcademicOperationsQueryController extends Controller
             ->where('exams.institution_id', $scope['institution_id'])
             ->where('exams.campus_id', $scope['campus_id'])
             ->where('exams.academic_session_id', $scope['academic_session_id']);
-        if (isset($validated['status'])) $query->where('exams.status', $validated['status']);
+        if (isset($validated['status'])) {
+            $query->where('exams.status', $validated['status']);
+        }
         $query = $this->teacherExamScope($query, $scope, 'exams');
         $total = (clone $query)->count();
         $exams = $query->select([
@@ -348,7 +360,9 @@ final class AcademicOperationsQueryController extends Controller
             ->join('subjects', 'subjects.id', '=', 'offerings.subject_id')
             ->leftJoin('assessment_results as results', 'results.exam_assessment_id', '=', 'assessments.id')
             ->whereIn('assessments.exam_id', $examIds);
-        if ($scope['teacher_scoped']) $assessmentQuery->where('offerings.teacher_user_id', $request->user()->getKey());
+        if ($scope['teacher_scoped']) {
+            $assessmentQuery->where('offerings.teacher_user_id', $request->user()->getKey());
+        }
         $assessments = $assessmentQuery->select([
             'assessments.id', 'assessments.exam_id', 'assessments.academic_section_id',
             'assessments.subject_offering_id', 'assessments.title', 'assessments.maximum_marks_scaled',
@@ -432,7 +446,9 @@ final class AcademicOperationsQueryController extends Controller
         $page = (int) ($validated['page'] ?? 1);
         $perPage = (int) ($validated['per_page'] ?? 25);
         $query = $this->reportJobs($scope);
-        if (isset($validated['status'])) $query->where('status', $validated['status']);
+        if (isset($validated['status'])) {
+            $query->where('status', $validated['status']);
+        }
         $total = (clone $query)->count();
         $jobs = $query->select([
             'id', 'report_type', 'format', 'purpose', 'filters', 'status', 'retention_policy',
@@ -490,7 +506,9 @@ final class AcademicOperationsQueryController extends Controller
     /** @param array<string,mixed> $scope */
     private function teacherAttendanceScope(Builder $query, array $scope, string $alias): Builder
     {
-        if (! $scope['teacher_scoped']) return $query;
+        if (! $scope['teacher_scoped']) {
+            return $query;
+        }
 
         return $query->where(function (Builder $query) use ($scope, $alias): void {
             $query->where("{$alias}.submitted_by", $scope['user_id']);
@@ -508,7 +526,9 @@ final class AcademicOperationsQueryController extends Controller
     /** @param array<string,mixed> $scope */
     private function teacherTimetableScope(Builder $query, array $scope, string $alias): Builder
     {
-        if (! $scope['teacher_scoped']) return $query;
+        if (! $scope['teacher_scoped']) {
+            return $query;
+        }
         abort_unless(is_string($scope['membership_id']), 403, 'An active teacher membership is required.');
 
         return $query->where(function (Builder $query) use ($scope, $alias): void {
@@ -521,7 +541,9 @@ final class AcademicOperationsQueryController extends Controller
     /** @param array<string,mixed> $scope */
     private function teacherExamScope(Builder $query, array $scope, string $alias): Builder
     {
-        if (! $scope['teacher_scoped']) return $query;
+        if (! $scope['teacher_scoped']) {
+            return $query;
+        }
 
         return $query->whereExists(function (Builder $query) use ($scope, $alias): void {
             $query->selectRaw('1')->from('exam_assessments as scoped_assessments')
@@ -539,14 +561,19 @@ final class AcademicOperationsQueryController extends Controller
             ->where(function (Builder $query) use ($scope): void {
                 $query->whereNull('campus_id')->orWhere('campus_id', $scope['campus_id']);
             });
-        if ($scope['teacher_scoped']) $query->where('requested_by', $scope['user_id']);
+        if ($scope['teacher_scoped']) {
+            $query->where('requested_by', $scope['user_id']);
+        }
+
         return $query;
     }
 
     /** @param array<string,mixed> $scope */
     private function authorizeTeacherSection(array $scope, Request $request, string $sectionId): void
     {
-        if (! $scope['teacher_scoped']) return;
+        if (! $scope['teacher_scoped']) {
+            return;
+        }
         abort_unless(DB::table('subject_offerings')
             ->where('academic_session_id', $scope['academic_session_id'])
             ->where('academic_section_id', $sectionId)

@@ -15,7 +15,7 @@ use Illuminate\Validation\ValidationException;
 final class TransitionExamResults
 {
     /**
-     * @param array<string, mixed> $input
+     * @param  array<string, mixed>  $input
      */
     public function handle(User $actor, Exam $exam, string $transition, array $input = []): Exam
     {

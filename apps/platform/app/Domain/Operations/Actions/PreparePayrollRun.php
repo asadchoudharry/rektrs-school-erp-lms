@@ -56,7 +56,7 @@ final class PreparePayrollRun
             $deductions = 0;
             $net = 0;
             foreach ($input['entries'] as $entry) {
-                if ($entry['gross_minor'] - $entry['deduction_minor'] !== $entry['net_minor']) {
+                if ($entry['net_minor'] !== $entry['gross_minor'] - $entry['deduction_minor']) {
                     throw ValidationException::withMessages(['entries' => 'Net pay must equal gross pay minus deductions.']);
                 }
                 $gross += $entry['gross_minor'];

@@ -2,9 +2,9 @@
 
 namespace App\Http\Middleware;
 
+use App\Contracts\Tenancy\TenantContext;
 use App\Domain\Identity\Models\TenantMembership;
 use App\Domain\Identity\Models\TenantSupportSession;
-use App\Contracts\Tenancy\TenantContext;
 use App\Support\Tenancy\TenantSupportAccess;
 use Closure;
 use Illuminate\Http\Request;

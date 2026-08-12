@@ -34,8 +34,7 @@ final class DispatchCommunicationDelivery implements ShouldQueue
         TenantContext $context,
         PostgresTenantScope $databaseScope,
         CommunicationChannelAdapterRegistry $adapters,
-    ): void
-    {
+    ): void {
         $context->initialize($this->tenantId, $this->institutionId, $this->campusId);
         $databaseScope->activate($this->tenantId);
 
@@ -45,19 +44,23 @@ final class DispatchCommunicationDelivery implements ShouldQueue
                 $campaign = CommunicationCampaign::query()->findOrFail($delivery->communication_campaign_id);
                 if ($campaign->status !== 'scheduled') {
                     $delivery->update(['status' => 'blocked', 'failure_code' => 'campaign_not_scheduled']);
+
                     return;
                 }
                 if (! $campaign->consent_basis) {
                     $delivery->update(['status' => 'blocked', 'failure_code' => 'consent_basis_missing']);
+
                     return;
                 }
                 if ($delivery->scheduled_for?->isFuture()) {
                     $this->release(now()->diffInSeconds($delivery->scheduled_for));
+
                     return;
                 }
                 $quietHoursDelay = $this->quietHoursDelaySeconds($campaign);
                 if ($quietHoursDelay > 0) {
                     $this->release($quietHoursDelay);
+
                     return;
                 }
                 if (! in_array($delivery->status, ['queued', 'retrying'], true)) {

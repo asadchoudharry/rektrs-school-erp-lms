@@ -13,7 +13,7 @@ use Illuminate\Validation\ValidationException;
 final class RecordSisMigrationRehearsal
 {
     /**
-     * @param array<string, mixed> $report
+     * @param  array<string, mixed>  $report
      * @return array{batch_id:string,replayed:bool}
      */
     public function handle(User $actor, array $report): array

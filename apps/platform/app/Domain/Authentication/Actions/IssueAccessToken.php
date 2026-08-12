@@ -24,7 +24,7 @@ final class IssueAccessToken
     ) {}
 
     /**
-     * @param array{email:string,password:string,device_name:string,tenant_id?:string|null,mfa_code?:string|null} $input
+     * @param  array{email:string,password:string,device_name:string,tenant_id?:string|null,mfa_code?:string|null}  $input
      * @return array{access_token:NewAccessToken,abilities:list<string>,expires_at:CarbonImmutable,tenant_id:?string,mfa_method:?string}
      */
     public function handle(array $input, ?string $ipAddress, ?string $userAgent): array

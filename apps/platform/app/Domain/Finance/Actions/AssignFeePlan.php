@@ -15,7 +15,7 @@ use Illuminate\Validation\ValidationException;
 final class AssignFeePlan
 {
     /**
-     * @param array<string, mixed> $input
+     * @param  array<string, mixed>  $input
      * @return array{assignment:FeeAssignment,replayed:bool}
      */
     public function handle(User $actor, FeePlan $plan, FamilyAccount $account, array $input): array

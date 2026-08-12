@@ -93,7 +93,9 @@ final class StudentCareQueryController extends Controller
         $this->authorizeRead($request, $scope, 'family_engagement.consents.read');
         $receipts = DB::table('family_engagement_consent_receipts as receipts')
             ->joinSub($this->familyAuthorities($scope)->select('authorities.id'), 'scoped_authorities', 'scoped_authorities.id', '=', 'receipts.authority_id');
-        if ($scope['portal_scoped']) $receipts->whereIn('receipts.student_reference_hash', $scope['student_reference_hashes']);
+        if ($scope['portal_scoped']) {
+            $receipts->whereIn('receipts.student_reference_hash', $scope['student_reference_hashes']);
+        }
         $campaigns = DB::table('family_engagement_consent_campaigns as campaigns')
             ->joinSub((clone $receipts)->select('receipts.campaign_id')->distinct(), 'visible_campaigns', 'visible_campaigns.campaign_id', '=', 'campaigns.id')
             ->where('campaigns.tenant_id', $scope['tenant_id'])
@@ -366,7 +368,10 @@ final class StudentCareQueryController extends Controller
     private function interventionPlans(array $scope): Builder
     {
         $query = DB::table('wellbeing_intervention_plans as plans')->where('plans.tenant_id', $scope['tenant_id']);
-        if ($scope['portal_scoped']) return $query->whereIn('plans.student_reference_hash', $scope['student_reference_hashes']);
+        if ($scope['portal_scoped']) {
+            return $query->whereIn('plans.student_reference_hash', $scope['student_reference_hashes']);
+        }
+
         return $query->where(function (Builder $query) use ($scope): void {
             $query->where(fn (Builder $source) => $source->where('plans.source_type', 'clinic')->whereIn('plans.source_id', $this->clinicEncounters($scope)->select('encounters.id')))
                 ->orWhere(fn (Builder $source) => $source->where('plans.source_type', 'behaviour')->whereIn('plans.source_id', $this->behaviourIncidents($scope)->select('incidents.id')))
@@ -414,6 +419,7 @@ final class StudentCareQueryController extends Controller
     private function pagination(Request $request): array
     {
         $validated = validator($request->query(), ['page' => ['nullable', 'integer', 'min:1'], 'per_page' => ['nullable', 'integer', 'min:10', 'max:100']])->validate();
+
         return [(int) ($validated['page'] ?? 1), (int) ($validated['per_page'] ?? 25)];
     }
 
@@ -427,15 +433,23 @@ final class StudentCareQueryController extends Controller
     private function document(string $type, array $scope, array $attributes, ?array $meta = null): JsonResponse
     {
         $document = ['data' => ['type' => $type, 'id' => $scope['institution_id'].':'.$scope['campus_id'].':'.$scope['role_scope'], 'attributes' => $attributes]];
-        if ($meta !== null) $document['meta'] = $meta;
+        if ($meta !== null) {
+            $document['meta'] = $meta;
+        }
+
         return response()->json($document);
     }
 
     /** @return array<mixed> */
     private function jsonArray(mixed $value): array
     {
-        if (is_array($value)) return $value;
-        if (is_string($value)) return json_decode($value, true) ?: [];
+        if (is_array($value)) {
+            return $value;
+        }
+        if (is_string($value)) {
+            return json_decode($value, true) ?: [];
+        }
+
         return [];
     }
 

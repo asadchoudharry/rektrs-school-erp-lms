@@ -14,7 +14,7 @@ use Illuminate\Validation\ValidationException;
 final class CreateTenantInvitation
 {
     /**
-     * @param array{invitation_key:string,email:string,role_key:string,permissions:list<string>,expires_at:string} $input
+     * @param  array{invitation_key:string,email:string,role_key:string,permissions:list<string>,expires_at:string}  $input
      * @return array{invitation:TenantInvitation,invitation_token:?string,replayed:bool}
      */
     public function handle(User $actor, array $input): array

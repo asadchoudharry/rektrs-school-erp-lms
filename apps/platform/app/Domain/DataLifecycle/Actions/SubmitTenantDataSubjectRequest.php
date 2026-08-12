@@ -42,6 +42,7 @@ final class SubmitTenantDataSubjectRequest
                         'request_key' => 'Data-subject request was replayed with different verification evidence.',
                     ]);
                 }
+
                 return ['request' => $existing, 'replayed' => true];
             }
 

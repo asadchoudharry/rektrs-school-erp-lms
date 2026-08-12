@@ -44,13 +44,13 @@ it('canonicalizes invoice object keys while preserving line order', function ():
 it('rejects fractional minor units and discounts above the derived subtotal', function (): void {
     expect(fn () => (new InvoiceLineCalculator)->calculate([
         ['unit_amount_minor' => 1, 'quantity_scaled' => 1],
-    ]))->toThrow(\InvalidArgumentException::class);
+    ]))->toThrow(InvalidArgumentException::class);
 
     expect(fn () => (new InvoiceLineCalculator)->calculate([
         ['unit_amount_minor' => 100, 'discount_minor' => 101],
-    ]))->toThrow(\InvalidArgumentException::class);
+    ]))->toThrow(InvalidArgumentException::class);
 
     expect(fn () => (new InvoiceLineCalculator)->calculate([
         ['unit_amount_minor' => PHP_INT_MAX, 'quantity_scaled' => 101],
-    ]))->toThrow(\InvalidArgumentException::class, 'integer arithmetic boundary');
+    ]))->toThrow(InvalidArgumentException::class, 'integer arithmetic boundary');
 });
