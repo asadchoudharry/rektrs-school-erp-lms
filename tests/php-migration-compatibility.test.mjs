@@ -4,7 +4,7 @@ import test from "node:test";
 
 const migrationDirectory = new URL("../apps/platform/database/migrations/", import.meta.url);
 
-test("global migration files avoid PHP 8.4 ineffective imports and unsupported Blueprint checks", async () => {
+test("global migration files avoid known migration compatibility hazards", async () => {
   const migrationNames = (await readdir(migrationDirectory))
     .filter((name) => name.endsWith(".php"))
     .sort();
@@ -24,4 +24,26 @@ test("global migration files avoid PHP 8.4 ineffective imports and unsupported B
       `${migrationName} uses unsupported Blueprint::check()`,
     );
   }
+});
+
+test("platform ledger reversal foreign key is deferred and tenant scoped", async () => {
+  const source = await readFile(
+    new URL("2026_07_29_040000_complete_platform_subscription_billing.php", migrationDirectory),
+    "utf8",
+  );
+
+  assert.match(source, /\$table->uuid\('reversal_of_id'\)->nullable\(\);/);
+  assert.doesNotMatch(
+    source,
+    /foreignUuid\('reversal_of_id'\).*constrained\('platform_ledger_entries'\)/,
+  );
+  assert.match(
+    source,
+    /unique\(\['tenant_id', 'id'\], 'platform_ledger_tenant_entry_unique'\)/,
+  );
+  assert.match(
+    source,
+    /foreign\(\['tenant_id', 'reversal_of_id'\], 'platform_ledger_reversal_tenant_fk'\)/,
+  );
+  assert.match(source, /references\(\['tenant_id', 'id'\]\)/);
 });
