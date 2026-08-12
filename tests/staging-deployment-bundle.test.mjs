@@ -69,11 +69,14 @@ test("Dokploy topology delegates TLS and exposes only the internal gateway", () 
 test("Dokploy gateway routes API first without owning public TLS", () => {
   const caddy = read("docker/gateway/Caddyfile");
   const apiPosition = caddy.indexOf("@laravel path /api/*");
-  const frontendPosition = caddy.indexOf("reverse_proxy frontend:3000");
+  const appPosition = caddy.indexOf("dynamic a app 8000");
+  const frontendPosition = caddy.indexOf("dynamic a frontend 3000");
   assert.match(caddy, /auto_https off/);
   assert.match(caddy, /:8080/);
   assert.ok(apiPosition >= 0);
-  assert.ok(frontendPosition > apiPosition);
+  assert.ok(appPosition > apiPosition);
+  assert.ok(frontendPosition > appPosition);
+  assert.match(caddy, /refresh 5s/);
   assert.match(read("docker/gateway/Dockerfile"), /EXPOSE 8080/);
   assert.match(read("docker/postgres/Dockerfile"), /COPY docker\/postgres\/init\/10-school-roles\.sh/);
 });
