@@ -1,0 +1,142 @@
+{
+  "source_name": "smart-school-7.2-lms-communications-sanitized",
+  "source_fingerprint": "33c9512f42dfb5012e048bd8ff79aeb14b80360fd1f52be8a7c487b1a2d7fd3f",
+  "sanitized_at": "2026-07-28T00:00:00Z",
+  "contains_direct_identifiers": false,
+  "expected_counts": {
+    "courses": 1,
+    "sections": 1,
+    "items": 2,
+    "enrollments": 2,
+    "assignments": 1,
+    "submissions": 1,
+    "quiz_attempts": 1,
+    "live_sessions": 1,
+    "attendance_events": 1,
+    "campaigns": 1,
+    "deliveries": 1,
+    "artifacts": 1,
+    "interoperability_packages": 1,
+    "xapi_statements": 1,
+    "lti_launches": 1,
+    "moderation_events": 1,
+    "certificate_issuances": 1,
+    "delivery_attempts": 1,
+    "realtime_events": 1
+  },
+  "observed_counts": {
+    "courses": 1,
+    "sections": 1,
+    "items": 2,
+    "enrollments": 2,
+    "assignments": 1,
+    "submissions": 1,
+    "quiz_attempts": 1,
+    "live_sessions": 1,
+    "attendance_events": 1,
+    "campaigns": 1,
+    "deliveries": 1,
+    "artifacts": 1,
+    "interoperability_packages": 1,
+    "xapi_statements": 1,
+    "lti_launches": 1,
+    "moderation_events": 1,
+    "certificate_issuances": 1,
+    "delivery_attempts": 1,
+    "realtime_events": 1
+  },
+  "checks": [
+    {
+      "name": "Course, assessment, live-session and campaign references",
+      "status": "blocked",
+      "blocked_rows": 2
+    },
+    {
+      "name": "Enrollment, submission and provider-event identity",
+      "status": "blocked",
+      "blocked_rows": 1
+    },
+    {
+      "name": "Integer basis-point scores",
+      "status": "blocked",
+      "blocked_rows": 1
+    },
+    {
+      "name": "Content, provider and message checksums",
+      "status": "passed",
+      "blocked_rows": 0
+    },
+    {
+      "name": "Channel, consent and audience governance",
+      "status": "passed",
+      "blocked_rows": 0
+    },
+    {
+      "name": "Hashed communication destinations",
+      "status": "passed",
+      "blocked_rows": 0
+    },
+    {
+      "name": "Pseudonymous interoperability and credential hashes",
+      "status": "passed",
+      "blocked_rows": 0
+    },
+    {
+      "name": "Tenant-isolated learning artifact storage",
+      "status": "passed",
+      "blocked_rows": 0
+    },
+    {
+      "name": "Realtime audience and expiry governance",
+      "status": "passed",
+      "blocked_rows": 0
+    },
+    {
+      "name": "Sanitized field boundary",
+      "status": "passed",
+      "blocked_rows": 0
+    }
+  ],
+  "review_items": [
+    {
+      "severity": "blocking",
+      "issue_type": "orphan_learning_reference",
+      "source_table": "online_course_lesson",
+      "source_id": "item-orphan-document"
+    },
+    {
+      "severity": "blocking",
+      "issue_type": "orphan_learning_reference",
+      "source_table": "conferences_history",
+      "source_id": "attendance-event-1"
+    },
+    {
+      "severity": "blocking",
+      "issue_type": "duplicate_learning_event_identity",
+      "source_table": "lms_or_provider_event",
+      "source_id": "PHY9-2026-STUDENT-1042",
+      "payload": {
+        "row_ids": [
+          "enrollment-1",
+          "enrollment-2"
+        ]
+      }
+    },
+    {
+      "severity": "blocking",
+      "issue_type": "invalid_learning_score",
+      "source_table": "online_course_exam_attempts",
+      "source_id": "quiz-attempt-1",
+      "payload": {
+        "score_basis_points": 12000
+      }
+    }
+  ],
+  "summary": {
+    "checks_total": 10,
+    "checks_passed": 7,
+    "checks_blocked": 3,
+    "review_items": 4,
+    "ready_for_import": false
+  }
+}

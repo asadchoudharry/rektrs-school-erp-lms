@@ -1,0 +1,22 @@
+{
+  "report_version": "safe-import-center-v1",
+  "generated_from": "sanitized_rehearsal_fixture",
+  "summary": {
+    "source_rows": 40,
+    "target_rows": 40,
+    "templates": 2,
+    "batches": 2,
+    "validations": 2,
+    "approvals": 2,
+    "chunks": 4,
+    "rollback_receipts": 1,
+    "reconciliation_runs": 2,
+    "audit_receipts": 3,
+    "checks": 16,
+    "passed_checks": 16,
+    "blocking_items": 0,
+    "ready_for_rehearsal": true,
+    "ready_for_production": false
+  },
+  "review_items": []
+}

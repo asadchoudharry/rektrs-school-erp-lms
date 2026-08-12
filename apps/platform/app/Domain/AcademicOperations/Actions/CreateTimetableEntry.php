@@ -1,0 +1,160 @@
+<?php
+
+namespace App\Domain\AcademicOperations\Actions;
+
+use App\Contracts\Tenancy\TenantContext;
+use App\Domain\AcademicOperations\Models\TimetableEntry;
+use App\Domain\ControlPlane\Models\AuditEvent;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+
+final class CreateTimetableEntry
+{
+    /**
+     * @param array<string, mixed> $input
+     * @return array{entry:TimetableEntry,conflicts:list<array<string,mixed>>,replayed:bool}
+     */
+    public function handle(User $actor, array $input, string $idempotencyKey): array
+    {
+        Gate::forUser($actor)->authorize('timetable.entries.manage');
+
+        $context = app(TenantContext::class);
+        $institutionId = $context->institutionId()
+            ?? throw ValidationException::withMessages(['context' => 'Institution context is required.']);
+        $campusId = $context->campusId()
+            ?? throw ValidationException::withMessages(['context' => 'Campus context is required.']);
+        $academicSessionId = $context->academicSessionId()
+            ?? throw ValidationException::withMessages(['context' => 'Academic session context is required.']);
+        $scope = "timetable.entry.create.{$context->tenantId()}";
+
+        return DB::transaction(function () use (
+            $academicSessionId,
+            $actor,
+            $campusId,
+            $context,
+            $idempotencyKey,
+            $input,
+            $institutionId,
+            $scope,
+        ): array {
+            $keyHash = hash('sha256', $idempotencyKey);
+            $existingKey = DB::table('idempotency_keys')
+                ->where('scope', $scope)
+                ->where('key_hash', $keyHash)
+                ->lockForUpdate()
+                ->first();
+
+            if ($existingKey?->resource_id) {
+                return [
+                    'entry' => TimetableEntry::query()->findOrFail($existingKey->resource_id),
+                    'conflicts' => [],
+                    'replayed' => true,
+                ];
+            }
+
+            $overlapping = TimetableEntry::query()
+                ->where('campus_id', $campusId)
+                ->where('weekday', $input['weekday'])
+                ->where('status', '!=', 'cancelled')
+                ->where('starts_at', '<', $input['ends_at'])
+                ->where('ends_at', '>', $input['starts_at'])
+                ->where(function ($query) use ($input): void {
+                    $query->where('academic_section_id', $input['academic_section_id']);
+
+                    if (! empty($input['teacher_membership_id'])) {
+                        $query->orWhere('teacher_membership_id', $input['teacher_membership_id']);
+                    }
+
+                    if (! empty($input['room_code'])) {
+                        $query->orWhere('room_code', $input['room_code']);
+                    }
+                })
+                ->lockForUpdate()
+                ->get();
+
+            $conflicts = $overlapping
+                ->map(fn (TimetableEntry $entry): array => [
+                    'entry_id' => $entry->getKey(),
+                    'section_conflict' => $entry->academic_section_id === $input['academic_section_id'],
+                    'teacher_conflict' => $entry->teacher_membership_id === ($input['teacher_membership_id'] ?? null),
+                    'room_conflict' => $entry->room_code !== null
+                        && $entry->room_code === ($input['room_code'] ?? null),
+                ])
+                ->values()
+                ->all();
+
+            $entry = TimetableEntry::query()->create([
+                'institution_id' => $institutionId,
+                'campus_id' => $campusId,
+                'academic_session_id' => $academicSessionId,
+                'academic_section_id' => $input['academic_section_id'],
+                'subject_offering_id' => $input['subject_offering_id'] ?? null,
+                'teacher_membership_id' => $input['teacher_membership_id'] ?? null,
+                'room_code' => $input['room_code'] ?? null,
+                'weekday' => $input['weekday'],
+                'starts_at' => $input['starts_at'],
+                'ends_at' => $input['ends_at'],
+                'status' => $conflicts === [] ? 'scheduled' : 'conflict',
+                'version' => 1,
+                'notes' => $input['notes'] ?? null,
+                'created_by' => $actor->getKey(),
+            ]);
+
+            foreach ($conflicts as $conflict) {
+                foreach (['section', 'teacher', 'room'] as $resource) {
+                    if (! $conflict["{$resource}_conflict"]) {
+                        continue;
+                    }
+
+                    DB::table('timetable_conflicts')->insert([
+                        'id' => (string) Str::uuid7(),
+                        'tenant_id' => $context->tenantId(),
+                        'timetable_entry_id' => $entry->getKey(),
+                        'conflicting_entry_id' => $conflict['entry_id'],
+                        'conflict_type' => "{$resource}_overlap",
+                        'severity' => 'blocking',
+                        'status' => 'open',
+                        'details' => json_encode([
+                            'weekday' => $input['weekday'],
+                            'starts_at' => $input['starts_at'],
+                            'ends_at' => $input['ends_at'],
+                        ], JSON_THROW_ON_ERROR),
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]);
+                }
+            }
+
+            AuditEvent::query()->create([
+                'tenant_id' => $context->tenantId(),
+                'actor_id' => $actor->getKey(),
+                'action' => $conflicts === []
+                    ? 'timetable.entry.scheduled'
+                    : 'timetable.entry.conflict_detected',
+                'aggregate_type' => 'timetable_entry',
+                'aggregate_id' => $entry->getKey(),
+                'after' => [
+                    'status' => $entry->status,
+                    'conflict_count' => count($conflicts),
+                ],
+                'metadata' => ['idempotency_key_hash' => $keyHash],
+                'occurred_at' => now(),
+            ]);
+
+            DB::table('idempotency_keys')->insert([
+                'id' => (string) Str::uuid7(),
+                'scope' => $scope,
+                'key_hash' => $keyHash,
+                'resource_type' => 'timetable_entry',
+                'resource_id' => $entry->getKey(),
+                'created_at' => now(),
+                'expires_at' => now()->addDay(),
+            ]);
+
+            return ['entry' => $entry, 'conflicts' => $conflicts, 'replayed' => false];
+        }, attempts: 3);
+    }
+}

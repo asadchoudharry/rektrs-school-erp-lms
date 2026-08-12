@@ -1,0 +1,92 @@
+{
+  "report_version": "phase-10-release-readiness-v1",
+  "source_name": "smart-school-phase-10-sanitized",
+  "sanitized_at": "2026-07-29T00:00:00Z",
+  "source_checksum": "46c9a2a3c2df1929504e41f6c219fa3ea0b5bc1bed162cb53303b723044202d1",
+  "summary": {
+    "source_rows": 48,
+    "checks": 15,
+    "passed_checks": 15,
+    "blocking_items": 0,
+    "ready_for_rehearsal": true,
+    "ready_for_production": false
+  },
+  "checks": [
+    {
+      "name": "Replay-safe release evidence identities",
+      "status": "passed",
+      "blocked_rows": 0
+    },
+    {
+      "name": "Five ordered reversible migration waves",
+      "status": "passed",
+      "blocked_rows": 0
+    },
+    {
+      "name": "Exact integer control totals",
+      "status": "passed",
+      "blocked_rows": 0
+    },
+    {
+      "name": "No orphaned migration evidence",
+      "status": "passed",
+      "blocked_rows": 0
+    },
+    {
+      "name": "Required hardening evidence coverage",
+      "status": "passed",
+      "blocked_rows": 0
+    },
+    {
+      "name": "Zero foreign-tenant access tolerance",
+      "status": "passed",
+      "blocked_rows": 0
+    },
+    {
+      "name": "Performance evidence respects the p95 target",
+      "status": "passed",
+      "blocked_rows": 0
+    },
+    {
+      "name": "Maker-checker restore evidence and RPO/RTO bounds",
+      "status": "passed",
+      "blocked_rows": 0
+    },
+    {
+      "name": "Four role-cohort UAT contracts",
+      "status": "passed",
+      "blocked_rows": 0
+    },
+    {
+      "name": "Checksummed release candidates and approval separation",
+      "status": "passed",
+      "blocked_rows": 0
+    },
+    {
+      "name": "Bounded cutover plans with rollback checkpoints",
+      "status": "passed",
+      "blocked_rows": 0
+    },
+    {
+      "name": "Complete ordered cutover sequence",
+      "status": "passed",
+      "blocked_rows": 0
+    },
+    {
+      "name": "Automatic critical rollback triggers",
+      "status": "passed",
+      "blocked_rows": 0
+    },
+    {
+      "name": "Preparation, verification and decision actor separation",
+      "status": "passed",
+      "blocked_rows": 0
+    },
+    {
+      "name": "Checksummed fail-closed production decision",
+      "status": "passed",
+      "blocked_rows": 0
+    }
+  ],
+  "review_items": []
+}

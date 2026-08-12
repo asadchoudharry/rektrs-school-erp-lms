@@ -1,0 +1,35 @@
+{
+  "report_version": "student-wellbeing-reconciliation-v1",
+  "generated_at": "2026-07-30T11:30:00Z",
+  "summary": {
+    "evidence_rows": 44,
+    "checks": 19,
+    "passed_checks": 19,
+    "blocking_items": 0,
+    "ready_for_rehearsal": true,
+    "ready_for_production": false
+  },
+  "controls": [
+    "tenant_scope",
+    "direct_identifier_boundary",
+    "policy_version_identity",
+    "policy_maker_checker",
+    "medical_profile_integrity",
+    "consent_state_and_expiry",
+    "clinic_consent_or_emergency_override",
+    "safeguarding_case_identity",
+    "monotonic_safeguarding_events",
+    "independent_case_closure",
+    "behaviour_event_identity",
+    "independent_behaviour_review",
+    "bounded_behaviour_points",
+    "intervention_source_linkage",
+    "independent_plan_approval",
+    "monotonic_plan_reviews",
+    "purpose_limited_disclosure",
+    "audit_receipt_linkage",
+    "exact_control_totals"
+  ],
+  "control_checksum": "9260450fe1c8c2938cc43ff699d7dcf73996b868e2d39bbf92c43f92d6526248",
+  "review_items": []
+}

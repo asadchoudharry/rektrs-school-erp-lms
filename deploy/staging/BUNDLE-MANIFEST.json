@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "name": "School ERP + LMS staging installer",
+  "domain": "staging.rektrs.com",
+  "source_checkpoint": 61,
+  "base_checkpoint_commit": "8f834da1a3b9",
+  "bundle_revision": 1,
+  "bundle_date": "2026-08-12",
+  "services": [
+    "https_gateway",
+    "vinext_frontend",
+    "laravel_api",
+    "postgresql",
+    "valkey",
+    "queue_worker",
+    "scheduler",
+    "migration_job"
+  ],
+  "data_policy": "No production school data, provider credentials, legacy uploads or live database are included.",
+  "validation": {
+    "source_tests": 453,
+    "production_build": "passed",
+    "artifact_validation": "passed",
+    "docker_runtime": "must_run_on_target_vps",
+    "operational_verticals_accepted": 0
+  },
+  "production_posture": "NO-GO"
+}

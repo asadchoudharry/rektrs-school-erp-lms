@@ -1,0 +1,174 @@
+{
+  "fixture_id": "smart-school-platform-billing-sanitized-v1",
+  "plans": [
+    { "id": "plan-growth", "code": "growth" },
+    { "id": "plan-scale", "code": "scale" }
+  ],
+  "plan_versions": [
+    {
+      "id": "plan-version-growth-12",
+      "plan_id": "plan-growth",
+      "version_key": "growth-monthly-v12",
+      "version": 12,
+      "status": "published",
+      "currency": "USD",
+      "price_minor": 89000,
+      "requested_by_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "approved_by_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    {
+      "id": "plan-version-scale-8",
+      "plan_id": "plan-scale",
+      "version_key": "scale-monthly-v8",
+      "version": 8,
+      "status": "published",
+      "currency": "USD",
+      "price_minor": 249000,
+      "requested_by_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "approved_by_hash": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+    }
+  ],
+  "subscriptions": [
+    { "id": "sub-tenant-1", "plan_id": "plan-growth", "status": "active", "currency": "USD", "version": 8 },
+    { "id": "sub-tenant-2", "plan_id": "plan-scale", "status": "active", "currency": "USD", "version": 5 }
+  ],
+  "change_requests": [
+    {
+      "id": "change-1",
+      "subscription_id": "sub-tenant-1",
+      "from_plan_id": "plan-growth",
+      "to_plan_id": "plan-scale",
+      "expected_subscription_version": 7,
+      "status": "scheduled",
+      "requested_by_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "approved_by_hash": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+    },
+    {
+      "id": "change-2",
+      "subscription_id": "sub-tenant-2",
+      "from_plan_id": "plan-growth",
+      "to_plan_id": "plan-scale",
+      "expected_subscription_version": 4,
+      "status": "applied",
+      "requested_by_hash": "1111111111111111111111111111111111111111111111111111111111111111",
+      "approved_by_hash": "2222222222222222222222222222222222222222222222222222222222222222"
+    }
+  ],
+  "invoices": [
+    {
+      "id": "invoice-1",
+      "subscription_id": "sub-tenant-1",
+      "currency": "USD",
+      "status": "paid",
+      "subtotal_minor": 89000,
+      "tax_minor": 0,
+      "total_minor": 89000,
+      "balance_minor": 0
+    },
+    {
+      "id": "invoice-2",
+      "subscription_id": "sub-tenant-2",
+      "currency": "USD",
+      "status": "partially_paid",
+      "subtotal_minor": 249000,
+      "tax_minor": 37350,
+      "total_minor": 286350,
+      "balance_minor": 143175
+    },
+    {
+      "id": "invoice-3",
+      "subscription_id": "sub-tenant-1",
+      "currency": "USD",
+      "status": "open",
+      "subtotal_minor": 89000,
+      "tax_minor": 13350,
+      "total_minor": 102350,
+      "balance_minor": 102350
+    }
+  ],
+  "invoice_lines": [
+    { "id": "line-1", "invoice_id": "invoice-1", "net_amount_minor": 89000, "tax_amount_minor": 0, "total_amount_minor": 89000 },
+    { "id": "line-2", "invoice_id": "invoice-2", "net_amount_minor": 200000, "tax_amount_minor": 30000, "total_amount_minor": 230000 },
+    { "id": "line-3", "invoice_id": "invoice-2", "net_amount_minor": 49000, "tax_amount_minor": 7350, "total_amount_minor": 56350 },
+    { "id": "line-4", "invoice_id": "invoice-3", "net_amount_minor": 80000, "tax_amount_minor": 12000, "total_amount_minor": 92000 },
+    { "id": "line-5", "invoice_id": "invoice-3", "net_amount_minor": 9000, "tax_amount_minor": 1350, "total_amount_minor": 10350 }
+  ],
+  "ledger_entries": [
+    { "id": "ledger-1", "invoice_id": "invoice-1", "direction": "debit", "account_code": "accounts_receivable", "amount_minor": 89000 },
+    { "id": "ledger-2", "invoice_id": "invoice-1", "direction": "credit", "account_code": "subscription_revenue", "amount_minor": 89000 },
+    { "id": "ledger-3", "invoice_id": "invoice-1", "direction": "debit", "account_code": "cash_at_gateway", "amount_minor": 89000 },
+    { "id": "ledger-4", "invoice_id": "invoice-1", "direction": "credit", "account_code": "accounts_receivable", "amount_minor": 89000 },
+    { "id": "ledger-5", "invoice_id": "invoice-2", "direction": "debit", "account_code": "accounts_receivable", "amount_minor": 286350 },
+    { "id": "ledger-6", "invoice_id": "invoice-2", "direction": "credit", "account_code": "subscription_revenue", "amount_minor": 249000 },
+    { "id": "ledger-7", "invoice_id": "invoice-2", "direction": "credit", "account_code": "tax_payable", "amount_minor": 37350 },
+    { "id": "ledger-8", "invoice_id": "invoice-2", "direction": "debit", "account_code": "cash_at_gateway", "amount_minor": 143175 },
+    { "id": "ledger-9", "invoice_id": "invoice-2", "direction": "credit", "account_code": "accounts_receivable", "amount_minor": 143175 },
+    { "id": "ledger-10", "invoice_id": "invoice-3", "direction": "debit", "account_code": "accounts_receivable", "amount_minor": 102350 },
+    { "id": "ledger-11", "invoice_id": "invoice-3", "direction": "credit", "account_code": "subscription_revenue", "amount_minor": 89000 },
+    { "id": "ledger-12", "invoice_id": "invoice-3", "direction": "credit", "account_code": "tax_payable", "amount_minor": 13350 }
+  ],
+  "gateway_events": [
+    {
+      "id": "gateway-1",
+      "invoice_id": "invoice-1",
+      "provider": "stripe",
+      "provider_event_id_hash": "3333333333333333333333333333333333333333333333333333333333333333",
+      "currency": "USD",
+      "amount_minor": 89000,
+      "status": "processed"
+    },
+    {
+      "id": "gateway-2",
+      "invoice_id": "invoice-2",
+      "provider": "paypal",
+      "provider_event_id_hash": "4444444444444444444444444444444444444444444444444444444444444444",
+      "currency": "USD",
+      "amount_minor": 143175,
+      "status": "processed"
+    }
+  ],
+  "usage_snapshots": [
+    {
+      "id": "usage-1",
+      "subscription_id": "sub-tenant-1",
+      "meter_key": "active_learners",
+      "quantity": 1548,
+      "window_starts_at": "2026-07-01T00:00:00Z",
+      "window_ends_at": "2026-08-01T00:00:00Z"
+    },
+    {
+      "id": "usage-2",
+      "subscription_id": "sub-tenant-2",
+      "meter_key": "active_learners",
+      "quantity": 10840,
+      "window_starts_at": "2026-07-01T00:00:00Z",
+      "window_ends_at": "2026-08-01T00:00:00Z"
+    }
+  ],
+  "dunning_cases": [
+    {
+      "id": "dunning-1",
+      "invoice_id": "invoice-3",
+      "status": "grace",
+      "attempt_count": 1,
+      "policy_key": "standard-7-day",
+      "override_requested_by_hash": null,
+      "override_approved_by_hash": null
+    }
+  ],
+  "reconciliation_runs": [
+    {
+      "id": "reconciliation-1",
+      "source_row_count": 34,
+      "target_row_count": 34,
+      "invoice_total_minor": 477700,
+      "ledger_debit_minor": 709875,
+      "ledger_credit_minor": 709875,
+      "gateway_event_count": 2,
+      "unmatched_gateway_event_count": 0,
+      "blocking_item_count": 0,
+      "control_count": 10,
+      "passed_control_count": 10
+    }
+  ]
+}

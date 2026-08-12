@@ -1,0 +1,51 @@
+# Phase 3 Smart School to Laravel SIS map
+
+Status: lifecycle and reconciliation source adaptation implemented; executable
+Laravel/PostgreSQL and production-data reconciliation remain acceptance gates.
+
+| Smart School 7.2 evidence | New bounded model | Migration rule |
+| --- | --- | --- |
+| `sessions` | `academic_sessions` | Preserve legacy ID in `legacy_record_links`; derive dates from the tenant-approved session calendar because legacy `session` stores only a label. |
+| `classes` | `academic_classes` | Map class label to a stable institution program and explicit progression sequence. |
+| `sections` + `class_sections` | `academic_sections` | Materialize campus-scoped class/section records; reject orphan class or section references. |
+| `subjects` | `subjects` | Preserve code, name and theory/practical type; codes become institution-scoped. |
+| `subject_groups`, `subject_group_subjects`, `subject_group_class_sections` | `subject_offerings` | Resolve group membership into session/section subject offerings; keep source rows in the migration ledger. |
+| `students` | `students` | Preserve admission number as `student_number`; split identity from family and enrollment data; hash searchable contact identifiers and encrypt contact values. |
+| Guardian columns embedded in `students` | `households`, `guardians`, `student_guardians` | Deduplicate by normalized guardian contacts inside a tenant; preserve relationship, financial responsibility and pickup authority explicitly. |
+| `student_session` | `enrollments` | One enrollment per student/session; map class and section through the resolved academic structure; transport and hostel assignments move to their Phase 7 contexts. |
+| `online_admissions` with `is_enroll` | Phase 5 admission application + Phase 3 enrollment command | Phase 5 owns applicant CRM/payment; accepted records enter SIS only through the idempotent enrollment command. |
+| Disable, transfer, withdrawal, graduation, re-admission and promotion controller actions | `student_lifecycle_events` + versioned `enrollments` | Never overwrite history. Close the previous enrollment when required, create a new version for transfer/re-admission and emit immutable lifecycle/audit evidence. |
+| Legacy primary keys | `legacy_record_links` | Preserve source system, table and ID with a unique tenant-scoped mapping for replay, rollback and reconciliation. |
+
+## Implemented source contracts
+
+- Tenant-scoped academic sessions, programs, classes, sections, subjects and
+  subject offerings.
+- Normalized households, guardians, students and guardian links.
+- Versioned session enrollment with unique student/session and roll-number
+  constraints.
+- Durable exact-replay enrollment and lifecycle command receipts. Promotion,
+  transfer, withdrawal, graduation and re-admission share absent-key and
+  per-student serialization, current-enrollment version preconditions, scoped
+  target/roll locks and fail-closed legacy-key handling.
+- Graduation is terminal and re-admission accepts withdrawn learners only.
+- Tenant membership permission checks with MFA enforcement.
+- PostgreSQL RLS on every tenant-owned Phase 3 table.
+- Immutable student lifecycle and platform audit events.
+- OpenAPI requests and JSON:API-style resources.
+- Deterministic sanitized reconciliation, source fingerprints, explicit checks
+  and blocking duplicate/orphan review queues.
+- Typed TypeScript and Flutter/Dart contract snapshots.
+
+## Required acceptance evidence
+
+1. Execute the migrations against PostgreSQL.
+2. Run Pest tests, including exact replay drift, stale enrollment versions,
+   concurrent different-key lifecycle commands, duplicate roll numbers,
+   adversarial cross-tenant headers and RLS queries.
+3. Add invitation/MFA integration tests for non-platform tenant users.
+4. Import a sanitized Smart School database rehearsal.
+5. Reconcile sessions, classes, sections, students, guardians and enrollments.
+6. Resolve duplicates and orphans through review queues, never silent merges.
+7. Execute the generated TypeScript and Dart clients against the accepted API
+   and complete Flutter device/offline integration.

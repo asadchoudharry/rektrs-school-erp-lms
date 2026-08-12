@@ -1,0 +1,115 @@
+{
+  "source_name": "smart-school-7.2-admissions-finance-sanitized",
+  "source_fingerprint": "731a5f1c9f6d53e9fc06ad126cb035a70801f6ee5237f8415a0a55176c48fcce",
+  "sanitized_at": "2026-07-28T00:00:00Z",
+  "contains_direct_identifiers": false,
+  "expected_counts": {
+    "applications": 3,
+    "family_accounts": 2,
+    "documents": 3,
+    "ledger_entries": 4,
+    "payments": 2,
+    "allocations": 3,
+    "concessions": 1
+  },
+  "observed_counts": {
+    "applications": 3,
+    "family_accounts": 2,
+    "documents": 3,
+    "ledger_entries": 4,
+    "payments": 2,
+    "allocations": 3,
+    "concessions": 1
+  },
+  "control_totals": {
+    "document_total_minor": 4070000,
+    "ledger_debit_minor": 3220000,
+    "ledger_credit_minor": 1525000
+  },
+  "checks": [
+    {
+      "name": "Integer minor-unit money",
+      "status": "passed",
+      "blocked_rows": 0
+    },
+    {
+      "name": "Family, document and payment references",
+      "status": "blocked",
+      "blocked_rows": 1
+    },
+    {
+      "name": "Receipt and provider-event uniqueness",
+      "status": "blocked",
+      "blocked_rows": 1
+    },
+    {
+      "name": "Payment allocation bounds",
+      "status": "blocked",
+      "blocked_rows": 1
+    },
+    {
+      "name": "Immutable debit or credit direction",
+      "status": "blocked",
+      "blocked_rows": 1
+    },
+    {
+      "name": "Document and ledger control totals",
+      "status": "blocked",
+      "details": {
+        "document_total_minor": 4070000,
+        "debit_total_minor": 3220000,
+        "credit_total_minor": 1525000
+      }
+    },
+    {
+      "name": "Sanitized field boundary",
+      "status": "passed",
+      "blocked_rows": 0
+    }
+  ],
+  "review_items": [
+    {
+      "severity": "blocking",
+      "issue_type": "orphan_finance_reference",
+      "source_table": "student_fees_master",
+      "source_id": "invoice-003"
+    },
+    {
+      "severity": "blocking",
+      "issue_type": "duplicate_payment_identity",
+      "source_table": "student_fees_deposite",
+      "source_id": "RCP-001",
+      "payload": {
+        "row_ids": [
+          "payment-001",
+          "payment-002"
+        ]
+      }
+    },
+    {
+      "severity": "blocking",
+      "issue_type": "payment_overallocated",
+      "source_table": "student_fees_deposite",
+      "source_id": "payment-002"
+    },
+    {
+      "severity": "blocking",
+      "issue_type": "invalid_ledger_direction",
+      "source_table": "student_fees_deposite",
+      "source_id": "ledger-004"
+    },
+    {
+      "severity": "blocking",
+      "issue_type": "document_ledger_control_total_mismatch",
+      "source_table": "student_fees_master",
+      "source_id": "control-total"
+    }
+  ],
+  "summary": {
+    "checks_total": 7,
+    "checks_passed": 2,
+    "checks_blocked": 5,
+    "review_items": 5,
+    "ready_for_import": false
+  }
+}

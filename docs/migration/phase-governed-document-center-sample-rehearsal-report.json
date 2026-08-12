@@ -1,0 +1,24 @@
+{
+  "report_version": "governed-document-center-v1",
+  "generated_from": "sanitized_document_fixture",
+  "summary": {
+    "source_rows": 1645,
+    "target_rows": 1645,
+    "evidence_rows": 36,
+    "templates": 2,
+    "snapshots": 3,
+    "renders": 3,
+    "artifacts": 3,
+    "approvals": 3,
+    "delivery_receipts": 6,
+    "revocations": 1,
+    "reconciliation_runs": 1,
+    "audit_receipts": 14,
+    "checks": 15,
+    "passed_checks": 15,
+    "blocking_items": 0,
+    "ready_for_rehearsal": true,
+    "ready_for_production": false
+  },
+  "review_items": []
+}

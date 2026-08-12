@@ -1,0 +1,27 @@
+{
+  "report_version": "career-alumni-reconciliation-v1",
+  "generated_at": "2026-07-30T13:23:11.593Z",
+  "summary": {
+    "evidence_rows": 56,
+    "checks": 22,
+    "passed_checks": 22,
+    "blocking_items": 0,
+    "ready_for_rehearsal": true,
+    "ready_for_production": false
+  },
+  "control_totals": {
+    "policy_versions": 2,
+    "portfolios": 8,
+    "evidence_items": 12,
+    "publications": 5,
+    "opportunities": 6,
+    "applications": 8,
+    "application_events": 4,
+    "placements": 3,
+    "alumni_profiles": 3,
+    "mentorships": 2,
+    "engagements": 2,
+    "audit_receipts": 1
+  },
+  "review_items": []
+}

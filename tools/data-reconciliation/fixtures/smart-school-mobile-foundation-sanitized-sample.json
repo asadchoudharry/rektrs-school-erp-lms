@@ -1,0 +1,369 @@
+{
+  "installations": [
+    {
+      "id": "installation-1",
+      "installation_key": "mobile-installation-0001",
+      "user_reference_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "device_reference_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "device_public_key_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "platform": "android",
+      "attestation_status": "passed",
+      "attestation_evidence_checksum": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "trust_state": "trusted",
+      "revoked_at": null
+    },
+    {
+      "id": "installation-2",
+      "installation_key": "mobile-installation-0002",
+      "user_reference_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "device_reference_hash": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "device_public_key_hash": "1111111111111111111111111111111111111111111111111111111111111111",
+      "platform": "ios",
+      "attestation_status": "pending",
+      "attestation_evidence_checksum": "2222222222222222222222222222222222222222222222222222222222222222",
+      "trust_state": "limited",
+      "revoked_at": null
+    }
+  ],
+  "sessions": [
+    {
+      "id": "session-1",
+      "installation_id": "installation-1",
+      "session_key": "mobile-session-000001",
+      "access_token_hash": "3333333333333333333333333333333333333333333333333333333333333333",
+      "refresh_token_hash": "4444444444444444444444444444444444444444444444444444444444444444",
+      "scopes": ["dashboard.read", "attendance.read"],
+      "issued_at": "2026-07-29T04:00:00Z",
+      "expires_at": "2026-07-29T05:00:00Z",
+      "refresh_expires_at": "2026-08-28T04:00:00Z",
+      "revoked_at": null
+    },
+    {
+      "id": "session-2",
+      "installation_id": "installation-2",
+      "session_key": "mobile-session-000002",
+      "access_token_hash": "5555555555555555555555555555555555555555555555555555555555555555",
+      "refresh_token_hash": "6666666666666666666666666666666666666666666666666666666666666666",
+      "scopes": ["dashboard.read", "children.switch"],
+      "issued_at": "2026-07-29T04:10:00Z",
+      "expires_at": "2026-07-29T05:10:00Z",
+      "refresh_expires_at": "2026-08-28T04:10:00Z",
+      "revoked_at": null
+    }
+  ],
+  "checkpoints": [
+    {
+      "id": "checkpoint-1",
+      "installation_id": "installation-1",
+      "checkpoint_key": "mobile-checkpoint-0001",
+      "from_server_sequence": 0,
+      "to_server_sequence": 120,
+      "change_count": 120,
+      "response_checksum": "7777777777777777777777777777777777777777777777777777777777777777",
+      "pulled_at": "2026-07-29T04:05:00Z"
+    },
+    {
+      "id": "checkpoint-2",
+      "installation_id": "installation-1",
+      "checkpoint_key": "mobile-checkpoint-0002",
+      "from_server_sequence": 120,
+      "to_server_sequence": 138,
+      "change_count": 18,
+      "response_checksum": "8888888888888888888888888888888888888888888888888888888888888888",
+      "pulled_at": "2026-07-29T04:25:00Z"
+    }
+  ],
+  "commands": [
+    {
+      "id": "command-1",
+      "installation_id": "installation-1",
+      "command_key": "mobile-command-000001",
+      "idempotency_key": "mobile-idempotency-000001",
+      "command_type": "attendance.register.submit",
+      "aggregate_reference_hash": "9999999999999999999999999999999999999999999999999999999999999999",
+      "expected_version": 14,
+      "payload_checksum": "abababababababababababababababababababababababababababababababab",
+      "status": "accepted"
+    },
+    {
+      "id": "command-2",
+      "installation_id": "installation-1",
+      "command_key": "mobile-command-000002",
+      "idempotency_key": "mobile-idempotency-000002",
+      "command_type": "communication.acknowledge",
+      "aggregate_reference_hash": "bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc",
+      "expected_version": null,
+      "payload_checksum": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+      "status": "accepted"
+    },
+    {
+      "id": "command-3",
+      "installation_id": "installation-1",
+      "command_key": "mobile-command-000003",
+      "idempotency_key": "mobile-idempotency-000003",
+      "command_type": "learning.submission.create",
+      "aggregate_reference_hash": "dededededededededededededededededededededededededededededededede",
+      "expected_version": 7,
+      "payload_checksum": "efefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefef",
+      "status": "queued"
+    },
+    {
+      "id": "command-4",
+      "installation_id": "installation-2",
+      "command_key": "mobile-command-000004",
+      "idempotency_key": "mobile-idempotency-000004",
+      "command_type": "payment.intent.create",
+      "aggregate_reference_hash": "1212121212121212121212121212121212121212121212121212121212121212",
+      "expected_version": 18,
+      "payload_checksum": "1313131313131313131313131313131313131313131313131313131313131313",
+      "status": "queued"
+    }
+  ],
+  "push_subscriptions": [
+    {
+      "id": "push-1",
+      "installation_id": "installation-1",
+      "subscription_key": "mobile-push-00000001",
+      "provider": "fcm",
+      "token_reference_hash": "1414141414141414141414141414141414141414141414141414141414141414",
+      "token_secret_reference": "secret://mobile/push/android/0001",
+      "consent_basis": "user_opt_in",
+      "locale": "en",
+      "status": "active"
+    },
+    {
+      "id": "push-2",
+      "installation_id": "installation-2",
+      "subscription_key": "mobile-push-00000002",
+      "provider": "apns",
+      "token_reference_hash": "1515151515151515151515151515151515151515151515151515151515151515",
+      "token_secret_reference": "secret://mobile/push/ios/0002",
+      "consent_basis": "guardian_opt_in",
+      "locale": "ur",
+      "status": "active"
+    }
+  ],
+  "offline_bundles": [
+    {
+      "id": "bundle-1",
+      "installation_id": "installation-1",
+      "bundle_key": "mobile-bundle-000001",
+      "role_scope": "teacher",
+      "collections": ["teacher_classes", "attendance", "learning"],
+      "from_server_sequence": 120,
+      "to_server_sequence": 138,
+      "artifact_checksum": "1616161616161616161616161616161616161616161616161616161616161616",
+      "encryption_key_reference": "kms://mobile/installations/0001",
+      "byte_size": 1843200,
+      "status": "ready",
+      "generated_at": "2026-07-29T04:25:00Z",
+      "expires_at": "2026-07-29T06:25:00Z"
+    },
+    {
+      "id": "bundle-2",
+      "installation_id": "installation-2",
+      "bundle_key": "mobile-bundle-000002",
+      "role_scope": "guardian",
+      "collections": ["children", "attendance", "fees", "communications"],
+      "from_server_sequence": 0,
+      "to_server_sequence": 44,
+      "artifact_checksum": "1717171717171717171717171717171717171717171717171717171717171717",
+      "encryption_key_reference": "kms://mobile/installations/0002",
+      "byte_size": 958400,
+      "status": "downloaded",
+      "generated_at": "2026-07-29T04:15:00Z",
+      "expires_at": "2026-07-29T10:15:00Z"
+    }
+  ],
+  "deep_link_handoffs": [
+    {
+      "id": "handoff-1",
+      "installation_id": "installation-2",
+      "handoff_key": "mobile-handoff-000001",
+      "route_name": "payment.intent",
+      "subject_reference_hash": "1818181818181818181818181818181818181818181818181818181818181818",
+      "request_checksum": "1919191919191919191919191919191919191919191919191919191919191919",
+      "server_event_hash": null,
+      "truth_source": "server_pending",
+      "status": "pending",
+      "created_at": "2026-07-29T04:35:00Z",
+      "expires_at": "2026-07-29T04:50:00Z"
+    },
+    {
+      "id": "handoff-2",
+      "installation_id": "installation-1",
+      "handoff_key": "mobile-handoff-000002",
+      "route_name": "live.session",
+      "subject_reference_hash": "2020202020202020202020202020202020202020202020202020202020202020",
+      "request_checksum": "2121212121212121212121212121212121212121212121212121212121212121",
+      "server_event_hash": "2222222222222222222222222222222222222222222222222222222222222222",
+      "truth_source": "server_webhook",
+      "status": "consumed",
+      "created_at": "2026-07-29T04:20:00Z",
+      "expires_at": "2026-07-29T04:35:00Z"
+    }
+  ],
+  "media_uploads": [
+    {
+      "id": "media-1",
+      "installation_id": "installation-1",
+      "upload_key": "mobile-media-0000001",
+      "owner_reference_hash": "2323232323232323232323232323232323232323232323232323232323232323",
+      "purpose": "assignment",
+      "mime_type": "application/pdf",
+      "byte_size": 524288,
+      "content_checksum": "2424242424242424242424242424242424242424242424242424242424242424",
+      "storage_reference": "r2://tenant-a/mobile/quarantine/0001",
+      "scan_status": "pending",
+      "status": "quarantined",
+      "released_at": null,
+      "created_at": "2026-07-29T04:30:00Z",
+      "expires_at": "2026-07-30T04:30:00Z"
+    },
+    {
+      "id": "media-2",
+      "installation_id": "installation-2",
+      "upload_key": "mobile-media-0000002",
+      "owner_reference_hash": "2525252525252525252525252525252525252525252525252525252525252525",
+      "purpose": "profile_document",
+      "mime_type": "image/jpeg",
+      "byte_size": 786432,
+      "content_checksum": "2626262626262626262626262626262626262626262626262626262626262626",
+      "storage_reference": "s3://tenant-a/mobile/quarantine/0002",
+      "scan_status": "passed",
+      "status": "ready",
+      "released_at": "2026-07-29T04:34:00Z",
+      "created_at": "2026-07-29T04:31:00Z",
+      "expires_at": "2026-07-30T04:31:00Z"
+    }
+  ],
+  "background_jobs": [
+    {
+      "id": "job-1",
+      "installation_id": "installation-1",
+      "job_key": "mobile-job-00000001",
+      "idempotency_key": "mobile-job-idempotency-0001",
+      "task_type": "mobile.sync",
+      "payload_checksum": "2727272727272727272727272727272727272727272727272727272727272727",
+      "network_constraint": "connected",
+      "attempt_count": 0,
+      "status": "queued",
+      "scheduled_at": "2026-07-29T04:35:00Z",
+      "expires_at": "2026-07-29T06:35:00Z",
+      "completed_at": null
+    },
+    {
+      "id": "job-2",
+      "installation_id": "installation-2",
+      "job_key": "mobile-job-00000002",
+      "idempotency_key": "mobile-job-idempotency-0002",
+      "task_type": "push.receipts.pull",
+      "payload_checksum": "2828282828282828282828282828282828282828282828282828282828282828",
+      "network_constraint": "unmetered",
+      "attempt_count": 1,
+      "status": "completed",
+      "scheduled_at": "2026-07-29T04:20:00Z",
+      "expires_at": "2026-07-29T05:20:00Z",
+      "completed_at": "2026-07-29T04:22:00Z"
+    }
+  ],
+  "journey_acceptances": [
+    {
+      "id": "journey-1",
+      "journey_key": "mobile-journey-daily",
+      "journey_group": "daily_experience",
+      "role_scope": "shared",
+      "legacy_screen_count": 14,
+      "api_operation_count": 6,
+      "offline_policy": "bounded_read",
+      "locales": ["en", "ur", "ar"],
+      "accessibility_status": "source_accepted",
+      "evidence_checksum": "2929292929292929292929292929292929292929292929292929292929292929",
+      "status": "source_accepted"
+    },
+    {
+      "id": "journey-2",
+      "journey_key": "mobile-journey-academic",
+      "journey_group": "academic",
+      "role_scope": "shared",
+      "legacy_screen_count": 27,
+      "api_operation_count": 11,
+      "offline_policy": "read_and_allowlisted_write",
+      "locales": ["en", "ur", "ar"],
+      "accessibility_status": "source_accepted",
+      "evidence_checksum": "3030303030303030303030303030303030303030303030303030303030303030",
+      "status": "source_accepted"
+    },
+    {
+      "id": "journey-3",
+      "journey_key": "mobile-journey-learning",
+      "journey_group": "learning",
+      "role_scope": "shared",
+      "legacy_screen_count": 23,
+      "api_operation_count": 9,
+      "offline_policy": "read_and_versioned_write",
+      "locales": ["en", "ur", "ar"],
+      "accessibility_status": "source_accepted",
+      "evidence_checksum": "3131313131313131313131313131313131313131313131313131313131313131",
+      "status": "source_accepted"
+    },
+    {
+      "id": "journey-4",
+      "journey_key": "mobile-journey-finance",
+      "journey_group": "family_finance",
+      "role_scope": "guardian",
+      "legacy_screen_count": 12,
+      "api_operation_count": 6,
+      "offline_policy": "read_and_server_handoff",
+      "locales": ["en", "ur", "ar"],
+      "accessibility_status": "source_accepted",
+      "evidence_checksum": "3232323232323232323232323232323232323232323232323232323232323232",
+      "status": "source_accepted"
+    },
+    {
+      "id": "journey-5",
+      "journey_key": "mobile-journey-operations",
+      "journey_group": "operations",
+      "role_scope": "shared",
+      "legacy_screen_count": 13,
+      "api_operation_count": 8,
+      "offline_policy": "bounded_read",
+      "locales": ["en", "ur", "ar"],
+      "accessibility_status": "source_accepted",
+      "evidence_checksum": "3333333333333333333333333333333333333333333333333333333333333333",
+      "status": "source_accepted"
+    }
+  ],
+  "release_artifacts": [
+    {
+      "id": "release-1",
+      "artifact_key": "mobile-release-android-0001",
+      "platform": "android",
+      "build_version": "0.2.0+2",
+      "source_checksum": "3434343434343434343434343434343434343434343434343434343434343434",
+      "signing_identity_hash": null,
+      "privacy_manifest_checksum": "3535353535353535353535353535353535353535353535353535353535353535",
+      "sbom_checksum": "3636363636363636363636363636363636363636363636363636363636363636",
+      "accessibility_report_checksum": "3737373737373737373737373737373737373737373737373737373737373737",
+      "prepared_by_hash": "3838383838383838383838383838383838383838383838383838383838383838",
+      "approved_by_hash": null,
+      "status": "source_ready",
+      "approved_at": null
+    },
+    {
+      "id": "release-2",
+      "artifact_key": "mobile-release-ios-000001",
+      "platform": "ios",
+      "build_version": "0.2.0+2",
+      "source_checksum": "3939393939393939393939393939393939393939393939393939393939393939",
+      "signing_identity_hash": null,
+      "privacy_manifest_checksum": "4040404040404040404040404040404040404040404040404040404040404040",
+      "sbom_checksum": "4141414141414141414141414141414141414141414141414141414141414141",
+      "accessibility_report_checksum": "4242424242424242424242424242424242424242424242424242424242424242",
+      "prepared_by_hash": "4343434343434343434343434343434343434343434343434343434343434343",
+      "approved_by_hash": null,
+      "status": "quarantined",
+      "approved_at": null
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+capability,waveor_evidence,school_platform_decision,status
+Authentication and profiles,Wave user/auth controllers and settings,Adapt through Laravel Fortify; do not copy Wave UI,mapped
+Roles and permissions,Permission/role migrations and Filament resources,Map to scoped RBAC + policies,mapped
+Plans and limits,"plans migration, PlanResource, PlanFeatureLimitsTest","Normalize prices, limits and entitlements",mapped
+Subscriptions,subscriptions migration and SubscriptionController,Port idempotent state transitions,mapped
+Stripe billing,Stripe controller/webhook and StripeWebhookTest,Adapter behind signed webhook contract,mapped
+Paddle billing,Paddle controller/webhook,Optional provider adapter,mapped
+Impersonation,laravel-impersonate integration,Replace with tenant-approved support sessions,mapped
+API keys,api_keys migration and ApiKeyTest,Hash at rest; scope and expiry required,mapped
+Notifications,notifications migration/preferences tests,Tenant-aware channel preferences,mapped
+Activity logs,activity_logs migration/tests/cleanup command,Immutable platform audit stream,mapped
+Privacy and export,"privacy settings, DataExportTest, deletion workflow",Purpose-limited export and retention policy,mapped
+CMS and changelog,"pages, posts, categories and changelogs resources",Use only where Front CMS parity requires,mapped
+Themes and plugins,theme/plugin admin pages,Do not import as a second design or extension system,mapped

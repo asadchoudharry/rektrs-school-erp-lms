@@ -1,0 +1,36 @@
+{
+  "report_version": "data-quality-reconciliation-center-v1",
+  "generated_at": "2026-07-30T12:30:00Z",
+  "summary": {
+    "evidence_rows": 48,
+    "checks": 20,
+    "passed_checks": 20,
+    "blocking_items": 0,
+    "ready_for_rehearsal": true,
+    "ready_for_production": false
+  },
+  "controls": [
+    "tenant_scope",
+    "secret_boundary",
+    "contract_identity",
+    "monotonic_contract_versions",
+    "maker_checker_contract_publication",
+    "rule_contract_linkage",
+    "immutable_rule_codes",
+    "complete_rule_coverage",
+    "snapshot_identity",
+    "balanced_rule_results",
+    "exception_result_linkage",
+    "steward_owned_exceptions",
+    "duplicate_cluster_integrity",
+    "duplicate_maker_checker",
+    "survivor_membership",
+    "remediation_preview",
+    "rollback_checkpoint",
+    "monotonic_remediation_actions",
+    "audit_receipt_linkage",
+    "exact_control_totals"
+  ],
+  "control_checksum": "adbe1c49432fb4e36261c6e1ae2b149f26b0e98a8800ec1aca3d368ce6f831a5",
+  "review_items": []
+}

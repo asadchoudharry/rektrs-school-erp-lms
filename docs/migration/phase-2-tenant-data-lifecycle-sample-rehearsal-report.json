@@ -1,0 +1,35 @@
+{
+  "report_version": "phase-2-tenant-data-lifecycle-v1",
+  "generated_at": "2026-07-29T09:00:00Z",
+  "summary": {
+    "source_rows": 32,
+    "target_rows": 32,
+    "checks": 16,
+    "passed_checks": 16,
+    "blocking_items": 0,
+    "active_legal_holds": 1,
+    "approved_exports": 3,
+    "verified_destruction_receipts": 2,
+    "ready_for_rehearsal": true,
+    "ready_for_production": false
+  },
+  "checks": [
+    { "control": "tenant_reference_integrity", "passed": true },
+    { "control": "direct_identifier_and_secret_absence", "passed": true },
+    { "control": "data_residency_allowlist", "passed": true },
+    { "control": "retention_policy_version_and_activation", "passed": true },
+    { "control": "bounded_retention_rules", "passed": true },
+    { "control": "retention_policy_maker_checker", "passed": true },
+    { "control": "legal_hold_scope_and_release", "passed": true },
+    { "control": "privacy_request_verification_and_deadline", "passed": true },
+    { "control": "purpose_scope_expiry_and_export_approval", "passed": true },
+    { "control": "legal_hold_blocks_offboarding", "passed": true },
+    { "control": "offboarding_reversible_maker_checker", "passed": true },
+    { "control": "destruction_dual_control_and_exact_totals", "passed": true },
+    { "control": "checksum_and_hash_shape", "passed": true },
+    { "control": "audit_receipt_linkage", "passed": true },
+    { "control": "reconciliation_control_totals", "passed": true },
+    { "control": "record_identity_uniqueness", "passed": true }
+  ],
+  "review_items": []
+}

@@ -1,0 +1,120 @@
+{
+  "generated_at": "2026-07-29T09:50:00Z",
+  "tenants": [
+    { "id": "tenant-01" },
+    { "id": "tenant-02" }
+  ],
+  "service_snapshots": [
+    {
+      "id": "service-01", "tenant_id": "tenant-01", "observation_key_hash": "0101010101010101010101010101010101010101010101010101010101010101",
+      "service_key": "web_application", "request_count": 10000, "success_count": 9999, "availability_basis_points": 9999,
+      "error_rate_basis_points": 1, "p95_latency_ms": 184, "target_latency_ms": 350, "target_availability_basis_points": 9990,
+      "error_budget_burn_basis_points": 1000, "status": "healthy", "source_checksum": "1111111111111111111111111111111111111111111111111111111111111111",
+      "window_starts_at": "2026-07-29T09:40:00Z", "window_ends_at": "2026-07-29T09:50:00Z", "observed_at": "2026-07-29T09:50:00Z"
+    },
+    {
+      "id": "service-02", "tenant_id": "tenant-01", "observation_key_hash": "0202020202020202020202020202020202020202020202020202020202020202",
+      "service_key": "core_api", "request_count": 10000, "success_count": 9998, "availability_basis_points": 9998,
+      "error_rate_basis_points": 2, "p95_latency_ms": 221, "target_latency_ms": 400, "target_availability_basis_points": 9990,
+      "error_budget_burn_basis_points": 2000, "status": "healthy", "source_checksum": "1212121212121212121212121212121212121212121212121212121212121212",
+      "window_starts_at": "2026-07-29T09:40:00Z", "window_ends_at": "2026-07-29T09:50:00Z", "observed_at": "2026-07-29T09:50:00Z"
+    },
+    {
+      "id": "service-03", "tenant_id": "tenant-01", "observation_key_hash": "0303030303030303030303030303030303030303030303030303030303030303",
+      "service_key": "background_jobs", "request_count": 10000, "success_count": 9995, "availability_basis_points": 9995,
+      "error_rate_basis_points": 5, "p95_latency_ms": 14000, "target_latency_ms": 60000, "target_availability_basis_points": 9950,
+      "error_budget_burn_basis_points": 1000, "status": "healthy", "source_checksum": "1313131313131313131313131313131313131313131313131313131313131313",
+      "window_starts_at": "2026-07-29T09:40:00Z", "window_ends_at": "2026-07-29T09:50:00Z", "observed_at": "2026-07-29T09:50:00Z"
+    },
+    {
+      "id": "service-04", "tenant_id": "tenant-01", "observation_key_hash": "0404040404040404040404040404040404040404040404040404040404040404",
+      "service_key": "realtime_gateway", "request_count": 10000, "success_count": 9980, "availability_basis_points": 9980,
+      "error_rate_basis_points": 20, "p95_latency_ms": 612, "target_latency_ms": 500, "target_availability_basis_points": 9950,
+      "error_budget_burn_basis_points": 4000, "status": "degraded", "source_checksum": "1414141414141414141414141414141414141414141414141414141414141414",
+      "window_starts_at": "2026-07-29T09:40:00Z", "window_ends_at": "2026-07-29T09:50:00Z", "observed_at": "2026-07-29T09:50:00Z"
+    },
+    {
+      "id": "service-05", "tenant_id": "tenant-01", "observation_key_hash": "0505050505050505050505050505050505050505050505050505050505050505",
+      "service_key": "object_storage", "request_count": 10000, "success_count": 10000, "availability_basis_points": 10000,
+      "error_rate_basis_points": 0, "p95_latency_ms": 96, "target_latency_ms": 500, "target_availability_basis_points": 9990,
+      "error_budget_burn_basis_points": 0, "status": "healthy", "source_checksum": "1515151515151515151515151515151515151515151515151515151515151515",
+      "window_starts_at": "2026-07-29T09:40:00Z", "window_ends_at": "2026-07-29T09:50:00Z", "observed_at": "2026-07-29T09:50:00Z"
+    },
+    {
+      "id": "service-06", "tenant_id": "tenant-02", "observation_key_hash": "0606060606060606060606060606060606060606060606060606060606060606",
+      "service_key": "core_api", "request_count": 10000, "success_count": 9999, "availability_basis_points": 9999,
+      "error_rate_basis_points": 1, "p95_latency_ms": 197, "target_latency_ms": 400, "target_availability_basis_points": 9990,
+      "error_budget_burn_basis_points": 1000, "status": "healthy", "source_checksum": "1616161616161616161616161616161616161616161616161616161616161616",
+      "window_starts_at": "2026-07-29T09:40:00Z", "window_ends_at": "2026-07-29T09:50:00Z", "observed_at": "2026-07-29T09:50:00Z"
+    },
+    {
+      "id": "service-07", "tenant_id": "tenant-02", "observation_key_hash": "0707070707070707070707070707070707070707070707070707070707070707",
+      "service_key": "web_application", "request_count": 20000, "success_count": 19998, "availability_basis_points": 9999,
+      "error_rate_basis_points": 1, "p95_latency_ms": 176, "target_latency_ms": 350, "target_availability_basis_points": 9990,
+      "error_budget_burn_basis_points": 1000, "status": "healthy", "source_checksum": "1717171717171717171717171717171717171717171717171717171717171717",
+      "window_starts_at": "2026-07-29T09:40:00Z", "window_ends_at": "2026-07-29T09:50:00Z", "observed_at": "2026-07-29T09:50:00Z"
+    },
+    {
+      "id": "service-08", "tenant_id": "tenant-02", "observation_key_hash": "0808080808080808080808080808080808080808080808080808080808080808",
+      "service_key": "background_jobs", "request_count": 10000, "success_count": 9960, "availability_basis_points": 9960,
+      "error_rate_basis_points": 40, "p95_latency_ms": 45000, "target_latency_ms": 60000, "target_availability_basis_points": 9950,
+      "error_budget_burn_basis_points": 8000, "status": "healthy", "source_checksum": "1818181818181818181818181818181818181818181818181818181818181818",
+      "window_starts_at": "2026-07-29T09:40:00Z", "window_ends_at": "2026-07-29T09:50:00Z", "observed_at": "2026-07-29T09:50:00Z"
+    },
+    {
+      "id": "service-09", "tenant_id": "tenant-02", "observation_key_hash": "0909090909090909090909090909090909090909090909090909090909090909",
+      "service_key": "realtime_gateway", "request_count": 10000, "success_count": 9890, "availability_basis_points": 9890,
+      "error_rate_basis_points": 110, "p95_latency_ms": 920, "target_latency_ms": 500, "target_availability_basis_points": 9950,
+      "error_budget_burn_basis_points": 22000, "status": "fast_burn", "source_checksum": "1919191919191919191919191919191919191919191919191919191919191919",
+      "window_starts_at": "2026-07-29T09:40:00Z", "window_ends_at": "2026-07-29T09:50:00Z", "observed_at": "2026-07-29T09:50:00Z"
+    }
+  ],
+  "queue_snapshots": [
+    { "id": "queue-01", "tenant_id": "tenant-01", "observation_key_hash": "2121212121212121212121212121212121212121212121212121212121212121", "queue_key": "critical", "queue_depth": 4, "oldest_age_seconds": 3, "failed_count": 0, "dead_letter_count": 0, "depth_threshold": 100, "age_threshold_seconds": 60, "status": "healthy", "worker_set_checksum": "2222222222222222222222222222222222222222222222222222222222222222", "source_checksum": "2323232323232323232323232323232323232323232323232323232323232323" },
+    { "id": "queue-02", "tenant_id": "tenant-01", "observation_key_hash": "2424242424242424242424242424242424242424242424242424242424242424", "queue_key": "default", "queue_depth": 38, "oldest_age_seconds": 14, "failed_count": 0, "dead_letter_count": 0, "depth_threshold": 1000, "age_threshold_seconds": 300, "status": "healthy", "worker_set_checksum": "2525252525252525252525252525252525252525252525252525252525252525", "source_checksum": "2626262626262626262626262626262626262626262626262626262626262626" },
+    { "id": "queue-03", "tenant_id": "tenant-02", "observation_key_hash": "2727272727272727272727272727272727272727272727272727272727272727", "queue_key": "reports", "queue_depth": 17, "oldest_age_seconds": 68, "failed_count": 1, "dead_letter_count": 0, "depth_threshold": 500, "age_threshold_seconds": 900, "status": "healthy", "worker_set_checksum": "2828282828282828282828282828282828282828282828282828282828282828", "source_checksum": "2929292929292929292929292929292929292929292929292929292929292929" },
+    { "id": "queue-04", "tenant_id": "tenant-02", "observation_key_hash": "3030303030303030303030303030303030303030303030303030303030303030", "queue_key": "communications", "queue_depth": 126, "oldest_age_seconds": 134, "failed_count": 0, "dead_letter_count": 0, "depth_threshold": 2000, "age_threshold_seconds": 600, "status": "healthy", "worker_set_checksum": "3131313131313131313131313131313131313131313131313131313131313131", "source_checksum": "3232323232323232323232323232323232323232323232323232323232323232" }
+  ],
+  "incidents": [
+    { "id": "incident-01", "tenant_id": "tenant-01", "incident_key_hash": "3333333333333333333333333333333333333333333333333333333333333333", "severity": "sev2", "summary_code": "realtime_latency", "status": "resolved", "opened_by_hash": "3434343434343434343434343434343434343434343434343434343434343434", "incident_commander_hash": "3535353535353535353535353535353535353535353535353535353535353535", "symptom_checksum": "3636363636363636363636363636363636363636363636363636363636363636", "resolution_checksum": "3737373737373737373737373737373737373737373737373737373737373737", "postmortem_due_at": "2026-08-01T09:50:00Z" },
+    { "id": "incident-02", "tenant_id": "tenant-02", "incident_key_hash": "3838383838383838383838383838383838383838383838383838383838383838", "severity": "sev3", "summary_code": "report_queue_lag", "status": "monitoring", "opened_by_hash": "3939393939393939393939393939393939393939393939393939393939393939", "incident_commander_hash": "4040404040404040404040404040404040404040404040404040404040404040", "symptom_checksum": "4141414141414141414141414141414141414141414141414141414141414141", "resolution_checksum": null, "postmortem_due_at": null }
+  ],
+  "incident_events": [
+    { "id": "event-01", "tenant_id": "tenant-01", "incident_id": "incident-01", "event_key_hash": "4242424242424242424242424242424242424242424242424242424242424242", "transition": "opened", "from_status": "none", "to_status": "open", "actor_hash": "3434343434343434343434343434343434343434343434343434343434343434", "evidence_checksum": "4343434343434343434343434343434343434343434343434343434343434343", "occurred_at": "2026-07-29T09:04:00Z" },
+    { "id": "event-02", "tenant_id": "tenant-01", "incident_id": "incident-01", "event_key_hash": "4444444444444444444444444444444444444444444444444444444444444444", "transition": "acknowledge", "from_status": "open", "to_status": "investigating", "actor_hash": "3535353535353535353535353535353535353535353535353535353535353535", "evidence_checksum": "4545454545454545454545454545454545454545454545454545454545454545", "occurred_at": "2026-07-29T09:08:00Z" },
+    { "id": "event-03", "tenant_id": "tenant-01", "incident_id": "incident-01", "event_key_hash": "4646464646464646464646464646464646464646464646464646464646464646", "transition": "mitigate", "from_status": "investigating", "to_status": "monitoring", "actor_hash": "3535353535353535353535353535353535353535353535353535353535353535", "evidence_checksum": "4747474747474747474747474747474747474747474747474747474747474747", "occurred_at": "2026-07-29T09:14:00Z" },
+    { "id": "event-04", "tenant_id": "tenant-01", "incident_id": "incident-01", "event_key_hash": "4848484848484848484848484848484848484848484848484848484848484848", "transition": "resolve", "from_status": "monitoring", "to_status": "resolved", "actor_hash": "3535353535353535353535353535353535353535353535353535353535353535", "evidence_checksum": "4949494949494949494949494949494949494949494949494949494949494949", "occurred_at": "2026-07-29T09:30:00Z" },
+    { "id": "event-05", "tenant_id": "tenant-02", "incident_id": "incident-02", "event_key_hash": "5050505050505050505050505050505050505050505050505050505050505050", "transition": "opened", "from_status": "none", "to_status": "open", "actor_hash": "3939393939393939393939393939393939393939393939393939393939393939", "evidence_checksum": "5151515151515151515151515151515151515151515151515151515151515151", "occurred_at": "2026-07-29T09:20:00Z" },
+    { "id": "event-06", "tenant_id": "tenant-02", "incident_id": "incident-02", "event_key_hash": "5252525252525252525252525252525252525252525252525252525252525252", "transition": "acknowledge", "from_status": "open", "to_status": "investigating", "actor_hash": "4040404040404040404040404040404040404040404040404040404040404040", "evidence_checksum": "5353535353535353535353535353535353535353535353535353535353535353", "occurred_at": "2026-07-29T09:24:00Z" },
+    { "id": "event-07", "tenant_id": "tenant-02", "incident_id": "incident-02", "event_key_hash": "5454545454545454545454545454545454545454545454545454545454545454", "transition": "mitigate", "from_status": "investigating", "to_status": "monitoring", "actor_hash": "4040404040404040404040404040404040404040404040404040404040404040", "evidence_checksum": "5555555555555555555555555555555555555555555555555555555555555555", "occurred_at": "2026-07-29T09:35:00Z" }
+  ],
+  "action_requests": [
+    { "id": "action-01", "tenant_id": "tenant-01", "request_key_hash": "5656565656565656565656565656565656565656565656565656565656565656", "action_type": "queue_replay", "resource_reference_hash": "5757575757575757575757575757575757575757575757575757575757575757", "status": "pending_approval", "requested_by_hash": "5858585858585858585858585858585858585858585858585858585858585858", "approved_by_hash": null, "request_checksum": "5959595959595959595959595959595959595959595959595959595959595959", "dry_run_checksum": "6060606060606060606060606060606060606060606060606060606060606060", "rollback_plan_checksum": "6161616161616161616161616161616161616161616161616161616161616161", "expires_at": "2026-07-29T12:00:00Z" },
+    { "id": "action-02", "tenant_id": "tenant-01", "request_key_hash": "6262626262626262626262626262626262626262626262626262626262626262", "action_type": "webhook_replay", "resource_reference_hash": "6363636363636363636363636363636363636363636363636363636363636363", "status": "approved_for_execution", "requested_by_hash": "6464646464646464646464646464646464646464646464646464646464646464", "approved_by_hash": "6565656565656565656565656565656565656565656565656565656565656565", "request_checksum": "6666666666666666666666666666666666666666666666666666666666666666", "dry_run_checksum": "6767676767676767676767676767676767676767676767676767676767676767", "rollback_plan_checksum": "6868686868686868686868686868686868686868686868686868686868686868", "expires_at": "2026-07-29T12:00:00Z" },
+    { "id": "action-03", "tenant_id": "tenant-02", "request_key_hash": "6969696969696969696969696969696969696969696969696969696969696969", "action_type": "cache_purge", "resource_reference_hash": "7070707070707070707070707070707070707070707070707070707070707070", "status": "approved_for_execution", "requested_by_hash": "7171717171717171717171717171717171717171717171717171717171717171", "approved_by_hash": "7272727272727272727272727272727272727272727272727272727272727272", "request_checksum": "7373737373737373737373737373737373737373737373737373737373737373", "dry_run_checksum": "7474747474747474747474747474747474747474747474747474747474747474", "rollback_plan_checksum": "7575757575757575757575757575757575757575757575757575757575757575", "expires_at": "2026-07-29T12:00:00Z" },
+    { "id": "action-04", "tenant_id": "tenant-02", "request_key_hash": "7676767676767676767676767676767676767676767676767676767676767676", "action_type": "tenant_restore", "resource_reference_hash": "7777777777777777777777777777777777777777777777777777777777777777", "status": "pending_approval", "requested_by_hash": "7878787878787878787878787878787878787878787878787878787878787878", "approved_by_hash": null, "request_checksum": "7979797979797979797979797979797979797979797979797979797979797979", "dry_run_checksum": "8080808080808080808080808080808080808080808080808080808080808080", "rollback_plan_checksum": "8181818181818181818181818181818181818181818181818181818181818181", "expires_at": "2026-07-29T12:00:00Z" }
+  ],
+  "restore_verifications": [
+    { "id": "restore-01", "tenant_id": "tenant-01", "verification_key_hash": "8282828282828282828282828282828282828282828282828282828282828282", "backup_reference_hash": "8383838383838383838383838383838383838383838383838383838383838383", "restore_environment_hash": "8484848484848484848484848484848484848484848484848484848484848484", "source_row_count": 120000, "restored_row_count": 120000, "measured_rpo_seconds": 248, "measured_rto_seconds": 862, "control_totals_match": true, "status": "verified", "executed_by_hash": "8585858585858585858585858585858585858585858585858585858585858585", "verified_by_hash": "8686868686868686868686868686868686868686868686868686868686868686", "control_totals_checksum": "8787878787878787878787878787878787878787878787878787878787878787", "evidence_checksum": "8888888888888888888888888888888888888888888888888888888888888888" },
+    { "id": "restore-02", "tenant_id": "tenant-02", "verification_key_hash": "8989898989898989898989898989898989898989898989898989898989898989", "backup_reference_hash": "9090909090909090909090909090909090909090909090909090909090909090", "restore_environment_hash": "9191919191919191919191919191919191919191919191919191919191919191", "source_row_count": 88000, "restored_row_count": 88000, "measured_rpo_seconds": 190, "measured_rto_seconds": 740, "control_totals_match": true, "status": "verified", "executed_by_hash": "9292929292929292929292929292929292929292929292929292929292929292", "verified_by_hash": "9393939393939393939393939393939393939393939393939393939393939393", "control_totals_checksum": "9494949494949494949494949494949494949494949494949494949494949494", "evidence_checksum": "9595959595959595959595959595959595959595959595959595959595959595" }
+  ],
+  "audit_receipts": [
+    { "id": "audit-01", "tenant_id": "tenant-01", "aggregate_id": "service-01", "actor_hash": "9696969696969696969696969696969696969696969696969696969696969696", "before_checksum": null, "after_checksum": "9797979797979797979797979797979797979797979797979797979797979797", "receipt_checksum": "9898989898989898989898989898989898989898989898989898989898989898" },
+    { "id": "audit-02", "tenant_id": "tenant-01", "aggregate_id": "queue-01", "actor_hash": "9999999999999999999999999999999999999999999999999999999999999999", "before_checksum": null, "after_checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "receipt_checksum": "abababababababababababababababababababababababababababababababab" },
+    { "id": "audit-03", "tenant_id": "tenant-01", "aggregate_id": "incident-01", "actor_hash": "acacacacacacacacacacacacacacacacacacacacacacacacacacacacacacacac", "before_checksum": "adadadadadadadadadadadadadadadadadadadadadadadadadadadadadadadad", "after_checksum": "aeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeae", "receipt_checksum": "afafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafaf" },
+    { "id": "audit-04", "tenant_id": "tenant-01", "aggregate_id": "action-02", "actor_hash": "b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0", "before_checksum": "b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1", "after_checksum": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2", "receipt_checksum": "b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3" },
+    { "id": "audit-05", "tenant_id": "tenant-02", "aggregate_id": "service-09", "actor_hash": "b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4", "before_checksum": null, "after_checksum": "b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5", "receipt_checksum": "b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6" },
+    { "id": "audit-06", "tenant_id": "tenant-02", "aggregate_id": "action-03", "actor_hash": "b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7", "before_checksum": "b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8", "after_checksum": "b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9", "receipt_checksum": "cacacacacacacacacacacacacacacacacacacacacacacacacacacacacacacaca" },
+    { "id": "audit-07", "tenant_id": "tenant-02", "aggregate_id": "restore-02", "actor_hash": "cbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcb", "before_checksum": null, "after_checksum": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "receipt_checksum": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd" }
+  ],
+  "reconciliation_runs": [
+    {
+      "id": "reconciliation-01", "tenant_id": "tenant-01", "source_system": "smart_school_7_2_sanitized",
+      "source_checksum": "cececececececececececececececececececececececececececececececece",
+      "source_row_count": 36, "target_row_count": 36, "service_snapshot_count": 9, "queue_snapshot_count": 4,
+      "incident_count": 2, "incident_event_count": 7, "action_request_count": 4, "restore_verification_count": 2,
+      "audit_receipt_count": 7, "blocking_item_count": 0,
+      "report_checksum": "cfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcf"
+    }
+  ]
+}

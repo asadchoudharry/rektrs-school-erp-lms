@@ -1,0 +1,115 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+
+const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
+const [
+  controller,
+  routes,
+  gates,
+  openapi,
+  webClient,
+  dartClient,
+  webRuntime,
+  workspace,
+  connectedFlutter,
+  flutterHome,
+  secureVault,
+  delivery,
+  audit,
+] = await Promise.all([
+  read("../apps/platform/app/Http/Controllers/Api/V1/Mobile/MobileQueryController.php"),
+  read("../apps/platform/routes/api.php"),
+  read("../apps/platform/app/Providers/AppServiceProvider.php"),
+  read("../packages/api-contracts/openapi.yaml"),
+  read("../packages/api-contracts/generated/typescript/mobile-foundation-client.ts"),
+  read("../apps/mobile/lib/api/generated/mobile_foundation_api.dart"),
+  read("../app/mobile-runtime.ts"),
+  read("../app/mobile-workspace.tsx"),
+  read("../apps/mobile/lib/features/journeys/connected_mobile_workspace.dart"),
+  read("../apps/mobile/lib/features/home/mobile_home_shell.dart"),
+  read("../apps/mobile/lib/core/security/flutter_secure_session_vault.dart"),
+  read("../app/delivery-workspace.tsx"),
+  read("../docs/FEATURE_COMPLETION_AUDIT.md"),
+]);
+
+const operations = [
+  ["/api/v1/mobile/overview", "getMobileOverview", "getOverview"],
+  ["/api/v1/mobile/installations", "listMobileInstallations", "listInstallations"],
+  ["/api/v1/mobile/installations/{installation}/sync-state", "getMobileSyncState", "getSyncState"],
+  ["/api/v1/mobile/installations/{installation}/push-state", "getMobilePushState", "getPushState"],
+  ["/api/v1/mobile/installations/{installation}/handoffs-media", "getMobileHandoffsMedia", "getHandoffsMedia"],
+  ["/api/v1/mobile/journeys", "listMobileJourneys", "listJourneys"],
+  ["/api/v1/mobile/release-readiness", "getMobileReleaseReadiness", "getReleaseReadiness"],
+];
+
+test("seven mobile reads stay aligned across Laravel, OpenAPI, TypeScript and Dart", () => {
+  for (const [path, operation, method] of operations) {
+    assert.match(openapi, new RegExp(path.replaceAll("/", "\\/").replaceAll("{", "\\{")));
+    assert.match(openapi, new RegExp(`operationId: ${operation}`));
+    assert.match(webClient, new RegExp(`${method}\\(`));
+    assert.match(dartClient, new RegExp(`${method}\\(`));
+  }
+  for (const route of ["mobile/overview", "sync-state", "push-state", "handoffs-media", "mobile/journeys", "mobile/release-readiness"]) {
+    assert.match(routes, new RegExp(route.replaceAll("/", "\\/")));
+  }
+  assert.equal((openapi.match(/^      operationId:/gm) ?? []).length, 397);
+  assert.equal((openapi.match(/^    get:/gm) ?? []).length, 72);
+});
+
+test("mobile reads are user-owned, portal-aware and minimum disclosure", () => {
+  assert.match(controller, /SisPortalIdentity/);
+  assert.match(controller, /TenantMembership/);
+  assert.match(controller, /A user may read only their own mobile installation/);
+  assert.match(controller, /Portal identities cannot enumerate mobile release evidence/);
+  for (const boundary of [
+    "device_reference_disclosed",
+    "session_token_hashes_disclosed",
+    "raw_token_disclosed",
+    "secret_reference_disclosed",
+    "aggregate_references_disclosed",
+    "payload_checksums_disclosed",
+    "storage_reference_disclosed",
+    "signing_identity_disclosed",
+  ]) assert.match(controller, new RegExp(`'${boundary}' => false`));
+  assert.doesNotMatch(controller, /select\(\[[^\]]*(device_reference_hash|token_secret_reference|storage_reference|source_checksum)/s);
+});
+
+test("mobile permissions are explicitly defined instead of relying on undefined gates", () => {
+  for (const ability of [
+    "mobile.overview.read", "mobile.installations.read", "mobile.sync.read", "mobile.push.read",
+    "mobile.handoffs.read", "mobile.journeys.read", "mobile.releases.read", "mobile.devices.register",
+    "mobile.sync.commands", "mobile.push.manage", "mobile.media.create", "mobile.releases.approve",
+  ]) assert.match(gates, new RegExp(`'${ability.replaceAll(".", "\\.")}'`));
+});
+
+test("web mobile workspace uses memory-only runtime and never falls back after connection", () => {
+  assert.match(webRuntime, /accessToken: payload\.data\.attributes\.token/);
+  assert.doesNotMatch(webRuntime + workspace, /localStorage|sessionStorage|indexedDB/i);
+  assert.match(workspace, /Connect mobile control/);
+  assert.match(workspace, /Connected mode never substitutes sample rows/);
+  assert.match(workspace, /Promise\.allSettled/);
+  for (const view of ["ConnectedMobileView", "getSyncState", "getPushState", "getHandoffsMedia", "getReleaseReadiness"]) {
+    assert.match(workspace, new RegExp(view));
+  }
+});
+
+test("Flutter has an injectable connected gateway and platform secure session vault", () => {
+  assert.match(connectedFlutter, /MobileFoundationJourneyGateway/);
+  assert.match(connectedFlutter, /Future\.wait/);
+  assert.match(flutterHome, /MobileJourneyGateway\?/);
+  assert.match(flutterHome, /Rehearsal data/);
+  assert.match(flutterHome, /API connected/);
+  assert.match(secureVault, /FlutterSecureStorage/);
+  assert.match(secureVault, /encryptedSharedPreferences: true/);
+  assert.match(secureVault, /KeychainAccessibility\.first_unlock_this_device/);
+  assert.doesNotMatch(secureVault + flutterHome, /SharedPreferences\.getInstance|firebase_config|google-services|AIza/);
+});
+
+test("delivery truth counts mobile as source-connected without claiming device acceptance", () => {
+  assert.match(delivery, /397 operations · 72 reads/);
+  assert.match(delivery, /9 source-connected verticals/);
+  assert.match(audit, /397 Laravel API operations/);
+  assert.match(audit, /Flutter mobile[\s\S]*Seven user-owned and role-scoped reads implemented[\s\S]*Partial connected source adapter/);
+  assert.match(audit, /zero modules have passed/);
+});

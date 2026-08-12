@@ -1,0 +1,63 @@
+{
+  "metadata": {
+    "fixture": "career-alumni-center-sanitized-sample",
+    "tenant_id": "52000000-0000-7000-8000-000000000001",
+    "snapshot_checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "captured_at": "2026-07-30T10:00:00Z",
+    "production_data": false
+  },
+  "evidence_groups": [
+    { "type": "policy_versions", "tenant_id": "52000000-0000-7000-8000-000000000001", "count": 2, "checksum": "1111111111111111111111111111111111111111111111111111111111111111" },
+    { "type": "portfolios", "tenant_id": "52000000-0000-7000-8000-000000000001", "count": 8, "checksum": "2222222222222222222222222222222222222222222222222222222222222222" },
+    { "type": "evidence_items", "tenant_id": "52000000-0000-7000-8000-000000000001", "count": 12, "checksum": "3333333333333333333333333333333333333333333333333333333333333333" },
+    { "type": "publications", "tenant_id": "52000000-0000-7000-8000-000000000001", "count": 5, "checksum": "4444444444444444444444444444444444444444444444444444444444444444" },
+    { "type": "opportunities", "tenant_id": "52000000-0000-7000-8000-000000000001", "count": 6, "checksum": "5555555555555555555555555555555555555555555555555555555555555555" },
+    { "type": "applications", "tenant_id": "52000000-0000-7000-8000-000000000001", "count": 8, "checksum": "6666666666666666666666666666666666666666666666666666666666666666" },
+    { "type": "application_events", "tenant_id": "52000000-0000-7000-8000-000000000001", "count": 4, "checksum": "7777777777777777777777777777777777777777777777777777777777777777" },
+    { "type": "placements", "tenant_id": "52000000-0000-7000-8000-000000000001", "count": 3, "checksum": "8888888888888888888888888888888888888888888888888888888888888888" },
+    { "type": "alumni_profiles", "tenant_id": "52000000-0000-7000-8000-000000000001", "count": 3, "checksum": "9999999999999999999999999999999999999999999999999999999999999999" },
+    { "type": "mentorships", "tenant_id": "52000000-0000-7000-8000-000000000001", "count": 2, "checksum": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" },
+    { "type": "engagements", "tenant_id": "52000000-0000-7000-8000-000000000001", "count": 2, "checksum": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc" },
+    { "type": "audit_receipts", "tenant_id": "52000000-0000-7000-8000-000000000001", "count": 1, "checksum": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd" }
+  ],
+  "governance": {
+    "policy_requested_by_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "policy_approved_by_hash": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "portfolios_versioned_and_owner_scoped": true,
+    "portfolio_evidence_verified": true,
+    "publications_consent_bound_and_expiring": true,
+    "publication_actor_separation": true,
+    "providers_verified_and_fairness_reviewed": true,
+    "opportunity_actor_separation": true,
+    "applications_unique_and_in_window": true,
+    "application_events_monotonic": true,
+    "placements_application_and_provider_bound": true,
+    "alumni_graduation_and_consent_verified": true,
+    "mentorships_safeguarded_and_expiring": true,
+    "audit_receipts_linked": true
+  },
+  "controls": [
+    { "code": "tenant_isolation", "passed": true },
+    { "code": "sanitized_minimum_disclosure", "passed": true },
+    { "code": "policy_version_monotonicity", "passed": true },
+    { "code": "policy_actor_separation", "passed": true },
+    { "code": "portfolio_version_integrity", "passed": true },
+    { "code": "portfolio_owner_scope", "passed": true },
+    { "code": "portfolio_evidence_verification", "passed": true },
+    { "code": "publication_consent_and_expiry", "passed": true },
+    { "code": "publication_actor_separation", "passed": true },
+    { "code": "opportunity_provider_verification", "passed": true },
+    { "code": "opportunity_fairness_review", "passed": true },
+    { "code": "opportunity_actor_separation", "passed": true },
+    { "code": "application_uniqueness", "passed": true },
+    { "code": "application_window_integrity", "passed": true },
+    { "code": "application_sequence_monotonicity", "passed": true },
+    { "code": "placement_application_link", "passed": true },
+    { "code": "placement_provider_evidence", "passed": true },
+    { "code": "alumni_graduation_evidence", "passed": true },
+    { "code": "alumni_contact_consent", "passed": true },
+    { "code": "mentorship_safeguarding_and_expiry", "passed": true },
+    { "code": "audit_receipt_linkage", "passed": true },
+    { "code": "exact_control_totals", "passed": true }
+  ]
+}

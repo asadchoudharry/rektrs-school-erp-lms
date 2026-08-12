@@ -1,0 +1,34 @@
+{
+  "report_version": "configuration-master-data-center-v1",
+  "generated_at": "2026-07-30T12:00:00Z",
+  "summary": {
+    "evidence_rows": 46,
+    "checks": 18,
+    "passed_checks": 18,
+    "blocking_items": 0,
+    "ready_for_rehearsal": true,
+    "ready_for_production": false
+  },
+  "controls": [
+    "tenant_scope",
+    "secret_boundary",
+    "configuration_set_identity",
+    "schema_bound_versions",
+    "monotonic_version_history",
+    "impact_before_approval",
+    "maker_checker_publication",
+    "single_published_version",
+    "deterministic_scope_inheritance",
+    "stable_reference_codes",
+    "localized_reference_integrity",
+    "effective_date_integrity",
+    "sequence_key_identity",
+    "atomic_monotonic_allocation",
+    "no_number_reuse",
+    "expiring_drift_evidence",
+    "audit_receipt_linkage",
+    "exact_control_totals"
+  ],
+  "control_checksum": "ca8ece900e5338cbedb9beb727bc89e388e5507a855f571bb87c6e12a390e304",
+  "review_items": []
+}

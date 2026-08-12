@@ -1,0 +1,43 @@
+{
+  "expected_counts": {
+    "applications": 3,
+    "family_accounts": 2,
+    "documents": 3,
+    "ledger_entries": 4,
+    "payments": 2,
+    "allocations": 3,
+    "concessions": 1
+  },
+  "applications": [
+    { "id": "application-001", "application_number": "APP-001", "status": "submitted" },
+    { "id": "application-002", "application_number": "APP-002", "status": "offered" },
+    { "id": "application-003", "application_number": "APP-003", "status": "accepted" }
+  ],
+  "family_accounts": [
+    { "id": "family-001", "account_number": "FAM-001", "currency": "PKR" },
+    { "id": "family-002", "account_number": "FAM-002", "currency": "PKR" }
+  ],
+  "documents": [
+    { "id": "invoice-001", "family_account_id": "family-001", "total_minor": 1850000, "open_minor": 350000 },
+    { "id": "invoice-002", "family_account_id": "family-002", "total_minor": 1320000, "open_minor": 1320000 },
+    { "id": "invoice-003", "family_account_id": "family-missing", "total_minor": 900000, "open_minor": 900000 }
+  ],
+  "ledger_entries": [
+    { "id": "ledger-001", "family_account_id": "family-001", "debit_minor": 1850000, "credit_minor": 0 },
+    { "id": "ledger-002", "family_account_id": "family-002", "debit_minor": 1320000, "credit_minor": 0 },
+    { "id": "ledger-003", "family_account_id": "family-001", "debit_minor": 0, "credit_minor": 1500000 },
+    { "id": "ledger-004", "family_account_id": "family-002", "debit_minor": 50000, "credit_minor": 25000 }
+  ],
+  "payments": [
+    { "id": "payment-001", "receipt_number": "RCP-001", "provider_reference": "EVT-001", "amount_minor": 1500000 },
+    { "id": "payment-002", "receipt_number": "RCP-001", "provider_reference": "EVT-002", "amount_minor": 700000 }
+  ],
+  "allocations": [
+    { "id": "allocation-001", "payment_id": "payment-001", "document_id": "invoice-001", "amount_minor": 1500000 },
+    { "id": "allocation-002", "payment_id": "payment-002", "document_id": "invoice-002", "amount_minor": 600000 },
+    { "id": "allocation-003", "payment_id": "payment-002", "document_id": "invoice-002", "amount_minor": 200000 }
+  ],
+  "concessions": [
+    { "id": "concession-001", "document_id": "invoice-002", "amount_minor": 120000, "status": "pending" }
+  ]
+}

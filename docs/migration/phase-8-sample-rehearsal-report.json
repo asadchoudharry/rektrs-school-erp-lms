@@ -1,0 +1,81 @@
+{
+  "report_version": "phase-8-analytics-ai-extensions-v2",
+  "source_name": "smart-school-7.2-analytics-ai-extensions-sanitized",
+  "sanitized_at": "2026-07-28T00:00:00Z",
+  "source_checksum": "1a83671af9f2c6d5db9c50ce92a33c189a65a2c73e399a89710a0035be75f310",
+  "summary": {
+    "source_rows": 32,
+    "checks": 13,
+    "passed_checks": 13,
+    "blocking_items": 0,
+    "ready_for_rehearsal": true
+  },
+  "checks": [
+    {
+      "name": "Replay-safe intelligence identities",
+      "status": "passed",
+      "blocked_rows": 0
+    },
+    {
+      "name": "Metric lineage, arithmetic and privacy threshold",
+      "status": "passed",
+      "blocked_rows": 0
+    },
+    {
+      "name": "Explainable advisory-only learner signals",
+      "status": "passed",
+      "blocked_rows": 0
+    },
+    {
+      "name": "Cited aggregate-only tenant retrieval",
+      "status": "passed",
+      "blocked_rows": 0
+    },
+    {
+      "name": "Consent, moderation, storage and human authority",
+      "status": "passed",
+      "blocked_rows": 0
+    },
+    {
+      "name": "Multilingual AI promotion evaluation",
+      "status": "passed",
+      "blocked_rows": 0
+    },
+    {
+      "name": "Request, token, cost and circuit controls",
+      "status": "passed",
+      "blocked_rows": 0
+    },
+    {
+      "name": "Adversarial multilingual AI promotion suite",
+      "status": "passed",
+      "blocked_rows": 0
+    },
+    {
+      "name": "Signed least-privilege extension controls",
+      "status": "passed",
+      "blocked_rows": 0
+    },
+    {
+      "name": "Signature, malware and isolated extension sandbox",
+      "status": "passed",
+      "blocked_rows": 0
+    },
+    {
+      "name": "Checksummed maker-checker credentials",
+      "status": "passed",
+      "blocked_rows": 0
+    },
+    {
+      "name": "Verified country and specialist pack activation",
+      "status": "passed",
+      "blocked_rows": 0
+    },
+    {
+      "name": "Checksummed lineage and content-minimized audit",
+      "status": "passed",
+      "blocked_rows": 0
+    }
+  ],
+  "review_items": []
+}

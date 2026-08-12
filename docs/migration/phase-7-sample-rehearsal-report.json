@@ -1,0 +1,56 @@
+{
+  "report_version": "phase-7-operational-modules-v2",
+  "source_name": "smart-school-7.2-operational-modules-sanitized",
+  "sanitized_at": "2026-07-28T00:00:00Z",
+  "source_checksum": "843d2d97210f782615bebdb4d6f097a842071ce6759e5a330c5a8de6d1484b0c",
+  "summary": {
+    "source_rows": 29,
+    "checks": 8,
+    "passed_checks": 8,
+    "blocking_items": 0,
+    "ready_for_rehearsal": true
+  },
+  "checks": [
+    {
+      "name": "Operational custody references",
+      "status": "passed",
+      "blocked_rows": 0
+    },
+    {
+      "name": "Replay and custody identity",
+      "status": "passed",
+      "blocked_rows": 0
+    },
+    {
+      "name": "Integer payroll control arithmetic",
+      "status": "passed",
+      "blocked_rows": 0
+    },
+    {
+      "name": "Leave balance and benefit arithmetic",
+      "status": "passed",
+      "blocked_rows": 0
+    },
+    {
+      "name": "Hostel resident and bed overlap",
+      "status": "passed",
+      "blocked_rows": 0
+    },
+    {
+      "name": "Integer non-negative stock balances",
+      "status": "passed",
+      "blocked_rows": 0
+    },
+    {
+      "name": "Fine, queue, GPS and procurement controls",
+      "status": "passed",
+      "blocked_rows": 0
+    },
+    {
+      "name": "Hashed identifiers and evidence",
+      "status": "passed",
+      "blocked_rows": 0
+    }
+  ],
+  "review_items": []
+}

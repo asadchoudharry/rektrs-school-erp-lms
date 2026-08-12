@@ -1,0 +1,27 @@
+{
+  "report_version": "addon-compatibility-reconciliation-v1",
+  "generated_at": "2026-07-31T00:00:00.000Z",
+  "summary": {
+    "evidence_rows": 64,
+    "checks": 24,
+    "passed_checks": 24,
+    "blocking_items": 0,
+    "ready_for_rehearsal": true,
+    "ready_for_production": false
+  },
+  "control_totals": {
+    "bundle_sources": 1,
+    "addon_versions": 11,
+    "compatibility_profiles": 11,
+    "capability_mappings": 11,
+    "conflict_findings": 2,
+    "activation_requests": 3,
+    "activation_approvals": 3,
+    "upgrade_rehearsals": 3,
+    "installations": 3,
+    "runtime_evidence": 3,
+    "rollback_receipts": 2,
+    "audit_receipts": 11
+  },
+  "review_items": []
+}

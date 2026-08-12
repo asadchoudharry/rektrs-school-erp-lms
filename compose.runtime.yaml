@@ -1,0 +1,136 @@
+name: school-erp-runtime
+
+x-platform-environment: &platform-environment
+  APP_NAME: School ERP and LMS
+  APP_ENV: local
+  APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+  APP_DEBUG: "false"
+  APP_URL: http://localhost:8000
+  LOG_CHANNEL: stack
+  LOG_STACK: stderr
+  DB_CONNECTION: pgsql
+  DB_HOST: postgres
+  DB_PORT: "5432"
+  DB_DATABASE: school
+  DB_USERNAME: school_app
+  DB_PASSWORD: ${SCHOOL_DB_PASSWORD:-school-ci-only-not-a-secret}
+  DB_SSLMODE: disable
+  CACHE_STORE: redis
+  QUEUE_CONNECTION: redis
+  QUEUE_FAILED_DRIVER: "null"
+  SESSION_DRIVER: redis
+  SESSION_SECURE_COOKIE: "false"
+  REDIS_CLIENT: phpredis
+  REDIS_HOST: valkey
+  REDIS_PORT: "6379"
+  MAIL_MAILER: log
+
+x-platform-service: &platform-service
+  build:
+    context: .
+    dockerfile: docker/platform/Dockerfile
+    target: production
+  environment: *platform-environment
+  depends_on:
+    postgres:
+      condition: service_healthy
+    valkey:
+      condition: service_healthy
+  restart: unless-stopped
+
+services:
+  postgres:
+    image: postgres:17.10-bookworm@sha256:17b6c778de50f4bb9a878c36e736110fbcd9b7020377d6fdfdf20f7c0347e40a
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: school_admin
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:-school-admin-local-only}
+      SCHOOL_DB_PASSWORD: ${SCHOOL_DB_PASSWORD:-school-ci-only-not-a-secret}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U school_admin -d postgres"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - school-postgres:/var/lib/postgresql/data
+      - ./docker/postgres/init/10-school-roles.sh:/docker-entrypoint-initdb.d/10-school-roles.sh:ro
+    restart: unless-stopped
+
+  valkey:
+    image: valkey/valkey:9.1.1-trixie@sha256:3acc0687f2a2e1091fae6450d7842dd658c941338cf0a873ddd9e14b9e4ea4dd
+    command:
+      - valkey-server
+      - --appendonly
+      - "yes"
+      - --save
+      - "60"
+      - "1000"
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - school-valkey:/data
+    restart: unless-stopped
+
+  app:
+    <<: *platform-service
+    ports:
+      - "8000:8000"
+
+  worker:
+    <<: *platform-service
+    command:
+      - php
+      - artisan
+      - queue:work
+      - redis
+      - --queue=runtime,finance-documents,communications,learning,academic-reports,default
+      - --sleep=1
+      - --tries=3
+      - --timeout=120
+    healthcheck:
+      test: ["CMD-SHELL", "tr '\\0' ' ' </proc/1/cmdline | grep -Fq 'artisan queue:work'"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 20s
+
+  scheduler:
+    <<: *platform-service
+    command: ["php", "artisan", "schedule:work"]
+    healthcheck:
+      test: ["CMD-SHELL", "tr '\\0' ' ' </proc/1/cmdline | grep -Fq 'artisan schedule:work'"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 20s
+
+  migrate:
+    <<: *platform-service
+    command: ["php", "artisan", "migrate", "--force"]
+    restart: "no"
+
+  test:
+    build:
+      context: .
+      dockerfile: docker/platform/Dockerfile
+      target: development
+    environment:
+      <<: *platform-environment
+      APP_ENV: testing
+      DB_DATABASE: school_test
+      MAIL_MAILER: array
+      SESSION_DRIVER: array
+    command: ["composer", "test"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+    restart: "no"
+
+volumes:
+  school-postgres:
+  school-valkey:

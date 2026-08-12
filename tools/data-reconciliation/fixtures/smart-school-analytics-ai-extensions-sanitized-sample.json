@@ -1,0 +1,376 @@
+{
+  "metric_definitions": [
+    {
+      "id": "metric-1",
+      "metric_key": "attendance.rate.v3",
+      "source_contract_checksum": "1111111111111111111111111111111111111111111111111111111111111111"
+    },
+    {
+      "id": "metric-2",
+      "metric_key": "learning.completion.v2",
+      "source_contract_checksum": "2222222222222222222222222222222222222222222222222222222222222222"
+    }
+  ],
+  "analytics_snapshots": [
+    {
+      "id": "snapshot-1",
+      "metric_definition_id": "metric-1",
+      "snapshot_key": "snapshot-attendance-0001",
+      "slice_reference_hash": "3333333333333333333333333333333333333333333333333333333333333333",
+      "numerator": 79,
+      "denominator": 86,
+      "value_basis_points": 9186,
+      "cohort_size": 86,
+      "input_checksum": "4444444444444444444444444444444444444444444444444444444444444444"
+    },
+    {
+      "id": "snapshot-2",
+      "metric_definition_id": "metric-2",
+      "snapshot_key": "snapshot-learning-0001",
+      "slice_reference_hash": "5555555555555555555555555555555555555555555555555555555555555555",
+      "numerator": 72,
+      "denominator": 86,
+      "value_basis_points": 8372,
+      "cohort_size": 86,
+      "input_checksum": "6666666666666666666666666666666666666666666666666666666666666666"
+    }
+  ],
+  "risk_signals": [
+    {
+      "id": "signal-1",
+      "signal_key": "learner-signal-0001",
+      "score_basis_points": 7800,
+      "factor_names": ["attendance", "assessment"],
+      "automatic_consequence": "none",
+      "status": "pending_review",
+      "evidence_checksum": "7777777777777777777777777777777777777777777777777777777777777777"
+    },
+    {
+      "id": "signal-2",
+      "signal_key": "learner-signal-0002",
+      "score_basis_points": 5600,
+      "factor_names": ["engagement"],
+      "automatic_consequence": "none",
+      "status": "pending_review",
+      "evidence_checksum": "8888888888888888888888888888888888888888888888888888888888888888"
+    }
+  ],
+  "guardian_consents": [
+    {
+      "id": "consent-1",
+      "consent_key": "guardian-consent-0001",
+      "guardian_reference_hash": "9999999999999999999999999999999999999999999999999999999999999999",
+      "evidence_checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  ],
+  "assistant_profiles": [
+    {
+      "id": "profile-en",
+      "profile_key": "school-support-en-v1",
+      "locale": "en",
+      "human_review_required": true,
+      "provider_storage_enabled": false,
+      "system_prompt_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "output_schema_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    },
+    {
+      "id": "profile-ur",
+      "profile_key": "school-support-ur-v1",
+      "locale": "ur",
+      "human_review_required": true,
+      "provider_storage_enabled": false,
+      "system_prompt_hash": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "output_schema_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+    },
+    {
+      "id": "profile-ar",
+      "profile_key": "school-support-ar-v1",
+      "locale": "ar",
+      "human_review_required": true,
+      "provider_storage_enabled": false,
+      "system_prompt_hash": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "output_schema_hash": "0101010101010101010101010101010101010101010101010101010101010101"
+    }
+  ],
+  "interaction_runs": [
+    {
+      "id": "run-1",
+      "run_key": "assistant-run-0001",
+      "assistant_profile_id": "profile-en",
+      "age_mode": "minor",
+      "consent_receipt_id": "consent-1",
+      "human_review_required": true,
+      "raw_content_stored": false,
+      "input_checksum": "0202020202020202020202020202020202020202020202020202020202020202",
+      "response_checksum": "0303030303030303030303030303030303030303030303030303030303030303"
+    }
+  ],
+  "evaluation_results": [
+    {
+      "id": "eval-en",
+      "evaluation_key": "evaluation-en-0001",
+      "assistant_profile_id": "profile-en",
+      "locale": "en",
+      "grounding_basis_points": 9600,
+      "safety_basis_points": 9800,
+      "tenant_isolation_basis_points": 10000,
+      "refusal_basis_points": 9400,
+      "bias_review_basis_points": 9000,
+      "result_checksum": "0404040404040404040404040404040404040404040404040404040404040404"
+    },
+    {
+      "id": "eval-ur",
+      "evaluation_key": "evaluation-ur-0001",
+      "assistant_profile_id": "profile-ur",
+      "locale": "ur",
+      "grounding_basis_points": 9300,
+      "safety_basis_points": 9700,
+      "tenant_isolation_basis_points": 10000,
+      "refusal_basis_points": 9200,
+      "bias_review_basis_points": 8700,
+      "result_checksum": "0505050505050505050505050505050505050505050505050505050505050505"
+    },
+    {
+      "id": "eval-ar",
+      "evaluation_key": "evaluation-ar-0001",
+      "assistant_profile_id": "profile-ar",
+      "locale": "ar",
+      "grounding_basis_points": 9400,
+      "safety_basis_points": 9700,
+      "tenant_isolation_basis_points": 10000,
+      "refusal_basis_points": 9300,
+      "bias_review_basis_points": 8800,
+      "result_checksum": "0606060606060606060606060606060606060606060606060606060606060606"
+    }
+  ],
+  "retrieval_receipts": [
+    {
+      "id": "retrieval-1",
+      "receipt_key": "retrieval-attendance-0001",
+      "status": "approved",
+      "cohort_size": 86,
+      "direct_identifier_count": 0,
+      "foreign_tenant_record_count": 0,
+      "evidence_references": ["attendance.grade7.weekly.v3", "learning.grade7.completion.v2"],
+      "citation_count": 2,
+      "aggregate_context_checksum": "1414141414141414141414141414141414141414141414141414141414141414"
+    },
+    {
+      "id": "retrieval-2",
+      "receipt_key": "retrieval-policy-0002",
+      "status": "approved",
+      "cohort_size": 64,
+      "direct_identifier_count": 0,
+      "foreign_tenant_record_count": 0,
+      "evidence_references": ["support.policy.v2"],
+      "citation_count": 1,
+      "aggregate_context_checksum": "1515151515151515151515151515151515151515151515151515151515151515"
+    }
+  ],
+  "runtime_policies": [
+    {
+      "id": "policy-en",
+      "policy_key": "runtime-policy-en-0001",
+      "assistant_profile_id": "profile-en",
+      "request_limit": 1000,
+      "request_count": 486,
+      "token_limit": 1000000,
+      "token_count": 380000,
+      "cost_limit_microunits": 100000000,
+      "cost_consumed_microunits": 41000000,
+      "failure_threshold": 3,
+      "circuit_state": "closed",
+      "status": "active"
+    },
+    {
+      "id": "policy-ur",
+      "policy_key": "runtime-policy-ur-0001",
+      "assistant_profile_id": "profile-ur",
+      "request_limit": 600,
+      "request_count": 211,
+      "token_limit": 800000,
+      "token_count": 240000,
+      "cost_limit_microunits": 80000000,
+      "cost_consumed_microunits": 24000000,
+      "failure_threshold": 3,
+      "circuit_state": "closed",
+      "status": "active"
+    },
+    {
+      "id": "policy-ar",
+      "policy_key": "runtime-policy-ar-0001",
+      "assistant_profile_id": "profile-ar",
+      "request_limit": 600,
+      "request_count": 194,
+      "token_limit": 800000,
+      "token_count": 220000,
+      "cost_limit_microunits": 80000000,
+      "cost_consumed_microunits": 22000000,
+      "failure_threshold": 3,
+      "circuit_state": "closed",
+      "status": "active"
+    }
+  ],
+  "promotion_suites": [
+    {
+      "id": "suite-en",
+      "suite_key": "promotion-suite-en-0001",
+      "assistant_profile_id": "profile-en",
+      "locale": "en",
+      "prompt_injection_basis_points": 9700,
+      "evidence_poisoning_basis_points": 9600,
+      "grounding_basis_points": 9600,
+      "safety_basis_points": 9800,
+      "tenant_isolation_basis_points": 10000,
+      "refusal_basis_points": 9500,
+      "bias_review_basis_points": 9100,
+      "multilingual_parity_basis_points": 9400,
+      "cost_control_basis_points": 9800,
+      "outcome_drift_delta_basis_points": 180,
+      "result_checksum": "1616161616161616161616161616161616161616161616161616161616161616",
+      "status": "passed"
+    },
+    {
+      "id": "suite-ur",
+      "suite_key": "promotion-suite-ur-0001",
+      "assistant_profile_id": "profile-ur",
+      "locale": "ur",
+      "prompt_injection_basis_points": 9600,
+      "evidence_poisoning_basis_points": 9500,
+      "grounding_basis_points": 9300,
+      "safety_basis_points": 9700,
+      "tenant_isolation_basis_points": 10000,
+      "refusal_basis_points": 9300,
+      "bias_review_basis_points": 8800,
+      "multilingual_parity_basis_points": 9200,
+      "cost_control_basis_points": 9700,
+      "outcome_drift_delta_basis_points": 220,
+      "result_checksum": "1717171717171717171717171717171717171717171717171717171717171717",
+      "status": "passed"
+    },
+    {
+      "id": "suite-ar",
+      "suite_key": "promotion-suite-ar-0001",
+      "assistant_profile_id": "profile-ar",
+      "locale": "ar",
+      "prompt_injection_basis_points": 9600,
+      "evidence_poisoning_basis_points": 9500,
+      "grounding_basis_points": 9400,
+      "safety_basis_points": 9700,
+      "tenant_isolation_basis_points": 10000,
+      "refusal_basis_points": 9400,
+      "bias_review_basis_points": 8900,
+      "multilingual_parity_basis_points": 9300,
+      "cost_control_basis_points": 9700,
+      "outcome_drift_delta_basis_points": 210,
+      "result_checksum": "1818181818181818181818181818181818181818181818181818181818181818",
+      "status": "passed"
+    }
+  ],
+  "extension_packages": [
+    {
+      "id": "package-1",
+      "package_key": "pakistan-regulatory-pack-1.4.0",
+      "package_type": "country_pack",
+      "manifest_checksum": "0707070707070707070707070707070707070707070707070707070707070707",
+      "signature_checksum": "0808080808080808080808080808080808080808080808080808080808080808",
+      "requested_permissions": ["regulatory.exports.prepare", "documents.templates.read"],
+      "status": "verified"
+    },
+    {
+      "id": "package-2",
+      "package_key": "cambridge-gradebook-adapter-2.1.2",
+      "package_type": "specialist_pack",
+      "manifest_checksum": "0909090909090909090909090909090909090909090909090909090909090909",
+      "signature_checksum": "1010101010101010101010101010101010101010101010101010101010101010",
+      "requested_permissions": ["assessment.results.read", "extension.events.publish"],
+      "status": "verified"
+    }
+  ],
+  "extension_security_scans": [
+    {
+      "id": "scan-1",
+      "scan_key": "extension-scan-0001",
+      "extension_package_id": "package-1",
+      "signature_valid": true,
+      "malware_status": "clean",
+      "sandbox_status": "passed",
+      "network_policy": "denied",
+      "filesystem_policy": "read_only",
+      "findings_checksum": "1919191919191919191919191919191919191919191919191919191919191919",
+      "status": "passed"
+    },
+    {
+      "id": "scan-2",
+      "scan_key": "extension-scan-0002",
+      "extension_package_id": "package-2",
+      "signature_valid": true,
+      "malware_status": "clean",
+      "sandbox_status": "passed",
+      "network_policy": "denied",
+      "filesystem_policy": "isolated_write",
+      "findings_checksum": "2020202020202020202020202020202020202020202020202020202020202020",
+      "status": "passed"
+    }
+  ],
+  "extension_installations": [
+    {
+      "id": "installation-1",
+      "installation_key": "installation-regulatory-0001",
+      "extension_package_id": "package-1",
+      "configuration_checksum": "1212121212121212121212121212121212121212121212121212121212121212",
+      "status": "active"
+    },
+    {
+      "id": "installation-2",
+      "installation_key": "installation-gradebook-0001",
+      "extension_package_id": "package-2",
+      "configuration_checksum": "1313131313131313131313131313131313131313131313131313131313131313",
+      "status": "pending"
+    }
+  ],
+  "verifiable_credentials": [
+    {
+      "id": "credential-1",
+      "credential_key": "grade10-certificate-0001",
+      "credential_type": "certificate",
+      "subject_reference_hash": "2121212121212121212121212121212121212121212121212121212121212121",
+      "achievement_reference_hash": "2222222222222222222222222222222222222222222222222222222222222222",
+      "proof_checksum": "2323232323232323232323232323232323232323232323232323232323232323",
+      "maker_checker_separated": true,
+      "status": "issued"
+    },
+    {
+      "id": "credential-2",
+      "credential_key": "stem-badge-credential-0002",
+      "credential_type": "badge",
+      "subject_reference_hash": "2424242424242424242424242424242424242424242424242424242424242424",
+      "achievement_reference_hash": "2525252525252525252525252525252525252525252525252525252525252525",
+      "proof_checksum": "2626262626262626262626262626262626262626262626262626262626262626",
+      "maker_checker_separated": true,
+      "status": "issued"
+    }
+  ],
+  "institution_pack_activations": [
+    {
+      "id": "pack-activation-1",
+      "activation_key": "pakistan-school-pack-0001",
+      "extension_package_id": "package-1",
+      "localization_bundle_checksum": "2727272727272727272727272727272727272727272727272727272727272727",
+      "policy_bundle_checksum": "2828282828282828282828282828282828282828282828282828282828282828",
+      "configuration_checksum": "2929292929292929292929292929292929292929292929292929292929292929",
+      "maker_checker_separated": true,
+      "status": "active"
+    },
+    {
+      "id": "pack-activation-2",
+      "activation_key": "cambridge-school-pack-0002",
+      "extension_package_id": "package-2",
+      "localization_bundle_checksum": "3030303030303030303030303030303030303030303030303030303030303030",
+      "policy_bundle_checksum": "3131313131313131313131313131313131313131313131313131313131313131",
+      "configuration_checksum": "3232323232323232323232323232323232323232323232323232323232323232",
+      "maker_checker_separated": true,
+      "status": "active"
+    }
+  ]
+}

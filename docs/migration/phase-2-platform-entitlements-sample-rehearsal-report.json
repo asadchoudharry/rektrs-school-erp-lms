@@ -1,0 +1,31 @@
+{
+  "report_version": "phase-2-platform-entitlements-v1",
+  "generated_at": "2026-07-29T09:30:00Z",
+  "summary": {
+    "source_rows": 30,
+    "target_rows": 30,
+    "checks": 13,
+    "passed_checks": 13,
+    "blocking_items": 0,
+    "allowed_evaluations": 3,
+    "denied_evaluations": 4,
+    "ready_for_rehearsal": true,
+    "ready_for_production": false
+  },
+  "checks": [
+    { "control": "privacy_boundary", "passed": true },
+    { "control": "tenant_reference_integrity", "passed": true },
+    { "control": "policy_maker_checker", "passed": true },
+    { "control": "entitlement_policy_links", "passed": true },
+    { "control": "override_version_and_expiry", "passed": true },
+    { "control": "usage_replay_and_aggregate", "passed": true },
+    { "control": "rollout_and_kill_switch_governance", "passed": true },
+    { "control": "explainable_decision_receipts", "passed": true },
+    { "control": "server_owned_quota_decision", "passed": true },
+    { "control": "kill_switch_precedence", "passed": true },
+    { "control": "checksum_shape", "passed": true },
+    { "control": "reconciliation_control_totals", "passed": true },
+    { "control": "record_identity_uniqueness", "passed": true }
+  ],
+  "review_items": []
+}

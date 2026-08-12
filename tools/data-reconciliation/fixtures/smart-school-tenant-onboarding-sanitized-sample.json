@@ -1,0 +1,125 @@
+{
+  "fixture_id": "smart-school-tenant-onboarding-sanitized-v1",
+  "tenants": [
+    { "id": "10000000-0000-7000-8000-000000000001", "status": "active" },
+    { "id": "10000000-0000-7000-8000-000000000002", "status": "active" }
+  ],
+  "onboarding_runs": [
+    {
+      "id": "20000000-0000-7000-8000-000000000001",
+      "tenant_id": "10000000-0000-7000-8000-000000000001",
+      "onboarding_key": "onboarding-run-0001",
+      "status": "activated",
+      "configuration_checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "id": "20000000-0000-7000-8000-000000000002",
+      "tenant_id": "10000000-0000-7000-8000-000000000002",
+      "onboarding_key": "onboarding-run-0002",
+      "status": "activated",
+      "configuration_checksum": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+  ],
+  "steps": [
+    { "tenant_id": "10000000-0000-7000-8000-000000000001", "onboarding_run_id": "20000000-0000-7000-8000-000000000001", "step_key": "organization", "status": "completed", "evidence_checksum": "0101010101010101010101010101010101010101010101010101010101010101" },
+    { "tenant_id": "10000000-0000-7000-8000-000000000001", "onboarding_run_id": "20000000-0000-7000-8000-000000000001", "step_key": "region_locale", "status": "completed", "evidence_checksum": "0202020202020202020202020202020202020202020202020202020202020202" },
+    { "tenant_id": "10000000-0000-7000-8000-000000000001", "onboarding_run_id": "20000000-0000-7000-8000-000000000001", "step_key": "commercial_contract", "status": "completed", "evidence_checksum": "0303030303030303030303030303030303030303030303030303030303030303" },
+    { "tenant_id": "10000000-0000-7000-8000-000000000001", "onboarding_run_id": "20000000-0000-7000-8000-000000000001", "step_key": "owner_identity", "status": "completed", "evidence_checksum": "0404040404040404040404040404040404040404040404040404040404040404" },
+    { "tenant_id": "10000000-0000-7000-8000-000000000001", "onboarding_run_id": "20000000-0000-7000-8000-000000000001", "step_key": "academic_setup", "status": "completed", "evidence_checksum": "0505050505050505050505050505050505050505050505050505050505050505" },
+    { "tenant_id": "10000000-0000-7000-8000-000000000001", "onboarding_run_id": "20000000-0000-7000-8000-000000000001", "step_key": "import_rehearsal", "status": "completed", "evidence_checksum": "0606060606060606060606060606060606060606060606060606060606060606" },
+    { "tenant_id": "10000000-0000-7000-8000-000000000001", "onboarding_run_id": "20000000-0000-7000-8000-000000000001", "step_key": "launch_readiness", "status": "completed", "evidence_checksum": "0707070707070707070707070707070707070707070707070707070707070707" },
+    { "tenant_id": "10000000-0000-7000-8000-000000000002", "onboarding_run_id": "20000000-0000-7000-8000-000000000002", "step_key": "organization", "status": "completed", "evidence_checksum": "1111111111111111111111111111111111111111111111111111111111111111" },
+    { "tenant_id": "10000000-0000-7000-8000-000000000002", "onboarding_run_id": "20000000-0000-7000-8000-000000000002", "step_key": "region_locale", "status": "completed", "evidence_checksum": "1212121212121212121212121212121212121212121212121212121212121212" },
+    { "tenant_id": "10000000-0000-7000-8000-000000000002", "onboarding_run_id": "20000000-0000-7000-8000-000000000002", "step_key": "commercial_contract", "status": "completed", "evidence_checksum": "1313131313131313131313131313131313131313131313131313131313131313" },
+    { "tenant_id": "10000000-0000-7000-8000-000000000002", "onboarding_run_id": "20000000-0000-7000-8000-000000000002", "step_key": "owner_identity", "status": "completed", "evidence_checksum": "1414141414141414141414141414141414141414141414141414141414141414" },
+    { "tenant_id": "10000000-0000-7000-8000-000000000002", "onboarding_run_id": "20000000-0000-7000-8000-000000000002", "step_key": "academic_setup", "status": "completed", "evidence_checksum": "1515151515151515151515151515151515151515151515151515151515151515" },
+    { "tenant_id": "10000000-0000-7000-8000-000000000002", "onboarding_run_id": "20000000-0000-7000-8000-000000000002", "step_key": "import_rehearsal", "status": "completed", "evidence_checksum": "1616161616161616161616161616161616161616161616161616161616161616" },
+    { "tenant_id": "10000000-0000-7000-8000-000000000002", "onboarding_run_id": "20000000-0000-7000-8000-000000000002", "step_key": "launch_readiness", "status": "completed", "evidence_checksum": "1717171717171717171717171717171717171717171717171717171717171717" }
+  ],
+  "import_plans": [
+    {
+      "id": "30000000-0000-7000-8000-000000000001",
+      "tenant_id": "10000000-0000-7000-8000-000000000001",
+      "onboarding_run_id": "20000000-0000-7000-8000-000000000001",
+      "import_key": "import-plan-00000001",
+      "status": "approved",
+      "source_row_count": 248,
+      "target_row_count": 248,
+      "blocking_item_count": 0,
+      "source_checksum": "2121212121212121212121212121212121212121212121212121212121212121",
+      "mapping_checksum": "2222222222222222222222222222222222222222222222222222222222222222",
+      "report_checksum": "2323232323232323232323232323232323232323232323232323232323232323",
+      "requested_by_hash": "2424242424242424242424242424242424242424242424242424242424242424",
+      "reviewed_by_hash": "2525252525252525252525252525252525252525252525252525252525252525",
+      "review_evidence_checksum": "2626262626262626262626262626262626262626262626262626262626262626"
+    },
+    {
+      "id": "30000000-0000-7000-8000-000000000002",
+      "tenant_id": "10000000-0000-7000-8000-000000000002",
+      "onboarding_run_id": "20000000-0000-7000-8000-000000000002",
+      "import_key": "import-plan-00000002",
+      "status": "approved",
+      "source_row_count": 72,
+      "target_row_count": 72,
+      "blocking_item_count": 0,
+      "source_checksum": "3131313131313131313131313131313131313131313131313131313131313131",
+      "mapping_checksum": "3232323232323232323232323232323232323232323232323232323232323232",
+      "report_checksum": "3333333333333333333333333333333333333333333333333333333333333333",
+      "requested_by_hash": "3434343434343434343434343434343434343434343434343434343434343434",
+      "reviewed_by_hash": "3535353535353535353535353535353535353535353535353535353535353535",
+      "review_evidence_checksum": "3636363636363636363636363636363636363636363636363636363636363636"
+    }
+  ],
+  "activation_requests": [
+    {
+      "id": "40000000-0000-7000-8000-000000000001",
+      "tenant_id": "10000000-0000-7000-8000-000000000001",
+      "onboarding_run_id": "20000000-0000-7000-8000-000000000001",
+      "request_key": "activation-request-0001",
+      "status": "approved",
+      "readiness_checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "requested_by_hash": "4141414141414141414141414141414141414141414141414141414141414141",
+      "approved_by_hash": "4242424242424242424242424242424242424242424242424242424242424242",
+      "approval_evidence_checksum": "4343434343434343434343434343434343434343434343434343434343434343"
+    },
+    {
+      "id": "40000000-0000-7000-8000-000000000002",
+      "tenant_id": "10000000-0000-7000-8000-000000000002",
+      "onboarding_run_id": "20000000-0000-7000-8000-000000000002",
+      "request_key": "activation-request-0002",
+      "status": "approved",
+      "readiness_checksum": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "requested_by_hash": "4444444444444444444444444444444444444444444444444444444444444444",
+      "approved_by_hash": "4545454545454545454545454545454545454545454545454545454545454545",
+      "approval_evidence_checksum": "4646464646464646464646464646464646464646464646464646464646464646"
+    }
+  ],
+  "reconciliation_runs": [
+    {
+      "tenant_id": "10000000-0000-7000-8000-000000000001",
+      "run_key": "onboarding-reconcile-0001",
+      "source_checksum": "5151515151515151515151515151515151515151515151515151515151515151",
+      "source_row_count": 24,
+      "target_row_count": 24,
+      "required_step_count": 7,
+      "completed_step_count": 7,
+      "blocking_item_count": 0,
+      "control_count": 11,
+      "passed_control_count": 11,
+      "report_checksum": "5252525252525252525252525252525252525252525252525252525252525252"
+    },
+    {
+      "tenant_id": "10000000-0000-7000-8000-000000000002",
+      "run_key": "onboarding-reconcile-0002",
+      "source_checksum": "5353535353535353535353535353535353535353535353535353535353535353",
+      "source_row_count": 24,
+      "target_row_count": 24,
+      "required_step_count": 7,
+      "completed_step_count": 7,
+      "blocking_item_count": 0,
+      "control_count": 11,
+      "passed_control_count": 11,
+      "report_checksum": "5454545454545454545454545454545454545454545454545454545454545454"
+    }
+  ]
+}

@@ -1,0 +1,253 @@
+{
+  "employees": [
+    {
+      "id": "emp-1",
+      "employee_number": "EMP-0042",
+      "display_name_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status": "active"
+    }
+  ],
+  "employment_events": [
+    {
+      "id": "employment-event-1",
+      "employee_id": "emp-1",
+      "event_key": "employment-event-0001",
+      "evidence_checksum": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+  ],
+  "payroll_runs": [
+    {
+      "id": "payroll-run-1",
+      "run_key": "payroll-run-2026-07",
+      "input_checksum": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "control_checksum": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+    }
+  ],
+  "payroll_entries": [
+    {
+      "id": "payroll-entry-1",
+      "payroll_run_id": "payroll-run-1",
+      "employee_id": "emp-1",
+      "gross_minor": 100000,
+      "deduction_minor": 10000,
+      "net_minor": 90000
+    }
+  ],
+  "library_items": [
+    {
+      "id": "library-item-1",
+      "accession_number": "ACC-009842",
+      "barcode": "BC-009842"
+    }
+  ],
+  "library_loans": [
+    {
+      "id": "library-loan-1",
+      "library_item_id": "library-item-1",
+      "loan_key": "library-loan-0001",
+      "borrower_reference_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+    }
+  ],
+  "transport_routes": [
+    {
+      "id": "transport-route-1",
+      "route_code": "R-07",
+      "capacity": 42
+    }
+  ],
+  "transport_assignments": [
+    {
+      "id": "transport-assignment-1",
+      "transport_route_id": "transport-route-1",
+      "assignment_key": "transport-assignment-0001",
+      "student_reference_hash": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+    }
+  ],
+  "transport_events": [
+    {
+      "id": "transport-event-1",
+      "transport_assignment_id": "transport-assignment-1",
+      "event_key": "transport-event-0001",
+      "device_reference_hash": "1111111111111111111111111111111111111111111111111111111111111111",
+      "payload_checksum": "2222222222222222222222222222222222222222222222222222222222222222"
+    }
+  ],
+  "hostel_rooms": [
+    {
+      "id": "hostel-room-1",
+      "hostel_code": "GHA",
+      "room_code": "204",
+      "capacity": 4
+    }
+  ],
+  "hostel_allocations": [
+    {
+      "id": "hostel-allocation-1",
+      "hostel_room_id": "hostel-room-1",
+      "allocation_key": "hostel-allocation-0001",
+      "bed_code": "B",
+      "student_reference_hash": "3333333333333333333333333333333333333333333333333333333333333333",
+      "guardian_evidence_hash": "4444444444444444444444444444444444444444444444444444444444444444",
+      "status": "active"
+    }
+  ],
+  "inventory_items": [
+    {
+      "id": "inventory-item-1",
+      "item_code": "LAB-CHEM-250",
+      "quantity_on_hand": 160
+    }
+  ],
+  "inventory_movements": [
+    {
+      "id": "inventory-movement-1",
+      "inventory_item_id": "inventory-item-1",
+      "movement_key": "inventory-movement-0001",
+      "movement_type": "issue",
+      "quantity": 24,
+      "balance_after": 136,
+      "evidence_checksum": "5555555555555555555555555555555555555555555555555555555555555555"
+    }
+  ],
+  "front_office_visits": [
+    {
+      "id": "front-office-visit-1",
+      "visit_key": "front-office-visit-0001",
+      "gate_pass_number": "GP-260728-084",
+      "visitor_reference_hash": "6666666666666666666666666666666666666666666666666666666666666666",
+      "contact_reference_hash": "7777777777777777777777777777777777777777777777777777777777777777"
+    }
+  ],
+  "recruitment_applications": [
+    {
+      "id": "recruitment-1",
+      "application_key": "recruitment-application-0001",
+      "candidate_reference_hash": "8888888888888888888888888888888888888888888888888888888888888888",
+      "document_bundle_checksum": "9999999999999999999999999999999999999999999999999999999999999999"
+    }
+  ],
+  "leave_requests": [
+    {
+      "id": "leave-1",
+      "employee_id": "emp-1",
+      "leave_key": "employee-leave-0001",
+      "requested_minutes": 960,
+      "balance_snapshot_minutes": 2400,
+      "evidence_checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  ],
+  "benefit_enrollments": [
+    {
+      "id": "benefit-1",
+      "employee_id": "emp-1",
+      "enrollment_key": "benefit-enrollment-0001",
+      "employer_minor": 25000,
+      "employee_minor": 5000,
+      "provider_reference_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "evidence_checksum": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+  ],
+  "payroll_bank_exports": [
+    {
+      "id": "payroll-export-1",
+      "payroll_run_id": "payroll-run-1",
+      "export_key": "payroll-bank-export-0001",
+      "input_checksum": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+    }
+  ],
+  "library_reservations": [
+    {
+      "id": "reservation-1",
+      "library_item_id": "library-item-1",
+      "reservation_key": "library-reservation-0001",
+      "queue_position": 1
+    }
+  ],
+  "library_fine_entries": [
+    {
+      "id": "fine-1",
+      "library_loan_id": "library-loan-1",
+      "entry_key": "library-fine-entry-0001",
+      "entry_type": "charge",
+      "amount_minor": 120,
+      "evidence_checksum": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+    }
+  ],
+  "transport_vehicles": [
+    {
+      "id": "vehicle-1",
+      "vehicle_code": "BUS-07",
+      "registration_reference_hash": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "device_reference_hash": "1111111111111111111111111111111111111111111111111111111111111111"
+    }
+  ],
+  "transport_location_events": [
+    {
+      "id": "location-1",
+      "transport_vehicle_id": "vehicle-1",
+      "transport_route_id": "transport-route-1",
+      "event_key": "transport-location-0001",
+      "position_geohash": "ttdf7k",
+      "precision_meters": 150,
+      "device_reference_hash": "1111111111111111111111111111111111111111111111111111111111111111",
+      "payload_checksum": "2222222222222222222222222222222222222222222222222222222222222222"
+    }
+  ],
+  "hostel_leave_requests": [
+    {
+      "id": "hostel-leave-1",
+      "hostel_allocation_id": "hostel-allocation-1",
+      "leave_key": "hostel-leave-request-0001",
+      "guardian_evidence_hash": "3333333333333333333333333333333333333333333333333333333333333333",
+      "destination_reference_hash": "4444444444444444444444444444444444444444444444444444444444444444"
+    }
+  ],
+  "hostel_welfare_cases": [
+    {
+      "id": "welfare-1",
+      "hostel_allocation_id": "hostel-allocation-1",
+      "case_key": "hostel-welfare-case-0001",
+      "summary_checksum": "5555555555555555555555555555555555555555555555555555555555555555"
+    }
+  ],
+  "hostel_meal_events": [
+    {
+      "id": "meal-1",
+      "hostel_allocation_id": "hostel-allocation-1",
+      "event_key": "hostel-meal-event-0001",
+      "payload_checksum": "6666666666666666666666666666666666666666666666666666666666666666"
+    }
+  ],
+  "procurement_requisitions": [
+    {
+      "id": "requisition-1",
+      "requisition_key": "procurement-requisition-0001",
+      "total_minor": 240000,
+      "line_total_minor": 240000,
+      "control_checksum": "7777777777777777777777777777777777777777777777777777777777777777"
+    }
+  ],
+  "fixed_assets": [
+    {
+      "id": "asset-1",
+      "asset_code": "AST-LAB-0042",
+      "serial_reference_hash": "8888888888888888888888888888888888888888888888888888888888888888"
+    }
+  ],
+  "asset_custody_events": [
+    {
+      "id": "asset-event-1",
+      "fixed_asset_id": "asset-1",
+      "event_key": "asset-custody-event-0001",
+      "condition_checksum": "9999999999999999999999999999999999999999999999999999999999999999"
+    }
+  ],
+  "service_desk_tickets": [
+    {
+      "id": "ticket-1",
+      "ticket_key": "service-desk-ticket-0001",
+      "requester_reference_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "summary_checksum": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+  ]
+}

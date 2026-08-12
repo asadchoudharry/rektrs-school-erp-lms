@@ -1,0 +1,158 @@
+{
+  "source_name": "smart-school-7.2-academic-operations-sanitized",
+  "source_fingerprint": "55595257f369e85f375b3aa01fae276d50a2edd10b417f4fcdd57b7bd776d16c",
+  "sanitized_at": "2026-07-28T00:00:00Z",
+  "contains_direct_identifiers": false,
+  "expected_counts": {
+    "enrollments": 3,
+    "staff_memberships": 2,
+    "attendance_registers": 1,
+    "attendance_entries": 3,
+    "staff_attendance_entries": 2,
+    "timetable_entries": 3,
+    "exams": 1,
+    "exam_assessments": 2,
+    "assessment_results": 3
+  },
+  "observed_counts": {
+    "enrollments": 3,
+    "staff_memberships": 2,
+    "attendance_registers": 1,
+    "attendance_entries": 3,
+    "staff_attendance_entries": 2,
+    "timetable_entries": 3,
+    "exams": 1,
+    "exam_assessments": 2,
+    "assessment_results": 3
+  },
+  "checks": [
+    {
+      "name": "Learner attendance enrollment/register references",
+      "status": "blocked",
+      "source_count": 3,
+      "target_count": 2,
+      "difference": -1,
+      "details": {
+        "blocked_rows": 1
+      }
+    },
+    {
+      "name": "QR/offline source-event uniqueness",
+      "status": "blocked",
+      "source_count": 5,
+      "target_count": 4,
+      "difference": -1,
+      "details": {
+        "duplicate_groups": 1,
+        "blocked_rows": 1
+      }
+    },
+    {
+      "name": "Staff attendance membership references",
+      "status": "passed",
+      "source_count": 2,
+      "target_count": 2,
+      "difference": 0,
+      "details": {
+        "blocked_rows": 0
+      }
+    },
+    {
+      "name": "Teacher, room and section timetable overlaps",
+      "status": "blocked",
+      "source_count": 3,
+      "target_count": 2,
+      "difference": -1,
+      "details": {
+        "conflict_pairs": 1,
+        "blocked_rows": 1
+      }
+    },
+    {
+      "name": "Exam assessment references",
+      "status": "passed",
+      "source_count": 2,
+      "target_count": 2,
+      "difference": 0,
+      "details": {
+        "blocked_rows": 0
+      }
+    },
+    {
+      "name": "Assessment result references and fixed-point marks",
+      "status": "blocked",
+      "source_count": 3,
+      "target_count": 1,
+      "difference": -2,
+      "details": {
+        "blocked_rows": 2
+      }
+    },
+    {
+      "name": "Sanitized field boundary",
+      "status": "passed",
+      "source_count": 0,
+      "target_count": 0,
+      "difference": 0,
+      "details": {
+        "forbidden_identifier_fields": 0
+      }
+    }
+  ],
+  "review_items": [
+    {
+      "severity": "blocking",
+      "issue_type": "orphan_student_attendance_reference",
+      "source_table": "student_subject_attendances",
+      "source_id": "attendance-003"
+    },
+    {
+      "severity": "blocking",
+      "issue_type": "duplicate_attendance_source_event",
+      "source_table": "attendance",
+      "source_id": "event-002",
+      "payload": {
+        "row_ids": [
+          "attendance-002",
+          "staff-attendance-002"
+        ]
+      }
+    },
+    {
+      "severity": "blocking",
+      "issue_type": "timetable_overlap",
+      "source_table": "subject_timetable",
+      "source_id": "timetable-001:timetable-002",
+      "payload": {
+        "resources": [
+          "teacher_id"
+        ]
+      }
+    },
+    {
+      "severity": "blocking",
+      "issue_type": "invalid_assessment_result",
+      "source_table": "exam_group_exam_results",
+      "source_id": "result-002",
+      "payload": {
+        "marks_must_be_decimal_string": true
+      }
+    },
+    {
+      "severity": "blocking",
+      "issue_type": "invalid_assessment_result",
+      "source_table": "exam_group_exam_results",
+      "source_id": "result-003",
+      "payload": {
+        "marks_must_be_decimal_string": true
+      }
+    }
+  ],
+  "summary": {
+    "checks_total": 7,
+    "checks_passed": 3,
+    "checks_blocked": 4,
+    "review_items": 5,
+    "ready_for_import": false
+  }
+}

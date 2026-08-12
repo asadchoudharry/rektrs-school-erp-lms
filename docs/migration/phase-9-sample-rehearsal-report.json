@@ -1,0 +1,76 @@
+{
+  "report_version": "phase-9-mobile-completion-v2",
+  "source_name": "smart-school-mobile-5-sanitized",
+  "sanitized_at": "2026-07-29T00:00:00Z",
+  "source_checksum": "907202fc277166ef2929180924f3397bf913f75b595ca3fe5ff279e3bd0e74ad",
+  "summary": {
+    "source_rows": 27,
+    "checks": 12,
+    "passed_checks": 12,
+    "blocking_items": 0,
+    "ready_for_rehearsal": true
+  },
+  "checks": [
+    {
+      "name": "Replay-safe mobile identities",
+      "status": "passed",
+      "blocked_rows": 0
+    },
+    {
+      "name": "Hashed device identity and attestation trust",
+      "status": "passed",
+      "blocked_rows": 0
+    },
+    {
+      "name": "Hashed, expiring and revocable sessions",
+      "status": "passed",
+      "blocked_rows": 0
+    },
+    {
+      "name": "Monotonic checksummed pull checkpoints",
+      "status": "passed",
+      "blocked_rows": 0
+    },
+    {
+      "name": "Allowlisted idempotent offline commands",
+      "status": "passed",
+      "blocked_rows": 0
+    },
+    {
+      "name": "Secret-referenced consent-aware push",
+      "status": "passed",
+      "blocked_rows": 0
+    },
+    {
+      "name": "Encrypted bounded and expiring offline bundles",
+      "status": "passed",
+      "blocked_rows": 0
+    },
+    {
+      "name": "Server-verified expiring deep-link handoffs",
+      "status": "passed",
+      "blocked_rows": 0
+    },
+    {
+      "name": "Checksummed media quarantine and scan release",
+      "status": "passed",
+      "blocked_rows": 0
+    },
+    {
+      "name": "Bounded idempotent background execution",
+      "status": "passed",
+      "blocked_rows": 0
+    },
+    {
+      "name": "89-screen journey and accessibility parity",
+      "status": "passed",
+      "blocked_rows": 0
+    },
+    {
+      "name": "Privacy, SBOM, accessibility and release approval evidence",
+      "status": "passed",
+      "blocked_rows": 0
+    }
+  ],
+  "review_items": []
+}

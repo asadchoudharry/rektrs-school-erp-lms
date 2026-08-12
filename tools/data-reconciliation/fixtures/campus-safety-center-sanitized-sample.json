@@ -1,0 +1,63 @@
+{
+  "metadata": {
+    "fixture": "campus-safety-center-sanitized-sample",
+    "tenant_id": "52000000-0000-7000-8000-000000000001",
+    "campus_id": "52000000-0000-7000-8000-000000000002",
+    "snapshot_checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "generated_at": "2026-07-30T12:00:00Z",
+    "ready_for_production": false
+  },
+  "evidence_groups": [
+    { "type": "policy_versions", "count": 2, "tenant_id": "52000000-0000-7000-8000-000000000001", "checksum": "0101010101010101010101010101010101010101010101010101010101010101" },
+    { "type": "risk_plans", "count": 2, "tenant_id": "52000000-0000-7000-8000-000000000001", "checksum": "0202020202020202020202020202020202020202020202020202020202020202" },
+    { "type": "drills", "count": 2, "tenant_id": "52000000-0000-7000-8000-000000000001", "checksum": "0303030303030303030303030303030303030303030303030303030303030303" },
+    { "type": "drill_observations", "count": 6, "tenant_id": "52000000-0000-7000-8000-000000000001", "checksum": "0404040404040404040404040404040404040404040404040404040404040404" },
+    { "type": "incidents", "count": 2, "tenant_id": "52000000-0000-7000-8000-000000000001", "checksum": "0505050505050505050505050505050505050505050505050505050505050505" },
+    { "type": "incident_events", "count": 6, "tenant_id": "52000000-0000-7000-8000-000000000001", "checksum": "0606060606060606060606060606060606060606060606060606060606060606" },
+    { "type": "accountability_snapshots", "count": 4, "tenant_id": "52000000-0000-7000-8000-000000000001", "checksum": "0707070707070707070707070707070707070707070707070707070707070707" },
+    { "type": "missing_person_cases", "count": 2, "tenant_id": "52000000-0000-7000-8000-000000000001", "checksum": "0808080808080808080808080808080808080808080808080808080808080808" },
+    { "type": "reunification_sessions", "count": 2, "tenant_id": "52000000-0000-7000-8000-000000000001", "checksum": "0909090909090909090909090909090909090909090909090909090909090909" },
+    { "type": "reunification_receipts", "count": 4, "tenant_id": "52000000-0000-7000-8000-000000000001", "checksum": "1010101010101010101010101010101010101010101010101010101010101010" },
+    { "type": "public_updates", "count": 4, "tenant_id": "52000000-0000-7000-8000-000000000001", "checksum": "1111111111111111111111111111111111111111111111111111111111111111" },
+    { "type": "after_action_reviews", "count": 2, "tenant_id": "52000000-0000-7000-8000-000000000001", "checksum": "1212121212121212121212121212121212121212121212121212121212121212" },
+    { "type": "audit_receipts", "count": 12, "tenant_id": "52000000-0000-7000-8000-000000000001", "checksum": "1313131313131313131313131313131313131313131313131313131313131313" },
+    { "type": "reconciliations", "count": 2, "tenant_id": "52000000-0000-7000-8000-000000000001", "checksum": "1414141414141414141414141414141414141414141414141414141414141414" }
+  ],
+  "governance": {
+    "policy_requested_by_hash": "abababababababababababababababababababababababababababababababab",
+    "policy_approved_by_hash": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+    "active_plan_in_review": true,
+    "drill_observations_balanced": true,
+    "incident_events_monotonic": true,
+    "accountability_balanced": true,
+    "missing_people_snapshot_bound": true,
+    "reunification_release_keys_unique": true,
+    "guardian_authority_verified": true,
+    "public_update_separate_approval": true,
+    "after_action_independent_closure": true,
+    "audit_receipts_linked": true
+  },
+  "controls": [
+    { "code": "tenant_isolation", "passed": true },
+    { "code": "sanitized_minimum_disclosure", "passed": true },
+    { "code": "policy_version_monotonicity", "passed": true },
+    { "code": "policy_actor_separation", "passed": true },
+    { "code": "risk_plan_scope_and_review", "passed": true },
+    { "code": "roster_checksum_integrity", "passed": true },
+    { "code": "route_and_contact_tree_integrity", "passed": true },
+    { "code": "drill_zone_balance", "passed": true },
+    { "code": "drill_completion_receipt", "passed": true },
+    { "code": "incident_idempotency", "passed": true },
+    { "code": "incident_command_monotonicity", "passed": true },
+    { "code": "accountability_balance", "passed": true },
+    { "code": "missing_person_snapshot_link", "passed": true },
+    { "code": "missing_person_resolution_gate", "passed": true },
+    { "code": "reunification_session_state", "passed": true },
+    { "code": "guardian_authority_evidence", "passed": true },
+    { "code": "duplicate_release_prevention", "passed": true },
+    { "code": "public_update_separate_approval", "passed": true },
+    { "code": "after_action_independent_closure", "passed": true },
+    { "code": "audit_receipt_linkage", "passed": true },
+    { "code": "exact_control_totals", "passed": true }
+  ]
+}

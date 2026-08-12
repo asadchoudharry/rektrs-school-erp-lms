@@ -1,0 +1,63 @@
+{
+  "tenant_id": "00000000-0000-7000-8000-000000000001",
+  "expected_source_rows": 44,
+  "ready_for_production": false,
+  "policies": [
+    {"id":"pol-1","tenant_id":"00000000-0000-7000-8000-000000000001","version":1,"status":"approved","requested_by_hash":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","approved_by_hash":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},
+    {"id":"pol-2","tenant_id":"00000000-0000-7000-8000-000000000001","version":2,"status":"approved","requested_by_hash":"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc","approved_by_hash":"dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"},
+    {"id":"pol-3","tenant_id":"00000000-0000-7000-8000-000000000001","version":3,"status":"approved","requested_by_hash":"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee","approved_by_hash":"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"},
+    {"id":"pol-4","tenant_id":"00000000-0000-7000-8000-000000000001","version":4,"status":"draft","requested_by_hash":"1111111111111111111111111111111111111111111111111111111111111111","approved_by_hash":null}
+  ],
+  "rights_requests": [
+    {"id":"dsr-1","tenant_id":"00000000-0000-7000-8000-000000000001","subject_reference_hash":"1212121212121212121212121212121212121212121212121212121212121212","request_type":"access","jurisdiction":"GDPR","received_at":"2026-07-01T00:00:00.000Z","due_at":"2026-07-31T00:00:00.000Z","status":"approved","requested_by_hash":"1313131313131313131313131313131313131313131313131313131313131313","decided_by_hash":"1414141414141414141414141414141414141414141414141414141414141414"},
+    {"id":"dsr-2","tenant_id":"00000000-0000-7000-8000-000000000001","subject_reference_hash":"1515151515151515151515151515151515151515151515151515151515151515","request_type":"export","jurisdiction":"UK_GDPR","received_at":"2026-07-02T00:00:00.000Z","due_at":"2026-08-01T00:00:00.000Z","status":"approved","requested_by_hash":"1616161616161616161616161616161616161616161616161616161616161616","decided_by_hash":"1717171717171717171717171717171717171717171717171717171717171717"},
+    {"id":"dsr-3","tenant_id":"00000000-0000-7000-8000-000000000001","subject_reference_hash":"1818181818181818181818181818181818181818181818181818181818181818","request_type":"correct","jurisdiction":"CCPA","received_at":"2026-07-03T00:00:00.000Z","due_at":"2026-08-17T00:00:00.000Z","status":"pending_review","requested_by_hash":"1919191919191919191919191919191919191919191919191919191919191919","decided_by_hash":null},
+    {"id":"dsr-4","tenant_id":"00000000-0000-7000-8000-000000000001","subject_reference_hash":"2020202020202020202020202020202020202020202020202020202020202020","request_type":"delete","jurisdiction":"PDPL_SA","received_at":"2026-07-04T00:00:00.000Z","due_at":"2026-08-03T00:00:00.000Z","status":"rejected","requested_by_hash":"2121212121212121212121212121212121212121212121212121212121212121","decided_by_hash":"2222222222222222222222222222222222222222222222222222222222222222"},
+    {"id":"dsr-5","tenant_id":"00000000-0000-7000-8000-000000000001","subject_reference_hash":"2323232323232323232323232323232323232323232323232323232323232323","request_type":"restrict","jurisdiction":"PDPA_PK","received_at":"2026-07-05T00:00:00.000Z","due_at":"2026-08-04T00:00:00.000Z","status":"approved","requested_by_hash":"2424242424242424242424242424242424242424242424242424242424242424","decided_by_hash":"2525252525252525252525252525252525252525252525252525252525252525"},
+    {"id":"dsr-6","tenant_id":"00000000-0000-7000-8000-000000000001","subject_reference_hash":"2626262626262626262626262626262626262626262626262626262626262626","request_type":"object","jurisdiction":"GDPR","received_at":"2026-07-06T00:00:00.000Z","due_at":"2026-08-05T00:00:00.000Z","status":"pending_review","requested_by_hash":"2727272727272727272727272727272727272727272727272727272727272727","decided_by_hash":null}
+  ],
+  "key_rotations": [
+    {"id":"key-1","tenant_id":"00000000-0000-7000-8000-000000000001","scope_code":"tenant_data","current_version_checksum":"2828282828282828282828282828282828282828282828282828282828282828","target_version_checksum":"2929292929292929292929292929292929292929292929292929292929292929","status":"approved_for_execution","requested_by_hash":"3030303030303030303030303030303030303030303030303030303030303030","approved_by_hash":"3131313131313131313131313131313131313131313131313131313131313131"},
+    {"id":"key-2","tenant_id":"00000000-0000-7000-8000-000000000001","scope_code":"object_storage","current_version_checksum":"3232323232323232323232323232323232323232323232323232323232323232","target_version_checksum":"3333333333333333333333333333333333333333333333333333333333333333","status":"pending_approval","requested_by_hash":"3434343434343434343434343434343434343434343434343434343434343434","approved_by_hash":null},
+    {"id":"key-3","tenant_id":"00000000-0000-7000-8000-000000000001","scope_code":"session_signing","current_version_checksum":"3535353535353535353535353535353535353535353535353535353535353535","target_version_checksum":"3636363636363636363636363636363636363636363636363636363636363636","status":"approved_for_execution","requested_by_hash":"3737373737373737373737373737373737373737373737373737373737373737","approved_by_hash":"3838383838383838383838383838383838383838383838383838383838383838"},
+    {"id":"key-4","tenant_id":"00000000-0000-7000-8000-000000000001","scope_code":"backup","current_version_checksum":"3939393939393939393939393939393939393939393939393939393939393939","target_version_checksum":"4040404040404040404040404040404040404040404040404040404040404040","status":"pending_approval","requested_by_hash":"4141414141414141414141414141414141414141414141414141414141414141","approved_by_hash":null}
+  ],
+  "vendor_assessments": [
+    {"id":"ven-1","tenant_id":"00000000-0000-7000-8000-000000000001","critical_finding_count":0,"high_finding_count":0,"medium_finding_count":0,"residual_risk":"low","status":"approved"},
+    {"id":"ven-2","tenant_id":"00000000-0000-7000-8000-000000000001","critical_finding_count":0,"high_finding_count":0,"medium_finding_count":2,"residual_risk":"medium","status":"approved"},
+    {"id":"ven-3","tenant_id":"00000000-0000-7000-8000-000000000001","critical_finding_count":0,"high_finding_count":1,"medium_finding_count":1,"residual_risk":"high","status":"approved_with_conditions"},
+    {"id":"ven-4","tenant_id":"00000000-0000-7000-8000-000000000001","critical_finding_count":1,"high_finding_count":0,"medium_finding_count":0,"residual_risk":"critical","status":"blocked"},
+    {"id":"ven-5","tenant_id":"00000000-0000-7000-8000-000000000001","critical_finding_count":0,"high_finding_count":0,"medium_finding_count":1,"residual_risk":"medium","status":"approved"}
+  ],
+  "findings": [
+    {"id":"fin-1","tenant_id":"00000000-0000-7000-8000-000000000001","severity":"high","owner_hash":"4242424242424242424242424242424242424242424242424242424242424242","events":[{"from_status":"detected","to_status":"open","actor_hash":"4343434343434343434343434343434343434343434343434343434343434343"},{"from_status":"open","to_status":"triaged","actor_hash":"4444444444444444444444444444444444444444444444444444444444444444"},{"from_status":"triaged","to_status":"mitigated","actor_hash":"4545454545454545454545454545454545454545454545454545454545454545"},{"from_status":"mitigated","to_status":"resolved","actor_hash":"4646464646464646464646464646464646464646464646464646464646464646"}]},
+    {"id":"fin-2","tenant_id":"00000000-0000-7000-8000-000000000001","severity":"critical","owner_hash":"4747474747474747474747474747474747474747474747474747474747474747","events":[{"from_status":"detected","to_status":"open","actor_hash":"4848484848484848484848484848484848484848484848484848484848484848"},{"from_status":"open","to_status":"triaged","actor_hash":"4949494949494949494949494949494949494949494949494949494949494949"},{"from_status":"triaged","to_status":"risk_accepted","actor_hash":"5050505050505050505050505050505050505050505050505050505050505050"},{"from_status":"risk_accepted","to_status":"resolved","actor_hash":"5151515151515151515151515151515151515151515151515151515151515151"}]},
+    {"id":"fin-3","tenant_id":"00000000-0000-7000-8000-000000000001","severity":"medium","owner_hash":"5252525252525252525252525252525252525252525252525252525252525252","events":[{"from_status":"detected","to_status":"open","actor_hash":"5353535353535353535353535353535353535353535353535353535353535353"},{"from_status":"open","to_status":"triaged","actor_hash":"5454545454545454545454545454545454545454545454545454545454545454"}]},
+    {"id":"fin-4","tenant_id":"00000000-0000-7000-8000-000000000001","severity":"low","owner_hash":"5555555555555555555555555555555555555555555555555555555555555555","events":[{"from_status":"detected","to_status":"open","actor_hash":"5656565656565656565656565656565656565656565656565656565656565656"}]},
+    {"id":"fin-5","tenant_id":"00000000-0000-7000-8000-000000000001","severity":"high","owner_hash":"5757575757575757575757575757575757575757575757575757575757575757","events":[{"from_status":"detected","to_status":"open","actor_hash":"5858585858585858585858585858585858585858585858585858585858585858"},{"from_status":"open","to_status":"triaged","actor_hash":"5959595959595959595959595959595959595959595959595959595959595959"},{"from_status":"triaged","to_status":"mitigated","actor_hash":"6060606060606060606060606060606060606060606060606060606060606060"}]}
+  ],
+  "attestations": [
+    {"id":"att-1","tenant_id":"00000000-0000-7000-8000-000000000001","control_count":93,"passed_control_count":93,"exception_count":0,"status":"attested"},
+    {"id":"att-2","tenant_id":"00000000-0000-7000-8000-000000000001","control_count":42,"passed_control_count":42,"exception_count":0,"status":"attested"},
+    {"id":"att-3","tenant_id":"00000000-0000-7000-8000-000000000001","control_count":31,"passed_control_count":29,"exception_count":2,"status":"conditional"},
+    {"id":"att-4","tenant_id":"00000000-0000-7000-8000-000000000001","control_count":24,"passed_control_count":24,"exception_count":0,"status":"attested"},
+    {"id":"att-5","tenant_id":"00000000-0000-7000-8000-000000000001","control_count":37,"passed_control_count":37,"exception_count":0,"status":"attested"},
+    {"id":"att-6","tenant_id":"00000000-0000-7000-8000-000000000001","control_count":18,"passed_control_count":18,"exception_count":0,"status":"attested"}
+  ],
+  "audit_receipts": [
+    {"id":"aud-1","tenant_id":"00000000-0000-7000-8000-000000000001","aggregate_id":"pol-1"},
+    {"id":"aud-2","tenant_id":"00000000-0000-7000-8000-000000000001","aggregate_id":"pol-2"},
+    {"id":"aud-3","tenant_id":"00000000-0000-7000-8000-000000000001","aggregate_id":"pol-3"},
+    {"id":"aud-4","tenant_id":"00000000-0000-7000-8000-000000000001","aggregate_id":"dsr-1"},
+    {"id":"aud-5","tenant_id":"00000000-0000-7000-8000-000000000001","aggregate_id":"dsr-2"},
+    {"id":"aud-6","tenant_id":"00000000-0000-7000-8000-000000000001","aggregate_id":"key-1"},
+    {"id":"aud-7","tenant_id":"00000000-0000-7000-8000-000000000001","aggregate_id":"key-3"},
+    {"id":"aud-8","tenant_id":"00000000-0000-7000-8000-000000000001","aggregate_id":"ven-1"},
+    {"id":"aud-9","tenant_id":"00000000-0000-7000-8000-000000000001","aggregate_id":"ven-4"},
+    {"id":"aud-10","tenant_id":"00000000-0000-7000-8000-000000000001","aggregate_id":"fin-1"},
+    {"id":"aud-11","tenant_id":"00000000-0000-7000-8000-000000000001","aggregate_id":"fin-2"},
+    {"id":"aud-12","tenant_id":"00000000-0000-7000-8000-000000000001","aggregate_id":"att-1"},
+    {"id":"aud-13","tenant_id":"00000000-0000-7000-8000-000000000001","aggregate_id":"att-3"},
+    {"id":"aud-14","tenant_id":"00000000-0000-7000-8000-000000000001","aggregate_id":"att-6"}
+  ]
+}

@@ -1,0 +1,203 @@
+{
+  "courses": [
+    {
+      "id": "course-physics-9",
+      "course_code": "PHY-9-MOTION",
+      "version": 1,
+      "content_checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  ],
+  "sections": [
+    {
+      "id": "section-motion-1",
+      "course_id": "course-physics-9",
+      "position": 1
+    }
+  ],
+  "items": [
+    {
+      "id": "item-motion-video",
+      "section_id": "section-motion-1",
+      "position": 1,
+      "content_checksum": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    {
+      "id": "item-orphan-document",
+      "section_id": "missing-section",
+      "position": 2,
+      "content_checksum": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+  ],
+  "enrollments": [
+    {
+      "id": "enrollment-1",
+      "course_id": "course-physics-9",
+      "student_ref": "student-1042",
+      "enrollment_key": "PHY9-2026-STUDENT-1042"
+    },
+    {
+      "id": "enrollment-2",
+      "course_id": "course-physics-9",
+      "student_ref": "student-1043",
+      "enrollment_key": "PHY9-2026-STUDENT-1042"
+    }
+  ],
+  "assignments": [
+    {
+      "id": "assignment-motion-1",
+      "course_id": "course-physics-9",
+      "max_score_basis_points": 10000
+    }
+  ],
+  "submissions": [
+    {
+      "id": "submission-motion-1",
+      "assignment_id": "assignment-motion-1",
+      "student_ref": "student-1042",
+      "idempotency_key": "assignment-motion-1-student-1042-attempt-1",
+      "score_basis_points": 8700
+    }
+  ],
+  "quiz_attempts": [
+    {
+      "id": "quiz-attempt-1",
+      "quiz_id": "quiz-motion-1",
+      "student_ref": "student-1043",
+      "idempotency_key": "quiz-motion-1-student-1043-attempt-1",
+      "score_basis_points": 12000
+    }
+  ],
+  "live_sessions": [
+    {
+      "id": "live-session-1",
+      "course_id": "course-physics-9",
+      "external_event_key": "zoom-motion-2026-08-01-1030"
+    }
+  ],
+  "attendance_events": [
+    {
+      "id": "attendance-event-1",
+      "live_session_id": "missing-live-session",
+      "event_key": "zoom-motion-student-1042-joined-1",
+      "participant_reference_hash": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "payload_checksum": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+    }
+  ],
+  "campaigns": [
+    {
+      "id": "campaign-course-update-1",
+      "channels": [
+        "in_app",
+        "whatsapp"
+      ],
+      "consent_basis": "contract",
+      "content_checksum": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+    }
+  ],
+  "deliveries": [
+    {
+      "id": "delivery-course-update-1",
+      "campaign_id": "campaign-course-update-1",
+      "channel": "whatsapp",
+      "destination_hash": "1111111111111111111111111111111111111111111111111111111111111111"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "artifact-scorm-motion-1",
+      "tenant_ref": "tenant-alpha",
+      "artifact_key": "scorm-motion-package-v1",
+      "storage_path": "tenants/tenant-alpha/learning/packages/scorm-motion-v1.zip",
+      "content_checksum": "2222222222222222222222222222222222222222222222222222222222222222",
+      "size_bytes": 245760
+    }
+  ],
+  "interoperability_packages": [
+    {
+      "id": "package-scorm-motion-1",
+      "course_id": "course-physics-9",
+      "artifact_id": "artifact-scorm-motion-1",
+      "package_key": "scorm-motion-package-v1",
+      "profile": "scorm_2004_4th",
+      "manifest_checksum": "3333333333333333333333333333333333333333333333333333333333333333"
+    }
+  ],
+  "xapi_statements": [
+    {
+      "id": "xapi-motion-completed-1",
+      "statement_key": "xapi-motion-completed-student-1042",
+      "actor_reference_hash": "4444444444444444444444444444444444444444444444444444444444444444",
+      "object_iri_hash": "5555555555555555555555555555555555555555555555555555555555555555",
+      "statement_checksum": "6666666666666666666666666666666666666666666666666666666666666666",
+      "score_basis_points": 9100
+    }
+  ],
+  "lti_launches": [
+    {
+      "id": "lti-motion-simulation-launch-1",
+      "course_id": "course-physics-9",
+      "launch_key": "lti-motion-simulation-student-1042",
+      "nonce_hash": "7777777777777777777777777777777777777777777777777777777777777777",
+      "state_hash": "7878787878787878787878787878787878787878787878787878787878787878",
+      "subject_reference_hash": "8888888888888888888888888888888888888888888888888888888888888888",
+      "target_link_uri_hash": "9999999999999999999999999999999999999999999999999999999999999999",
+      "jwt_evidence_checksum": "8989898989898989898989898989898989898989898989898989898989898989"
+    }
+  ],
+  "moderation_events": [
+    {
+      "id": "moderation-motion-post-1",
+      "event_key": "moderation-motion-post-review-1",
+      "decision": "visible",
+      "evidence_checksum": "abababababababababababababababababababababababababababababababab"
+    }
+  ],
+  "certificate_issuances": [
+    {
+      "id": "certificate-motion-1",
+      "course_id": "course-physics-9",
+      "issuance_key": "certificate-motion-student-1042-v1",
+      "verification_hash": "bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc",
+      "evidence_checksum": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"
+    }
+  ],
+  "delivery_attempts": [
+    {
+      "id": "delivery-attempt-course-update-1",
+      "delivery_id": "delivery-course-update-1",
+      "attempt_key": "delivery-course-update-1-attempt-1",
+      "request_checksum": "dededededededededededededededededededededededededededededededede"
+    }
+  ],
+  "realtime_events": [
+    {
+      "id": "realtime-course-update-1",
+      "event_key": "realtime-course-update-physics-9-v1",
+      "channel_hash": "efefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefef",
+      "payload_checksum": "1212121212121212121212121212121212121212121212121212121212121212",
+      "audience_policy": "course_enrollment",
+      "expires_at": "2026-07-28T11:00:00Z"
+    }
+  ],
+  "expected_counts": {
+    "courses": 1,
+    "sections": 1,
+    "items": 2,
+    "enrollments": 2,
+    "assignments": 1,
+    "submissions": 1,
+    "quiz_attempts": 1,
+    "live_sessions": 1,
+    "attendance_events": 1,
+    "campaigns": 1,
+    "deliveries": 1,
+    "artifacts": 1,
+    "interoperability_packages": 1,
+    "xapi_statements": 1,
+    "lti_launches": 1,
+    "moderation_events": 1,
+    "certificate_issuances": 1,
+    "delivery_attempts": 1,
+    "realtime_events": 1
+  }
+}

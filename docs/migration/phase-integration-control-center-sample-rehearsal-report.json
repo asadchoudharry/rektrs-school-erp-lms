@@ -1,0 +1,33 @@
+{
+  "report_version": "integration-control-center-v1",
+  "generated_at": "2026-07-30T10:00:00Z",
+  "summary": {
+    "evidence_rows": 42,
+    "checks": 17,
+    "passed_checks": 17,
+    "blocking_items": 0,
+    "ready_for_rehearsal": true,
+    "ready_for_production": false
+  },
+  "controls": [
+    "tenant_scope",
+    "privacy_and_secret_boundary",
+    "profile_key_uniqueness",
+    "profile_version_monotonicity",
+    "profile_maker_checker",
+    "single_active_provider_profile",
+    "secret_reference_only",
+    "secret_rotation_governance",
+    "service_account_scope_and_expiry",
+    "webhook_event_identity",
+    "webhook_trust_and_quarantine",
+    "webhook_release_actor_separation",
+    "delivery_attempt_monotonicity",
+    "bounded_delivery_retry",
+    "server_rate_limit_windows",
+    "expiring_health_evidence",
+    "audit_and_exact_reconciliation"
+  ],
+  "control_checksum": "145f4edb371f025b55438b1586362c9fdbca02df22fa781f307e98f9b00ee552",
+  "review_items": []
+}

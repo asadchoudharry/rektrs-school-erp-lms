@@ -1,0 +1,41 @@
+{
+  "report_version": "phase-2-platform-security-v1",
+  "generated_from_checksum": "5c7280e5f80625af1e3c32048bb22da89a7641ff6ff3b17eb6c62b17c5fb6e83",
+  "summary": {
+    "source_rows": 44,
+    "target_rows": 44,
+    "checks": 18,
+    "passed_checks": 18,
+    "blocking_items": 0,
+    "policies": 4,
+    "rights_requests": 6,
+    "key_rotations": 4,
+    "vendor_assessments": 5,
+    "findings": 5,
+    "attestations": 6,
+    "audit_receipts": 14,
+    "ready_for_rehearsal": true,
+    "ready_for_production": false
+  },
+  "controls": [
+    {"control": "tenant_isolation", "passed": true},
+    {"control": "privacy_minimization", "passed": true},
+    {"control": "policy_sequence", "passed": true},
+    {"control": "policy_dual_control", "passed": true},
+    {"control": "rights_pseudonymity", "passed": true},
+    {"control": "rights_deadlines", "passed": true},
+    {"control": "rights_dual_control", "passed": true},
+    {"control": "key_version_change", "passed": true},
+    {"control": "key_dual_control", "passed": true},
+    {"control": "key_runtime_truth", "passed": true},
+    {"control": "vendor_risk_derivation", "passed": true},
+    {"control": "finding_lifecycle", "passed": true},
+    {"control": "finding_dual_control", "passed": true},
+    {"control": "attestation_totals", "passed": true},
+    {"control": "attestation_status", "passed": true},
+    {"control": "audit_linkage", "passed": true},
+    {"control": "source_target_totals", "passed": true},
+    {"control": "production_truth", "passed": true}
+  ],
+  "review_items": []
+}

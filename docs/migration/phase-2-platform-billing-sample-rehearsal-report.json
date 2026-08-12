@@ -1,0 +1,31 @@
+{
+  "report_version": "phase-2-platform-billing-v1",
+  "generated_from": "smart-school-platform-billing-sanitized-v1",
+  "summary": {
+    "source_rows": 34,
+    "target_rows": 34,
+    "checks": 10,
+    "passed_checks": 10,
+    "blocking_items": 0,
+    "invoice_total_minor": 477700,
+    "ledger_debit_minor": 709875,
+    "ledger_credit_minor": 709875,
+    "gateway_events": 2,
+    "ready_for_rehearsal": true,
+    "ready_for_production": false
+  },
+  "checks": [
+    { "control": "privacy_boundary", "passed": true },
+    { "control": "plan_version_governance", "passed": true },
+    { "control": "subscription_change_governance", "passed": true },
+    { "control": "invoice_arithmetic", "passed": true },
+    { "control": "invoice_line_controls", "passed": true },
+    { "control": "double_entry_ledger", "passed": true },
+    { "control": "gateway_replay_and_balance", "passed": true },
+    { "control": "usage_meter_integrity", "passed": true },
+    { "control": "dunning_governance", "passed": true },
+    { "control": "reconciliation_control_totals", "passed": true }
+  ],
+  "review_items": [],
+  "note": "Sanitized deterministic evidence only; this is not production gateway, PostgreSQL, tax, accounting or migration proof."
+}

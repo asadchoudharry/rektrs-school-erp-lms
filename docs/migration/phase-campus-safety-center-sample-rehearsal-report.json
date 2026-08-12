@@ -1,0 +1,28 @@
+{
+  "report_version": "campus-safety-reconciliation-v1",
+  "summary": {
+    "evidence_rows": 52,
+    "checks": 21,
+    "passed_checks": 21,
+    "blocking_items": 0,
+    "ready_for_rehearsal": true,
+    "ready_for_production": false
+  },
+  "control_totals": {
+    "policy_versions": 2,
+    "risk_plans": 2,
+    "drills": 2,
+    "drill_observations": 6,
+    "incidents": 2,
+    "incident_events": 6,
+    "accountability_snapshots": 4,
+    "missing_person_cases": 2,
+    "reunification_sessions": 2,
+    "reunification_receipts": 4,
+    "public_updates": 4,
+    "after_action_reviews": 2,
+    "audit_receipts": 12,
+    "reconciliations": 2
+  },
+  "review_items": []
+}

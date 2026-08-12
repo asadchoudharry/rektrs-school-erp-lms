@@ -1,0 +1,51 @@
+name: Platform runtime
+
+on:
+  pull_request:
+    paths:
+      - "apps/platform/**"
+      - "docker/**"
+      - "compose.dokploy.yaml"
+      - "compose.runtime.yaml"
+      - "scripts/runtime-acceptance.sh"
+      - "scripts/verify-runtime-evidence.sh"
+      - "scripts/expected-tenant-tables.mjs"
+      - ".github/workflows/platform-runtime.yml"
+  push:
+    branches: [main, staging]
+    paths:
+      - "apps/platform/**"
+      - "docker/**"
+      - "compose.dokploy.yaml"
+      - "compose.runtime.yaml"
+      - "scripts/runtime-acceptance.sh"
+      - "scripts/verify-runtime-evidence.sh"
+      - "scripts/expected-tenant-tables.mjs"
+      - ".github/workflows/platform-runtime.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: platform-runtime-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  laravel-postgresql-valkey:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Execute the runtime acceptance gate
+        run: bash scripts/runtime-acceptance.sh
+      - name: Verify evidence before runtime promotion
+        run: bash scripts/verify-runtime-evidence.sh artifacts/runtime-acceptance "${GITHUB_SHA}" "${GITHUB_RUN_ID}"
+      - name: Preserve commit-bound runtime evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: platform-runtime-${{ github.sha }}-${{ github.run_id }}
+          path: artifacts/runtime-acceptance/
+          if-no-files-found: error
+          retention-days: 90

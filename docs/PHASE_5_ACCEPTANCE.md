@@ -1,0 +1,79 @@
+# Phase 5 acceptance register
+
+Last updated: 8 August 2026.
+
+| Capability | Source | Interactive product | Executable acceptance |
+| --- | --- | --- | --- |
+| Admission campaigns and applications | Tenant-scoped schema, encrypted guardian contacts, institution/campus/session-locked campaign and academic references; advisory-serialized exact request fingerprint; fail-closed unverifiable legacy keys; one server-allocated application number, application, initial event and audit commit together; role-scoped overview/list reads | Connected decision pipeline; new-application composer remains explicit follow-up | Pending PostgreSQL/Pest/RLS and Docker/PostgreSQL execution; sequential source controls pass and the exact-replay feature is committed; HTTP/RLS and concurrent-submit attacks remain open |
+| Duplicate application detection | Tenant/institution-bound deterministic identity hash, advisory serialization, active-status partial uniqueness and explicit review failure | Duplicate-safe workflow boundary visible | Pending Docker/PostgreSQL execution plus approved production collision and concurrent-submit fixtures |
+| Admission decisions | Versioned lifecycle events and maker-checker action | Connected review → interview → waitlist/offer → acceptance | Pending policy, concurrency and conversion journeys |
+| Admission-to-enrollment conversion | Atomic accepted-application conversion persists the submitted DOB, locks tenant/institution/campus/session/class references, derives currency from the tenant, server-allocates student and any new household/family-account numbers, reuses one unambiguous sibling household/account and commits guardian, student, enrollment, lifecycle/event/audit evidence plus one durable exact-replay receipt | Accepted records expose one “Create enrollment” action; generic status transition cannot mark enrollment without records | Source controls pass and PostgreSQL sequential replay/rollback/sibling fixtures are committed; pending Docker/PostgreSQL execution, concurrent same-application/sibling attacks and approved duplicate reconciliation |
+| Fee plans | Explicit stage/publish intent; absent-row identity serialized by transaction advisory lock; authenticated maker bound on server; versioned class/session plan stays draft until a different actor publishes the exact fingerprint-matched payload; session/campus-scoped list reads | Connected fee-plan list and stage/publish controls | Executable PostgreSQL actor-separation and advisory-lock tests are committed; pending Docker/PostgreSQL execution and assignment/load tests |
+| Fee assignments | Idempotent published-plan assignment to family/learner with version and policy evidence | Assignment rehearsal in fee-plan composer | Pending PostgreSQL/Pest, bulk concurrency and proration tests |
+| Family accounts | Sibling-aware account over household, documents, payments and ledger; institution finance roles see their scope while student/guardian portal identities are limited to their linked household | Connected family list/detail and collection register | Pending household reconciliation and custody/sponsor tests |
+| Invoice posting | Account, student, admission and fee-line references are locked to active tenant/institution/household plus published-plan currency; client totals and document numbers are rejected; bounded integer quantity, discount and tax derive every line/document total; an advisory-serialized request fingerprint permits only exact replay; one locked institution sequence allocation, document, lines and debit commit together | Connected family-account invoice composer with server sequence and period inputs | Unit/canonical-fingerprint and adversarial source controls pass; foreign-tenant, exact-replay, drift-rejection and single-number/single-ledger PostgreSQL features are committed; pending Docker execution, tax fixtures and concurrent-post attack execution |
+| Payment collection | Exact-replay-only request fingerprint; legacy unverifiable replay fails closed; receipt number comes from one locked institution sequence; deterministic account/currency-scoped invoice locks; overflow/duplicate/allocation bounds; payment, allocations, balance changes and immutable credit commit once | Connected payment posting and deterministic open-document allocation | Sequential replay/drift source controls pass and PostgreSQL feature is committed; pending Docker concurrency plus cash/gateway/offline provider journeys |
+| Gateway events | Signature-verifier contract; advisory-serialized provider/event identity; canonical payload drift rejection; signature/payload hashes; normalized event; internal receipt sequence and fixed-length derived payment key | Provider review boundary visible | PostgreSQL exact replay/drift feature committed; bind JazzCash, Easypaisa, Stripe, PayPal and 2Checkout sandboxes first |
+| Gateway adapter catalog | Five explicit verification, event-identity, paid-state and capability profiles without stored credentials | Provider binding matrix | Official raw sandbox fixtures and credential bindings pending |
+| Concessions and scholarships | Amount, reason, request/decision actors and immutable credit | Connected maker-checker approval desk | Pending policy and concurrent balance tests |
+| Refunds | Original payment reference, refundable-balance check and immutable debit | Connected maker-checker approval desk | Pending provider-refund and allocation-reversal journeys |
+| Family sub-ledger | Append-only debit/credit entries with control references and minimum-disclosure detail read | Connected ledger register and derived control totals | Pending accounting close and export tests |
+| Receipt rendering | Posted-payment-only PDF/thermal jobs with checksum, requester, purpose and expiry | Receipt queue/rehearsal control | Bind renderer and tenant-isolated object storage; verify signed download expiry |
+| Fee reminders | Channel, consent basis, quiet hours, hashed destination identity and maker-checker | Reminder approval rehearsal | Bind providers and verify consent/preference/suppression fixtures |
+| Accounting close | Pending gateway/outbox guard, ledger controls and separate close approval | Connected request/approval action over visible accounting periods | PostgreSQL concurrency, backdate/freeze and accepted accounting fixtures pending |
+| Finance exports | Purpose-limited CSV/XLSX/PDF jobs with checksums and expiry | Connected governed export queue | Bind renderers/object storage and verify tenant isolation/deletion |
+| Legacy reconciliation | Deterministic sanitized fixture and blocking review report | Evidence boundary visible | Approved sanitized production database required |
+| OpenAPI and typed clients | Eight read operations plus write contracts in TypeScript and Flutter/Dart snapshots | In-memory authenticated runtime adapter with role-withheld states | Live API and offline replay tests pending |
+
+Phase 5 is **in progress — source controls are implemented and executable runtime acceptance is pending**.
+
+Eight admission/finance query operations and the connected source adapter are
+now implemented. The hosted adapter is still partial: new-application, accepted
+conversion, assignment, receipt and reminder inputs remain explicit follow-up
+work and cannot fall back to simulated connected mutations.
+
+“Source complete” means the normalized migration, models, actions, requests,
+resources, routes, OpenAPI operations, typed clients, reconciliation fixture and
+interactive workflow exist. It does not mean real balances were migrated,
+provider credentials were configured or production accounting was accepted.
+
+## Non-negotiable acceptance gates
+
+1. PostgreSQL migrations and forced RLS policies execute successfully.
+2. Cross-tenant HTTP, queue, webhook, ledger, export and receipt attacks fail
+   closed.
+3. Money remains integer minor units end to end; no float is accepted.
+4. Fee-plan maker identity comes only from the authenticated actor; the maker
+   cannot publish and the checker cannot alter the staged payload.
+5. Duplicate invoice/payment idempotency keys can replay only the exact original
+   request; a changed or legacy-unverifiable payload fails and cannot consume a
+   number, alter an invoice balance or post another ledger entry. Duplicate
+   provider references and gateway event IDs cannot post a second payment.
+   Admission submission follows the same exact-replay rule: the client cannot
+   choose an application number, and a retry cannot consume another number or
+   create another application/event.
+6. Payment allocations cannot exceed the payment or document open balance.
+7. Posted ledger entries cannot be edited or deleted.
+8. Concession/refund requester cannot approve the same adjustment.
+9. Concessions cannot exceed open document balance; refunds cannot exceed the
+   original refundable payment balance.
+10. Gateway signature and replay checks pass against official sandbox fixtures.
+11. Admission offer/rejection decisions retain a separate authorized actor.
+12. Family, child, admission and sponsor relationships reconcile without
+    duplicating balances.
+13. Legacy documents, deposits, discounts and payment control totals reconcile
+    or remain in a blocking review queue.
+14. Invoice and receipt numbering are server allocated from their active
+   institution sequences under row locks and bound to the exact request;
+   rendered receipts are generated only from posted payments.
+15. Admission application numbering is server allocated from the active
+    institution sequence under the same application transaction; foreign
+    campaign/program/class references and concurrent active duplicates fail
+    before number allocation.
+16. An accepted application reaches `enrolled` only through the atomic
+    conversion action. The same transaction must create or reuse one
+    unambiguous household/guardian and family account, create exactly one
+    student and enrollment, persist the conversion receipt, and permit only
+    the exact original replay. Legacy partial conversions fail closed.
+17. Period close, taxes, currency and external accounting exports pass agreed
+    business fixtures before production.

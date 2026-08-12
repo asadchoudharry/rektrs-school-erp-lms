@@ -1,0 +1,3655 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Access to an undefined property App\\Domain\\AcademicOperations\\Models\\AttendanceEntry\:\:\$absent_count\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/AcademicOperations/Actions/DecideAttendanceCorrection.php
+
+		-
+			message: '#^Access to an undefined property App\\Domain\\AcademicOperations\\Models\\AttendanceEntry\:\:\$excused_count\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/AcademicOperations/Actions/DecideAttendanceCorrection.php
+
+		-
+			message: '#^Access to an undefined property App\\Domain\\AcademicOperations\\Models\\AttendanceEntry\:\:\$late_count\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/AcademicOperations/Actions/DecideAttendanceCorrection.php
+
+		-
+			message: '#^Access to an undefined property App\\Domain\\AcademicOperations\\Models\\AttendanceEntry\:\:\$present_count\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/AcademicOperations/Actions/DecideAttendanceCorrection.php
+
+		-
+			message: '#^Cannot call method toDateString\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/AcademicOperations/Actions/DecideTimetableSubstitution.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/AcademicOperations/Actions/QueueAcademicReport.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$academic_session_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/AcademicOperations/Actions/RecordAssessmentMarks.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$grade_scale_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/AcademicOperations/Actions/RecordAssessmentMarks.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/AcademicOperations/Actions/RecordAssessmentMarks.php
+
+		-
+			message: '#^Parameter \$bands of method App\\Domain\\AcademicOperations\\Support\\GradeCalculator\:\:calculate\(\) expects list\<array\{code\: string, min_basis_points\: int, points_scaled\?\: int\}\>, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/AcademicOperations/Actions/RecordAssessmentMarks.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>version" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/AcademicOperations/Actions/RecordAssessmentMarks.php
+
+		-
+			message: '#^Cannot call method toDateString\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/AcademicOperations/Actions/RequestTimetableSubstitution.php
+
+		-
+			message: '#^Unable to resolve the template type TKey in call to function collect$#'
+			identifier: argument.templateType
+			count: 1
+			path: app/Domain/AcademicOperations/Actions/SubmitAttendanceRegister.php
+
+		-
+			message: '#^Unable to resolve the template type TValue in call to function collect$#'
+			identifier: argument.templateType
+			count: 1
+			path: app/Domain/AcademicOperations/Actions/SubmitAttendanceRegister.php
+
+		-
+			message: '#^Unable to resolve the template type TKey in call to function collect$#'
+			identifier: argument.templateType
+			count: 2
+			path: app/Domain/AcademicOperations/Actions/SubmitStaffAttendanceRegister.php
+
+		-
+			message: '#^Unable to resolve the template type TValue in call to function collect$#'
+			identifier: argument.templateType
+			count: 2
+			path: app/Domain/AcademicOperations/Actions/SubmitStaffAttendanceRegister.php
+
+		-
+			message: '#^Method App\\Domain\\AcademicOperations\\Models\\AttendanceRegister\:\:entries\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Domain/AcademicOperations/Models/AttendanceRegister.php
+
+		-
+			message: '#^Method App\\Domain\\AcademicOperations\\Models\\Exam\:\:assessments\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Domain/AcademicOperations/Models/Exam.php
+
+		-
+			message: '#^Method App\\Domain\\AcademicOperations\\Models\\ExamAssessment\:\:exam\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Domain/AcademicOperations/Models/ExamAssessment.php
+
+		-
+			message: '#^Method App\\Domain\\AcademicOperations\\Models\\StaffAttendanceRegister\:\:entries\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Domain/AcademicOperations/Models/StaffAttendanceRegister.php
+
+		-
+			message: '#^Cannot call method getTimestamp\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/AcademicYear/GovernedAcademicYearRollover.php
+
+		-
+			message: '#^Method App\\Domain\\AcademicYear\\GovernedAcademicYearRollover\:\:approve\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/AcademicYear/GovernedAcademicYearRollover.php
+
+		-
+			message: '#^Method App\\Domain\\AcademicYear\\GovernedAcademicYearRollover\:\:complete\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/AcademicYear/GovernedAcademicYearRollover.php
+
+		-
+			message: '#^Method App\\Domain\\AcademicYear\\GovernedAcademicYearRollover\:\:createPlan\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/AcademicYear/GovernedAcademicYearRollover.php
+
+		-
+			message: '#^Method App\\Domain\\AcademicYear\\GovernedAcademicYearRollover\:\:createPlan\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/AcademicYear/GovernedAcademicYearRollover.php
+
+		-
+			message: '#^Method App\\Domain\\AcademicYear\\GovernedAcademicYearRollover\:\:reconcile\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/AcademicYear/GovernedAcademicYearRollover.php
+
+		-
+			message: '#^Method App\\Domain\\AcademicYear\\GovernedAcademicYearRollover\:\:reconcile\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/AcademicYear/GovernedAcademicYearRollover.php
+
+		-
+			message: '#^Method App\\Domain\\AcademicYear\\GovernedAcademicYearRollover\:\:recordChunk\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/AcademicYear/GovernedAcademicYearRollover.php
+
+		-
+			message: '#^Method App\\Domain\\AcademicYear\\GovernedAcademicYearRollover\:\:recordChunk\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/AcademicYear/GovernedAcademicYearRollover.php
+
+		-
+			message: '#^Method App\\Domain\\AcademicYear\\GovernedAcademicYearRollover\:\:recordDecision\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/AcademicYear/GovernedAcademicYearRollover.php
+
+		-
+			message: '#^Method App\\Domain\\AcademicYear\\GovernedAcademicYearRollover\:\:recordDecision\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/AcademicYear/GovernedAcademicYearRollover.php
+
+		-
+			message: '#^Method App\\Domain\\AcademicYear\\GovernedAcademicYearRollover\:\:recordReadiness\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/AcademicYear/GovernedAcademicYearRollover.php
+
+		-
+			message: '#^Method App\\Domain\\AcademicYear\\GovernedAcademicYearRollover\:\:recordReadiness\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/AcademicYear/GovernedAcademicYearRollover.php
+
+		-
+			message: '#^Method App\\Domain\\AcademicYear\\GovernedAcademicYearRollover\:\:rollback\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/AcademicYear/GovernedAcademicYearRollover.php
+
+		-
+			message: '#^Method App\\Domain\\Academics\\GovernedCurriculumQualityOperations\:\:approveLessonPlan\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Academics/GovernedCurriculumQualityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Academics\\GovernedCurriculumQualityOperations\:\:approveMap\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Academics/GovernedCurriculumQualityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Academics\\GovernedCurriculumQualityOperations\:\:approvePolicy\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Academics/GovernedCurriculumQualityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Academics\\GovernedCurriculumQualityOperations\:\:catalog\(\) has parameter \$filters with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Academics/GovernedCurriculumQualityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Academics\\GovernedCurriculumQualityOperations\:\:createCalendarEvent\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Academics/GovernedCurriculumQualityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Academics\\GovernedCurriculumQualityOperations\:\:createCalendarEvent\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Academics/GovernedCurriculumQualityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Academics\\GovernedCurriculumQualityOperations\:\:createFramework\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Academics/GovernedCurriculumQualityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Academics\\GovernedCurriculumQualityOperations\:\:createFramework\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Academics/GovernedCurriculumQualityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Academics\\GovernedCurriculumQualityOperations\:\:createLessonPlan\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Academics/GovernedCurriculumQualityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Academics\\GovernedCurriculumQualityOperations\:\:createLessonPlan\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Academics/GovernedCurriculumQualityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Academics\\GovernedCurriculumQualityOperations\:\:createMap\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Academics/GovernedCurriculumQualityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Academics\\GovernedCurriculumQualityOperations\:\:createMap\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Academics/GovernedCurriculumQualityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Academics\\GovernedCurriculumQualityOperations\:\:createOutcome\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Academics/GovernedCurriculumQualityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Academics\\GovernedCurriculumQualityOperations\:\:createOutcome\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Academics/GovernedCurriculumQualityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Academics\\GovernedCurriculumQualityOperations\:\:createRecoveryPlan\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Academics/GovernedCurriculumQualityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Academics\\GovernedCurriculumQualityOperations\:\:createRecoveryPlan\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Academics/GovernedCurriculumQualityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Academics\\GovernedCurriculumQualityOperations\:\:createUnit\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Academics/GovernedCurriculumQualityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Academics\\GovernedCurriculumQualityOperations\:\:createUnit\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Academics/GovernedCurriculumQualityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Academics\\GovernedCurriculumQualityOperations\:\:idempotentInsert\(\) has parameter \$values with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Academics/GovernedCurriculumQualityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Academics\\GovernedCurriculumQualityOperations\:\:idempotentInsert\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Academics/GovernedCurriculumQualityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Academics\\GovernedCurriculumQualityOperations\:\:insert\(\) has parameter \$values with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Academics/GovernedCurriculumQualityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Academics\\GovernedCurriculumQualityOperations\:\:insert\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Academics/GovernedCurriculumQualityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Academics\\GovernedCurriculumQualityOperations\:\:linkHomework\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Academics/GovernedCurriculumQualityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Academics\\GovernedCurriculumQualityOperations\:\:linkHomework\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Academics/GovernedCurriculumQualityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Academics\\GovernedCurriculumQualityOperations\:\:observeLesson\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Academics/GovernedCurriculumQualityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Academics\\GovernedCurriculumQualityOperations\:\:observeLesson\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Academics/GovernedCurriculumQualityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Academics\\GovernedCurriculumQualityOperations\:\:reconcile\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Academics/GovernedCurriculumQualityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Academics\\GovernedCurriculumQualityOperations\:\:reconcile\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Academics/GovernedCurriculumQualityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Academics\\GovernedCurriculumQualityOperations\:\:recordTeachingEvidence\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Academics/GovernedCurriculumQualityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Academics\\GovernedCurriculumQualityOperations\:\:recordTeachingEvidence\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Academics/GovernedCurriculumQualityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Academics\\GovernedCurriculumQualityOperations\:\:stagePolicy\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Academics/GovernedCurriculumQualityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Academics\\GovernedCurriculumQualityOperations\:\:stagePolicy\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Academics/GovernedCurriculumQualityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Academics\\Models\\AcademicClass\:\:program\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Domain/Academics/Models/AcademicClass.php
+
+		-
+			message: '#^Method App\\Domain\\Academics\\Models\\AcademicClass\:\:sections\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Domain/Academics/Models/AcademicClass.php
+
+		-
+			message: '#^Method App\\Domain\\Academics\\Models\\AcademicSection\:\:academicClass\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Domain/Academics/Models/AcademicSection.php
+
+		-
+			message: '#^Method App\\Domain\\Academics\\Models\\AcademicSection\:\:enrollments\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Domain/Academics/Models/AcademicSection.php
+
+		-
+			message: '#^Method App\\Domain\\Academics\\Models\\AcademicSession\:\:enrollments\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Domain/Academics/Models/AcademicSession.php
+
+		-
+			message: '#^Method App\\Domain\\Academics\\Models\\SubjectOffering\:\:academicSection\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Domain/Academics/Models/SubjectOffering.php
+
+		-
+			message: '#^Method App\\Domain\\Academics\\Models\\SubjectOffering\:\:academicSession\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Domain/Academics/Models/SubjectOffering.php
+
+		-
+			message: '#^Method App\\Domain\\Academics\\Models\\SubjectOffering\:\:subject\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Domain/Academics/Models/SubjectOffering.php
+
+		-
+			message: '#^Method App\\Domain\\Admissions\\Models\\AdmissionApplication\:\:events\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Domain/Admissions/Models/AdmissionApplication.php
+
+		-
+			message: '#^Method App\\Domain\\CampusSafety\\GovernedCampusSafetyOperations\:\:approvePolicy\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/CampusSafety/GovernedCampusSafetyOperations.php
+
+		-
+			message: '#^Method App\\Domain\\CampusSafety\\GovernedCampusSafetyOperations\:\:captureAccountability\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/CampusSafety/GovernedCampusSafetyOperations.php
+
+		-
+			message: '#^Method App\\Domain\\CampusSafety\\GovernedCampusSafetyOperations\:\:captureAccountability\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/CampusSafety/GovernedCampusSafetyOperations.php
+
+		-
+			message: '#^Method App\\Domain\\CampusSafety\\GovernedCampusSafetyOperations\:\:catalog\(\) has parameter \$filters with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/CampusSafety/GovernedCampusSafetyOperations.php
+
+		-
+			message: '#^Method App\\Domain\\CampusSafety\\GovernedCampusSafetyOperations\:\:closeAfterAction\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/CampusSafety/GovernedCampusSafetyOperations.php
+
+		-
+			message: '#^Method App\\Domain\\CampusSafety\\GovernedCampusSafetyOperations\:\:closeAfterAction\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/CampusSafety/GovernedCampusSafetyOperations.php
+
+		-
+			message: '#^Method App\\Domain\\CampusSafety\\GovernedCampusSafetyOperations\:\:completeDrill\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/CampusSafety/GovernedCampusSafetyOperations.php
+
+		-
+			message: '#^Method App\\Domain\\CampusSafety\\GovernedCampusSafetyOperations\:\:idempotentInsert\(\) has parameter \$values with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/CampusSafety/GovernedCampusSafetyOperations.php
+
+		-
+			message: '#^Method App\\Domain\\CampusSafety\\GovernedCampusSafetyOperations\:\:idempotentInsert\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/CampusSafety/GovernedCampusSafetyOperations.php
+
+		-
+			message: '#^Method App\\Domain\\CampusSafety\\GovernedCampusSafetyOperations\:\:issuePublicUpdate\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/CampusSafety/GovernedCampusSafetyOperations.php
+
+		-
+			message: '#^Method App\\Domain\\CampusSafety\\GovernedCampusSafetyOperations\:\:issuePublicUpdate\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/CampusSafety/GovernedCampusSafetyOperations.php
+
+		-
+			message: '#^Method App\\Domain\\CampusSafety\\GovernedCampusSafetyOperations\:\:openIncident\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/CampusSafety/GovernedCampusSafetyOperations.php
+
+		-
+			message: '#^Method App\\Domain\\CampusSafety\\GovernedCampusSafetyOperations\:\:openIncident\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/CampusSafety/GovernedCampusSafetyOperations.php
+
+		-
+			message: '#^Method App\\Domain\\CampusSafety\\GovernedCampusSafetyOperations\:\:openReunification\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/CampusSafety/GovernedCampusSafetyOperations.php
+
+		-
+			message: '#^Method App\\Domain\\CampusSafety\\GovernedCampusSafetyOperations\:\:openReunification\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/CampusSafety/GovernedCampusSafetyOperations.php
+
+		-
+			message: '#^Method App\\Domain\\CampusSafety\\GovernedCampusSafetyOperations\:\:reconcile\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/CampusSafety/GovernedCampusSafetyOperations.php
+
+		-
+			message: '#^Method App\\Domain\\CampusSafety\\GovernedCampusSafetyOperations\:\:reconcile\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/CampusSafety/GovernedCampusSafetyOperations.php
+
+		-
+			message: '#^Method App\\Domain\\CampusSafety\\GovernedCampusSafetyOperations\:\:recordMissingPerson\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/CampusSafety/GovernedCampusSafetyOperations.php
+
+		-
+			message: '#^Method App\\Domain\\CampusSafety\\GovernedCampusSafetyOperations\:\:recordMissingPerson\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/CampusSafety/GovernedCampusSafetyOperations.php
+
+		-
+			message: '#^Method App\\Domain\\CampusSafety\\GovernedCampusSafetyOperations\:\:recordRelease\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/CampusSafety/GovernedCampusSafetyOperations.php
+
+		-
+			message: '#^Method App\\Domain\\CampusSafety\\GovernedCampusSafetyOperations\:\:recordRelease\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/CampusSafety/GovernedCampusSafetyOperations.php
+
+		-
+			message: '#^Method App\\Domain\\CampusSafety\\GovernedCampusSafetyOperations\:\:registerRiskPlan\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/CampusSafety/GovernedCampusSafetyOperations.php
+
+		-
+			message: '#^Method App\\Domain\\CampusSafety\\GovernedCampusSafetyOperations\:\:registerRiskPlan\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/CampusSafety/GovernedCampusSafetyOperations.php
+
+		-
+			message: '#^Method App\\Domain\\CampusSafety\\GovernedCampusSafetyOperations\:\:scheduleDrill\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/CampusSafety/GovernedCampusSafetyOperations.php
+
+		-
+			message: '#^Method App\\Domain\\CampusSafety\\GovernedCampusSafetyOperations\:\:scheduleDrill\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/CampusSafety/GovernedCampusSafetyOperations.php
+
+		-
+			message: '#^Method App\\Domain\\CampusSafety\\GovernedCampusSafetyOperations\:\:stagePolicy\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/CampusSafety/GovernedCampusSafetyOperations.php
+
+		-
+			message: '#^Method App\\Domain\\CampusSafety\\GovernedCampusSafetyOperations\:\:stagePolicy\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/CampusSafety/GovernedCampusSafetyOperations.php
+
+		-
+			message: '#^Method App\\Domain\\CampusSafety\\GovernedCampusSafetyOperations\:\:transitionIncident\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/CampusSafety/GovernedCampusSafetyOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Career\\GovernedCareerAlumniOperations\:\:addEvidence\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Career/GovernedCareerAlumniOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Career\\GovernedCareerAlumniOperations\:\:addEvidence\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Career/GovernedCareerAlumniOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Career\\GovernedCareerAlumniOperations\:\:approveOpportunity\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Career/GovernedCareerAlumniOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Career\\GovernedCareerAlumniOperations\:\:approvePolicy\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Career/GovernedCareerAlumniOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Career\\GovernedCareerAlumniOperations\:\:catalog\(\) has parameter \$filters with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Career/GovernedCareerAlumniOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Career\\GovernedCareerAlumniOperations\:\:createMentorship\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Career/GovernedCareerAlumniOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Career\\GovernedCareerAlumniOperations\:\:createMentorship\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Career/GovernedCareerAlumniOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Career\\GovernedCareerAlumniOperations\:\:createOpportunity\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Career/GovernedCareerAlumniOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Career\\GovernedCareerAlumniOperations\:\:createOpportunity\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Career/GovernedCareerAlumniOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Career\\GovernedCareerAlumniOperations\:\:createPortfolio\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Career/GovernedCareerAlumniOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Career\\GovernedCareerAlumniOperations\:\:createPortfolio\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Career/GovernedCareerAlumniOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Career\\GovernedCareerAlumniOperations\:\:idempotentInsert\(\) has parameter \$values with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Career/GovernedCareerAlumniOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Career\\GovernedCareerAlumniOperations\:\:idempotentInsert\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Career/GovernedCareerAlumniOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Career\\GovernedCareerAlumniOperations\:\:insert\(\) has parameter \$values with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Career/GovernedCareerAlumniOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Career\\GovernedCareerAlumniOperations\:\:insert\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Career/GovernedCareerAlumniOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Career\\GovernedCareerAlumniOperations\:\:publishPortfolio\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Career/GovernedCareerAlumniOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Career\\GovernedCareerAlumniOperations\:\:publishPortfolio\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Career/GovernedCareerAlumniOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Career\\GovernedCareerAlumniOperations\:\:reconcile\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Career/GovernedCareerAlumniOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Career\\GovernedCareerAlumniOperations\:\:reconcile\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Career/GovernedCareerAlumniOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Career\\GovernedCareerAlumniOperations\:\:recordEngagement\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Career/GovernedCareerAlumniOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Career\\GovernedCareerAlumniOperations\:\:recordEngagement\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Career/GovernedCareerAlumniOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Career\\GovernedCareerAlumniOperations\:\:stagePolicy\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Career/GovernedCareerAlumniOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Career\\GovernedCareerAlumniOperations\:\:stagePolicy\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Career/GovernedCareerAlumniOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Career\\GovernedCareerAlumniOperations\:\:submitApplication\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Career/GovernedCareerAlumniOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Career\\GovernedCareerAlumniOperations\:\:submitApplication\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Career/GovernedCareerAlumniOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Career\\GovernedCareerAlumniOperations\:\:transitionAlumni\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Career/GovernedCareerAlumniOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Career\\GovernedCareerAlumniOperations\:\:transitionAlumni\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Career/GovernedCareerAlumniOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Career\\GovernedCareerAlumniOperations\:\:transitionApplication\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Career/GovernedCareerAlumniOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Career\\GovernedCareerAlumniOperations\:\:verifyPlacement\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Career/GovernedCareerAlumniOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Career\\GovernedCareerAlumniOperations\:\:verifyPlacement\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Career/GovernedCareerAlumniOperations.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Communication/Actions/ScheduleCommunicationCampaign.php
+
+		-
+			message: '#^Method App\\Domain\\Configuration\\GovernedConfigurationOperations\:\:allocateNumber\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Configuration/GovernedConfigurationOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Configuration\\GovernedConfigurationOperations\:\:allocateNumber\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Configuration/GovernedConfigurationOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Configuration\\GovernedConfigurationOperations\:\:approveVersion\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Configuration/GovernedConfigurationOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Configuration\\GovernedConfigurationOperations\:\:assertNoSecretKeys\(\) has parameter \$value with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Configuration/GovernedConfigurationOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Configuration\\GovernedConfigurationOperations\:\:catalog\(\) has parameter \$filters with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Configuration/GovernedConfigurationOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Configuration\\GovernedConfigurationOperations\:\:createSet\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Configuration/GovernedConfigurationOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Configuration\\GovernedConfigurationOperations\:\:createSet\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Configuration/GovernedConfigurationOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Configuration\\GovernedConfigurationOperations\:\:previewImpact\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Configuration/GovernedConfigurationOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Configuration\\GovernedConfigurationOperations\:\:publishVersion\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Configuration/GovernedConfigurationOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Configuration\\GovernedConfigurationOperations\:\:reconcile\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Configuration/GovernedConfigurationOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Configuration\\GovernedConfigurationOperations\:\:reconcile\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Configuration/GovernedConfigurationOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Configuration\\GovernedConfigurationOperations\:\:recordDrift\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Configuration/GovernedConfigurationOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Configuration\\GovernedConfigurationOperations\:\:recordDrift\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Configuration/GovernedConfigurationOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Configuration\\GovernedConfigurationOperations\:\:stageVersion\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Configuration/GovernedConfigurationOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Configuration\\GovernedConfigurationOperations\:\:stageVersion\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Configuration/GovernedConfigurationOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Configuration\\GovernedConfigurationOperations\:\:upsertReferenceValue\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Configuration/GovernedConfigurationOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Configuration\\GovernedConfigurationOperations\:\:upsertReferenceValue\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Configuration/GovernedConfigurationOperations.php
+
+		-
+			message: '#^Empty array passed to foreach\.$#'
+			identifier: foreach.emptyArray
+			count: 1
+			path: app/Domain/ControlPlane/Actions/ProvisionTenant.php
+
+		-
+			message: '#^Method App\\Domain\\ControlPlane\\Models\\Campus\:\:institution\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Domain/ControlPlane/Models/Campus.php
+
+		-
+			message: '#^Method App\\Domain\\ControlPlane\\Models\\Institution\:\:campuses\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Domain/ControlPlane/Models/Institution.php
+
+		-
+			message: '#^Method App\\Domain\\ControlPlane\\Models\\Institution\:\:tenant\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Domain/ControlPlane/Models/Institution.php
+
+		-
+			message: '#^Method App\\Domain\\ControlPlane\\Models\\Tenant\:\:institutions\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Domain/ControlPlane/Models/Tenant.php
+
+		-
+			message: '#^Method App\\Domain\\ControlPlane\\Models\\Tenant\:\:plan\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Domain/ControlPlane/Models/Tenant.php
+
+		-
+			message: '#^Parameter \#1 \$boolean of function abort_unless expects bool, stdClass\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/DataLifecycle/Actions/ApproveTenantDataExport.php
+
+		-
+			message: '#^Parameter \#1 \$boolean of function abort_unless expects bool, stdClass\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/DataLifecycle/Actions/ApproveTenantOffboarding.php
+
+		-
+			message: '#^Parameter \#1 \$boolean of function abort_unless expects bool, stdClass\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/DataLifecycle/Actions/ApproveTenantRetentionPolicy.php
+
+		-
+			message: '#^Method App\\Domain\\DataLifecycle\\Actions\\PlaceTenantLegalHold\:\:handle\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/DataLifecycle/Actions/PlaceTenantLegalHold.php
+
+		-
+			message: '#^Method App\\Domain\\DataLifecycle\\Actions\\RecordTenantDataLifecycleReconciliation\:\:handle\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/DataLifecycle/Actions/RecordTenantDataLifecycleReconciliation.php
+
+		-
+			message: '#^Method App\\Domain\\DataLifecycle\\Actions\\RecordTenantDestructionReceipt\:\:handle\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/DataLifecycle/Actions/RecordTenantDestructionReceipt.php
+
+		-
+			message: '#^Parameter \#1 \$boolean of function abort_unless expects bool, stdClass\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/DataLifecycle/Actions/ReleaseTenantLegalHold.php
+
+		-
+			message: '#^Method App\\Domain\\DataLifecycle\\Actions\\RequestTenantDataExport\:\:handle\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/DataLifecycle/Actions/RequestTenantDataExport.php
+
+		-
+			message: '#^Method App\\Domain\\DataLifecycle\\Actions\\RequestTenantOffboarding\:\:handle\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/DataLifecycle/Actions/RequestTenantOffboarding.php
+
+		-
+			message: '#^Method App\\Domain\\DataLifecycle\\Actions\\StageTenantRetentionPolicy\:\:handle\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/DataLifecycle/Actions/StageTenantRetentionPolicy.php
+
+		-
+			message: '#^Method App\\Domain\\DataLifecycle\\Actions\\SubmitTenantDataSubjectRequest\:\:handle\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/DataLifecycle/Actions/SubmitTenantDataSubjectRequest.php
+
+		-
+			message: '#^Method App\\Domain\\DataLifecycle\\Support\\DataLifecycleEvidence\:\:checksum\(\) has parameter \$payload with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/DataLifecycle/Support/DataLifecycleEvidence.php
+
+		-
+			message: '#^Method App\\Domain\\DataLifecycle\\Support\\DataLifecyclePolicyCatalog\:\:assertDatasetScopes\(\) has parameter \$scopes with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/DataLifecycle/Support/DataLifecyclePolicyCatalog.php
+
+		-
+			message: '#^Method App\\Domain\\DataLifecycle\\Support\\DataLifecyclePolicyCatalog\:\:assertRetentionRules\(\) has parameter \$rules with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/DataLifecycle/Support/DataLifecyclePolicyCatalog.php
+
+		-
+			message: '#^Method App\\Domain\\DataQuality\\GovernedDataQualityOperations\:\:approveContract\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/DataQuality/GovernedDataQualityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\DataQuality\\GovernedDataQualityOperations\:\:approveRemediationPlan\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/DataQuality/GovernedDataQualityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\DataQuality\\GovernedDataQualityOperations\:\:catalog\(\) has parameter \$filters with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/DataQuality/GovernedDataQualityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\DataQuality\\GovernedDataQualityOperations\:\:createContract\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/DataQuality/GovernedDataQualityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\DataQuality\\GovernedDataQualityOperations\:\:createContract\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/DataQuality/GovernedDataQualityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\DataQuality\\GovernedDataQualityOperations\:\:createRemediationPlan\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/DataQuality/GovernedDataQualityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\DataQuality\\GovernedDataQualityOperations\:\:createRemediationPlan\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/DataQuality/GovernedDataQualityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\DataQuality\\GovernedDataQualityOperations\:\:createRule\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/DataQuality/GovernedDataQualityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\DataQuality\\GovernedDataQualityOperations\:\:createRule\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/DataQuality/GovernedDataQualityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\DataQuality\\GovernedDataQualityOperations\:\:decideDuplicateCluster\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/DataQuality/GovernedDataQualityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\DataQuality\\GovernedDataQualityOperations\:\:reconcile\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/DataQuality/GovernedDataQualityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\DataQuality\\GovernedDataQualityOperations\:\:reconcile\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/DataQuality/GovernedDataQualityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\DataQuality\\GovernedDataQualityOperations\:\:recordRemediationAction\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/DataQuality/GovernedDataQualityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\DataQuality\\GovernedDataQualityOperations\:\:recordRemediationAction\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/DataQuality/GovernedDataQualityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\DataQuality\\GovernedDataQualityOperations\:\:recordRuleResult\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/DataQuality/GovernedDataQualityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\DataQuality\\GovernedDataQualityOperations\:\:recordRuleResult\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/DataQuality/GovernedDataQualityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\DataQuality\\GovernedDataQualityOperations\:\:startRun\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/DataQuality/GovernedDataQualityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\DataQuality\\GovernedDataQualityOperations\:\:startRun\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/DataQuality/GovernedDataQualityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\DataQuality\\GovernedDataQualityOperations\:\:triageException\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/DataQuality/GovernedDataQualityOperations.php
+
+		-
+			message: '#^Cannot call method getTimestamp\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Documents/GovernedDocumentOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Documents\\GovernedDocumentOperations\:\:captureSnapshot\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Documents/GovernedDocumentOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Documents\\GovernedDocumentOperations\:\:captureSnapshot\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Documents/GovernedDocumentOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Documents\\GovernedDocumentOperations\:\:queueRender\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Documents/GovernedDocumentOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Documents\\GovernedDocumentOperations\:\:queueRender\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Documents/GovernedDocumentOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Documents\\GovernedDocumentOperations\:\:reconcile\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Documents/GovernedDocumentOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Documents\\GovernedDocumentOperations\:\:reconcile\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Documents/GovernedDocumentOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Documents\\GovernedDocumentOperations\:\:recordArtifact\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Documents/GovernedDocumentOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Documents\\GovernedDocumentOperations\:\:recordArtifact\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Documents/GovernedDocumentOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Documents\\GovernedDocumentOperations\:\:recordDelivery\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Documents/GovernedDocumentOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Documents\\GovernedDocumentOperations\:\:recordDelivery\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Documents/GovernedDocumentOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Documents\\GovernedDocumentOperations\:\:revokeArtifact\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Documents/GovernedDocumentOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Documents\\GovernedDocumentOperations\:\:stageTemplate\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Documents/GovernedDocumentOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Documents\\GovernedDocumentOperations\:\:stageTemplate\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Documents/GovernedDocumentOperations.php
+
+		-
+			message: '#^Parameter \#1 \$boolean of function abort_unless expects bool, stdClass\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Entitlements/Actions/ApproveEntitlementPolicyVersion.php
+
+		-
+			message: '#^Parameter \#1 \$boolean of function abort_unless expects bool, stdClass\|null given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Domain/Entitlements/Actions/ApproveTenantEntitlementOverride.php
+
+		-
+			message: '#^Parameter \#1 \$boolean of function abort_unless expects bool, stdClass\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Entitlements/Actions/ApproveTenantFeatureControl.php
+
+		-
+			message: '#^Method App\\Domain\\Entitlements\\Actions\\RecordEntitlementReconciliation\:\:handle\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Entitlements/Actions/RecordEntitlementReconciliation.php
+
+		-
+			message: '#^Method App\\Domain\\Entitlements\\Actions\\RecordTenantUsageEvent\:\:handle\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Entitlements/Actions/RecordTenantUsageEvent.php
+
+		-
+			message: '#^Method App\\Domain\\Entitlements\\Actions\\RequestTenantEntitlementOverride\:\:handle\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Entitlements/Actions/RequestTenantEntitlementOverride.php
+
+		-
+			message: '#^Parameter \#1 \$boolean of function abort_unless expects bool, stdClass\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Entitlements/Actions/RequestTenantEntitlementOverride.php
+
+		-
+			message: '#^Method App\\Domain\\Entitlements\\Actions\\RequestTenantFeatureControl\:\:handle\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Entitlements/Actions/RequestTenantFeatureControl.php
+
+		-
+			message: '#^Method App\\Domain\\Entitlements\\Actions\\StageEntitlementPolicyVersion\:\:handle\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Entitlements/Actions/StageEntitlementPolicyVersion.php
+
+		-
+			message: '#^Unable to resolve the template type TKey in call to function collect$#'
+			identifier: argument.templateType
+			count: 1
+			path: app/Domain/Entitlements/Actions/StageEntitlementPolicyVersion.php
+
+		-
+			message: '#^Unable to resolve the template type TValue in call to function collect$#'
+			identifier: argument.templateType
+			count: 1
+			path: app/Domain/Entitlements/Actions/StageEntitlementPolicyVersion.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>enabled" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Entitlements/Support/EntitlementDecisionEngine.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>version" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Entitlements/Support/EntitlementDecisionEngine.php
+
+		-
+			message: '#^Method App\\Domain\\Entitlements\\Support\\EntitlementEvidence\:\:checksum\(\) has parameter \$payload with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Entitlements/Support/EntitlementEvidence.php
+
+		-
+			message: '#^Method App\\Domain\\FamilyEngagement\\GovernedFamilyEngagementOperations\:\:approvePolicy\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/FamilyEngagement/GovernedFamilyEngagementOperations.php
+
+		-
+			message: '#^Method App\\Domain\\FamilyEngagement\\GovernedFamilyEngagementOperations\:\:catalog\(\) has parameter \$filters with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/FamilyEngagement/GovernedFamilyEngagementOperations.php
+
+		-
+			message: '#^Method App\\Domain\\FamilyEngagement\\GovernedFamilyEngagementOperations\:\:confirmAppointment\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/FamilyEngagement/GovernedFamilyEngagementOperations.php
+
+		-
+			message: '#^Method App\\Domain\\FamilyEngagement\\GovernedFamilyEngagementOperations\:\:createConsentCampaign\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/FamilyEngagement/GovernedFamilyEngagementOperations.php
+
+		-
+			message: '#^Method App\\Domain\\FamilyEngagement\\GovernedFamilyEngagementOperations\:\:createConsentCampaign\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/FamilyEngagement/GovernedFamilyEngagementOperations.php
+
+		-
+			message: '#^Method App\\Domain\\FamilyEngagement\\GovernedFamilyEngagementOperations\:\:decideAppeal\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/FamilyEngagement/GovernedFamilyEngagementOperations.php
+
+		-
+			message: '#^Method App\\Domain\\FamilyEngagement\\GovernedFamilyEngagementOperations\:\:decideAppeal\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/FamilyEngagement/GovernedFamilyEngagementOperations.php
+
+		-
+			message: '#^Method App\\Domain\\FamilyEngagement\\GovernedFamilyEngagementOperations\:\:reconcile\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/FamilyEngagement/GovernedFamilyEngagementOperations.php
+
+		-
+			message: '#^Method App\\Domain\\FamilyEngagement\\GovernedFamilyEngagementOperations\:\:reconcile\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/FamilyEngagement/GovernedFamilyEngagementOperations.php
+
+		-
+			message: '#^Method App\\Domain\\FamilyEngagement\\GovernedFamilyEngagementOperations\:\:recordConsentDecision\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/FamilyEngagement/GovernedFamilyEngagementOperations.php
+
+		-
+			message: '#^Method App\\Domain\\FamilyEngagement\\GovernedFamilyEngagementOperations\:\:recordConsentDecision\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/FamilyEngagement/GovernedFamilyEngagementOperations.php
+
+		-
+			message: '#^Method App\\Domain\\FamilyEngagement\\GovernedFamilyEngagementOperations\:\:recordGuardianAuthority\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/FamilyEngagement/GovernedFamilyEngagementOperations.php
+
+		-
+			message: '#^Method App\\Domain\\FamilyEngagement\\GovernedFamilyEngagementOperations\:\:recordGuardianAuthority\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/FamilyEngagement/GovernedFamilyEngagementOperations.php
+
+		-
+			message: '#^Method App\\Domain\\FamilyEngagement\\GovernedFamilyEngagementOperations\:\:recordResolution\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/FamilyEngagement/GovernedFamilyEngagementOperations.php
+
+		-
+			message: '#^Method App\\Domain\\FamilyEngagement\\GovernedFamilyEngagementOperations\:\:recordResolution\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/FamilyEngagement/GovernedFamilyEngagementOperations.php
+
+		-
+			message: '#^Method App\\Domain\\FamilyEngagement\\GovernedFamilyEngagementOperations\:\:scheduleAppointment\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/FamilyEngagement/GovernedFamilyEngagementOperations.php
+
+		-
+			message: '#^Method App\\Domain\\FamilyEngagement\\GovernedFamilyEngagementOperations\:\:scheduleAppointment\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/FamilyEngagement/GovernedFamilyEngagementOperations.php
+
+		-
+			message: '#^Method App\\Domain\\FamilyEngagement\\GovernedFamilyEngagementOperations\:\:stagePolicy\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/FamilyEngagement/GovernedFamilyEngagementOperations.php
+
+		-
+			message: '#^Method App\\Domain\\FamilyEngagement\\GovernedFamilyEngagementOperations\:\:stagePolicy\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/FamilyEngagement/GovernedFamilyEngagementOperations.php
+
+		-
+			message: '#^Method App\\Domain\\FamilyEngagement\\GovernedFamilyEngagementOperations\:\:submitComplaint\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/FamilyEngagement/GovernedFamilyEngagementOperations.php
+
+		-
+			message: '#^Method App\\Domain\\FamilyEngagement\\GovernedFamilyEngagementOperations\:\:submitComplaint\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/FamilyEngagement/GovernedFamilyEngagementOperations.php
+
+		-
+			message: '#^Method App\\Domain\\FamilyEngagement\\GovernedFamilyEngagementOperations\:\:submitRequest\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/FamilyEngagement/GovernedFamilyEngagementOperations.php
+
+		-
+			message: '#^Method App\\Domain\\FamilyEngagement\\GovernedFamilyEngagementOperations\:\:submitRequest\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/FamilyEngagement/GovernedFamilyEngagementOperations.php
+
+		-
+			message: '#^Method App\\Domain\\FamilyEngagement\\GovernedFamilyEngagementOperations\:\:transitionRequest\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/FamilyEngagement/GovernedFamilyEngagementOperations.php
+
+		-
+			message: '#^Cannot call method endOfDay\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: app/Domain/Finance/Actions/CloseFinanceAccountingPeriod.php
+
+		-
+			message: '#^Cannot call method startOfDay\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: app/Domain/Finance/Actions/CloseFinanceAccountingPeriod.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Finance/Actions/QueueFinanceExport.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Finance/Actions/QueueFinanceReceipt.php
+
+		-
+			message: '#^Unable to resolve the template type TKey in call to function collect$#'
+			identifier: argument.templateType
+			count: 1
+			path: app/Domain/Finance/Actions/RecordFamilyPayment.php
+
+		-
+			message: '#^Unable to resolve the template type TValue in call to function collect$#'
+			identifier: argument.templateType
+			count: 1
+			path: app/Domain/Finance/Actions/RecordFamilyPayment.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Finance/Actions/ScheduleFeeReminderCampaign.php
+
+		-
+			message: '#^Method App\\Domain\\Finance\\Models\\FamilyAccount\:\:documents\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Domain/Finance/Models/FamilyAccount.php
+
+		-
+			message: '#^Method App\\Domain\\Finance\\Models\\FamilyAccount\:\:ledgerEntries\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Domain/Finance/Models/FamilyAccount.php
+
+		-
+			message: '#^Method App\\Domain\\Finance\\Models\\FamilyAccount\:\:payments\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Domain/Finance/Models/FamilyAccount.php
+
+		-
+			message: '#^Method App\\Domain\\Finance\\Models\\FeePlan\:\:lines\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Domain/Finance/Models/FeePlan.php
+
+		-
+			message: '#^Method App\\Domain\\Finance\\Models\\FinanceDocument\:\:allocations\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Domain/Finance/Models/FinanceDocument.php
+
+		-
+			message: '#^Method App\\Domain\\Finance\\Models\\FinanceDocument\:\:lines\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Domain/Finance/Models/FinanceDocument.php
+
+		-
+			message: '#^Method App\\Domain\\Finance\\Models\\FinancePayment\:\:allocations\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Domain/Finance/Models/FinancePayment.php
+
+		-
+			message: '#^Cannot call method isPast\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Identity/Actions/AcceptTenantInvitation.php
+
+		-
+			message: '#^Cannot call method isPast\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Identity/Actions/ApproveTenantSupportSession.php
+
+		-
+			message: '#^Parameter \#1 \$array of function sort expects TArray of array\<T\>, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Identity/Actions/RequestTenantSupportSession.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>version" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Identity/Actions/UpsertTenantRole.php
+
+		-
+			message: '#^Cannot call method isPast\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Identity/Actions/VerifyTenantDomain.php
+
+		-
+			message: '#^Method App\\Domain\\Identity\\Models\\TenantMembership\:\:user\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Domain/Identity/Models/TenantMembership.php
+
+		-
+			message: '#^Cannot call method getTimestamp\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Imports/GovernedImportOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Imports\\GovernedImportOperations\:\:approveBatch\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Imports/GovernedImportOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Imports\\GovernedImportOperations\:\:createBatch\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Imports/GovernedImportOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Imports\\GovernedImportOperations\:\:createBatch\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Imports/GovernedImportOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Imports\\GovernedImportOperations\:\:reconcile\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Imports/GovernedImportOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Imports\\GovernedImportOperations\:\:reconcile\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Imports/GovernedImportOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Imports\\GovernedImportOperations\:\:recordChunk\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Imports/GovernedImportOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Imports\\GovernedImportOperations\:\:recordChunk\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Imports/GovernedImportOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Imports\\GovernedImportOperations\:\:recordRollback\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Imports/GovernedImportOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Imports\\GovernedImportOperations\:\:recordValidation\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Imports/GovernedImportOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Imports\\GovernedImportOperations\:\:recordValidation\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Imports/GovernedImportOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Imports\\GovernedImportOperations\:\:stageTemplate\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Imports/GovernedImportOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Imports\\GovernedImportOperations\:\:stageTemplate\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Imports/GovernedImportOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Integrations\\GovernedIntegrationOperations\:\:approveProfile\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Integrations/GovernedIntegrationOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Integrations\\GovernedIntegrationOperations\:\:catalog\(\) has parameter \$filters with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Integrations/GovernedIntegrationOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Integrations\\GovernedIntegrationOperations\:\:ingestWebhook\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Integrations/GovernedIntegrationOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Integrations\\GovernedIntegrationOperations\:\:ingestWebhook\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Integrations/GovernedIntegrationOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Integrations\\GovernedIntegrationOperations\:\:issueServiceAccount\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Integrations/GovernedIntegrationOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Integrations\\GovernedIntegrationOperations\:\:issueServiceAccount\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Integrations/GovernedIntegrationOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Integrations\\GovernedIntegrationOperations\:\:reconcile\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Integrations/GovernedIntegrationOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Integrations\\GovernedIntegrationOperations\:\:reconcile\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Integrations/GovernedIntegrationOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Integrations\\GovernedIntegrationOperations\:\:recordDeliveryAttempt\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Integrations/GovernedIntegrationOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Integrations\\GovernedIntegrationOperations\:\:recordDeliveryAttempt\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Integrations/GovernedIntegrationOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Integrations\\GovernedIntegrationOperations\:\:recordHealthCheck\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Integrations/GovernedIntegrationOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Integrations\\GovernedIntegrationOperations\:\:recordHealthCheck\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Integrations/GovernedIntegrationOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Integrations\\GovernedIntegrationOperations\:\:releaseWebhook\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Integrations/GovernedIntegrationOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Integrations\\GovernedIntegrationOperations\:\:rotateSecretReference\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Integrations/GovernedIntegrationOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Integrations\\GovernedIntegrationOperations\:\:stageProfile\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Integrations/GovernedIntegrationOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Integrations\\GovernedIntegrationOperations\:\:stageProfile\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Integrations/GovernedIntegrationOperations.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>attempt_number" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Integrations/GovernedIntegrationOperations.php
+
+		-
+			message: '#^Parameter \#2 \.\.\.\$arrays of function array_diff expects array, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Intelligence/Actions/RequestExtensionInstallation.php
+
+		-
+			message: '#^Cannot call method isFuture\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Intelligence/Actions/RunRoleAssistant.php
+
+		-
+			message: '#^Parameter \#1 \$array of function sort expects TArray of array\<T\>, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Intelligence/Actions/RunRoleAssistant.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Learning/Actions/QueueLearningRealtimeEvent.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Learning/Actions/RecordLiveAttendanceEvent.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Learning/Actions/RecordLtiLaunch.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Domain/Learning/Actions/ScheduleLiveClass.php
+
+		-
+			message: '#^Cannot call method isPast\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Mobile/Actions/ReleaseScannedMobileMedia.php
+
+		-
+			message: '#^Cannot call method isPast\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Mobile/Actions/VerifyMobileDeepLinkServerEvent.php
+
+		-
+			message: '#^Method App\\Domain\\Onboarding\\Actions\\CreateTenantImportPlan\:\:handle\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Onboarding/Actions/CreateTenantImportPlan.php
+
+		-
+			message: '#^Method App\\Domain\\Onboarding\\Actions\\RecordTenantOnboardingReconciliation\:\:handle\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Onboarding/Actions/RecordTenantOnboardingReconciliation.php
+
+		-
+			message: '#^Method App\\Domain\\Onboarding\\Actions\\RecordTenantOnboardingStep\:\:handle\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Onboarding/Actions/RecordTenantOnboardingStep.php
+
+		-
+			message: '#^Method App\\Domain\\Onboarding\\Actions\\RequestTenantActivation\:\:handle\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Onboarding/Actions/RequestTenantActivation.php
+
+		-
+			message: '#^Unable to resolve the template type TKey in call to function collect$#'
+			identifier: argument.templateType
+			count: 1
+			path: app/Domain/Operations/Actions/CreateProcurementRequisition.php
+
+		-
+			message: '#^Unable to resolve the template type TValue in call to function collect$#'
+			identifier: argument.templateType
+			count: 1
+			path: app/Domain/Operations/Actions/CreateProcurementRequisition.php
+
+		-
+			message: '#^Unable to resolve the template type TKey in call to function collect$#'
+			identifier: argument.templateType
+			count: 1
+			path: app/Domain/Operations/Actions/PreparePayrollRun.php
+
+		-
+			message: '#^Unable to resolve the template type TValue in call to function collect$#'
+			identifier: argument.templateType
+			count: 1
+			path: app/Domain/Operations/Actions/PreparePayrollRun.php
+
+		-
+			message: '#^Cannot call method toDateString\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Operations/Actions/TransitionEmploymentLifecycle.php
+
+		-
+			message: '#^Method App\\Domain\\Platform\\GovernedAddonCompatibilityOperations\:\:approveActivation\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Platform/GovernedAddonCompatibilityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Platform\\GovernedAddonCompatibilityOperations\:\:catalog\(\) has parameter \$filters with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Platform/GovernedAddonCompatibilityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Platform\\GovernedAddonCompatibilityOperations\:\:idempotentInsert\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Platform/GovernedAddonCompatibilityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Platform\\GovernedAddonCompatibilityOperations\:\:mapCapability\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Platform/GovernedAddonCompatibilityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Platform\\GovernedAddonCompatibilityOperations\:\:mapCapability\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Platform/GovernedAddonCompatibilityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Platform\\GovernedAddonCompatibilityOperations\:\:reconcile\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Platform/GovernedAddonCompatibilityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Platform\\GovernedAddonCompatibilityOperations\:\:reconcile\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Platform/GovernedAddonCompatibilityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Platform\\GovernedAddonCompatibilityOperations\:\:recordFinding\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Platform/GovernedAddonCompatibilityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Platform\\GovernedAddonCompatibilityOperations\:\:recordFinding\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Platform/GovernedAddonCompatibilityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Platform\\GovernedAddonCompatibilityOperations\:\:recordInstallation\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Platform/GovernedAddonCompatibilityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Platform\\GovernedAddonCompatibilityOperations\:\:recordInstallation\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Platform/GovernedAddonCompatibilityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Platform\\GovernedAddonCompatibilityOperations\:\:recordRollback\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Platform/GovernedAddonCompatibilityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Platform\\GovernedAddonCompatibilityOperations\:\:recordRollback\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Platform/GovernedAddonCompatibilityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Platform\\GovernedAddonCompatibilityOperations\:\:recordRuntimeEvidence\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Platform/GovernedAddonCompatibilityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Platform\\GovernedAddonCompatibilityOperations\:\:recordRuntimeEvidence\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Platform/GovernedAddonCompatibilityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Platform\\GovernedAddonCompatibilityOperations\:\:recordSource\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Platform/GovernedAddonCompatibilityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Platform\\GovernedAddonCompatibilityOperations\:\:recordSource\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Platform/GovernedAddonCompatibilityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Platform\\GovernedAddonCompatibilityOperations\:\:recordVersion\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Platform/GovernedAddonCompatibilityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Platform\\GovernedAddonCompatibilityOperations\:\:recordVersion\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Platform/GovernedAddonCompatibilityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Platform\\GovernedAddonCompatibilityOperations\:\:rehearseUpgrade\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Platform/GovernedAddonCompatibilityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Platform\\GovernedAddonCompatibilityOperations\:\:rehearseUpgrade\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Platform/GovernedAddonCompatibilityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Platform\\GovernedAddonCompatibilityOperations\:\:requestActivation\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Platform/GovernedAddonCompatibilityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Platform\\GovernedAddonCompatibilityOperations\:\:requestActivation\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Platform/GovernedAddonCompatibilityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Platform\\GovernedAddonCompatibilityOperations\:\:stageCompatibility\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Platform/GovernedAddonCompatibilityOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Platform\\GovernedAddonCompatibilityOperations\:\:stageCompatibility\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Platform/GovernedAddonCompatibilityOperations.php
+
+		-
+			message: '#^Parameter \#1 \$boolean of function abort_unless expects bool, stdClass\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/PlatformBilling/Actions/ApprovePlanVersion.php
+
+		-
+			message: '#^Parameter \#1 \$boolean of function abort_unless expects bool, stdClass\|null given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Domain/PlatformBilling/Actions/ApproveSubscriptionChange.php
+
+		-
+			message: '#^Method App\\Domain\\PlatformBilling\\Actions\\IssuePlatformInvoice\:\:handle\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/PlatformBilling/Actions/IssuePlatformInvoice.php
+
+		-
+			message: '#^Parameter \#1 \$boolean of function abort_unless expects bool, stdClass\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/PlatformBilling/Actions/IssuePlatformInvoice.php
+
+		-
+			message: '#^Method App\\Domain\\PlatformBilling\\Actions\\ProcessPlatformBillingGatewayEvent\:\:handle\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/PlatformBilling/Actions/ProcessPlatformBillingGatewayEvent.php
+
+		-
+			message: '#^Parameter \#1 \$boolean of function abort_unless expects bool, stdClass\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/PlatformBilling/Actions/ProcessPlatformBillingGatewayEvent.php
+
+		-
+			message: '#^Method App\\Domain\\PlatformBilling\\Actions\\RecordPlatformBillingReconciliation\:\:handle\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/PlatformBilling/Actions/RecordPlatformBillingReconciliation.php
+
+		-
+			message: '#^Method App\\Domain\\PlatformBilling\\Actions\\RequestSubscriptionChange\:\:handle\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/PlatformBilling/Actions/RequestSubscriptionChange.php
+
+		-
+			message: '#^Parameter \#1 \$boolean of function abort_unless expects bool, stdClass\|null given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Domain/PlatformBilling/Actions/RequestSubscriptionChange.php
+
+		-
+			message: '#^Method App\\Domain\\PlatformBilling\\Actions\\StagePlanVersion\:\:handle\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/PlatformBilling/Actions/StagePlanVersion.php
+
+		-
+			message: '#^Method App\\Domain\\PlatformBilling\\Support\\BillingEvidence\:\:checksum\(\) has parameter \$payload with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/PlatformBilling/Support/BillingEvidence.php
+
+		-
+			message: '#^Parameter \#1 \$boolean of function abort_unless expects bool, stdClass\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/PlatformOperations/Actions/ApproveOperationalRunbook.php
+
+		-
+			message: '#^Method App\\Domain\\PlatformOperations\\Actions\\OpenPlatformIncident\:\:handle\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/PlatformOperations/Actions/OpenPlatformIncident.php
+
+		-
+			message: '#^Method App\\Domain\\PlatformOperations\\Actions\\RecordPlatformOperationsReconciliation\:\:handle\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/PlatformOperations/Actions/RecordPlatformOperationsReconciliation.php
+
+		-
+			message: '#^Method App\\Domain\\PlatformOperations\\Actions\\RecordQueueHealthSnapshot\:\:handle\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/PlatformOperations/Actions/RecordQueueHealthSnapshot.php
+
+		-
+			message: '#^Method App\\Domain\\PlatformOperations\\Actions\\RecordRestoreVerification\:\:handle\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/PlatformOperations/Actions/RecordRestoreVerification.php
+
+		-
+			message: '#^Method App\\Domain\\PlatformOperations\\Actions\\RecordServiceHealthSnapshot\:\:audit\(\) has parameter \$after with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/PlatformOperations/Actions/RecordServiceHealthSnapshot.php
+
+		-
+			message: '#^Method App\\Domain\\PlatformOperations\\Actions\\RecordServiceHealthSnapshot\:\:handle\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/PlatformOperations/Actions/RecordServiceHealthSnapshot.php
+
+		-
+			message: '#^Method App\\Domain\\PlatformOperations\\Actions\\RequestOperationalRunbook\:\:handle\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/PlatformOperations/Actions/RequestOperationalRunbook.php
+
+		-
+			message: '#^Method App\\Domain\\PlatformOperations\\Actions\\TransitionPlatformIncident\:\:handle\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/PlatformOperations/Actions/TransitionPlatformIncident.php
+
+		-
+			message: '#^Parameter \#1 \$boolean of function abort_unless expects bool, stdClass\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/PlatformOperations/Actions/TransitionPlatformIncident.php
+
+		-
+			message: '#^Method App\\Domain\\PlatformOperations\\Support\\OperationsEvidence\:\:checksum\(\) has parameter \$payload with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/PlatformOperations/Support/OperationsEvidence.php
+
+		-
+			message: '#^Parameter \#1 \$boolean of function abort_unless expects bool, stdClass\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/PlatformSecurity/Actions/ApproveEncryptionKeyRotation.php
+
+		-
+			message: '#^Parameter \#1 \$boolean of function abort_unless expects bool, stdClass\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/PlatformSecurity/Actions/ApproveSecurityPolicyVersion.php
+
+		-
+			message: '#^Method App\\Domain\\PlatformSecurity\\Actions\\DecidePrivacyRightsRequest\:\:handle\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/PlatformSecurity/Actions/DecidePrivacyRightsRequest.php
+
+		-
+			message: '#^Parameter \#1 \$boolean of function abort_unless expects bool, stdClass\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/PlatformSecurity/Actions/DecidePrivacyRightsRequest.php
+
+		-
+			message: '#^Method App\\Domain\\PlatformSecurity\\Actions\\OpenSecurityFinding\:\:handle\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/PlatformSecurity/Actions/OpenSecurityFinding.php
+
+		-
+			message: '#^Method App\\Domain\\PlatformSecurity\\Actions\\RecordComplianceAttestation\:\:handle\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/PlatformSecurity/Actions/RecordComplianceAttestation.php
+
+		-
+			message: '#^Method App\\Domain\\PlatformSecurity\\Actions\\RecordPlatformSecurityReconciliation\:\:handle\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/PlatformSecurity/Actions/RecordPlatformSecurityReconciliation.php
+
+		-
+			message: '#^Method App\\Domain\\PlatformSecurity\\Actions\\RecordVendorSecurityAssessment\:\:handle\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/PlatformSecurity/Actions/RecordVendorSecurityAssessment.php
+
+		-
+			message: '#^Method App\\Domain\\PlatformSecurity\\Actions\\RegisterPrivacyRightsRequest\:\:handle\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/PlatformSecurity/Actions/RegisterPrivacyRightsRequest.php
+
+		-
+			message: '#^Method App\\Domain\\PlatformSecurity\\Actions\\RequestEncryptionKeyRotation\:\:handle\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/PlatformSecurity/Actions/RequestEncryptionKeyRotation.php
+
+		-
+			message: '#^Method App\\Domain\\PlatformSecurity\\Actions\\StageSecurityPolicyVersion\:\:handle\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/PlatformSecurity/Actions/StageSecurityPolicyVersion.php
+
+		-
+			message: '#^Method App\\Domain\\PlatformSecurity\\Actions\\TransitionSecurityFinding\:\:handle\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/PlatformSecurity/Actions/TransitionSecurityFinding.php
+
+		-
+			message: '#^Parameter \#1 \$boolean of function abort_unless expects bool, stdClass\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/PlatformSecurity/Actions/TransitionSecurityFinding.php
+
+		-
+			message: '#^Method App\\Domain\\PlatformSecurity\\Support\\SecurityEvidence\:\:checksum\(\) has parameter \$payload with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/PlatformSecurity/Support/SecurityEvidence.php
+
+		-
+			message: '#^Method App\\Domain\\PlatformSecurity\\Support\\SecurityEvidence\:\:recordReceipt\(\) has parameter \$after with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/PlatformSecurity/Support/SecurityEvidence.php
+
+		-
+			message: '#^Method App\\Domain\\PlatformSecurity\\Support\\SecurityEvidence\:\:recordReceipt\(\) has parameter \$before with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/PlatformSecurity/Support/SecurityEvidence.php
+
+		-
+			message: '#^Cannot call method isPast\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Release/Actions/CreateReleaseCutoverPlan.php
+
+		-
+			message: '#^Cannot call method isPast\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Release/Actions/DecideProductionRelease.php
+
+		-
+			message: '#^Unable to resolve the template type TKey in call to function collect$#'
+			identifier: argument.templateType
+			count: 1
+			path: app/Domain/Sis/Actions/RecordSisMigrationRehearsal.php
+
+		-
+			message: '#^Unable to resolve the template type TValue in call to function collect$#'
+			identifier: argument.templateType
+			count: 1
+			path: app/Domain/Sis/Actions/RecordSisMigrationRehearsal.php
+
+		-
+			message: '#^Expression on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.expr
+			count: 1
+			path: app/Domain/Sis/Actions/TransitionStudentLifecycle.php
+
+		-
+			message: '#^Method App\\Domain\\Sis\\Models\\Enrollment\:\:academicSection\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Domain/Sis/Models/Enrollment.php
+
+		-
+			message: '#^Method App\\Domain\\Sis\\Models\\Enrollment\:\:academicSession\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Domain/Sis/Models/Enrollment.php
+
+		-
+			message: '#^Method App\\Domain\\Sis\\Models\\Enrollment\:\:student\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Domain/Sis/Models/Enrollment.php
+
+		-
+			message: '#^Method App\\Domain\\Sis\\Models\\Guardian\:\:household\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Domain/Sis/Models/Guardian.php
+
+		-
+			message: '#^Method App\\Domain\\Sis\\Models\\Guardian\:\:students\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany does not specify its types\: TRelatedModel, TDeclaringModel, TPivotModel, TAccessor \(2\-4 required\)$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Domain/Sis/Models/Guardian.php
+
+		-
+			message: '#^Method App\\Domain\\Sis\\Models\\Household\:\:guardians\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Domain/Sis/Models/Household.php
+
+		-
+			message: '#^Method App\\Domain\\Sis\\Models\\Student\:\:enrollments\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Domain/Sis/Models/Student.php
+
+		-
+			message: '#^Method App\\Domain\\Sis\\Models\\Student\:\:guardians\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany does not specify its types\: TRelatedModel, TDeclaringModel, TPivotModel, TAccessor \(2\-4 required\)$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Domain/Sis/Models/Student.php
+
+		-
+			message: '#^Method App\\Domain\\Sis\\Models\\Student\:\:household\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Domain/Sis/Models/Student.php
+
+		-
+			message: '#^Method App\\Domain\\Sis\\Models\\Student\:\:lifecycleEvents\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Domain/Sis/Models/Student.php
+
+		-
+			message: '#^Method App\\Domain\\Sis\\Models\\StudentLifecycleEvent\:\:student\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Domain/Sis/Models/StudentLifecycleEvent.php
+
+		-
+			message: '#^Method App\\Domain\\Wellbeing\\GovernedWellbeingOperations\:\:approveInterventionPlan\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Wellbeing/GovernedWellbeingOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Wellbeing\\GovernedWellbeingOperations\:\:approvePolicy\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Wellbeing/GovernedWellbeingOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Wellbeing\\GovernedWellbeingOperations\:\:catalog\(\) has parameter \$filters with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Wellbeing/GovernedWellbeingOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Wellbeing\\GovernedWellbeingOperations\:\:createInterventionPlan\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Wellbeing/GovernedWellbeingOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Wellbeing\\GovernedWellbeingOperations\:\:createInterventionPlan\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Wellbeing/GovernedWellbeingOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Wellbeing\\GovernedWellbeingOperations\:\:openSafeguardingCase\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Wellbeing/GovernedWellbeingOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Wellbeing\\GovernedWellbeingOperations\:\:openSafeguardingCase\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Wellbeing/GovernedWellbeingOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Wellbeing\\GovernedWellbeingOperations\:\:reconcile\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Wellbeing/GovernedWellbeingOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Wellbeing\\GovernedWellbeingOperations\:\:reconcile\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Wellbeing/GovernedWellbeingOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Wellbeing\\GovernedWellbeingOperations\:\:recordBehaviourIncident\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Wellbeing/GovernedWellbeingOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Wellbeing\\GovernedWellbeingOperations\:\:recordBehaviourIncident\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Wellbeing/GovernedWellbeingOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Wellbeing\\GovernedWellbeingOperations\:\:recordClinicEncounter\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Wellbeing/GovernedWellbeingOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Wellbeing\\GovernedWellbeingOperations\:\:recordClinicEncounter\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Wellbeing/GovernedWellbeingOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Wellbeing\\GovernedWellbeingOperations\:\:recordConsent\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Wellbeing/GovernedWellbeingOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Wellbeing\\GovernedWellbeingOperations\:\:recordConsent\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Wellbeing/GovernedWellbeingOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Wellbeing\\GovernedWellbeingOperations\:\:recordDisclosure\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Wellbeing/GovernedWellbeingOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Wellbeing\\GovernedWellbeingOperations\:\:reviewInterventionPlan\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Wellbeing/GovernedWellbeingOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Wellbeing\\GovernedWellbeingOperations\:\:reviewInterventionPlan\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Wellbeing/GovernedWellbeingOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Wellbeing\\GovernedWellbeingOperations\:\:stagePolicy\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Wellbeing/GovernedWellbeingOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Wellbeing\\GovernedWellbeingOperations\:\:stagePolicy\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Wellbeing/GovernedWellbeingOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Wellbeing\\GovernedWellbeingOperations\:\:transitionSafeguardingCase\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Wellbeing/GovernedWellbeingOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Wellbeing\\GovernedWellbeingOperations\:\:upsertMedicalProfile\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Wellbeing/GovernedWellbeingOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Wellbeing\\GovernedWellbeingOperations\:\:upsertMedicalProfile\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Wellbeing/GovernedWellbeingOperations.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>created_at" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Wellbeing/GovernedWellbeingOperations.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Wellbeing/GovernedWellbeingOperations.php
+
+		-
+			message: '#^Cannot call method getTimestamp\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Workflow/GovernedWorkflowOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Workflow\\GovernedWorkflowOperations\:\:approveDefinition\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Workflow/GovernedWorkflowOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Workflow\\GovernedWorkflowOperations\:\:completeTask\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Workflow/GovernedWorkflowOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Workflow\\GovernedWorkflowOperations\:\:decideTask\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Workflow/GovernedWorkflowOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Workflow\\GovernedWorkflowOperations\:\:decideTask\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Workflow/GovernedWorkflowOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Workflow\\GovernedWorkflowOperations\:\:delegateTask\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Workflow/GovernedWorkflowOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Workflow\\GovernedWorkflowOperations\:\:escalateTask\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Workflow/GovernedWorkflowOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Workflow\\GovernedWorkflowOperations\:\:inbox\(\) has parameter \$filters with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Workflow/GovernedWorkflowOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Workflow\\GovernedWorkflowOperations\:\:openTask\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Workflow/GovernedWorkflowOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Workflow\\GovernedWorkflowOperations\:\:openTask\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Workflow/GovernedWorkflowOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Workflow\\GovernedWorkflowOperations\:\:reconcile\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Workflow/GovernedWorkflowOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Workflow\\GovernedWorkflowOperations\:\:reconcile\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Workflow/GovernedWorkflowOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Workflow\\GovernedWorkflowOperations\:\:stageDefinition\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Workflow/GovernedWorkflowOperations.php
+
+		-
+			message: '#^Method App\\Domain\\Workflow\\GovernedWorkflowOperations\:\:stageDefinition\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Workflow/GovernedWorkflowOperations.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/V1/AcademicOperations/AcademicReportController.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/V1/AcademicOperations/ResultAcknowledgementController.php
+
+		-
+			message: '#^Cannot call method toDateString\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/V1/AcademicOperations/StaffAttendanceRegisterController.php
+
+		-
+			message: '#^Cannot call method toDateString\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/V1/AcademicOperations/TimetableSubstitutionController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\V1\\Academics\\CurriculumQualityCenterController\:\:created\(\) has parameter \$result with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/Api/V1/Academics/CurriculumQualityCenterController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\V1\\CampusSafety\\CampusSafetyCenterController\:\:created\(\) has parameter \$result with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/Api/V1/CampusSafety/CampusSafetyCenterController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\V1\\Career\\CareerAlumniCenterController\:\:created\(\) has parameter \$result with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/Api/V1/Career/CareerAlumniCenterController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\V1\\Platform\\ConfigurationCenterController\:\:scopes\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/Api/V1/Platform/ConfigurationCenterController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\V1\\Platform\\IntegrationCenterController\:\:categories\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/Api/V1/Platform/IntegrationCenterController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\V1\\Platform\\IntegrationCenterController\:\:providers\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/Api/V1/Platform/IntegrationCenterController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\V1\\Platform\\WorkflowCenterController\:\:domains\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/Api/V1/Platform/WorkflowCenterController.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of function in_array expects array, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Middleware/RequireTenantAccess.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\AcknowledgeResultPublicationRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/AcknowledgeResultPublicationRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\ActivateInstitutionPackRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/ActivateInstitutionPackRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\AllocateHostelBedRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/AllocateHostelBedRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\AssignFeePlanRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/AssignFeePlanRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\AuthorizeAiRetrievalRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/AuthorizeAiRetrievalRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\CloseStudentLifecycleRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/CloseStudentLifecycleRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\ConfigureAiRuntimePolicyRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/ConfigureAiRuntimePolicyRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\CreateAcademicSessionRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/CreateAcademicSessionRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\CreateCommunicationCampaignRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/CreateCommunicationCampaignRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\CreateExamSetupRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/CreateExamSetupRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\CreateFeeReminderCampaignRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/CreateFeeReminderCampaignRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\CreateLearnerRiskSignalRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/CreateLearnerRiskSignalRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\CreateLibraryReservationRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/CreateLibraryReservationRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\CreateLmsCourseRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/CreateLmsCourseRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\CreateMobileDeepLinkHandoffRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/CreateMobileDeepLinkHandoffRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\CreateProcurementRequisitionRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/CreateProcurementRequisitionRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\CreateRecruitmentApplicationRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/CreateRecruitmentApplicationRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\CreateTimetableEntryRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/CreateTimetableEntryRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\DecideAttendanceCorrectionRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/DecideAttendanceCorrectionRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\DecideCommunicationCampaignRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/DecideCommunicationCampaignRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\DecideEmployeeLeaveRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/DecideEmployeeLeaveRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\DecideExtensionInstallationRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/DecideExtensionInstallationRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\DecideExtensionPackageRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/DecideExtensionPackageRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\DecideFeeReminderCampaignRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/DecideFeeReminderCampaignRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\DecideFinanceAdjustmentRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/DecideFinanceAdjustmentRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\DecideFinancePeriodRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/DecideFinancePeriodRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\DecideHostelLeaveRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/DecideHostelLeaveRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\DecideLmsInteroperabilityPackageRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/DecideLmsInteroperabilityPackageRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\DecidePayrollRunRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/DecidePayrollRunRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\DecideProcurementRequisitionRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/DecideProcurementRequisitionRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\DecideTimetableSubstitutionRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/DecideTimetableSubstitutionRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\EnrollLmsStudentRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/EnrollLmsStudentRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\EnrollStudentRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/EnrollStudentRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\GradeLmsSubmissionRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/GradeLmsSubmissionRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\ImportLmsInteroperabilityPackageRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/ImportLmsInteroperabilityPackageRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\IngestLmsXapiStatementRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/IngestLmsXapiStatementRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\IssueLearningCertificateRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/IssueLearningCertificateRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\IssueLibraryLoanRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/IssueLibraryLoanRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\IssueVerifiableCredentialRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/IssueVerifiableCredentialRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\MobileBootstrapRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/MobileBootstrapRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\ModerateLearningDiscussionPostRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/ModerateLearningDiscussionPostRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\PostFamilyInvoiceRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/PostFamilyInvoiceRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\PostLibraryFineEntryRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/PostLibraryFineEntryRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\PreparePayrollRunRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/PreparePayrollRunRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\PromoteStudentRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/PromoteStudentRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\ProvisionTenantRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/ProvisionTenantRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\PublishFeePlanRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/PublishFeePlanRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\QueueAcademicReportRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/QueueAcademicReportRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\QueueFinanceExportRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/QueueFinanceExportRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\QueueFinanceReceiptRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/QueueFinanceReceiptRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\QueueLearningRealtimeEventRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/QueueLearningRealtimeEventRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\QueueMobileBackgroundJobRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/QueueMobileBackgroundJobRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\QueueMobileCommandBatchRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/QueueMobileCommandBatchRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\QueuePayrollBankExportRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/QueuePayrollBankExportRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\ReadmitStudentRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/ReadmitStudentRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\RecordAiEvaluationRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/RecordAiEvaluationRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\RecordAiPromotionSuiteRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/RecordAiPromotionSuiteRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\RecordAnalyticsSnapshotRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/RecordAnalyticsSnapshotRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\RecordAssessmentExtensionEvidenceRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/RecordAssessmentExtensionEvidenceRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\RecordAssessmentMarksRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/RecordAssessmentMarksRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\RecordExtensionSecurityScanRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/RecordExtensionSecurityScanRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\RecordFamilyPaymentRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/RecordFamilyPaymentRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\RecordInventoryMovementRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/RecordInventoryMovementRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\RecordLiveAttendanceEventRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/RecordLiveAttendanceEventRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\RecordLtiLaunchRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/RecordLtiLaunchRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\RecordMobileReleaseArtifactRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/RecordMobileReleaseArtifactRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\RecordMobileSyncCheckpointRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/RecordMobileSyncCheckpointRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\RecordSisMigrationRehearsalRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/RecordSisMigrationRehearsalRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\RecordTransportBoardingEventRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/RecordTransportBoardingEventRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\RecordTransportLocationEventRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/RecordTransportLocationEventRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\RegisterEmployeeRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/RegisterEmployeeRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\RegisterExtensionPackageRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/RegisterExtensionPackageRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\RegisterFrontOfficeVisitRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/RegisterFrontOfficeVisitRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\RegisterMobileInstallationRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/RegisterMobileInstallationRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\RegisterMobileMediaUploadRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/RegisterMobileMediaUploadRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\RegisterMobilePushSubscriptionRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/RegisterMobilePushSubscriptionRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\RegisterServiceDeskTicketRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/RegisterServiceDeskTicketRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\RequestAttendanceCorrectionRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/RequestAttendanceCorrectionRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\RequestExtensionInstallationRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/RequestExtensionInstallationRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\RequestTimetableSubstitutionRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/RequestTimetableSubstitutionRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\ReturnLibraryLoanRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/ReturnLibraryLoanRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\ReviewLearnerRiskSignalRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/ReviewLearnerRiskSignalRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\RevokeMobileInstallationRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/RevokeMobileInstallationRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\RunRoleAssistantRequest\:\:after\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/RunRoleAssistantRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\RunRoleAssistantRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/RunRoleAssistantRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\ScheduleLiveClassRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/ScheduleLiveClassRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\SubmitAdmissionApplicationRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/SubmitAdmissionApplicationRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\SubmitAttendanceRegisterRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/SubmitAttendanceRegisterRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\SubmitLmsAssignmentRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/SubmitLmsAssignmentRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\SubmitLmsQuizAttemptRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/SubmitLmsQuizAttemptRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\SubmitStaffAttendanceRegisterRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/SubmitStaffAttendanceRegisterRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\TransferStudentRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/TransferStudentRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\TransitionAdmissionApplicationRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/TransitionAdmissionApplicationRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\TransitionEmploymentLifecycleRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/TransitionEmploymentLifecycleRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\TransitionExamResultsRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/TransitionExamResultsRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\TransitionFrontOfficeVisitRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/TransitionFrontOfficeVisitRequest.php
+
+		-
+			message: '#^Method App\\Http\\Resources\\AcademicSessionResource\:\:toArray\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Resources/AcademicSessionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdmissionApplicationResource\:\:\$applicant_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdmissionApplicationResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdmissionApplicationResource\:\:\$application_number\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdmissionApplicationResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdmissionApplicationResource\:\:\$decided_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdmissionApplicationResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdmissionApplicationResource\:\:\$document_checklist\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdmissionApplicationResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdmissionApplicationResource\:\:\$guardian_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdmissionApplicationResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdmissionApplicationResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdmissionApplicationResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdmissionApplicationResource\:\:\$score_basis_points\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdmissionApplicationResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdmissionApplicationResource\:\:\$source\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdmissionApplicationResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdmissionApplicationResource\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdmissionApplicationResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdmissionApplicationResource\:\:\$submitted_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdmissionApplicationResource.php
+
+		-
+			message: '#^Method App\\Http\\Resources\\AttendanceRegisterResource\:\:toArray\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Resources/AttendanceRegisterResource.php
+
+		-
+			message: '#^Method App\\Http\\Resources\\ExamResource\:\:toArray\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Resources/ExamResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\FeePlanResource\:\:\$billing_frequency\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/FeePlanResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\FeePlanResource\:\:\$code\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/FeePlanResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\FeePlanResource\:\:\$currency\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/FeePlanResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\FeePlanResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/FeePlanResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\FeePlanResource\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/FeePlanResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\FeePlanResource\:\:\$published_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/FeePlanResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\FeePlanResource\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/FeePlanResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\FeePlanResource\:\:\$version\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/FeePlanResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\FinanceDocumentResource\:\:\$currency\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/FinanceDocumentResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\FinanceDocumentResource\:\:\$document_number\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/FinanceDocumentResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\FinanceDocumentResource\:\:\$document_type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/FinanceDocumentResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\FinanceDocumentResource\:\:\$due_on\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/FinanceDocumentResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\FinanceDocumentResource\:\:\$family_account_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/FinanceDocumentResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\FinanceDocumentResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/FinanceDocumentResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\FinanceDocumentResource\:\:\$issued_on\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/FinanceDocumentResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\FinanceDocumentResource\:\:\$open_minor\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/FinanceDocumentResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\FinanceDocumentResource\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/FinanceDocumentResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\FinanceDocumentResource\:\:\$student_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/FinanceDocumentResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\FinanceDocumentResource\:\:\$total_minor\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/FinanceDocumentResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\FinancePaymentResource\:\:\$amount_minor\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/FinancePaymentResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\FinancePaymentResource\:\:\$channel\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/FinancePaymentResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\FinancePaymentResource\:\:\$currency\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/FinancePaymentResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\FinancePaymentResource\:\:\$family_account_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/FinancePaymentResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\FinancePaymentResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/FinancePaymentResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\FinancePaymentResource\:\:\$provider\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/FinancePaymentResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\FinancePaymentResource\:\:\$provider_reference\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/FinancePaymentResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\FinancePaymentResource\:\:\$receipt_number\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/FinancePaymentResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\FinancePaymentResource\:\:\$received_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/FinancePaymentResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\FinancePaymentResource\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/FinancePaymentResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\FinancePaymentResource\:\:\$unallocated_minor\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/FinancePaymentResource.php
+
+		-
+			message: '#^Method App\\Http\\Resources\\StudentResource\:\:toArray\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Resources/StudentResource.php
+
+		-
+			message: '#^Method App\\Http\\Resources\\TenantResource\:\:toArray\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Resources/TenantResource.php
+
+		-
+			message: '#^Method App\\Http\\Resources\\TimetableEntryResource\:\:toArray\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Resources/TimetableEntryResource.php
+
+		-
+			message: '#^Cannot call method isPast\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Jobs/AcademicOperations/RenderAcademicReport.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Jobs/AcademicOperations/RenderAcademicReport.php
+
+		-
+			message: '#^Cannot call method isFuture\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Jobs/Communication/DispatchCommunicationDelivery.php
+
+		-
+			message: '#^Method App\\Jobs\\Communication\\DispatchCommunicationDelivery\:\:quietHoursDelaySeconds\(\) should return int but returns float\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Jobs/Communication/DispatchCommunicationDelivery.php
+
+		-
+			message: '#^Offset ''provider'' on array\{provider\: string, provider_message_id_hash\: string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Jobs/Communication/DispatchCommunicationDelivery.php
+
+		-
+			message: '#^Offset ''provider_message_id…'' on array\{provider\: string, provider_message_id_hash\: string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Jobs/Communication/DispatchCommunicationDelivery.php
+
+		-
+			message: '#^Parameter \#1 \$delay of method App\\Jobs\\Communication\\DispatchCommunicationDelivery\:\:release\(\) expects DateInterval\|DateTimeInterface\|int, float given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Jobs/Communication/DispatchCommunicationDelivery.php
+
+		-
+			message: '#^Offset ''channel'' on array\{recipient_type\: string, recipient_id\: string, channel\: string, destination_hash\: string, scheduled_for\: string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Jobs/Communication/PlanCommunicationCampaignDeliveries.php
+
+		-
+			message: '#^Offset ''destination_hash'' on array\{recipient_type\: string, recipient_id\: string, channel\: string, destination_hash\: string, scheduled_for\: string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Jobs/Communication/PlanCommunicationCampaignDeliveries.php
+
+		-
+			message: '#^Offset ''recipient_id'' on array\{recipient_type\: string, recipient_id\: string, channel\: string, destination_hash\: string, scheduled_for\: string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Jobs/Communication/PlanCommunicationCampaignDeliveries.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of function in_array expects array, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Jobs/Communication/PlanCommunicationCampaignDeliveries.php
+
+		-
+			message: '#^Cannot call method isPast\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Jobs/Finance/RenderFinanceExport.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Jobs/Finance/RenderFinanceExport.php
+
+		-
+			message: '#^Cannot call method isPast\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Jobs/Finance/RenderFinanceReceipt.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Jobs/Finance/RenderFinanceReceipt.php
+
+		-
+			message: '#^Cannot call method isPast\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Jobs/Learning/PublishLearningRealtimeEvent.php
+
+		-
+			message: '#^Offset ''provider_receipt…'' on array\{provider_receipt_hash\: string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Jobs/Learning/PublishLearningRealtimeEvent.php
+
+		-
+			message: '#^Offset ''checksum'' on array\{disk\: string, path\: non\-falsy\-string, checksum\: string, mime\: string, size_bytes\: int\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Jobs/Learning/RenderLearningCertificate.php
+
+		-
+			message: '#^Offset ''mime'' on array\{disk\: string, path\: non\-falsy\-string, checksum\: string, mime\: string, size_bytes\: int\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Jobs/Learning/RenderLearningCertificate.php
+
+		-
+			message: '#^Offset ''size_bytes'' on array\{disk\: string, path\: non\-falsy\-string, checksum\: string, mime\: ''application/pdf'', size_bytes\: int\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Jobs/Learning/RenderLearningCertificate.php
+
+		-
+			message: '#^Cannot call method isPast\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Jobs/Operations/RenderPayrollBankExport.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Jobs/Operations/RenderPayrollBankExport.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$mfa_required_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$mfa_verified_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Class App\\Models\\User uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Method App\\Models\\User\:\:tenantMemberships\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\ConnectionInterface\:\:getDriverName\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Support/Tenancy/PostgresTenantScope.php

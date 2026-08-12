@@ -1,0 +1,31 @@
+:root {
+  --school-brand-50: #f4f2ff;
+  --school-brand-500: #7057e8;
+  --school-brand-600: #5d43d6;
+  --school-success: #25846d;
+  --school-warning: #d88435;
+  --school-danger: #d65b6f;
+  --school-info: #4b76d1;
+  --school-space-1: 4px;
+  --school-space-2: 8px;
+  --school-space-3: 12px;
+  --school-space-4: 16px;
+  --school-space-5: 24px;
+  --school-space-6: 32px;
+  --school-radius-sm: 9px;
+  --school-radius-md: 14px;
+  --school-radius-lg: 20px;
+  --school-motion-fast: 140ms;
+  --school-motion-base: 180ms;
+}
+
+[dir="rtl"] {
+  text-align: start;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --school-motion-fast: 0.01ms;
+    --school-motion-base: 0.01ms;
+  }
+}

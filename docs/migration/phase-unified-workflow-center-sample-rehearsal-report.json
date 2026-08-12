@@ -1,0 +1,21 @@
+{
+  "report_version": "unified-workflow-center-v1",
+  "generated_from": "sanitized_workflow_center_fixture",
+  "summary": {
+    "evidence_rows": 34,
+    "definitions": 4,
+    "tasks": 8,
+    "assignments": 8,
+    "decisions": 6,
+    "delegations": 1,
+    "escalations": 1,
+    "reconciliation_runs": 1,
+    "audit_receipts": 5,
+    "checks": 16,
+    "passed_checks": 16,
+    "blocking_items": 0,
+    "ready_for_rehearsal": true,
+    "ready_for_production": false
+  },
+  "review_items": []
+}

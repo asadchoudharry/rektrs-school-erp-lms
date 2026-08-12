@@ -1,0 +1,118 @@
+{
+  "expected_counts": {
+    "enrollments": 3,
+    "staff_memberships": 2,
+    "attendance_registers": 1,
+    "attendance_entries": 3,
+    "staff_attendance_entries": 2,
+    "timetable_entries": 3,
+    "exams": 1,
+    "exam_assessments": 2,
+    "assessment_results": 3
+  },
+  "enrollments": [
+    { "id": "enrollment-001", "section_id": "section-06-a" },
+    { "id": "enrollment-002", "section_id": "section-06-a" },
+    { "id": "enrollment-003", "section_id": "section-06-a" }
+  ],
+  "staff_memberships": [
+    { "id": "membership-001", "role_code": "teacher" },
+    { "id": "membership-002", "role_code": "teacher" }
+  ],
+  "attendance_registers": [
+    { "id": "register-001", "section_id": "section-06-a", "attendance_on": "2026-07-28" }
+  ],
+  "attendance_entries": [
+    {
+      "id": "attendance-001",
+      "register_id": "register-001",
+      "enrollment_id": "enrollment-001",
+      "status": "present",
+      "source_event_id": "event-001"
+    },
+    {
+      "id": "attendance-002",
+      "register_id": "register-001",
+      "enrollment_id": "enrollment-002",
+      "status": "late",
+      "source_event_id": "event-002"
+    },
+    {
+      "id": "attendance-003",
+      "register_id": "register-001",
+      "enrollment_id": "enrollment-missing",
+      "status": "absent",
+      "source_event_id": "event-003"
+    }
+  ],
+  "staff_attendance_entries": [
+    {
+      "id": "staff-attendance-001",
+      "staff_membership_id": "membership-001",
+      "status": "present",
+      "source_event_id": "staff-event-001"
+    },
+    {
+      "id": "staff-attendance-002",
+      "staff_membership_id": "membership-002",
+      "status": "late",
+      "source_event_id": "event-002"
+    }
+  ],
+  "timetable_entries": [
+    {
+      "id": "timetable-001",
+      "weekday": 2,
+      "starts_at": "09:10",
+      "ends_at": "09:50",
+      "section_id": "section-06-a",
+      "teacher_id": "membership-001",
+      "room_code": "R-204"
+    },
+    {
+      "id": "timetable-002",
+      "weekday": 2,
+      "starts_at": "09:30",
+      "ends_at": "10:10",
+      "section_id": "section-07-a",
+      "teacher_id": "membership-001",
+      "room_code": "R-305"
+    },
+    {
+      "id": "timetable-003",
+      "weekday": 3,
+      "starts_at": "10:10",
+      "ends_at": "10:50",
+      "section_id": "section-06-a",
+      "teacher_id": "membership-002",
+      "room_code": "R-204"
+    }
+  ],
+  "exams": [
+    { "id": "exam-001", "code": "TERM-I" }
+  ],
+  "exam_assessments": [
+    { "id": "assessment-001", "exam_id": "exam-001", "maximum_marks": "100.00" },
+    { "id": "assessment-002", "exam_id": "exam-001", "maximum_marks": "50.00" }
+  ],
+  "assessment_results": [
+    {
+      "id": "result-001",
+      "assessment_id": "assessment-001",
+      "enrollment_id": "enrollment-001",
+      "marks": "88.50"
+    },
+    {
+      "id": "result-002",
+      "assessment_id": "assessment-001",
+      "enrollment_id": "enrollment-002",
+      "marks": 72.5
+    },
+    {
+      "id": "result-003",
+      "assessment_id": "assessment-missing",
+      "enrollment_id": "enrollment-003",
+      "marks": "41.00"
+    }
+  ]
+}

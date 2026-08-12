@@ -1,0 +1,236 @@
+{
+  "metadata": {
+    "tenant_id": "41000000-0000-7000-8000-000000000001",
+    "generated_at": "2026-07-30T12:00:00Z",
+    "source_system": "controlled_family_engagement_sample",
+    "snapshot_checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "policy_versions": [
+    {
+      "id": "41000000-0000-7000-8000-000000000101",
+      "tenant_id": "41000000-0000-7000-8000-000000000001",
+      "policy_key_hash": "1010101010101010101010101010101010101010101010101010101010101010",
+      "version": 1,
+      "request_sla_hours": 24,
+      "complaint_sla_hours": 72,
+      "appeal_window_days": 30,
+      "authority_rules_checksum": "1111111111111111111111111111111111111111111111111111111111111111",
+      "consent_rules_checksum": "1212121212121212121212121212121212121212121212121212121212121212",
+      "resolution_rules_checksum": "1313131313131313131313131313131313131313131313131313131313131313",
+      "requested_by_hash": "1414141414141414141414141414141414141414141414141414141414141414",
+      "approved_by_hash": "1515151515151515151515151515151515151515151515151515151515151515",
+      "status": "superseded"
+    },
+    {
+      "id": "41000000-0000-7000-8000-000000000102",
+      "tenant_id": "41000000-0000-7000-8000-000000000001",
+      "policy_key_hash": "2020202020202020202020202020202020202020202020202020202020202020",
+      "version": 2,
+      "request_sla_hours": 24,
+      "complaint_sla_hours": 72,
+      "appeal_window_days": 30,
+      "authority_rules_checksum": "2121212121212121212121212121212121212121212121212121212121212121",
+      "consent_rules_checksum": "2222222222222222222222222222222222222222222222222222222222222222",
+      "resolution_rules_checksum": "2323232323232323232323232323232323232323232323232323232323232323",
+      "requested_by_hash": "2424242424242424242424242424242424242424242424242424242424242424",
+      "approved_by_hash": "2525252525252525252525252525252525252525252525252525252525252525",
+      "status": "published"
+    }
+  ],
+  "guardian_authorities": [
+    {
+      "id": "41000000-0000-7000-8000-000000000201",
+      "tenant_id": "41000000-0000-7000-8000-000000000001",
+      "authority_key_hash": "3131313131313131313131313131313131313131313131313131313131313131",
+      "guardian_reference_hash": "3232323232323232323232323232323232323232323232323232323232323232",
+      "student_reference_hash": "3333333333333333333333333333333333333333333333333333333333333333",
+      "allowed_purposes": ["submit_request", "book_appointment", "decide_consent", "submit_complaint"],
+      "relationship_code": "mother",
+      "identity_evidence_checksum": "3434343434343434343434343434343434343434343434343434343434343434",
+      "authority_evidence_checksum": "3535353535353535353535353535353535353535353535353535353535353535",
+      "status": "active",
+      "verified_at": "2026-07-01T08:00:00Z",
+      "expires_at": "2027-06-30T23:59:59Z",
+      "revoked_at": null
+    },
+    {
+      "id": "41000000-0000-7000-8000-000000000202",
+      "tenant_id": "41000000-0000-7000-8000-000000000001",
+      "authority_key_hash": "4141414141414141414141414141414141414141414141414141414141414141",
+      "guardian_reference_hash": "4242424242424242424242424242424242424242424242424242424242424242",
+      "student_reference_hash": "4343434343434343434343434343434343434343434343434343434343434343",
+      "allowed_purposes": ["submit_request", "book_appointment", "decide_consent", "submit_complaint"],
+      "relationship_code": "father",
+      "identity_evidence_checksum": "4444444444444444444444444444444444444444444444444444444444444444",
+      "authority_evidence_checksum": "4545454545454545454545454545454545454545454545454545454545454545",
+      "status": "active",
+      "verified_at": "2026-07-01T08:00:00Z",
+      "expires_at": "2027-06-30T23:59:59Z",
+      "revoked_at": null
+    },
+    {
+      "id": "41000000-0000-7000-8000-000000000203",
+      "tenant_id": "41000000-0000-7000-8000-000000000001",
+      "authority_key_hash": "5151515151515151515151515151515151515151515151515151515151515151",
+      "guardian_reference_hash": "5252525252525252525252525252525252525252525252525252525252525252",
+      "student_reference_hash": "5353535353535353535353535353535353535353535353535353535353535353",
+      "allowed_purposes": ["submit_request", "book_appointment", "decide_consent", "submit_complaint"],
+      "relationship_code": "guardian",
+      "identity_evidence_checksum": "5454545454545454545454545454545454545454545454545454545454545454",
+      "authority_evidence_checksum": "5555555555555555555555555555555555555555555555555555555555555555",
+      "status": "active",
+      "verified_at": "2026-07-01T08:00:00Z",
+      "expires_at": "2027-06-30T23:59:59Z",
+      "revoked_at": null
+    },
+    {
+      "id": "41000000-0000-7000-8000-000000000204",
+      "tenant_id": "41000000-0000-7000-8000-000000000001",
+      "authority_key_hash": "6161616161616161616161616161616161616161616161616161616161616161",
+      "guardian_reference_hash": "6262626262626262626262626262626262626262626262626262626262626262",
+      "student_reference_hash": "6363636363636363636363636363636363636363636363636363636363636363",
+      "allowed_purposes": ["submit_request", "book_appointment", "decide_consent", "submit_complaint"],
+      "relationship_code": "authorized_carer",
+      "identity_evidence_checksum": "6464646464646464646464646464646464646464646464646464646464646464",
+      "authority_evidence_checksum": "6565656565656565656565656565656565656565656565656565656565656565",
+      "status": "active",
+      "verified_at": "2026-07-01T08:00:00Z",
+      "expires_at": "2027-06-30T23:59:59Z",
+      "revoked_at": null
+    }
+  ],
+  "requests": [
+    {
+      "id": "41000000-0000-7000-8000-000000000301",
+      "tenant_id": "41000000-0000-7000-8000-000000000001",
+      "request_key_hash": "7171717171717171717171717171717171717171717171717171717171717171",
+      "authority_id": "41000000-0000-7000-8000-000000000201",
+      "student_reference_hash": "3333333333333333333333333333333333333333333333333333333333333333",
+      "request_type": "document",
+      "summary_checksum": "7272727272727272727272727272727272727272727272727272727272727272",
+      "routing_code": "documents.certificate",
+      "priority": "urgent",
+      "status": "resolved",
+      "submitted_at": "2026-07-29T08:00:00Z",
+      "sla_due_at": "2026-07-30T08:00:00Z"
+    },
+    {
+      "id": "41000000-0000-7000-8000-000000000302",
+      "tenant_id": "41000000-0000-7000-8000-000000000001",
+      "request_key_hash": "7373737373737373737373737373737373737373737373737373737373737373",
+      "authority_id": "41000000-0000-7000-8000-000000000202",
+      "student_reference_hash": "4343434343434343434343434343434343434343434343434343434343434343",
+      "request_type": "transport",
+      "summary_checksum": "7474747474747474747474747474747474747474747474747474747474747474",
+      "routing_code": "transport.stop_change",
+      "priority": "high",
+      "status": "resolved",
+      "submitted_at": "2026-07-29T09:00:00Z",
+      "sla_due_at": "2026-07-30T09:00:00Z"
+    },
+    {
+      "id": "41000000-0000-7000-8000-000000000303",
+      "tenant_id": "41000000-0000-7000-8000-000000000001",
+      "request_key_hash": "7575757575757575757575757575757575757575757575757575757575757575",
+      "authority_id": "41000000-0000-7000-8000-000000000203",
+      "student_reference_hash": "5353535353535353535353535353535353535353535353535353535353535353",
+      "request_type": "fee",
+      "summary_checksum": "7676767676767676767676767676767676767676767676767676767676767676",
+      "routing_code": "finance.guidance",
+      "priority": "normal",
+      "status": "triaged",
+      "submitted_at": "2026-07-29T10:00:00Z",
+      "sla_due_at": "2026-07-30T10:00:00Z"
+    },
+    {
+      "id": "41000000-0000-7000-8000-000000000304",
+      "tenant_id": "41000000-0000-7000-8000-000000000001",
+      "request_key_hash": "7777777777777777777777777777777777777777777777777777777777777777",
+      "authority_id": "41000000-0000-7000-8000-000000000204",
+      "student_reference_hash": "6363636363636363636363636363636363636363636363636363636363636363",
+      "request_type": "pickup",
+      "summary_checksum": "7878787878787878787878787878787878787878787878787878787878787878",
+      "routing_code": "front_office.pickup",
+      "priority": "normal",
+      "status": "submitted",
+      "submitted_at": "2026-07-29T11:00:00Z",
+      "sla_due_at": "2026-07-30T11:00:00Z"
+    }
+  ],
+  "request_events": [
+    {"id":"41000000-0000-7000-8000-000000000401","tenant_id":"41000000-0000-7000-8000-000000000001","request_id":"41000000-0000-7000-8000-000000000301","sequence":1,"transition_code":"submitted","actor_hash":"8181818181818181818181818181818181818181818181818181818181818181","evidence_checksum":"8282828282828282828282828282828282828282828282828282828282828282","occurred_at":"2026-07-29T08:00:00Z"},
+    {"id":"41000000-0000-7000-8000-000000000402","tenant_id":"41000000-0000-7000-8000-000000000001","request_id":"41000000-0000-7000-8000-000000000301","sequence":2,"transition_code":"triaged","actor_hash":"8383838383838383838383838383838383838383838383838383838383838383","evidence_checksum":"8484848484848484848484848484848484848484848484848484848484848484","occurred_at":"2026-07-29T08:10:00Z"},
+    {"id":"41000000-0000-7000-8000-000000000403","tenant_id":"41000000-0000-7000-8000-000000000001","request_id":"41000000-0000-7000-8000-000000000301","sequence":3,"transition_code":"in_progress","actor_hash":"8383838383838383838383838383838383838383838383838383838383838383","evidence_checksum":"8585858585858585858585858585858585858585858585858585858585858585","occurred_at":"2026-07-29T08:20:00Z"},
+    {"id":"41000000-0000-7000-8000-000000000404","tenant_id":"41000000-0000-7000-8000-000000000001","request_id":"41000000-0000-7000-8000-000000000301","sequence":4,"transition_code":"resolved","actor_hash":"8383838383838383838383838383838383838383838383838383838383838383","evidence_checksum":"8686868686868686868686868686868686868686868686868686868686868686","occurred_at":"2026-07-29T09:00:00Z"},
+    {"id":"41000000-0000-7000-8000-000000000405","tenant_id":"41000000-0000-7000-8000-000000000001","request_id":"41000000-0000-7000-8000-000000000302","sequence":1,"transition_code":"submitted","actor_hash":"8787878787878787878787878787878787878787878787878787878787878787","evidence_checksum":"8888888888888888888888888888888888888888888888888888888888888888","occurred_at":"2026-07-29T09:00:00Z"},
+    {"id":"41000000-0000-7000-8000-000000000406","tenant_id":"41000000-0000-7000-8000-000000000001","request_id":"41000000-0000-7000-8000-000000000302","sequence":2,"transition_code":"triaged","actor_hash":"8989898989898989898989898989898989898989898989898989898989898989","evidence_checksum":"8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a","occurred_at":"2026-07-29T09:10:00Z"},
+    {"id":"41000000-0000-7000-8000-000000000407","tenant_id":"41000000-0000-7000-8000-000000000001","request_id":"41000000-0000-7000-8000-000000000302","sequence":3,"transition_code":"in_progress","actor_hash":"8989898989898989898989898989898989898989898989898989898989898989","evidence_checksum":"8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b","occurred_at":"2026-07-29T09:20:00Z"},
+    {"id":"41000000-0000-7000-8000-000000000408","tenant_id":"41000000-0000-7000-8000-000000000001","request_id":"41000000-0000-7000-8000-000000000302","sequence":4,"transition_code":"resolved","actor_hash":"8989898989898989898989898989898989898989898989898989898989898989","evidence_checksum":"8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c","occurred_at":"2026-07-29T10:00:00Z"},
+    {"id":"41000000-0000-7000-8000-000000000409","tenant_id":"41000000-0000-7000-8000-000000000001","request_id":"41000000-0000-7000-8000-000000000303","sequence":1,"transition_code":"submitted","actor_hash":"8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d","evidence_checksum":"8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e","occurred_at":"2026-07-29T10:00:00Z"},
+    {"id":"41000000-0000-7000-8000-000000000410","tenant_id":"41000000-0000-7000-8000-000000000001","request_id":"41000000-0000-7000-8000-000000000303","sequence":2,"transition_code":"triaged","actor_hash":"8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f","evidence_checksum":"9090909090909090909090909090909090909090909090909090909090909090","occurred_at":"2026-07-29T10:10:00Z"},
+    {"id":"41000000-0000-7000-8000-000000000411","tenant_id":"41000000-0000-7000-8000-000000000001","request_id":"41000000-0000-7000-8000-000000000304","sequence":1,"transition_code":"submitted","actor_hash":"9191919191919191919191919191919191919191919191919191919191919191","evidence_checksum":"9292929292929292929292929292929292929292929292929292929292929292","occurred_at":"2026-07-29T11:00:00Z"}
+  ],
+  "appointments": [
+    {"id":"41000000-0000-7000-8000-000000000501","tenant_id":"41000000-0000-7000-8000-000000000001","appointment_key_hash":"a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1","authority_id":"41000000-0000-7000-8000-000000000201","student_reference_hash":"3333333333333333333333333333333333333333333333333333333333333333","staff_reference_hash":"a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2","purpose_code":"parent_teacher","channel":"in_person","timezone":"Asia/Karachi","starts_at":"2026-08-01T05:30:00Z","ends_at":"2026-08-01T06:00:00Z","status":"confirmed","confirmation_checksum":"a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3"},
+    {"id":"41000000-0000-7000-8000-000000000502","tenant_id":"41000000-0000-7000-8000-000000000001","appointment_key_hash":"a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4","authority_id":"41000000-0000-7000-8000-000000000202","student_reference_hash":"4343434343434343434343434343434343434343434343434343434343434343","staff_reference_hash":"a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2","purpose_code":"finance_support","channel":"phone","timezone":"Asia/Karachi","starts_at":"2026-08-01T07:15:00Z","ends_at":"2026-08-01T07:45:00Z","status":"confirmed","confirmation_checksum":"a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"},
+    {"id":"41000000-0000-7000-8000-000000000503","tenant_id":"41000000-0000-7000-8000-000000000001","appointment_key_hash":"a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6","authority_id":"41000000-0000-7000-8000-000000000203","student_reference_hash":"5353535353535353535353535353535353535353535353535353535353535353","staff_reference_hash":"a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7","purpose_code":"academic_review","channel":"video","timezone":"Asia/Karachi","starts_at":"2026-08-02T09:00:00Z","ends_at":"2026-08-02T09:30:00Z","status":"confirmed","confirmation_checksum":"a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8"}
+  ],
+  "consent_campaigns": [
+    {"id":"41000000-0000-7000-8000-000000000601","tenant_id":"41000000-0000-7000-8000-000000000001","campaign_key_hash":"b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1","purpose_code":"trip","version":1,"audience_checksum":"b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2","notice_checksum":"b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3","requested_by_hash":"b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4","approved_by_hash":"b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5","status":"published","opens_at":"2026-07-20T00:00:00Z","closes_at":"2026-07-30T18:00:00Z"},
+    {"id":"41000000-0000-7000-8000-000000000602","tenant_id":"41000000-0000-7000-8000-000000000001","campaign_key_hash":"b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6","purpose_code":"media","version":1,"audience_checksum":"b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7","notice_checksum":"b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8","requested_by_hash":"b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9","approved_by_hash":"babababababababababababababababababababababababababababababababa","status":"published","opens_at":"2026-07-20T00:00:00Z","closes_at":"2026-08-05T18:00:00Z"}
+  ],
+  "consent_receipts": [
+    {"id":"41000000-0000-7000-8000-000000000701","tenant_id":"41000000-0000-7000-8000-000000000001","campaign_id":"41000000-0000-7000-8000-000000000601","authority_id":"41000000-0000-7000-8000-000000000201","student_reference_hash":"3333333333333333333333333333333333333333333333333333333333333333","decision":"granted","notice_checksum":"b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3","decision_checksum":"c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1","decided_at":"2026-07-21T08:00:00Z","withdrawn_at":null},
+    {"id":"41000000-0000-7000-8000-000000000702","tenant_id":"41000000-0000-7000-8000-000000000001","campaign_id":"41000000-0000-7000-8000-000000000601","authority_id":"41000000-0000-7000-8000-000000000202","student_reference_hash":"4343434343434343434343434343434343434343434343434343434343434343","decision":"declined","notice_checksum":"b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3","decision_checksum":"c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2","decided_at":"2026-07-21T08:10:00Z","withdrawn_at":null},
+    {"id":"41000000-0000-7000-8000-000000000703","tenant_id":"41000000-0000-7000-8000-000000000001","campaign_id":"41000000-0000-7000-8000-000000000601","authority_id":"41000000-0000-7000-8000-000000000203","student_reference_hash":"5353535353535353535353535353535353535353535353535353535353535353","decision":"withdrawn","notice_checksum":"b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3","decision_checksum":"c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3","decided_at":"2026-07-21T08:20:00Z","withdrawn_at":"2026-07-28T08:20:00Z"},
+    {"id":"41000000-0000-7000-8000-000000000704","tenant_id":"41000000-0000-7000-8000-000000000001","campaign_id":"41000000-0000-7000-8000-000000000602","authority_id":"41000000-0000-7000-8000-000000000201","student_reference_hash":"3333333333333333333333333333333333333333333333333333333333333333","decision":"granted","notice_checksum":"b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8","decision_checksum":"c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4","decided_at":"2026-07-22T08:00:00Z","withdrawn_at":null},
+    {"id":"41000000-0000-7000-8000-000000000705","tenant_id":"41000000-0000-7000-8000-000000000001","campaign_id":"41000000-0000-7000-8000-000000000602","authority_id":"41000000-0000-7000-8000-000000000202","student_reference_hash":"4343434343434343434343434343434343434343434343434343434343434343","decision":"granted","notice_checksum":"b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8","decision_checksum":"c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5","decided_at":"2026-07-22T08:10:00Z","withdrawn_at":null},
+    {"id":"41000000-0000-7000-8000-000000000706","tenant_id":"41000000-0000-7000-8000-000000000001","campaign_id":"41000000-0000-7000-8000-000000000602","authority_id":"41000000-0000-7000-8000-000000000204","student_reference_hash":"6363636363636363636363636363636363636363636363636363636363636363","decision":"declined","notice_checksum":"b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8","decision_checksum":"c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6","decided_at":"2026-07-22T08:20:00Z","withdrawn_at":null}
+  ],
+  "complaints": [
+    {"id":"41000000-0000-7000-8000-000000000801","tenant_id":"41000000-0000-7000-8000-000000000001","complaint_key_hash":"d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1","authority_id":"41000000-0000-7000-8000-000000000201","student_reference_hash":"3333333333333333333333333333333333333333333333333333333333333333","category_code":"transport","severity":"high","summary_checksum":"d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2","submitted_by_hash":"d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3","investigator_hash":"d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4","status":"decided","submitted_at":"2026-07-25T08:00:00Z","sla_due_at":"2026-07-28T08:00:00Z","decided_at":"2026-07-27T08:00:00Z","decision_checksum":"d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5"},
+    {"id":"41000000-0000-7000-8000-000000000802","tenant_id":"41000000-0000-7000-8000-000000000001","complaint_key_hash":"d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6","authority_id":"41000000-0000-7000-8000-000000000202","student_reference_hash":"4343434343434343434343434343434343434343434343434343434343434343","category_code":"finance","severity":"medium","summary_checksum":"d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7","submitted_by_hash":"d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8","investigator_hash":"d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9","status":"decided","submitted_at":"2026-07-24T08:00:00Z","sla_due_at":"2026-07-27T08:00:00Z","decided_at":"2026-07-26T08:00:00Z","decision_checksum":"dadadadadadadadadadadadadadadadadadadadadadadadadadadadadada"},
+    {"id":"41000000-0000-7000-8000-000000000803","tenant_id":"41000000-0000-7000-8000-000000000001","complaint_key_hash":"dbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdb","authority_id":"41000000-0000-7000-8000-000000000203","student_reference_hash":"5353535353535353535353535353535353535353535353535353535353535353","category_code":"service","severity":"low","summary_checksum":"dcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdc","submitted_by_hash":"dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd","investigator_hash":"dedededededededededededededededededededededededededededededededede","status":"under_review","submitted_at":"2026-07-29T08:00:00Z","sla_due_at":"2026-08-01T08:00:00Z","decided_at":null,"decision_checksum":null}
+  ],
+  "appeals": [
+    {"id":"41000000-0000-7000-8000-000000000901","tenant_id":"41000000-0000-7000-8000-000000000001","complaint_id":"41000000-0000-7000-8000-000000000801","appeal_key_hash":"e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1","grounds_checksum":"e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2","requested_by_hash":"e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3","reviewed_by_hash":"e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4","decision":"varied","decision_checksum":"e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5","requested_at":"2026-07-28T08:00:00Z","decided_at":"2026-07-29T08:00:00Z"},
+    {"id":"41000000-0000-7000-8000-000000000902","tenant_id":"41000000-0000-7000-8000-000000000001","complaint_id":"41000000-0000-7000-8000-000000000802","appeal_key_hash":"e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6","grounds_checksum":"e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7","requested_by_hash":"e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8","reviewed_by_hash":"e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9","decision":"upheld","decision_checksum":"eaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaea","requested_at":"2026-07-27T08:00:00Z","decided_at":"2026-07-28T08:00:00Z"}
+  ],
+  "resolution_receipts": [
+    {"id":"41000000-0000-7000-8000-000000001001","tenant_id":"41000000-0000-7000-8000-000000000001","source_type":"request","source_id":"41000000-0000-7000-8000-000000000301","resolution_code":"document_issued","resolution_checksum":"f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1","resolved_by_hash":"f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2","family_ack_status":"acknowledged","ack_checksum":"f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3","resolved_at":"2026-07-29T09:00:00Z","acknowledged_at":"2026-07-29T09:10:00Z"},
+    {"id":"41000000-0000-7000-8000-000000001002","tenant_id":"41000000-0000-7000-8000-000000000001","source_type":"request","source_id":"41000000-0000-7000-8000-000000000302","resolution_code":"stop_updated","resolution_checksum":"f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4","resolved_by_hash":"f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5","family_ack_status":"declined","ack_checksum":null,"resolved_at":"2026-07-29T10:00:00Z","acknowledged_at":null},
+    {"id":"41000000-0000-7000-8000-000000001003","tenant_id":"41000000-0000-7000-8000-000000000001","source_type":"complaint","source_id":"41000000-0000-7000-8000-000000000801","resolution_code":"service_corrected","resolution_checksum":"f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6","resolved_by_hash":"f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7","family_ack_status":"acknowledged","ack_checksum":"f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8","resolved_at":"2026-07-29T08:00:00Z","acknowledged_at":"2026-07-29T09:00:00Z"},
+    {"id":"41000000-0000-7000-8000-000000001004","tenant_id":"41000000-0000-7000-8000-000000000001","source_type":"complaint","source_id":"41000000-0000-7000-8000-000000000802","resolution_code":"decision_upheld","resolution_checksum":"f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9","resolved_by_hash":"fafafafafafafafafafafafafafafafafafafafafafafafafafafafafafa","family_ack_status":"expired","ack_checksum":null,"resolved_at":"2026-07-28T08:00:00Z","acknowledged_at":null}
+  ],
+  "reconciliations": [
+    {
+      "id": "41000000-0000-7000-8000-000000001101",
+      "tenant_id": "41000000-0000-7000-8000-000000000001",
+      "reconciliation_key_hash": "abababababababababababababababababababababababababababababababab",
+      "snapshot_checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "authority_count": 4,
+      "request_count": 4,
+      "appointment_count": 3,
+      "campaign_count": 2,
+      "consent_receipt_count": 6,
+      "complaint_count": 3,
+      "appeal_count": 2,
+      "resolution_count": 4,
+      "control_count": 20,
+      "passed_control_count": 20,
+      "blocking_item_count": 0,
+      "verified_by_hash": "acacacacacacacacacacacacacacacacacacacacacacacacacacacacacac",
+      "verified_at": "2026-07-30T12:00:00Z"
+    }
+  ],
+  "audit_receipts": [
+    {"id":"41000000-0000-7000-8000-000000001201","tenant_id":"41000000-0000-7000-8000-000000000001","event_code":"family.policy.published","aggregate_type":"family_policy","aggregate_id":"41000000-0000-7000-8000-000000000102","actor_hash":"adadadadadadadadadadadadadadadadadadadadadadadadadadadadadad","evidence_checksum":"aeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeae"},
+    {"id":"41000000-0000-7000-8000-000000001202","tenant_id":"41000000-0000-7000-8000-000000000001","event_code":"family.guardian_authority.verified","aggregate_type":"guardian_authority","aggregate_id":"41000000-0000-7000-8000-000000000201","actor_hash":"afafafafafafafafafafafafafafafafafafafafafafafafafafafafafaf","evidence_checksum":"b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0"},
+    {"id":"41000000-0000-7000-8000-000000001203","tenant_id":"41000000-0000-7000-8000-000000000001","event_code":"family.request.submitted","aggregate_type":"family_request","aggregate_id":"41000000-0000-7000-8000-000000000301","actor_hash":"b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1","evidence_checksum":"b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"},
+    {"id":"41000000-0000-7000-8000-000000001204","tenant_id":"41000000-0000-7000-8000-000000000001","event_code":"family.appointment.confirmed","aggregate_type":"family_appointment","aggregate_id":"41000000-0000-7000-8000-000000000501","actor_hash":"b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3","evidence_checksum":"b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4"},
+    {"id":"41000000-0000-7000-8000-000000001205","tenant_id":"41000000-0000-7000-8000-000000000001","event_code":"family.consent.decided","aggregate_type":"consent_receipt","aggregate_id":"41000000-0000-7000-8000-000000000701","actor_hash":"b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5","evidence_checksum":"b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6"},
+    {"id":"41000000-0000-7000-8000-000000001206","tenant_id":"41000000-0000-7000-8000-000000000001","event_code":"family.complaint.submitted","aggregate_type":"family_complaint","aggregate_id":"41000000-0000-7000-8000-000000000801","actor_hash":"b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7","evidence_checksum":"b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8"},
+    {"id":"41000000-0000-7000-8000-000000001207","tenant_id":"41000000-0000-7000-8000-000000000001","event_code":"family.appeal.decided","aggregate_type":"family_appeal","aggregate_id":"41000000-0000-7000-8000-000000000901","actor_hash":"b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9","evidence_checksum":"babababababababababababababababababababababababababababababababa"},
+    {"id":"41000000-0000-7000-8000-000000001208","tenant_id":"41000000-0000-7000-8000-000000000001","event_code":"family.reconciliation.recorded","aggregate_type":"family_reconciliation","aggregate_id":"41000000-0000-7000-8000-000000001101","actor_hash":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","evidence_checksum":"bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc"}
+  ]
+}

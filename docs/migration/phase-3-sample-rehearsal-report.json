@@ -1,0 +1,157 @@
+{
+  "source_name": "smart-school-7.2-sanitized",
+  "source_fingerprint": "b124fc50074abb1f0a3dd568fa6111d98126198637ca63c7559e2454ac297cc3",
+  "sanitized_at": "2026-07-28T00:00:00Z",
+  "contains_direct_identifiers": false,
+  "expected_counts": {
+    "sessions": 2,
+    "classes": 2,
+    "sections": 2,
+    "students": 3,
+    "student_sessions": 4
+  },
+  "observed_counts": {
+    "sessions": 2,
+    "classes": 2,
+    "sections": 2,
+    "students": 3,
+    "student_sessions": 4
+  },
+  "checks": [
+    {
+      "name": "Unique legacy row IDs",
+      "status": "passed",
+      "source_count": 13,
+      "target_count": 13,
+      "difference": 0,
+      "details": {
+        "duplicate_groups": 0
+      }
+    },
+    {
+      "name": "Unique student numbers",
+      "status": "blocked",
+      "source_count": 3,
+      "target_count": 2,
+      "difference": -1,
+      "details": {
+        "duplicate_groups": 1
+      }
+    },
+    {
+      "name": "Enrollment students references",
+      "status": "blocked",
+      "source_count": 4,
+      "target_count": 3,
+      "difference": -1,
+      "details": {
+        "orphan_rows": 1
+      }
+    },
+    {
+      "name": "Enrollment sessions references",
+      "status": "blocked",
+      "source_count": 4,
+      "target_count": 3,
+      "difference": -1,
+      "details": {
+        "orphan_rows": 1
+      }
+    },
+    {
+      "name": "Enrollment sections references",
+      "status": "passed",
+      "source_count": 4,
+      "target_count": 4,
+      "difference": 0,
+      "details": {
+        "orphan_rows": 0
+      }
+    },
+    {
+      "name": "One active enrollment per student and session",
+      "status": "passed",
+      "source_count": 4,
+      "target_count": 4,
+      "difference": 0,
+      "details": {
+        "duplicate_active_pairs": 0
+      }
+    },
+    {
+      "name": "Section class references",
+      "status": "passed",
+      "source_count": 2,
+      "target_count": 2,
+      "difference": 0,
+      "details": {
+        "orphan_rows": 0
+      }
+    },
+    {
+      "name": "Required source collections",
+      "status": "passed",
+      "source_count": 5,
+      "target_count": 5,
+      "difference": 0,
+      "details": {
+        "collections": [
+          "sessions",
+          "classes",
+          "sections",
+          "students",
+          "student_sessions"
+        ]
+      }
+    },
+    {
+      "name": "Sanitized field boundary",
+      "status": "passed",
+      "source_count": 0,
+      "target_count": 0,
+      "difference": 0,
+      "details": {
+        "forbidden_identifier_fields": 0
+      }
+    }
+  ],
+  "review_items": [
+    {
+      "severity": "blocking",
+      "issue_type": "duplicate_student_number",
+      "source_table": "students",
+      "source_id": "SAN-002",
+      "payload": {
+        "student_refs": [
+          "student-002",
+          "student-003"
+        ]
+      }
+    },
+    {
+      "severity": "blocking",
+      "issue_type": "orphan_enrollment_student",
+      "source_table": "student_session",
+      "source_id": "enrollment-003",
+      "payload": {
+        "student_id": "student-missing"
+      }
+    },
+    {
+      "severity": "blocking",
+      "issue_type": "orphan_enrollment_session",
+      "source_table": "student_session",
+      "source_id": "enrollment-004",
+      "payload": {
+        "session_id": "session-missing"
+      }
+    }
+  ],
+  "summary": {
+    "checks_total": 9,
+    "checks_passed": 6,
+    "checks_blocked": 3,
+    "review_items": 3,
+    "ready_for_import": false
+  }
+}

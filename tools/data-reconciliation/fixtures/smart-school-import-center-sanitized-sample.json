@@ -1,0 +1,148 @@
+{
+  "control_totals": {
+    "source_rows": 40,
+    "target_rows": 40
+  },
+  "templates": [
+    {
+      "id": "10000000-0000-7000-8000-000000000001",
+      "template_identity": "students:v4",
+      "schema_signature": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status": "approved"
+    },
+    {
+      "id": "10000000-0000-7000-8000-000000000002",
+      "template_identity": "fees:v3",
+      "schema_signature": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "status": "approved"
+    }
+  ],
+  "batches": [
+    {
+      "id": "20000000-0000-7000-8000-000000000001",
+      "template_id": "10000000-0000-7000-8000-000000000001",
+      "source_fingerprint": "1111111111111111111111111111111111111111111111111111111111111111",
+      "source_row_count": 20
+    },
+    {
+      "id": "20000000-0000-7000-8000-000000000002",
+      "template_id": "10000000-0000-7000-8000-000000000002",
+      "source_fingerprint": "2222222222222222222222222222222222222222222222222222222222222222",
+      "source_row_count": 20
+    }
+  ],
+  "validations": [
+    {
+      "batch_id": "20000000-0000-7000-8000-000000000001",
+      "valid_row_count": 20,
+      "invalid_row_count": 0,
+      "blocking_item_count": 0,
+      "schema_signature": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "report_checksum": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "status": "passed"
+    },
+    {
+      "batch_id": "20000000-0000-7000-8000-000000000002",
+      "valid_row_count": 20,
+      "invalid_row_count": 0,
+      "blocking_item_count": 0,
+      "schema_signature": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "report_checksum": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "status": "passed"
+    }
+  ],
+  "approvals": [
+    {
+      "batch_id": "20000000-0000-7000-8000-000000000001",
+      "requested_by_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "approved_by_hash": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "validation_report_checksum": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    },
+    {
+      "batch_id": "20000000-0000-7000-8000-000000000002",
+      "requested_by_hash": "1111111111111111111111111111111111111111111111111111111111111111",
+      "approved_by_hash": "2222222222222222222222222222222222222222222222222222222222222222",
+      "validation_report_checksum": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+    }
+  ],
+  "chunks": [
+    {
+      "batch_id": "20000000-0000-7000-8000-000000000001",
+      "chunk_key_hash": "3333333333333333333333333333333333333333333333333333333333333333",
+      "ordinal": 1,
+      "source_row_count": 10,
+      "target_row_count": 10,
+      "rejected_row_count": 0
+    },
+    {
+      "batch_id": "20000000-0000-7000-8000-000000000001",
+      "chunk_key_hash": "4444444444444444444444444444444444444444444444444444444444444444",
+      "ordinal": 2,
+      "source_row_count": 10,
+      "target_row_count": 10,
+      "rejected_row_count": 0
+    },
+    {
+      "batch_id": "20000000-0000-7000-8000-000000000002",
+      "chunk_key_hash": "5555555555555555555555555555555555555555555555555555555555555555",
+      "ordinal": 1,
+      "source_row_count": 10,
+      "target_row_count": 10,
+      "rejected_row_count": 0
+    },
+    {
+      "batch_id": "20000000-0000-7000-8000-000000000002",
+      "chunk_key_hash": "6666666666666666666666666666666666666666666666666666666666666666",
+      "ordinal": 2,
+      "source_row_count": 10,
+      "target_row_count": 10,
+      "rejected_row_count": 0
+    }
+  ],
+  "rollbacks": [
+    {
+      "batch_id": "20000000-0000-7000-8000-000000000002",
+      "expected_record_count": 20,
+      "reverted_record_count": 20,
+      "executed_by_hash": "7777777777777777777777777777777777777777777777777777777777777777",
+      "verified_by_hash": "8888888888888888888888888888888888888888888888888888888888888888",
+      "status": "verified"
+    }
+  ],
+  "reconciliations": [
+    {
+      "batch_id": "20000000-0000-7000-8000-000000000001",
+      "source_row_count": 20,
+      "target_row_count": 20,
+      "rejected_row_count": 0,
+      "control_count": 16,
+      "passed_control_count": 16,
+      "blocking_item_count": 0,
+      "status": "passed"
+    },
+    {
+      "batch_id": "20000000-0000-7000-8000-000000000002",
+      "source_row_count": 20,
+      "target_row_count": 20,
+      "rejected_row_count": 0,
+      "control_count": 16,
+      "passed_control_count": 16,
+      "blocking_item_count": 0,
+      "status": "passed"
+    }
+  ],
+  "audit_receipts": [
+    {
+      "event_type": "import.template.approved",
+      "aggregate_id": "10000000-0000-7000-8000-000000000001"
+    },
+    {
+      "event_type": "import.batch.approved",
+      "aggregate_id": "20000000-0000-7000-8000-000000000001"
+    },
+    {
+      "event_type": "import.reconciliation.recorded",
+      "aggregate_id": "20000000-0000-7000-8000-000000000001"
+    }
+  ]
+}

@@ -1,0 +1,167 @@
+name: rektrs-school-staging
+
+x-platform-environment: &platform-environment
+  APP_NAME: School ERP and LMS
+  APP_ENV: staging
+  APP_KEY: ${APP_KEY:?APP_KEY is required in Dokploy Environment}
+  APP_DEBUG: "false"
+  APP_URL: https://${STAGING_DOMAIN:-staging.rektrs.com}
+  APP_TIMEZONE: Asia/Karachi
+  APP_LOCALE: en
+  APP_FALLBACK_LOCALE: en
+  LOG_CHANNEL: stack
+  LOG_STACK: stderr
+  LOG_LEVEL: info
+  FRONTEND_ORIGINS: https://${STAGING_DOMAIN:-staging.rektrs.com}
+  DB_CONNECTION: pgsql
+  DB_HOST: postgres
+  DB_PORT: "5432"
+  DB_DATABASE: school
+  DB_USERNAME: school_app
+  DB_PASSWORD: ${SCHOOL_DB_PASSWORD:?SCHOOL_DB_PASSWORD is required in Dokploy Environment}
+  DB_SSLMODE: disable
+  CACHE_STORE: redis
+  CACHE_PREFIX: school-erp-staging
+  QUEUE_CONNECTION: redis
+  QUEUE_FAILED_DRIVER: "null"
+  SESSION_DRIVER: redis
+  SESSION_ENCRYPT: "true"
+  SESSION_SECURE_COOKIE: "true"
+  AUTH_TOKEN_EXPIRATION_MINUTES: "60"
+  PLATFORM_MFA_SESSION_MINUTES: "15"
+  AUTH_LOGIN_ATTEMPTS_PER_MINUTE: "5"
+  AUTH_LOGIN_IP_ATTEMPTS_PER_MINUTE: "30"
+  REDIS_CLIENT: phpredis
+  REDIS_HOST: valkey
+  REDIS_PORT: "6379"
+  REDIS_DB: "0"
+  REDIS_CACHE_DB: "1"
+  REDIS_QUEUE: default
+  REDIS_QUEUE_RETRY_AFTER: "120"
+  FILESYSTEM_DISK: local
+  MAIL_MAILER: log
+  MAIL_FROM_ADDRESS: notifications@${STAGING_DOMAIN:-staging.rektrs.com}
+  MAIL_FROM_NAME: School ERP and LMS
+  OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+  OPENAI_BASE_URL: https://api.openai.com/v1
+  OPENAI_MODEL: gpt-5.6
+  OPENAI_MODERATION_MODEL: omni-moderation-latest
+
+x-platform-build: &platform-build
+  context: .
+  dockerfile: docker/platform/Dockerfile
+  target: production
+
+x-platform-service: &platform-service
+  build: *platform-build
+  environment: *platform-environment
+  depends_on:
+    migrate:
+      condition: service_completed_successfully
+  restart: unless-stopped
+  volumes:
+    - school-storage:/app/storage/app
+
+services:
+  gateway:
+    build:
+      context: .
+      dockerfile: docker/gateway/Dockerfile
+    expose:
+      - "8080"
+    depends_on:
+      app:
+        condition: service_healthy
+      frontend:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/frontend/Dockerfile
+      args:
+        NEXT_PUBLIC_RUNTIME_API_URL: https://${STAGING_DOMAIN:-staging.rektrs.com}
+    environment:
+      PORT: "3000"
+    restart: unless-stopped
+
+  postgres:
+    build:
+      context: .
+      dockerfile: docker/postgres/Dockerfile
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: school_admin
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?POSTGRES_ADMIN_PASSWORD is required in Dokploy Environment}
+      SCHOOL_DB_PASSWORD: ${SCHOOL_DB_PASSWORD:?SCHOOL_DB_PASSWORD is required in Dokploy Environment}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U school_admin -d postgres"]
+      interval: 5s
+      timeout: 4s
+      retries: 24
+    volumes:
+      - school-postgres:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  valkey:
+    image: valkey/valkey:9.1.1-trixie@sha256:3acc0687f2a2e1091fae6450d7842dd658c941338cf0a873ddd9e14b9e4ea4dd
+    command: ["valkey-server", "--appendonly", "yes", "--save", "60", "1000"]
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 4s
+      retries: 24
+    volumes:
+      - school-valkey:/data
+    restart: unless-stopped
+
+  migrate:
+    build: *platform-build
+    environment: *platform-environment
+    command: ["php", "artisan", "migrate", "--force"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+    restart: "no"
+
+  app:
+    <<: *platform-service
+
+  worker:
+    <<: *platform-service
+    command:
+      - php
+      - artisan
+      - queue:work
+      - redis
+      - --queue=runtime,finance-documents,communications,learning,academic-reports,default
+      - --sleep=1
+      - --tries=3
+      - --timeout=120
+    healthcheck:
+      test: ["CMD-SHELL", "tr '\\0' ' ' </proc/1/cmdline | grep -Fq 'artisan queue:work'"]
+      interval: 15s
+      timeout: 4s
+      retries: 8
+      start_period: 30s
+
+  scheduler:
+    <<: *platform-service
+    command: ["php", "artisan", "schedule:work"]
+    healthcheck:
+      test: ["CMD-SHELL", "tr '\\0' ' ' </proc/1/cmdline | grep -Fq 'artisan schedule:work'"]
+      interval: 15s
+      timeout: 4s
+      retries: 8
+      start_period: 30s
+
+volumes:
+  school-postgres:
+    name: rektrs-school-staging-postgres
+  school-valkey:
+    name: rektrs-school-staging-valkey
+  school-storage:
+    name: rektrs-school-staging-storage

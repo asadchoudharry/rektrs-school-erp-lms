@@ -1,0 +1,27 @@
+{
+  "report_version": "curriculum-quality-reconciliation-v1",
+  "generated_at": "2026-07-31T07:21:09.694Z",
+  "summary": {
+    "evidence_rows": 58,
+    "checks": 22,
+    "passed_checks": 22,
+    "blocking_items": 0,
+    "ready_for_rehearsal": true,
+    "ready_for_production": false
+  },
+  "control_totals": {
+    "policy_versions": 2,
+    "frameworks": 4,
+    "outcomes": 12,
+    "curriculum_maps": 5,
+    "curriculum_units": 8,
+    "lesson_plans": 10,
+    "teaching_evidence": 6,
+    "homework_links": 3,
+    "observations": 3,
+    "recovery_plans": 2,
+    "calendar_events": 1,
+    "audit_receipts": 2
+  },
+  "review_items": []
+}

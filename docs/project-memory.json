@@ -1,0 +1,290 @@
+{
+  "schema_version": 1,
+  "project": {
+    "name": "School ERP + LMS",
+    "site_slug": "school-erp-lms",
+    "live_url": "https://school-erp-lms.jawad-khan-3250.chatgpt.site",
+    "latest_verified_checkpoint": 61,
+    "production_posture": "NO-GO"
+  },
+  "staging_bundle": {
+    "domain": "staging.rektrs.com",
+    "source_checkpoint": 61,
+    "bundle_revision": 2,
+    "status": "github_dokploy_source_prepared_runtime_unverified",
+    "entrypoint": "INSTALL-DOKPLOY.md",
+    "repository": "asadchoudharry/rektrs-school-erp-lms",
+    "stable_branch": "main",
+    "deployment_branch": "staging",
+    "compose_file": "compose.dokploy.yaml"
+  },
+  "truth_model": {
+    "layers": [
+      "database",
+      "write_api",
+      "read_api",
+      "connected_ui",
+      "runtime_qa",
+      "approved_data"
+    ],
+    "operational_modules_accepted": 0,
+    "rule": "A module is operational only when every layer is accepted; source tests are never a substitute for runtime or approved-data evidence."
+  },
+  "non_negotiable_decisions": [
+    "Use complete vertical slices: database, writes, reads, connected roles, runtime evidence and reconciled data.",
+    "Preserve exact-replay, tenant/institution scope, forced RLS, maker-checker and immutable audit boundaries.",
+    "Treat hosted sample rows as rehearsal data until an authenticated Laravel runtime is connected.",
+    "Keep Docker/PostgreSQL/Valkey, real providers/devices, approved institution data, authenticated UAT and VPS cutover as external gates.",
+    "Do not add a second Smart School folder convention or replace the existing architecture without an explicit migration decision.",
+    "Use the supplied dashboard references as role-specific UX direction, not as evidence of feature completion."
+  ],
+  "external_gates": [
+    "Docker-capable Laravel/PostgreSQL/Valkey execution",
+    "Approved sanitized Smart School or institution data",
+    "Real provider and device credentials/fixtures",
+    "Flutter device, signing and store acceptance",
+    "Security, performance and accessibility acceptance",
+    "Backup, restore and disaster-recovery proof",
+    "Authenticated role UAT and VPS cutover"
+  ],
+  "modules": [
+    {
+      "id": "sis",
+      "title": "SIS and lifecycle",
+      "priority": 1,
+      "layers": {
+        "database": "source_complete",
+        "write_api": "source_complete",
+        "read_api": "source_complete_vertical",
+        "connected_ui": "source_connected",
+        "runtime_qa": "external_pending",
+        "approved_data": "external_pending"
+      },
+      "next": "Execute the connected vertical on the approved PostgreSQL runtime and reconcile approved institution data.",
+      "paths": [
+        "app/sis-workspace.tsx",
+        "app/sis-runtime.ts",
+        "apps/platform/app/Http/Controllers/Api/V1/Sis",
+        "packages/api-contracts/generated/typescript/sis-client.ts",
+        "tests/sis-operational-vertical.test.mjs",
+        "docs/FEATURE_COMPLETION_AUDIT.md"
+      ]
+    },
+    {
+      "id": "academics",
+      "title": "Attendance, timetable, assessments, results and reports",
+      "priority": 2,
+      "layers": {
+        "database": "source_complete",
+        "write_api": "source_complete",
+        "read_api": "source_complete_vertical",
+        "connected_ui": "source_connected",
+        "runtime_qa": "external_pending",
+        "approved_data": "external_pending"
+      },
+      "next": "Execute the role-scoped academic vertical on an approved Laravel/PostgreSQL/Valkey runtime and reconcile approved institution data.",
+      "paths": [
+        "app/academic-operations-workspace.tsx",
+        "apps/platform/app/Domain/AcademicOperations",
+        "apps/platform/app/Http/Controllers/Api/V1/AcademicOperations",
+        "apps/platform/routes/api.php",
+        "packages/api-contracts/openapi.yaml",
+        "packages/api-contracts/generated/typescript/academic-operations-client.ts",
+        "apps/mobile/lib/api/generated/academic_operations_api.dart",
+        "tests/academic-operations-connected-vertical.test.mjs",
+        "tests/academic-operations-slice.test.mjs",
+        "docs/PHASE_4_ACCEPTANCE.md"
+      ]
+    },
+    {
+      "id": "admissions_finance",
+      "title": "Admissions, family ledger and finance",
+      "priority": 3,
+      "layers": {
+        "database": "source_complete",
+        "write_api": "source_complete",
+        "read_api": "source_complete_vertical",
+        "connected_ui": "source_connected_partial",
+        "runtime_qa": "external_pending",
+        "approved_data": "external_pending"
+      },
+      "next": "Execute and reconcile the role-scoped vertical; complete connected new-application, accepted-conversion, assignment, receipt and reminder forms.",
+      "paths": [
+        "app/admissions-finance-workspace.tsx",
+        "app/admissions-finance-runtime.ts",
+        "apps/platform/app/Http/Controllers/Api/V1/Finance/AdmissionsFinanceQueryController.php",
+        "packages/api-contracts/generated/typescript/admissions-finance-client.ts",
+        "apps/mobile/lib/api/generated/admissions_finance_api.dart",
+        "tests/admissions-finance-connected-vertical.test.mjs",
+        "docs/PHASE_5_ACCEPTANCE.md"
+      ]
+    },
+    {
+      "id": "lms_communications",
+      "title": "LMS, live classes and communications",
+      "priority": 4,
+      "layers": {
+        "database": "source_complete",
+        "write_api": "source_complete",
+        "read_api": "source_complete_vertical",
+        "connected_ui": "source_connected_partial",
+        "runtime_qa": "external_pending",
+        "approved_data": "external_pending"
+      },
+      "next": "Execute and reconcile the role-scoped vertical; complete connected create, enrollment, learner-submission and live-session forms and bind official providers.",
+      "paths": [
+        "app/lms-communications-workspace.tsx",
+        "app/lms-communications-runtime.ts",
+        "apps/platform/app/Domain/Learning",
+        "apps/platform/app/Http/Controllers/Api/V1/Learning/LmsCommunicationsQueryController.php",
+        "packages/api-contracts/generated/typescript/lms-communications-client.ts",
+        "apps/mobile/lib/api/generated/lms_communications_api.dart",
+        "tests/lms-communications-connected-vertical.test.mjs",
+        "tests/lms-communications-completion.test.mjs",
+        "docs/PHASE_6_ACCEPTANCE.md"
+      ]
+    },
+    {
+      "id": "operations",
+      "title": "HR, library, transport, hostel, inventory and front office",
+      "priority": 5,
+      "layers": {
+        "database": "source_complete",
+        "write_api": "source_complete",
+        "read_api": "source_complete_vertical",
+        "connected_ui": "source_connected_partial",
+        "runtime_qa": "external_pending",
+        "approved_data": "external_pending"
+      },
+      "next": "Execute and reconcile the connected role-scoped vertical; complete evidence-heavy forms and bind approved devices, bank/export workers and provider fixtures.",
+      "paths": [
+        "app/operations-workspace.tsx",
+        "app/operations-runtime.ts",
+        "apps/platform/app/Domain/Operations",
+        "apps/platform/app/Http/Controllers/Api/V1/Operations/OperationsQueryController.php",
+        "packages/api-contracts/generated/typescript/operations-client.ts",
+        "apps/mobile/lib/api/generated/operations_api.dart",
+        "tests/operational-modules-completion.test.mjs"
+      ]
+    },
+    {
+      "id": "family_safety_wellbeing",
+      "title": "Family engagement, safety and wellbeing",
+      "priority": 6,
+      "active": false,
+      "layers": {
+        "database": "source_complete",
+        "write_api": "source_complete",
+        "read_api": "source_complete_vertical",
+        "connected_ui": "source_connected_partial",
+        "runtime_qa": "external_pending",
+        "approved_data": "external_pending"
+      },
+      "next": "Execute and reconcile the role-scoped vertical; complete evidence-heavy consent, accountability, clinic and disclosure forms.",
+      "paths": [
+        "app/student-care-workspace.tsx",
+        "app/student-care-runtime.ts",
+        "apps/platform/app/Http/Controllers/Api/V1/StudentCare/StudentCareQueryController.php",
+        "packages/api-contracts/generated/typescript/student-care-client.ts",
+        "apps/mobile/lib/api/generated/student_care_api.dart",
+        "tests/student-care-connected-vertical.test.mjs",
+        "docs/PHASE_7B_ACCEPTANCE.md"
+      ]
+    },
+    {
+      "id": "analytics_extensions",
+      "title": "Analytics, AI and extensions",
+      "priority": 7,
+      "active": false,
+      "layers": {
+        "database": "source_complete",
+        "write_api": "source_complete",
+        "read_api": "source_complete_vertical",
+        "connected_ui": "source_connected_partial",
+        "runtime_qa": "external_pending",
+        "approved_data": "external_pending"
+      },
+      "next": "Execute and reconcile the role-scoped vertical; bind approved BI/retrieval, OpenAI, proof and extension-sandbox providers.",
+      "paths": [
+        "app/analytics-ai-workspace.tsx",
+        "app/analytics-ai-runtime.ts",
+        "app/addon-control-workspace.tsx",
+        "apps/platform/app/Http/Controllers/Api/V1/Intelligence/IntelligenceQueryController.php",
+        "packages/api-contracts/generated/typescript/analytics-ai-client.ts",
+        "apps/mobile/lib/api/generated/analytics_ai_api.dart",
+        "tests/analytics-ai-connected-vertical.test.mjs",
+        "tests/analytics-ai-extensions-slice.test.mjs",
+        "docs/PHASE_8_ACCEPTANCE.md"
+      ]
+    },
+    {
+      "id": "mobile",
+      "title": "Flutter mobile",
+      "priority": 8,
+      "active": false,
+      "layers": {
+        "database": "source_complete",
+        "write_api": "source_complete",
+        "read_api": "source_complete_vertical",
+        "connected_ui": "source_connected_partial",
+        "runtime_qa": "device_external_pending",
+        "approved_data": "external_pending"
+      },
+      "next": "Execute connected Android/iOS journeys and bind encrypted local DB, attestation, FCM/APNs, media scanning, signing, store and approved-data evidence.",
+      "paths": [
+        "apps/mobile",
+        "app/mobile-workspace.tsx",
+        "app/mobile-runtime.ts",
+        "apps/platform/app/Http/Controllers/Api/V1/Mobile/MobileQueryController.php",
+        "packages/api-contracts/generated/typescript/mobile-foundation-client.ts",
+        "tests/mobile-connected-vertical.test.mjs",
+        "tests/mobile-completion-slice.test.mjs"
+      ]
+    },
+    {
+      "id": "migration_release",
+      "title": "Migration, release and cutover",
+      "priority": 9,
+      "active": true,
+      "layers": {
+        "database": "source_complete",
+        "write_api": "source_complete",
+        "read_api": "source_complete_vertical",
+        "connected_ui": "source_connected_partial",
+        "runtime_qa": "external_pending",
+        "approved_data": "external_pending"
+      },
+      "next": "Execute all connected verticals on the canonical runtime, finish partial command forms, reconcile approved data, prove backup/restore and providers/devices, complete authenticated UAT and perform the separately approved VPS cutover.",
+      "paths": [
+        "scripts/runtime-acceptance.sh",
+        "scripts/verify-runtime-evidence.sh",
+        "app/release-workspace.tsx",
+        "app/release-runtime.ts",
+        "apps/platform/app/Http/Controllers/Api/V1/Release/ReleaseReadinessQueryController.php",
+        "packages/api-contracts/generated/typescript/release-readiness-client.ts",
+        "tests/release-connected-vertical.test.mjs",
+        "docs/DEPLOYMENT.md",
+        "docs/OPERATIONS_RUNBOOK.md"
+      ]
+    }
+  ],
+  "checkpoint_history": [
+    { "version": 45, "outcome": "Invoice replay integrity and server numbering" },
+    { "version": 46, "outcome": "Payment and gateway replay integrity" },
+    { "version": 47, "outcome": "Admission replay integrity and server application numbering" },
+    { "version": 48, "outcome": "Atomic accepted-admission conversion" },
+    { "version": 49, "outcome": "Direct SIS enrollment integrity" },
+    { "version": 50, "outcome": "Student lifecycle transition integrity" },
+    { "version": 51, "outcome": "Six-layer Feature Truth and profile corrections" },
+    { "version": 52, "outcome": "Connected SIS directory and household/duplicate governance" },
+    { "version": 53, "outcome": "Connected SIS structure, lifecycle and role portals" },
+    { "version": 54, "outcome": "Compact project index and connected academic teacher/admin vertical" },
+    { "version": 55, "outcome": "Role-scoped admissions/finance reads and connected operator/family-account commands" },
+    { "version": 56, "outcome": "Role-scoped LMS/communications reads and connected learning portals" },
+    { "version": 57, "outcome": "Role-scoped HR/operations reads and connected operational control screens" },
+    { "version": 58, "outcome": "Role-scoped family/safety/wellbeing reads and connected minimum-disclosure care workspace" },
+    { "version": 59, "outcome": "Staff-scoped analytics/AI/extension reads and connected minimum-disclosure intelligence workspace" },
+    { "version": 60, "outcome": "User-owned mobile reads, connected web/Flutter adapters and platform secure-session vault" },
+    { "version": 61, "outcome": "Staff-only release reads, connected cutover-governance workspace and explicit remaining-work scorecard" }
+  ]
+}

@@ -1,0 +1,7 @@
+checkpoint=61
+bundle_revision=1
+bundle_date=2026-08-12
+base_checkpoint_commit=8f834da1a3b9
+domain=staging.rektrs.com
+production_posture=NO-GO
+

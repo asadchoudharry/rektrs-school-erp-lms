@@ -1,0 +1,32 @@
+{
+  "report_version": "phase-2-tenant-onboarding-v1",
+  "generated_from": "smart-school-tenant-onboarding-sanitized-v1",
+  "summary": {
+    "source_rows": 24,
+    "target_rows": 24,
+    "checks": 11,
+    "passed_checks": 11,
+    "blocking_items": 0,
+    "onboarding_runs": 2,
+    "completed_steps": 14,
+    "approved_import_plans": 2,
+    "activated_tenants": 2,
+    "ready_for_rehearsal": true,
+    "ready_for_production": false
+  },
+  "checks": [
+    { "control": "privacy_boundary", "passed": true },
+    { "control": "tenant_reference_integrity", "passed": true },
+    { "control": "seven_step_coverage", "passed": true },
+    { "control": "checksum_evidence", "passed": true },
+    { "control": "import_control_totals", "passed": true },
+    { "control": "import_maker_checker", "passed": true },
+    { "control": "activation_maker_checker", "passed": true },
+    { "control": "activation_status_alignment", "passed": true },
+    { "control": "idempotency_key_uniqueness", "passed": true },
+    { "control": "reconciliation_control_totals", "passed": true },
+    { "control": "onboarding_run_linkage", "passed": true }
+  ],
+  "review_items": [],
+  "note": "Sanitized deterministic onboarding evidence only; this is not PostgreSQL, provider, production-data or stakeholder activation proof."
+}

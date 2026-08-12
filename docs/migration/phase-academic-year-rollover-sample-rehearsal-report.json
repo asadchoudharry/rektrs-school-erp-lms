@@ -1,0 +1,21 @@
+{
+  "report_version": "academic-year-rollover-v1",
+  "generated_from": "sanitized_academic_year_rollover_fixture",
+  "summary": {
+    "evidence_rows": 19,
+    "plans": 1,
+    "readiness_snapshots": 1,
+    "student_decisions": 6,
+    "approvals": 1,
+    "execution_chunks": 2,
+    "reconciliation_runs": 1,
+    "rollback_receipts": 0,
+    "audit_receipts": 7,
+    "checks": 18,
+    "passed_checks": 18,
+    "blocking_items": 0,
+    "ready_for_rehearsal": true,
+    "ready_for_production": false
+  },
+  "review_items": []
+}

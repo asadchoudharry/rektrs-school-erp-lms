@@ -1,0 +1,36 @@
+{
+  "report_version": "family-engagement-reconciliation-v1",
+  "generated_at": "2026-07-30T12:00:00Z",
+  "summary": {
+    "evidence_rows": 50,
+    "checks": 20,
+    "passed_checks": 20,
+    "blocking_items": 0,
+    "ready_for_rehearsal": true,
+    "ready_for_production": false
+  },
+  "controls": [
+    "tenant_scope",
+    "direct_identifier_boundary",
+    "policy_version_identity",
+    "policy_maker_checker",
+    "guardian_authority_identity",
+    "child_and_purpose_scope",
+    "authority_expiry_and_revocation",
+    "request_idempotency",
+    "monotonic_request_events",
+    "server_owned_sla",
+    "appointment_collision",
+    "appointment_confirmation",
+    "consent_campaign_version",
+    "independent_campaign_approval",
+    "consent_notice_binding",
+    "consent_withdrawal_truth",
+    "independent_complaint_review",
+    "independent_appeal_and_window",
+    "resolution_acknowledgement",
+    "exact_control_totals"
+  ],
+  "control_checksum": "b1662fe49d657472f2ddc536e7a794f567ca9e8c4d49fb9d0ffb2f39426ede9f",
+  "review_items": []
+}

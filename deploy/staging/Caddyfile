@@ -1,0 +1,31 @@
+{
+    email {$ACME_EMAIL}
+    admin off
+}
+
+{$STAGING_DOMAIN} {
+    encode zstd gzip
+
+    @laravel path /api/* /up /storage/* /platform/mfa-challenge*
+    handle @laravel {
+        reverse_proxy app:8000
+    }
+
+    handle {
+        reverse_proxy frontend:3000
+    }
+
+    header {
+        -Server
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "SAMEORIGIN"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        Permissions-Policy "camera=(self), microphone=(self), geolocation=(self)"
+    }
+
+    log {
+        output stdout
+        format json
+    }
+}

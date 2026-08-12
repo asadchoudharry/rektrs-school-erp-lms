@@ -1,0 +1,35 @@
+{
+  "report_version": "phase-2-platform-operations-v1",
+  "generated_at": "2026-07-29T09:50:00Z",
+  "summary": {
+    "source_rows": 36,
+    "target_rows": 36,
+    "checks": 16,
+    "passed_checks": 16,
+    "blocking_items": 0,
+    "incidents": 2,
+    "approved_runbooks": 2,
+    "verified_restores": 2,
+    "ready_for_rehearsal": true,
+    "ready_for_production": false
+  },
+  "checks": [
+    { "control": "tenant_reference_integrity", "passed": true },
+    { "control": "direct_identifier_and_secret_absence", "passed": true },
+    { "control": "bounded_observation_windows", "passed": true },
+    { "control": "sli_computation_integrity", "passed": true },
+    { "control": "error_budget_burn_derivation", "passed": true },
+    { "control": "server_owned_slo_status", "passed": true },
+    { "control": "queue_threshold_integrity", "passed": true },
+    { "control": "incident_timeline_state_machine", "passed": true },
+    { "control": "incident_ownership_and_postmortem", "passed": true },
+    { "control": "runbook_maker_checker", "passed": true },
+    { "control": "allowlist_expiry_dry_run_and_rollback", "passed": true },
+    { "control": "restore_dual_control_rpo_rto", "passed": true },
+    { "control": "audit_receipt_linkage", "passed": true },
+    { "control": "checksum_shape", "passed": true },
+    { "control": "reconciliation_control_totals", "passed": true },
+    { "control": "record_identity_uniqueness", "passed": true }
+  ],
+  "review_items": []
+}
