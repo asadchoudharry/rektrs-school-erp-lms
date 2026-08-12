@@ -4,7 +4,7 @@ import test from "node:test";
 
 const migrationDirectory = new URL("../apps/platform/database/migrations/", import.meta.url);
 
-test("global migration files avoid PHP 8.4 ineffective imports", async () => {
+test("global migration files avoid PHP 8.4 ineffective imports and unsupported Blueprint checks", async () => {
   const migrationNames = (await readdir(migrationDirectory))
     .filter((name) => name.endsWith(".php"))
     .sort();
@@ -17,6 +17,11 @@ test("global migration files avoid PHP 8.4 ineffective imports", async () => {
       source,
       /^use\s+[A-Za-z_][A-Za-z0-9_]*;/m,
       `${migrationName} imports a non-compound global symbol`,
+    );
+    assert.equal(
+      source.includes("$table->check("),
+      false,
+      `${migrationName} uses unsupported Blueprint::check()`,
     );
   }
 });

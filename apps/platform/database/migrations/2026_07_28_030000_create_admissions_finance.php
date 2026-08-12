@@ -170,10 +170,13 @@ return new class extends Migration
             $table->timestampsTz();
             $table->unique(['tenant_id', 'entry_number']);
             $table->unique(['tenant_id', 'reference_type', 'reference_id', 'entry_type']);
-            $table->check('debit_minor >= 0');
-            $table->check('credit_minor >= 0');
-            $table->check('(debit_minor = 0) <> (credit_minor = 0)');
         });
+
+        if (DB::getDriverName() === 'pgsql') {
+            DB::statement('ALTER TABLE finance_ledger_entries ADD CONSTRAINT finance_ledger_debit_nonnegative CHECK (debit_minor >= 0)');
+            DB::statement('ALTER TABLE finance_ledger_entries ADD CONSTRAINT finance_ledger_credit_nonnegative CHECK (credit_minor >= 0)');
+            DB::statement('ALTER TABLE finance_ledger_entries ADD CONSTRAINT finance_ledger_exactly_one_side CHECK ((debit_minor = 0) <> (credit_minor = 0))');
+        }
 
         Schema::create('fee_concessions', function (Blueprint $table): void {
             $table->uuid('id')->primary();
