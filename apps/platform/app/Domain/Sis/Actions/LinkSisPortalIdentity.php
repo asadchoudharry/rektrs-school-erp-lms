@@ -15,7 +15,10 @@ use Illuminate\Validation\ValidationException;
 
 final class LinkSisPortalIdentity
 {
-    /** @param array<string, mixed> $input @return array{identity:SisPortalIdentity,replayed:bool} */
+    /**
+     * @param array<string, mixed> $input
+     * @return array{identity: SisPortalIdentity, replayed: bool}
+     */
     public function handle(User $actor, array $input, string $idempotencyKey): array
     {
         Gate::forUser($actor)->authorize('sis.portals.manage');
