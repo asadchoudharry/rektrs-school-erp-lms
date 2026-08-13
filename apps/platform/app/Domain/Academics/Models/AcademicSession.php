@@ -4,8 +4,15 @@ namespace App\Domain\Academics\Models;
 
 use App\Domain\Shared\Models\TenantModel;
 use App\Domain\Sis\Models\Enrollment;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property CarbonImmutable|null $starts_on
+ * @property CarbonImmutable|null $ends_on
+ * @property bool $is_current
+ * @property int $active_enrollments_count
+ */
 final class AcademicSession extends TenantModel
 {
     protected function casts(): array
@@ -17,6 +24,7 @@ final class AcademicSession extends TenantModel
         ];
     }
 
+    /** @return HasMany<Enrollment, $this> */
     public function enrollments(): HasMany
     {
         return $this->hasMany(Enrollment::class);
