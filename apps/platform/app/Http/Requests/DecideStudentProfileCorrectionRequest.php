@@ -12,6 +12,7 @@ final class DecideStudentProfileCorrectionRequest extends FormRequest
         return $this->user()?->can('sis.students.profile.approve') ?? false;
     }
 
+    /** @return array<string, mixed> */
     public function rules(): array
     {
         return [
