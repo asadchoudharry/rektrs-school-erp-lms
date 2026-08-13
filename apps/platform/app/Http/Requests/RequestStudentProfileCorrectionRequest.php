@@ -11,6 +11,7 @@ final class RequestStudentProfileCorrectionRequest extends FormRequest
         return $this->user()?->can('sis.students.profile.correct') ?? false;
     }
 
+    /** @return array<string, mixed> */
     public function rules(): array
     {
         return [
@@ -43,6 +44,7 @@ final class RequestStudentProfileCorrectionRequest extends FormRequest
         ];
     }
 
+    /** @return array<int, callable> */
     public function after(): array
     {
         return [function ($validator): void {
