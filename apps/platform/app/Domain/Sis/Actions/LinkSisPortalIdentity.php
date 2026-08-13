@@ -17,7 +17,7 @@ final class LinkSisPortalIdentity
 {
     /**
      * @param array<string, mixed> $input
-     * @return array{identity: SisPortalIdentity, replayed: bool}
+     * @return array{identity:SisPortalIdentity,replayed:bool}
      */
     public function handle(User $actor, array $input, string $idempotencyKey): array
     {
