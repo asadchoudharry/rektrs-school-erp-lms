@@ -52,6 +52,7 @@ final class StudentProfileCorrectionController extends Controller
         return response()->json(['data' => $this->resource($correction)]);
     }
 
+    /** @return array<string, mixed> */
     private function resource(Correction $correction): array
     {
         return [
