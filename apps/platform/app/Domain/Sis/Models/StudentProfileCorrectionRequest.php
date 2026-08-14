@@ -5,6 +5,10 @@ namespace App\Domain\Sis\Models;
 use App\Domain\Shared\Models\TenantModel;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property \Carbon\CarbonImmutable|null $requested_at
+ * @property \Carbon\CarbonImmutable|null $decided_at
+ */
 final class StudentProfileCorrectionRequest extends TenantModel
 {
     protected $table = 'sis_profile_correction_requests';
