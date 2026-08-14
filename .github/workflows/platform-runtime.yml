@@ -38,7 +38,28 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - name: Execute the runtime acceptance gate
-        run: bash scripts/runtime-acceptance.sh
+        shell: bash
+        run: |
+          set +e
+          bash scripts/runtime-acceptance.sh
+          status=$?
+          set -e
+
+          if (( status != 0 )); then
+            log_file="artifacts/runtime-acceptance/runtime-acceptance.log"
+            excerpt_file="artifacts/runtime-acceptance/failure-excerpt.txt"
+
+            if [[ -f "$log_file" ]]; then
+              tail -n 80 "$log_file" > "$excerpt_file"
+              excerpt="$(sed -e 's/%/%25/g' -e 's/\r/%0D/g' "$excerpt_file" | sed ':a;N;$!ba;s/\n/%0A/g' | cut -c1-3800)"
+              printf '::error title=Runtime acceptance gate failed::%s\n' "$excerpt"
+            else
+              printf '%s\n' 'No runtime acceptance log was produced.' > "$excerpt_file"
+              printf '%s\n' '::error title=Runtime acceptance gate failed::No runtime acceptance log was produced.'
+            fi
+          fi
+
+          exit "$status"
       - name: Verify evidence before runtime promotion
         run: bash scripts/verify-runtime-evidence.sh artifacts/runtime-acceptance "${GITHUB_SHA}" "${GITHUB_RUN_ID}"
       - name: Preserve commit-bound runtime evidence
