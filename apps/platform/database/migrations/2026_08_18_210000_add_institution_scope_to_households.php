@@ -18,36 +18,41 @@ return new class extends Migration
             });
         }
 
-        DB::statement(<<<'SQL'
-            WITH household_institutions AS (
-                SELECT tenant_id, household_id, MIN(institution_id::text)::uuid AS institution_id
-                FROM (
-                    SELECT tenant_id, household_id, institution_id
-                    FROM students
-                    WHERE household_id IS NOT NULL AND institution_id IS NOT NULL
+        foreach (DB::table('tenants')->orderBy('id')->pluck('id') as $tenantId) {
+            DB::select('SELECT set_config(?, ?, true)', ['app.tenant_id', (string) $tenantId]);
+            DB::statement(<<<'SQL'
+                WITH household_institutions AS (
+                    SELECT tenant_id, household_id, MIN(institution_id::text)::uuid AS institution_id
+                    FROM (
+                        SELECT tenant_id, household_id, institution_id
+                        FROM students
+                        WHERE household_id IS NOT NULL AND institution_id IS NOT NULL
 
-                    UNION ALL
+                        UNION ALL
 
-                    SELECT tenant_id, household_id, institution_id
-                    FROM family_accounts
-                    WHERE household_id IS NOT NULL AND institution_id IS NOT NULL
+                        SELECT tenant_id, household_id, institution_id
+                        FROM family_accounts
+                        WHERE household_id IS NOT NULL AND institution_id IS NOT NULL
 
-                    UNION ALL
+                        UNION ALL
 
-                    SELECT tenant_id, household_id, institution_id
-                    FROM admission_applications
-                    WHERE household_id IS NOT NULL AND institution_id IS NOT NULL
-                ) refs
-                GROUP BY tenant_id, household_id
-                HAVING COUNT(DISTINCT institution_id) = 1
-            )
-            UPDATE households
-            SET institution_id = household_institutions.institution_id
-            FROM household_institutions
-            WHERE households.tenant_id = household_institutions.tenant_id
-              AND households.id = household_institutions.household_id
-              AND households.institution_id IS NULL
-        SQL);
+                        SELECT tenant_id, household_id, institution_id
+                        FROM admission_applications
+                        WHERE household_id IS NOT NULL AND institution_id IS NOT NULL
+                    ) refs
+                    GROUP BY tenant_id, household_id
+                    HAVING COUNT(DISTINCT institution_id) = 1
+                )
+                UPDATE households
+                SET institution_id = household_institutions.institution_id
+                FROM household_institutions
+                WHERE households.tenant_id = household_institutions.tenant_id
+                  AND households.id = household_institutions.household_id
+                  AND households.institution_id IS NULL
+            SQL);
+        }
+
+        DB::select('SELECT set_config(?, ?, true)', ['app.tenant_id', '']);
     }
 
     public function down(): void
