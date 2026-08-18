@@ -490,7 +490,7 @@ final class AcademicOperationsQueryController extends Controller
         $membership = TenantMembership::query()
             ->where('tenant_id', $context->tenantId())
             ->where('user_id', $request->user()->getKey())->where('status', 'active')->first();
-        $roleKey = Str::lower((string) ($membership?->role_key ?? ''));
+        $roleKey = $membership instanceof TenantMembership ? Str::lower((string) $membership->role_key) : '';
 
         return [
             'tenant_id' => $context->tenantId(),
