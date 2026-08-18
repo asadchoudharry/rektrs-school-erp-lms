@@ -73,7 +73,7 @@ final class OperationsQueryController extends Controller
         $employees = $this->employees($scope);
         if ($query = trim((string) $request->query('q', ''))) {
             $term = '%'.str_replace(['%', '_'], ['\\%', '\\_'], $query).'%';
-            $employees->where(fn (Builder $builder) => $builder->whereILike('display_name', $term)->orWhereILike('employee_number', $term));
+            $employees->where(fn (Builder $builder) => $builder->whereLike('display_name', $term)->orWhereLike('employee_number', $term));
         }
         $total = (clone $employees)->count();
         $employeeRows = $employees->select([
@@ -113,7 +113,7 @@ final class OperationsQueryController extends Controller
         $items = $this->libraryItems($scope);
         if ($query = trim((string) $request->query('q', ''))) {
             $term = '%'.str_replace(['%', '_'], ['\\%', '\\_'], $query).'%';
-            $items->where(fn (Builder $builder) => $builder->whereILike('title', $term)->orWhereILike('accession_number', $term)->orWhereILike('barcode', $term));
+            $items->where(fn (Builder $builder) => $builder->whereLike('title', $term)->orWhereLike('accession_number', $term)->orWhereLike('barcode', $term));
         }
         $total = (clone $items)->count();
         $itemRows = $items->select(['id', 'accession_number', 'barcode', 'title', 'isbn', 'shelf_code', 'status', 'replacement_cost_minor'])
@@ -366,7 +366,11 @@ final class OperationsQueryController extends Controller
         return ['page' => $page, 'per_page' => $perPage, 'total' => $total, 'last_page' => max(1, (int) ceil($total / $perPage))];
     }
 
-    /** @param array<string,string> $scope @param array<string,mixed> $attributes @param array<string,int>|null $meta */
+    /**
+     * @param  array<string,string>  $scope
+     * @param  array<string,mixed>  $attributes
+     * @param  array<string,int>|null  $meta
+     */
     private function document(string $type, array $scope, array $attributes, ?array $meta = null): JsonResponse
     {
         $document = ['data' => ['type' => $type, 'id' => $scope['institution_id'].':'.$scope['campus_id'], 'attributes' => $attributes]];
