@@ -54,9 +54,9 @@ final class StudentResource extends JsonResource
                     'email' => $guardian->email_ciphertext,
                     'phone' => $guardian->phone_ciphertext,
                     'relationship' => $guardian->pivot?->relationship,
-                    'is_primary' => (bool) ($guardian->pivot?->is_primary ?? false),
-                    'has_financial_responsibility' => (bool) ($guardian->pivot?->has_financial_responsibility ?? false),
-                    'can_pick_up' => (bool) ($guardian->pivot?->can_pick_up ?? false),
+                    'is_primary' => (bool) ($guardian->pivot->is_primary ?? false),
+                    'has_financial_responsibility' => (bool) ($guardian->pivot->has_financial_responsibility ?? false),
+                    'can_pick_up' => (bool) ($guardian->pivot->can_pick_up ?? false),
                 ])->values(),
                 'active_enrollment' => $activeEnrollment === null ? null : [
                     'id' => $activeEnrollment->getKey(),
