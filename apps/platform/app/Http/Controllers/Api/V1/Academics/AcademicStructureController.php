@@ -88,26 +88,7 @@ final class AcademicStructureController extends Controller
                         'is_current' => $session->is_current,
                         'active_enrollments' => (int) $session->active_enrollments_count,
                     ])->values(),
-                    'programs' => $programs->map(fn (AcademicProgram $program): array => [
-                        'id' => $program->getKey(),
-                        'code' => (string) $program->code,
-                        'name' => (string) $program->name,
-                        'kind' => (string) $program->kind,
-                        'classes' => $program->classes->map(fn (AcademicClass $class): array => [
-                            'id' => $class->getKey(),
-                            'code' => (string) $class->code,
-                            'name' => (string) $class->name,
-                            'sequence' => (int) $class->sequence,
-                            'sections' => $class->sections->map(fn (AcademicSection $section): array => [
-                                'id' => $section->getKey(),
-                                'campus_id' => $section->campus_id,
-                                'code' => (string) $section->code,
-                                'name' => (string) $section->name,
-                                'capacity' => $section->capacity === null ? null : (int) $section->capacity,
-                                'active_enrollments' => (int) $section->active_enrollments_count,
-                            ])->values(),
-                        ])->values(),
-                    ])->values(),
+                    'programs' => $programs->map(fn (AcademicProgram $program): array => $this->programResource($program))->values(),
                     'totals' => [
                         'campuses' => $campuses->count(),
                         'sessions' => $sessions->count(),
@@ -120,5 +101,42 @@ final class AcademicStructureController extends Controller
                 ],
             ],
         ]);
+    }
+
+    /** @return array<string, mixed> */
+    private function programResource(AcademicProgram $program): array
+    {
+        return [
+            'id' => $program->getKey(),
+            'code' => (string) $program->code,
+            'name' => (string) $program->name,
+            'kind' => (string) $program->kind,
+            'classes' => $program->classes->map(fn (AcademicClass $class): array => $this->classResource($class))->values(),
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private function classResource(AcademicClass $class): array
+    {
+        return [
+            'id' => $class->getKey(),
+            'code' => (string) $class->code,
+            'name' => (string) $class->name,
+            'sequence' => (int) $class->sequence,
+            'sections' => $class->sections->map(fn (AcademicSection $section): array => $this->sectionResource($section))->values(),
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private function sectionResource(AcademicSection $section): array
+    {
+        return [
+            'id' => $section->getKey(),
+            'campus_id' => $section->campus_id,
+            'code' => (string) $section->code,
+            'name' => (string) $section->name,
+            'capacity' => $section->capacity === null ? null : (int) $section->capacity,
+            'active_enrollments' => (int) $section->active_enrollments_count,
+        ];
     }
 }
