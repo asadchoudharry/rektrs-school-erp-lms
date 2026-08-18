@@ -359,7 +359,7 @@ final class AdmissionsFinanceQueryController extends Controller
 
     /**
      * @param  Collection<int,string>  $accountIds
-     * @return Collection<array-key, Collection<int, array<string, mixed>>>
+     * @return Collection<array-key, Collection<int, non-empty-array<string, mixed>>>
      */
     private function accountStudents(Collection $accountIds): Collection
     {
