@@ -283,7 +283,7 @@ final class StudentCareQueryController extends Controller
                 ->where('campus_id', $campusId)->where('status', 'active')->whereNull('ended_on')->exists();
             abort_unless($campusAuthorized, 403, 'The portal identity is not authorized for the selected campus.');
         }
-        $roleKey = Str::lower((string) ($membership?->role_key ?? ''));
+        $roleKey = $membership instanceof TenantMembership ? Str::lower((string) $membership->role_key) : '';
 
         return [
             'tenant_id' => $context->tenantId(), 'institution_id' => $institutionId, 'campus_id' => $campusId,
@@ -379,7 +379,10 @@ final class StudentCareQueryController extends Controller
         });
     }
 
-    /** @param array<string,mixed> $scope @return array<string> */
+    /**
+     * @param  array<string,mixed>  $scope
+     * @return list<string>
+     */
     private function campusStudentReferenceHashes(array $scope): array
     {
         return DB::table('students')->join('enrollments', 'enrollments.student_id', '=', 'students.id')
@@ -429,7 +432,11 @@ final class StudentCareQueryController extends Controller
         return ['page' => $page, 'per_page' => $perPage, 'total' => $total, 'last_page' => max(1, (int) ceil($total / $perPage))];
     }
 
-    /** @param array<string,mixed> $scope @param array<string,mixed> $attributes @param array<string,int>|null $meta */
+    /**
+     * @param  array<string,mixed>  $scope
+     * @param  array<string,mixed>  $attributes
+     * @param  array<string,int>|null  $meta
+     */
     private function document(string $type, array $scope, array $attributes, ?array $meta = null): JsonResponse
     {
         $document = ['data' => ['type' => $type, 'id' => $scope['institution_id'].':'.$scope['campus_id'].':'.$scope['role_scope'], 'attributes' => $attributes]];
