@@ -4,6 +4,7 @@ namespace App\Domain\Sis\Support;
 
 final class StudentGovernanceFingerprint
 {
+    /** @param array<string, mixed> $input */
     public static function make(string $scope, string $tenantId, array $input): string
     {
         $normalized = self::normalize($input);
