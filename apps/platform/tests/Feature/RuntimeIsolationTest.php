@@ -108,7 +108,7 @@ it('isolates Eloquent, raw SQL, HTTP, cache and queued work between tenants', fu
         ->and(DB::table('students')->where('id', $student->getKey())->exists())->toBeFalse()
         ->and(app(TenantCache::class)->get('dashboard-metric'))->toBeNull();
 
-    Sanctum::actingAs($tenantA['actor']);
+    Sanctum::actingAs($tenantA['actor'], ["tenant:{$tenantA['tenant_id']}", 'tenant:access']);
 
     $this->withHeaders([
         ...$tenantB['headers'],
@@ -176,7 +176,7 @@ it('binds tenant-domain authorization to the selected membership instead of a gl
         ->and(Gate::forUser($actor)->denies('campus_safety.command'))->toBeTrue()
         ->and(Gate::forUser($actor)->denies('career.placement'))->toBeTrue();
 
-    Sanctum::actingAs($actor);
+    Sanctum::actingAs($actor, ["tenant:{$tenantB['tenant_id']}", 'tenant:access']);
     $this->withHeaders($tenantB['headers'])
         ->getJson('/api/v1/curriculum-quality/catalog')
         ->assertForbidden();
