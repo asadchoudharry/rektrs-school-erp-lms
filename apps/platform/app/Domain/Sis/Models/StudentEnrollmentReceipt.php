@@ -13,6 +13,8 @@ use App\Domain\Shared\Models\TenantModel;
  */
 final class StudentEnrollmentReceipt extends TenantModel
 {
+    protected $table = 'sis_student_enrollment_receipts';
+
     protected function casts(): array
     {
         return [
