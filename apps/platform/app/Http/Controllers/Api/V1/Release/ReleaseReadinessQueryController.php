@@ -6,6 +6,7 @@ use App\Contracts\Tenancy\TenantContext;
 use App\Domain\Identity\Models\TenantMembership;
 use App\Domain\Sis\Models\SisPortalIdentity;
 use App\Http\Controllers\Controller;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -179,7 +180,7 @@ final class ReleaseReadinessQueryController extends Controller
     }
 
     /** @param array<string,mixed> $scope */
-    private function tenantRows(string $table, array $scope)
+    private function tenantRows(string $table, array $scope): Builder
     {
         return DB::table($table)->where('tenant_id', $scope['tenant_id']);
     }
@@ -218,7 +219,10 @@ final class ReleaseReadinessQueryController extends Controller
         return $passed ? 'passed' : 'pending_external';
     }
 
-    /** @param array<string,mixed> $scope @param array<string,mixed> $attributes */
+    /**
+     * @param  array<string,mixed>  $scope
+     * @param  array<string,mixed>  $attributes
+     */
     private function document(string $type, array $scope, array $attributes): JsonResponse
     {
         return response()->json(['data' => [
