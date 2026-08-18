@@ -52,7 +52,7 @@ final class AccessTokenController extends Controller
                 'email' => $user->email,
                 'platform_role' => $user->platform_role,
                 'token_name' => $persistedToken?->name,
-                'abilities' => $persistedToken?->abilities ?? [],
+                'abilities' => $persistedToken instanceof PersonalAccessToken ? $persistedToken->abilities : [],
                 'expires_at' => $persistedToken?->expires_at?->toIso8601String(),
             ],
         ]]);
