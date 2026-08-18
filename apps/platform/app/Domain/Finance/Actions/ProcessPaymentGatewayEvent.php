@@ -34,6 +34,7 @@ final class ProcessPaymentGatewayEvent
             throw ValidationException::withMessages(['signature' => 'Gateway signature verification failed.']);
         }
 
+        /** @var array<string, mixed> $normalized */
         $normalized = $verifier->normalize($provider, $payload);
         $context = app(TenantContext::class);
         $eventId = (string) ($normalized['event_id'] ?? '');
