@@ -105,8 +105,10 @@ final class SisPortalController extends Controller
         if (! is_array($guardians)) {
             $guardians = [];
         }
-        $document['attributes']['guardians'] = collect(array_values($guardians))
-            ->filter(fn (mixed $guardian): bool => is_array($guardian) && ($guardian['id'] ?? null) === $identity->guardian_id)
+        /** @var list<array{id:mixed}> $guardianRows */
+        $guardianRows = array_values(array_filter($guardians, fn (mixed $guardian): bool => is_array($guardian) && array_key_exists('id', $guardian)));
+        $document['attributes']['guardians'] = collect($guardianRows)
+            ->filter(fn (array $guardian): bool => $guardian['id'] === $identity->guardian_id)
             ->values()
             ->all();
 
