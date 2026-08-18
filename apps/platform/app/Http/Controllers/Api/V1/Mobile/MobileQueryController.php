@@ -221,8 +221,10 @@ final class MobileQueryController extends Controller
         $membership = TenantMembership::query()->where('tenant_id', $context->tenantId())
             ->where('user_id', $request->user()->getKey())->where('status', 'active')->first();
         abort_unless($identity !== null || $membership !== null, 403, 'An active portal identity or tenant membership is required.');
-        $roleKey = Str::lower((string) ($membership?->role_key ?? ''));
-        $roleScope = $identity?->role_type ?? (Str::contains($roleKey, 'teacher') ? 'teacher' : 'institution');
+        $roleKey = $membership instanceof TenantMembership ? Str::lower((string) $membership->role_key) : '';
+        $roleScope = $identity instanceof SisPortalIdentity
+            ? (string) $identity->role_type
+            : (Str::contains($roleKey, 'teacher') ? 'teacher' : 'institution');
 
         return [
             'tenant_id' => $context->tenantId(),
@@ -304,7 +306,10 @@ final class MobileQueryController extends Controller
         ];
     }
 
-    /** @param array<string,mixed> $scope @param array<string,mixed> $attributes */
+    /**
+     * @param  array<string,mixed>  $scope
+     * @param  array<string,mixed>  $attributes
+     */
     private function document(string $type, array $scope, array $attributes): JsonResponse
     {
         return response()->json(['data' => [
@@ -314,7 +319,10 @@ final class MobileQueryController extends Controller
         ]]);
     }
 
-    /** @param array<string,mixed> $scope @param array<string,mixed> $attributes */
+    /**
+     * @param  array<string,mixed>  $scope
+     * @param  array<string,mixed>  $attributes
+     */
     private function installationDocument(string $type, array $scope, MobileDeviceInstallation $installation, array $attributes): JsonResponse
     {
         return response()->json(['data' => [
@@ -324,7 +332,11 @@ final class MobileQueryController extends Controller
         ]]);
     }
 
-    /** @param array<string,mixed> $row @param array<string> $fields @return array<string,mixed> */
+    /**
+     * @param  array<string,mixed>  $row
+     * @param  list<string>  $fields
+     * @return array<string,mixed>
+     */
     private function jsonFields(array $row, array $fields): array
     {
         foreach ($fields as $field) {
