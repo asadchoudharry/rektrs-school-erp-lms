@@ -7,7 +7,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * @property CarbonImmutable $date_of_birth
+ * @property CarbonImmutable|null $date_of_birth
  * @property CarbonImmutable|null $submitted_at
  * @property CarbonImmutable|null $decided_at
  * @property array<mixed> $document_checklist
