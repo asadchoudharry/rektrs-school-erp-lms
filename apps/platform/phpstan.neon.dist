@@ -1,3 +1,4 @@
+# Diagnostic PR trigger for R1 runtime evidence; no configuration behavior change.
 includes:
     - vendor/larastan/larastan/extension.neon
     - phpstan-baseline.neon
