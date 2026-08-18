@@ -8,6 +8,7 @@ use App\Domain\Sis\Models\StudentProfileCorrectionRequest as Correction;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\DecideStudentProfileCorrectionRequest;
 use App\Http\Requests\RequestStudentProfileCorrectionRequest;
+use DateTimeInterface;
 use Illuminate\Http\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -52,6 +53,7 @@ final class StudentProfileCorrectionController extends Controller
         return response()->json(['data' => $this->resource($correction)]);
     }
 
+    /** @return array<string, mixed> */
     private function resource(Correction $correction): array
     {
         return [
@@ -64,9 +66,18 @@ final class StudentProfileCorrectionController extends Controller
                 'change_keys' => $correction->change_keys,
                 'status' => $correction->status,
                 'expected_student_version' => $correction->expected_student_version,
-                'requested_at' => $correction->requested_at?->toIso8601String(),
-                'decided_at' => $correction->decided_at?->toIso8601String(),
+                'requested_at' => $this->isoString($correction->requested_at),
+                'decided_at' => $this->isoString($correction->decided_at),
             ],
         ];
+    }
+
+    private function isoString(mixed $value): ?string
+    {
+        if ($value instanceof DateTimeInterface) {
+            return $value->format(DATE_ATOM);
+        }
+
+        return $value === null ? null : (string) $value;
     }
 }
