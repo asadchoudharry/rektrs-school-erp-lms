@@ -136,7 +136,7 @@ function runtimeTenantContext(string $label): array
         'updated_at' => now(),
     ]);
 
-    Sanctum::actingAs($actor);
+    Sanctum::actingAs($actor, ["tenant:{$tenantId}", 'tenant:access']);
 
     return [
         'headers' => [
