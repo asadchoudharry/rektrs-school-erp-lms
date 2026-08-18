@@ -9,6 +9,7 @@ use App\Domain\Identity\Models\TenantMembership;
 use App\Models\User;
 use App\Support\Tenancy\PostgresTenantScope;
 use Carbon\CarbonImmutable;
+use DateTimeInterface;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -53,7 +54,9 @@ final class IssueAccessToken
                 return ['rejected' => 'account_unavailable', 'user' => $user];
             }
 
-            if ($user->locked_until !== null && $user->locked_until->isFuture()) {
+            /** @var mixed $lockedUntil */
+            $lockedUntil = $user->locked_until;
+            if ($this->isFuture($lockedUntil)) {
                 return ['rejected' => 'account_locked', 'user' => $user];
             }
 
@@ -116,8 +119,10 @@ final class IssueAccessToken
                         return ['rejected' => 'membership_mfa_incomplete', 'user' => $user];
                     }
 
+                    /** @var mixed $rawPermissions */
+                    $rawPermissions = $membership->permissions;
                     $permissions = array_values(array_filter(
-                        $membership->permissions ?? [],
+                        is_array($rawPermissions) ? $rawPermissions : [],
                         static fn (mixed $permission): bool => is_string($permission) && $permission !== '',
                     ));
                     $abilities = [
@@ -214,5 +219,20 @@ final class IssueAccessToken
             'failed_authentication_count' => $attempts,
             'locked_until' => $attempts >= 10 ? now()->addMinutes(15) : $user->locked_until,
         ])->save();
+    }
+
+    private function isFuture(mixed $value): bool
+    {
+        if ($value instanceof DateTimeInterface) {
+            return $value->getTimestamp() > time();
+        }
+
+        if (! is_string($value) || $value === '') {
+            return false;
+        }
+
+        $timestamp = strtotime($value);
+
+        return $timestamp !== false && $timestamp > time();
     }
 }
