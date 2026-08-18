@@ -2,6 +2,9 @@
 
 use App\Domain\Authentication\Support\CredentialPolicy;
 use Illuminate\Validation\ValidationException;
+use Tests\TestCase;
+
+uses(TestCase::class);
 
 it('accepts a long mixed credential that excludes identity fragments', function (): void {
     (new CredentialPolicy)->validate(
