@@ -48,6 +48,7 @@ FROM php-base AS development
 COPY apps/platform ./
 COPY --from=dependencies /app/vendor ./vendor
 COPY --from=assets /build/public/build ./public/build
+RUN test -f .env || cp .env.example .env
 RUN composer dump-autoload --optimize \
     && php artisan package:discover --ansi
 CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000"]
