@@ -7,6 +7,7 @@ use App\Domain\Sis\Actions\DecideStudentDuplicateReview;
 use App\Domain\Sis\Actions\DecideStudentHouseholdTransfer;
 use App\Domain\Sis\Actions\RequestStudentDuplicateReview;
 use App\Domain\Sis\Actions\RequestStudentHouseholdTransfer;
+use App\Domain\Sis\Models\Guardian;
 use App\Domain\Sis\Models\Household;
 use App\Domain\Sis\Models\StudentDuplicateCase;
 use App\Domain\Sis\Models\StudentHouseholdTransferRequest;
@@ -15,6 +16,7 @@ use App\Http\Requests\DecideStudentDuplicateReviewRequest;
 use App\Http\Requests\DecideStudentHouseholdTransferRequest;
 use App\Http\Requests\RequestStudentDuplicateReviewRequest;
 use App\Http\Requests\RequestStudentHouseholdTransferRequest;
+use DateTimeInterface;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -46,14 +48,14 @@ final class StudentGovernanceController extends Controller
                 'type' => 'households',
                 'id' => $household->getKey(),
                 'attributes' => [
-                    'number' => $household->household_number,
-                    'name' => $household->display_name,
-                    'profile_version' => $household->profile_version,
-                    'primary_language' => $household->primary_language,
-                    'guardians' => $household->guardians->map(fn ($guardian): array => [
+                    'number' => (string) $household->household_number,
+                    'name' => (string) $household->display_name,
+                    'profile_version' => (int) $household->profile_version,
+                    'primary_language' => $household->primary_language === null ? null : (string) $household->primary_language,
+                    'guardians' => $household->guardians->map(fn (Guardian $guardian): array => [
                         'id' => $guardian->getKey(),
-                        'name' => trim($guardian->given_name.' '.($guardian->family_name ?? '')),
-                        'profile_version' => $guardian->profile_version,
+                        'name' => trim((string) $guardian->given_name.' '.($guardian->family_name ?? '')),
+                        'profile_version' => (int) $guardian->profile_version,
                     ])->values(),
                 ],
             ])->values(),
@@ -139,6 +141,7 @@ final class StudentGovernanceController extends Controller
         return $key;
     }
 
+    /** @return array<string, mixed> */
     private function householdTransferResource(StudentHouseholdTransferRequest $record): array
     {
         return [
@@ -147,12 +150,13 @@ final class StudentGovernanceController extends Controller
                 'student_id' => $record->student_id, 'source_household_id' => $record->source_household_id,
                 'target_household_id' => $record->target_household_id,
                 'target_primary_guardian_id' => $record->target_primary_guardian_id,
-                'status' => $record->status, 'requested_at' => $record->requested_at?->toIso8601String(),
-                'decided_at' => $record->decided_at?->toIso8601String(),
+                'status' => $record->status, 'requested_at' => $this->isoString($record->requested_at),
+                'decided_at' => $this->isoString($record->decided_at),
             ],
         ];
     }
 
+    /** @return array<string, mixed> */
     private function duplicateCaseResource(StudentDuplicateCase $record): array
     {
         return [
@@ -162,9 +166,18 @@ final class StudentGovernanceController extends Controller
                 'duplicate_student_id' => $record->duplicate_student_id,
                 'matching_signals' => $record->matching_signals,
                 'confidence_basis_points' => $record->confidence_basis_points,
-                'status' => $record->status, 'requested_at' => $record->requested_at?->toIso8601String(),
-                'decided_at' => $record->decided_at?->toIso8601String(),
+                'status' => $record->status, 'requested_at' => $this->isoString($record->requested_at),
+                'decided_at' => $this->isoString($record->decided_at),
             ],
         ];
+    }
+
+    private function isoString(mixed $value): ?string
+    {
+        if ($value instanceof DateTimeInterface) {
+            return $value->format(DATE_ATOM);
+        }
+
+        return $value === null ? null : (string) $value;
     }
 }
