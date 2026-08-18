@@ -79,7 +79,7 @@ it('links one user to one student with exact replay and returns only that portal
     expect(fn () => $action->handle($context['actor'], [...$input, 'student_id' => (string) Str::uuid7()], 'portal-link-student-0001'))
         ->toThrow(ValidationException::class, 'does not match the original request');
 
-    Sanctum::actingAs($portalUser);
+    Sanctum::actingAs($portalUser, ["tenant:{$context['tenant_id']}", 'tenant:access']);
     $this->getJson('/api/v1/sis/portal', $context['headers'])
         ->assertOk()
         ->assertJsonPath('data.attributes.role_type', 'student')
@@ -99,7 +99,7 @@ it('links one user to one student with exact replay and returns only that portal
         'user_id' => $guardianUser->getKey(), 'role_type' => 'guardian', 'guardian_id' => $guardian->getKey(),
     ], 'portal-link-guardian-0001');
 
-    Sanctum::actingAs($guardianUser);
+    Sanctum::actingAs($guardianUser, ["tenant:{$context['tenant_id']}", 'tenant:access']);
     $this->getJson('/api/v1/sis/portal', $context['headers'])
         ->assertOk()
         ->assertJsonPath('data.attributes.role_type', 'guardian')
