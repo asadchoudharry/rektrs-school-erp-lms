@@ -63,9 +63,9 @@ final class AdmissionsFinanceQueryController extends Controller
         if (isset($validated['q'])) {
             $term = '%'.str_replace(['%', '_'], ['\\%', '\\_'], $validated['q']).'%';
             $query->where(function (Builder $query) use ($term): void {
-                $query->whereILike('admission_applications.application_number', $term)
-                    ->orWhereILike('admission_applications.applicant_name', $term)
-                    ->orWhereILike('admission_applications.guardian_name', $term);
+                $query->whereLike('admission_applications.application_number', $term)
+                    ->orWhereLike('admission_applications.applicant_name', $term)
+                    ->orWhereLike('admission_applications.guardian_name', $term);
             });
         }
         $total = (clone $query)->count('admission_applications.id');
@@ -116,10 +116,10 @@ final class AdmissionsFinanceQueryController extends Controller
                 'role_scope' => $scope['role_scope'],
                 'family_accounts' => count($accountIds),
                 'invoices' => (clone $documents)->count(),
-                'billed_minor' => (int) ((clone $documents)->sum('total_minor') ?? 0),
-                'open_minor' => (int) ((clone $documents)->sum('open_minor') ?? 0),
+                'billed_minor' => (int) (clone $documents)->sum('total_minor'),
+                'open_minor' => (int) (clone $documents)->sum('open_minor'),
                 'overdue_documents' => (clone $documents)->where('open_minor', '>', 0)->whereDate('due_on', '<', now()->toDateString())->count(),
-                'collected_minor' => (int) ((clone $payments)->where('status', 'posted')->sum('amount_minor') ?? 0),
+                'collected_minor' => (int) (clone $payments)->where('status', 'posted')->sum('amount_minor'),
                 'pending_adjustments' => $scope['role_scope'] === 'institution'
                     ? DB::table('fee_concessions')->whereIn('family_account_id', $accountIds)->where('status', 'pending')->count()
                         + DB::table('finance_refunds')->whereIn('finance_payment_id', (clone $payments)->select('id'))->where('status', 'pending')->count()
@@ -192,7 +192,7 @@ final class AdmissionsFinanceQueryController extends Controller
         }
         if (isset($validated['q'])) {
             $term = '%'.str_replace(['%', '_'], ['\\%', '\\_'], $validated['q']).'%';
-            $query->where(fn (Builder $query) => $query->whereILike('accounts.account_number', $term)->orWhereILike('households.display_name', $term));
+            $query->where(fn (Builder $query) => $query->whereLike('accounts.account_number', $term)->orWhereLike('households.display_name', $term));
         }
         $total = (clone $query)->count('accounts.id');
         $accounts = $query->select([
@@ -357,7 +357,10 @@ final class AdmissionsFinanceQueryController extends Controller
         return $scope;
     }
 
-    /** @param Collection<int,string> $accountIds */
+    /**
+     * @param  Collection<int,string>  $accountIds
+     * @return Collection<array-key, Collection<int, array<string, mixed>>>
+     */
     private function accountStudents(Collection $accountIds): Collection
     {
         if ($accountIds->isEmpty()) {
