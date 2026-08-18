@@ -86,7 +86,7 @@ final class LmsCommunicationsQueryController extends Controller
         }
         if (isset($validated['q'])) {
             $term = '%'.str_replace(['%', '_'], ['\\%', '\\_'], $validated['q']).'%';
-            $query->where(fn (Builder $query) => $query->whereILike('courses.code', $term)->orWhereILike('courses.title', $term));
+            $query->where(fn (Builder $query) => $query->whereLike('courses.code', $term)->orWhereLike('courses.title', $term));
         }
         $total = (clone $query)->count('courses.id');
         $rows = $query->select([
@@ -306,7 +306,7 @@ final class LmsCommunicationsQueryController extends Controller
                 ->where('students.status', 'active')->pluck('students.id')->all();
         }
         $portalScoped = $identity !== null;
-        $roleKey = Str::lower((string) ($membership?->role_key ?? ''));
+        $roleKey = $membership instanceof TenantMembership ? Str::lower((string) $membership->role_key) : '';
 
         return [
             'tenant_id' => $context->tenantId(), 'institution_id' => $institutionId,
