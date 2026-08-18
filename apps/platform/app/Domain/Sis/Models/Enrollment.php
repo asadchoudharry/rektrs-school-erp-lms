@@ -9,7 +9,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * @property CarbonImmutable $started_on
+ * @property CarbonImmutable|null $started_on
  * @property CarbonImmutable|null $ended_on
  * @property int $version
  */
