@@ -17,7 +17,7 @@ it('provisions a tenant idempotently with institution campus subscription entitl
         'email_verified_at' => now(),
         'platform_mfa_verified_at' => now(),
     ]);
-    Sanctum::actingAs($actor);
+    Sanctum::actingAs($actor, ['platform:operator']);
 
     Plan::query()->create([
         'code' => 'growth',
