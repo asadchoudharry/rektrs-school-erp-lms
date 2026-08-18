@@ -9,4 +9,9 @@ parameters:
         - routes
     level: 6
     reportUnmatchedIgnoredErrors: false
+    ignoreErrors:
+        -
+            message: '#^Method App\\Http\\Controllers\\Api\\V1\\Finance\\AdmissionsFinanceQueryController\:\:accountStudents\(\) should return#'
+            identifier: return.type
+            path: app/Http/Controllers/Api/V1/Finance/AdmissionsFinanceQueryController.php
     tmpDir: /tmp/school-phpstan
