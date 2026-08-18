@@ -97,7 +97,7 @@ final class IssueAccessToken
 
                 try {
                     $this->tenantScope->activate($tenantId);
-                    $membership = TenantMembership::query()
+                    $membership = TenantMembership::withoutGlobalScopes()
                         ->where('tenant_id', $tenantId)
                         ->where('user_id', $user->getKey())
                         ->whereIn('status', ['active', 'pending_mfa'])
