@@ -82,7 +82,7 @@ final class SisPortalController extends Controller
         ], $result['replayed'] ? Response::HTTP_OK : Response::HTTP_CREATED);
     }
 
-    /** @return array<string, mixed> */
+    /** @return array<int|string, mixed> */
     private function studentRelations(): array
     {
         return [
@@ -101,8 +101,12 @@ final class SisPortalController extends Controller
             return $document;
         }
 
-        $document['attributes']['guardians'] = collect($document['attributes']['guardians'])
-            ->filter(fn (array $guardian): bool => $guardian['id'] === $identity->guardian_id)
+        $guardians = $document['attributes']['guardians'] ?? [];
+        if (! is_array($guardians)) {
+            $guardians = [];
+        }
+        $document['attributes']['guardians'] = collect(array_values($guardians))
+            ->filter(fn (mixed $guardian): bool => is_array($guardian) && ($guardian['id'] ?? null) === $identity->guardian_id)
             ->values()
             ->all();
 
