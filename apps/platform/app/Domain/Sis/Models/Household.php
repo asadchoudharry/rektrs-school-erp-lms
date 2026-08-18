@@ -5,6 +5,9 @@ namespace App\Domain\Sis\Models;
 use App\Domain\Shared\Models\TenantModel;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property string|null $institution_id
+ */
 final class Household extends TenantModel
 {
     /** @return HasMany<Guardian, $this> */
