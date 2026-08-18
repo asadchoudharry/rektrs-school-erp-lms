@@ -17,7 +17,10 @@ final class RequestStudentDuplicateReview
 {
     private const SIGNALS = ['same_name', 'same_date_of_birth', 'same_guardian_contact', 'same_legacy_identity', 'manual_document_match'];
 
-    /** @return array{case:StudentDuplicateCase,replayed:bool} */
+    /**
+     * @param  array<string, mixed>  $input
+     * @return array{case:StudentDuplicateCase,replayed:bool}
+     */
     public function handle(User $actor, array $input, string $idempotencyKey): array
     {
         Gate::forUser($actor)->authorize('sis.duplicates.reconcile');
@@ -115,6 +118,7 @@ final class RequestStudentDuplicateReview
         }, attempts: 3);
     }
 
+    /** @param array<string, mixed> $input */
     private function assertInput(array $input, string $idempotencyKey): void
     {
         if (strlen($idempotencyKey) < 16 || strlen($idempotencyKey) > 180) {
