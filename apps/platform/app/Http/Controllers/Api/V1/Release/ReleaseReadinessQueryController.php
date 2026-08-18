@@ -33,7 +33,7 @@ final class ReleaseReadinessQueryController extends Controller
             'migration' => [
                 'rehearsals' => $this->tenantRows('release_migration_rehearsals', $scope)->count(),
                 'reconciled' => $this->tenantRows('release_migration_rehearsals', $scope)->where('status', 'reconciled')->count(),
-                'blocking_items' => (int) ($this->tenantRows('release_migration_rehearsals', $scope)->sum('blocking_item_count') ?? 0),
+                'blocking_items' => (int) $this->tenantRows('release_migration_rehearsals', $scope)->sum('blocking_item_count'),
             ],
             'assurance' => [
                 'evidence_runs' => $this->tenantRows('release_evidence_runs', $scope)->count(),
@@ -43,7 +43,7 @@ final class ReleaseReadinessQueryController extends Controller
             'uat' => [
                 'required_cohorts' => 4,
                 'signed_cohorts' => $signedCohorts,
-                'blocking_defects' => (int) ($this->tenantRows('release_uat_signoffs', $scope)->sum('blocking_defect_count') ?? 0),
+                'blocking_defects' => (int) $this->tenantRows('release_uat_signoffs', $scope)->sum('blocking_defect_count'),
             ],
             'cutover' => [
                 'candidates' => $this->tenantRows('release_candidates', $scope)->count(),
