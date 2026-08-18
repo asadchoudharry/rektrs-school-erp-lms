@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Api\V1\Academics;
 
 use App\Contracts\Tenancy\TenantContext;
+use App\Domain\Academics\Models\AcademicClass;
 use App\Domain\Academics\Models\AcademicProgram;
+use App\Domain\Academics\Models\AcademicSection;
 use App\Domain\Academics\Models\AcademicSession;
 use App\Domain\ControlPlane\Models\Campus;
 use App\Http\Controllers\Controller;
@@ -54,14 +56,14 @@ final class AcademicStructureController extends Controller
             ->orderBy('name')
             ->get();
 
-        $sectionCount = $programs->sum(fn ($program): int => $program->classes->sum(
-            fn ($class): int => $class->sections->count(),
+        $sectionCount = $programs->sum(fn (AcademicProgram $program): int => $program->classes->sum(
+            fn (AcademicClass $class): int => $class->sections->count(),
         ));
-        $capacity = $programs->sum(fn ($program): int => $program->classes->sum(
-            fn ($class): int => (int) $class->sections->sum('capacity'),
+        $capacity = $programs->sum(fn (AcademicProgram $program): int => $program->classes->sum(
+            fn (AcademicClass $class): int => (int) $class->sections->sum('capacity'),
         ));
-        $activeEnrollments = $programs->sum(fn ($program): int => $program->classes->sum(
-            fn ($class): int => (int) $class->sections->sum('active_enrollments_count'),
+        $activeEnrollments = $programs->sum(fn (AcademicProgram $program): int => $program->classes->sum(
+            fn (AcademicClass $class): int => (int) $class->sections->sum('active_enrollments_count'),
         ));
 
         return response()->json([
@@ -70,37 +72,37 @@ final class AcademicStructureController extends Controller
                 'id' => $institutionId,
                 'attributes' => [
                     'current_campus_id' => $context->campusId(),
-                    'campuses' => $campuses->map(fn ($campus): array => [
+                    'campuses' => $campuses->map(fn (Campus $campus): array => [
                         'id' => $campus->getKey(),
-                        'code' => $campus->code,
-                        'name' => $campus->name,
+                        'code' => (string) $campus->code,
+                        'name' => (string) $campus->name,
                     ])->values(),
-                    'sessions' => $sessions->map(fn ($session): array => [
+                    'sessions' => $sessions->map(fn (AcademicSession $session): array => [
                         'id' => $session->getKey(),
                         'campus_id' => $session->campus_id,
-                        'code' => $session->code,
-                        'name' => $session->name,
+                        'code' => (string) $session->code,
+                        'name' => (string) $session->name,
                         'starts_on' => $session->starts_on?->toDateString(),
                         'ends_on' => $session->ends_on?->toDateString(),
                         'status' => $session->status,
                         'is_current' => $session->is_current,
                         'active_enrollments' => (int) $session->active_enrollments_count,
                     ])->values(),
-                    'programs' => $programs->map(fn ($program): array => [
+                    'programs' => $programs->map(fn (AcademicProgram $program): array => [
                         'id' => $program->getKey(),
-                        'code' => $program->code,
-                        'name' => $program->name,
-                        'kind' => $program->kind,
-                        'classes' => $program->classes->map(fn ($class): array => [
+                        'code' => (string) $program->code,
+                        'name' => (string) $program->name,
+                        'kind' => (string) $program->kind,
+                        'classes' => $program->classes->map(fn (AcademicClass $class): array => [
                             'id' => $class->getKey(),
-                            'code' => $class->code,
-                            'name' => $class->name,
+                            'code' => (string) $class->code,
+                            'name' => (string) $class->name,
                             'sequence' => (int) $class->sequence,
-                            'sections' => $class->sections->map(fn ($section): array => [
+                            'sections' => $class->sections->map(fn (AcademicSection $section): array => [
                                 'id' => $section->getKey(),
                                 'campus_id' => $section->campus_id,
-                                'code' => $section->code,
-                                'name' => $section->name,
+                                'code' => (string) $section->code,
+                                'name' => (string) $section->name,
                                 'capacity' => $section->capacity === null ? null : (int) $section->capacity,
                                 'active_enrollments' => (int) $section->active_enrollments_count,
                             ])->values(),
@@ -110,7 +112,7 @@ final class AcademicStructureController extends Controller
                         'campuses' => $campuses->count(),
                         'sessions' => $sessions->count(),
                         'programs' => $programs->count(),
-                        'classes' => $programs->sum(fn ($program): int => $program->classes->count()),
+                        'classes' => $programs->sum(fn (AcademicProgram $program): int => $program->classes->count()),
                         'sections' => $sectionCount,
                         'capacity' => $capacity,
                         'active_enrollments' => $activeEnrollments,
