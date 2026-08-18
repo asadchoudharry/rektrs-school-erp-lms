@@ -12,6 +12,8 @@ use App\Domain\Shared\Models\TenantModel;
  */
 final class StudentLifecycleOperationReceipt extends TenantModel
 {
+    protected $table = 'sis_student_lifecycle_operation_receipts';
+
     protected function casts(): array
     {
         return [
