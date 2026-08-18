@@ -40,6 +40,7 @@ final class AccessTokenController extends Controller
     {
         $user = $request->user();
         abort_unless($user instanceof User, Response::HTTP_UNAUTHORIZED);
+        /** @var mixed $token */
         $token = $user->currentAccessToken();
         $persistedToken = $token instanceof PersonalAccessToken ? $token : null;
 
@@ -61,6 +62,7 @@ final class AccessTokenController extends Controller
     {
         $user = $request->user();
         abort_unless($user instanceof User, Response::HTTP_UNAUTHORIZED);
+        /** @var mixed $token */
         $token = $user->currentAccessToken();
         $persistedToken = $token instanceof PersonalAccessToken ? $token : null;
         $tokenId = $persistedToken?->getKey();
