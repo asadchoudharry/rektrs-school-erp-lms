@@ -37,7 +37,7 @@ return new class extends Migration
                     SELECT tenant_id, household_id, institution_id
                     FROM admission_applications
                     WHERE household_id IS NOT NULL AND institution_id IS NOT NULL
-                ) references
+                ) refs
                 GROUP BY tenant_id, household_id
                 HAVING COUNT(DISTINCT institution_id) = 1
             )
