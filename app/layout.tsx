@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./school-routes.css";
+import { SchoolSessionProvider } from "./school-session";
 
 export const metadata: Metadata = {
   title: "School ERP + LMS · Universal Education Platform",
@@ -21,7 +23,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body><SchoolSessionProvider>{children}</SchoolSessionProvider></body>
     </html>
   );
 }
