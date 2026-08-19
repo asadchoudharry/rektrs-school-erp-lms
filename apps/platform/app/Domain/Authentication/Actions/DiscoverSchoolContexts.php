@@ -215,7 +215,7 @@ final class DiscoverSchoolContexts
                 eventType: 'school_context_discovered',
                 outcome: 'denied',
                 email: $email,
-                user: $rejectedUser instanceof User ? $rejectedUser : null,
+                user: $rejectedUser,
                 ipAddress: $ipAddress,
                 userAgent: $userAgent,
                 metadata: ['reason_code' => $result['rejected']],
