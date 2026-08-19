@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import SchoolModuleDashboard from "./school-module-dashboard";
 import {
   initialSchoolCredentials,
   type SchoolSession,
@@ -117,7 +118,7 @@ function ConnectedSchoolRoute({ route, session }: { route: SchoolRouteDefinition
 
   if (state.loading) return <section className="school-loading-card"><strong>Loading live school data…</strong><span>{route.label}</span></section>;
   if (state.error) return <section className="school-route-error"><strong>Live API request failed</strong><span>{state.error}</span><button onClick={() => void load()}>Retry</button></section>;
-  return <LiveRouteView route={route} data={state.data} session={session} onRefresh={load} />;
+  return <SchoolModuleDashboard route={route} data={state.data} session={session} onRefresh={load} />;
 }
 
 function routeLoader(routeId: SchoolRouteId, session: SchoolSession): () => Promise<unknown> {
@@ -148,42 +149,6 @@ function routeLoader(routeId: SchoolRouteId, session: SchoolSession): () => Prom
     case "dashboard": return () => Promise.all([sis.listStudents({ perPage: 1 }), academic.getOverview(), admissionsFinance.getAdmissionsOverview(), admissionsFinance.getFinanceOverview(), learning.getLearningOverview(), operations.getOverview(), studentCare.getOverview()]);
     case "settings": return async () => ({ context: { tenantId: session.tenantId, institutionId: session.institutionId, campusId: session.campusId, academicSessionId: session.academicSessionId }, abilities: session.abilities, expiresAt: session.expiresAt });
   }
-}
-
-function LiveRouteView({ route, data, session, onRefresh }: { route: SchoolRouteDefinition; data: unknown; session: SchoolSession; onRefresh: () => Promise<void> }) {
-  const summary = summarize(route.id, data);
-  return <>
-    <section className="school-live-banner"><div><strong>Live Laravel API</strong><span>Tenant-bound context · PostgreSQL RLS · server-authoritative permissions</span></div><button onClick={() => void onRefresh()}>Refresh</button></section>
-    <section className="school-metric-grid">{summary.metrics.map((metric) => <article key={metric.label}><small>{metric.label}</small><strong>{metric.value}</strong><span>{metric.detail}</span></article>)}</section>
-    <section className="school-live-panel">
-      <div><small>{route.portal ? "ROLE PORTAL" : "CONNECTED MODULE"}</small><h2>{summary.title}</h2><p>{summary.description}</p></div>
-      <div className="school-context-grid"><span><small>Tenant</small><strong>{short(session.tenantId)}</strong></span><span><small>Institution</small><strong>{short(session.institutionId)}</strong></span><span><small>Campus</small><strong>{short(session.campusId)}</strong></span><span><small>Session</small><strong>{short(session.academicSessionId)}</strong></span></div>
-      <pre>{JSON.stringify(redactForPreview(data), null, 2)}</pre>
-    </section>
-  </>;
-}
-
-function summarize(routeId: SchoolRouteId, data: unknown) {
-  const documents = Array.isArray(data) ? data : [data];
-  const text = JSON.stringify(data ?? {});
-  const count = (key: string) => (text.match(new RegExp(`\\"${key}\\"`, "g")) ?? []).length;
-  return {
-    title: routeId === "dashboard" || routeId === "admin" || routeId === "principal" ? "School command center" : `${schoolRouteById(routeId).label} workspace`,
-    description: "This page is now driven by the shared authenticated school session. Its detailed UI can evolve without another login or API-context prompt.",
-    metrics: [
-      { label: "API documents", value: String(documents.length), detail: "loaded in this request" },
-      { label: "Capabilities", value: String(count("capabilities")), detail: "server-issued capability sets" },
-      { label: "Records detected", value: String(count("id")), detail: "response identifiers" },
-      { label: "Context", value: "RLS", detail: "tenant scoped" },
-    ],
-  };
-}
-
-function redactForPreview(value: unknown): unknown {
-  const hidden = new Set(["token", "accessToken", "password", "provider_customer_id", "provider_subscription_id", "metadata", "before", "after"]);
-  if (Array.isArray(value)) return value.map(redactForPreview);
-  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value as Record<string, unknown>).filter(([key]) => !hidden.has(key)).map(([key, nested]) => [key, redactForPreview(nested)]));
-  return value;
 }
 
 function short(value: string) { return value.length > 12 ? `${value.slice(0, 8)}…` : value; }
