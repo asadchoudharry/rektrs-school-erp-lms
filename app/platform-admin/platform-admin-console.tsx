@@ -13,13 +13,7 @@ import {
 import styles from "./platform-admin-console.module.css";
 
 type ConnectionState = "disconnected" | "connecting" | "connected" | "error";
-
-type Credentials = {
-  baseUrl: string;
-  email: string;
-  password: string;
-  mfaCode: string;
-};
+type Credentials = { baseUrl: string; email: string; password: string; mfaCode: string };
 
 const initialCredentials: Credentials = {
   baseUrl: process.env.NEXT_PUBLIC_STAGING_API_ORIGIN ?? "",
@@ -51,15 +45,13 @@ export default function PlatformAdminConsole() {
   }, [query, tenants]);
 
   const activeTenantCount = overview?.tenants.by_status.active ?? 0;
-  const onboardingTenantCount =
-    (overview?.tenants.by_status.onboarding ?? 0) +
-    (overview?.tenants.by_status.trial ?? 0);
+  const onboardingTenantCount = (overview?.tenants.by_status.onboarding ?? 0) + (overview?.tenants.by_status.trial ?? 0);
 
   async function loadPortfolio(connected: ConnectedPlatformAdminRuntime) {
     const [nextOverview, nextTenants, nextPlans] = await Promise.all([
-      connected.client.overview(),
-      connected.client.tenants({ limit: 50 }),
-      connected.client.plans(),
+      connected.overview(),
+      connected.tenants({ limit: 50 }),
+      connected.plans(),
     ]);
     setOverview(nextOverview);
     setTenants(nextTenants.tenants);
@@ -92,9 +84,7 @@ export default function PlatformAdminConsole() {
     setError(null);
     try {
       await loadPortfolio(runtime);
-      if (selectedTenant) {
-        setSelectedTenant(await runtime.client.tenant(selectedTenant.id));
-      }
+      if (selectedTenant) setSelectedTenant(await runtime.tenant(selectedTenant.id));
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Platform refresh failed.");
     } finally {
@@ -106,21 +96,28 @@ export default function PlatformAdminConsole() {
     if (!runtime) return;
     setError(null);
     try {
-      setSelectedTenant(await runtime.client.tenant(tenant.id));
+      setSelectedTenant(await runtime.tenant(tenant.id));
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Tenant detail failed to load.");
     }
   }
 
-  function disconnect() {
+  async function disconnect() {
+    const connected = runtime;
     setRuntime(null);
     setOverview(null);
     setTenants([]);
     setPlans([]);
     setSelectedTenant(null);
     setConnection("disconnected");
-    setError(null);
     setCredentials((current) => ({ ...current, password: "", mfaCode: "" }));
+    if (!connected) return;
+    try {
+      await connected.disconnect();
+      setError(null);
+    } catch {
+      setError("The local session was cleared, but the server token could not be confirmed as revoked.");
+    }
   }
 
   return (
@@ -132,9 +129,7 @@ export default function PlatformAdminConsole() {
           <p>Live tenant, plan, subscription, entitlement and onboarding truth under PostgreSQL RLS.</p>
         </div>
         <div className={styles.headerActions}>
-          <span className={`${styles.status} ${styles[connection]}`}>
-            <span />{connection === "connected" ? "Connected" : connection === "connecting" ? "Connecting" : connection === "error" ? "Connection error" : "Disconnected"}
-          </span>
+          <span className={`${styles.status} ${styles[connection]}`}><span />{connection === "connected" ? "Connected" : connection === "connecting" ? "Connecting" : connection === "error" ? "Connection error" : "Disconnected"}</span>
           {runtime && <button className={styles.secondaryButton} onClick={disconnect}>Disconnect</button>}
         </div>
       </header>
@@ -145,34 +140,17 @@ export default function PlatformAdminConsole() {
         <section className={styles.connectGrid}>
           <article className={styles.connectCard}>
             <div className={styles.cardHeading}>
-              <div>
-                <span className={styles.kicker}>Verified operator access</span>
-                <h2>Connect to the platform API</h2>
-              </div>
+              <div><span className={styles.kicker}>Verified operator access</span><h2>Connect to the platform API</h2></div>
               <span className={styles.secureBadge}>MFA required</span>
             </div>
             <p className={styles.muted}>Credentials and the issued platform token stay in memory only. Tenant-bound tokens are rejected.</p>
             <div className={styles.formGrid}>
-              <label>
-                <span>API origin</span>
-                <input value={credentials.baseUrl} onChange={(event) => setCredentials((current) => ({ ...current, baseUrl: event.target.value }))} placeholder="https://staging.example.com" autoComplete="url" />
-              </label>
-              <label>
-                <span>Platform email</span>
-                <input type="email" value={credentials.email} onChange={(event) => setCredentials((current) => ({ ...current, email: event.target.value }))} placeholder="owner@example.com" autoComplete="username" />
-              </label>
-              <label>
-                <span>Password</span>
-                <input type="password" value={credentials.password} onChange={(event) => setCredentials((current) => ({ ...current, password: event.target.value }))} autoComplete="current-password" />
-              </label>
-              <label>
-                <span>MFA code</span>
-                <input inputMode="numeric" value={credentials.mfaCode} onChange={(event) => setCredentials((current) => ({ ...current, mfaCode: event.target.value }))} placeholder="123456" autoComplete="one-time-code" />
-              </label>
+              <label><span>API origin</span><input value={credentials.baseUrl} onChange={(event) => setCredentials((current) => ({ ...current, baseUrl: event.target.value }))} placeholder="https://staging.example.com" autoComplete="url" /></label>
+              <label><span>Platform email</span><input type="email" value={credentials.email} onChange={(event) => setCredentials((current) => ({ ...current, email: event.target.value }))} placeholder="owner@example.com" autoComplete="username" /></label>
+              <label><span>Password</span><input type="password" value={credentials.password} onChange={(event) => setCredentials((current) => ({ ...current, password: event.target.value }))} autoComplete="current-password" /></label>
+              <label><span>MFA code</span><input inputMode="numeric" value={credentials.mfaCode} onChange={(event) => setCredentials((current) => ({ ...current, mfaCode: event.target.value }))} placeholder="123456" autoComplete="one-time-code" /></label>
             </div>
-            <button className={styles.primaryButton} onClick={connect} disabled={connection === "connecting"}>
-              {connection === "connecting" ? "Connecting…" : "Connect platform"}
-            </button>
+            <button className={styles.primaryButton} onClick={connect} disabled={connection === "connecting"}>{connection === "connecting" ? "Connecting…" : "Connect platform"}</button>
           </article>
 
           <aside className={styles.assuranceCard}>
@@ -201,29 +179,19 @@ export default function PlatformAdminConsole() {
           <section className={styles.workspaceGrid}>
             <article className={styles.tenantCard}>
               <div className={styles.cardHeading}>
-                <div>
-                  <span className={styles.kicker}>Live tenant portfolio</span>
-                  <h2>Institutions</h2>
-                </div>
+                <div><span className={styles.kicker}>Live tenant portfolio</span><h2>Institutions</h2></div>
                 <button className={styles.secondaryButton} onClick={refresh} disabled={refreshing}>{refreshing ? "Refreshing…" : "Refresh"}</button>
               </div>
-              <label className={styles.searchBox}>
-                <span>Search</span>
-                <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Name, slug, plan, status or region" />
-              </label>
+              <label className={styles.searchBox}><span>Search</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Name, slug, plan, status or region" /></label>
               <div className={styles.tableWrap}>
                 <table>
-                  <thead>
-                    <tr><th>Tenant</th><th>Plan</th><th>Status</th><th>Institutions</th><th>Campuses</th><th>Entitlements</th><th>Subscription</th><th /></tr>
-                  </thead>
+                  <thead><tr><th>Tenant</th><th>Plan</th><th>Status</th><th>Institutions</th><th>Campuses</th><th>Entitlements</th><th>Subscription</th><th /></tr></thead>
                   <tbody>
                     {filteredTenants.map((tenant) => (
                       <tr key={tenant.id}>
                         <td><strong>{tenant.legal_name}</strong><small>{tenant.slug} · {tenant.data_region}</small></td>
-                        <td>{tenant.plan.name}</td>
-                        <td><StatusPill value={tenant.status} /></td>
-                        <td>{tenant.portfolio?.institution_count ?? "—"}</td>
-                        <td>{tenant.portfolio?.campus_count ?? "—"}</td>
+                        <td>{tenant.plan.name}</td><td><StatusPill value={tenant.status} /></td>
+                        <td>{tenant.portfolio?.institution_count ?? "—"}</td><td>{tenant.portfolio?.campus_count ?? "—"}</td>
                         <td>{tenant.portfolio ? `${tenant.portfolio.entitlements.enabled}/${tenant.portfolio.entitlements.total}` : "—"}</td>
                         <td>{tenant.portfolio?.subscription?.status ?? "—"}</td>
                         <td><button className={styles.linkButton} onClick={() => inspectTenant(tenant)}>Inspect</button></td>
@@ -236,17 +204,8 @@ export default function PlatformAdminConsole() {
             </article>
 
             <aside className={styles.planCard}>
-              <div className={styles.cardHeading}>
-                <div><span className={styles.kicker}>Plan catalogue</span><h2>Commercial plans</h2></div>
-              </div>
-              <div className={styles.planList}>
-                {plans.map((plan) => (
-                  <div key={plan.id}>
-                    <span><strong>{plan.name}</strong><small>{plan.code}</small></span>
-                    <span><b>{plan.tenant_count}</b><small>tenants</small></span>
-                  </div>
-                ))}
-              </div>
+              <div className={styles.cardHeading}><div><span className={styles.kicker}>Plan catalogue</span><h2>Commercial plans</h2></div></div>
+              <div className={styles.planList}>{plans.map((plan) => <div key={plan.id}><span><strong>{plan.name}</strong><small>{plan.code}</small></span><span><b>{plan.tenant_count}</b><small>tenants</small></span></div>)}</div>
               <div className={styles.boundaryNote}>Provider customer/subscription IDs, audit payloads, actor identities and onboarding checksums are intentionally withheld by the API.</div>
             </aside>
           </section>
@@ -272,10 +231,7 @@ function TenantDetail({ tenant, onClose }: { tenant: PlatformTenant; onClose: ()
   const portfolio = tenant.portfolio;
   return (
     <section className={styles.detailPanel}>
-      <div className={styles.detailHeader}>
-        <div><span className={styles.kicker}>Tenant detail</span><h2>{tenant.legal_name}</h2><p>{tenant.slug} · {tenant.data_region} · {tenant.timezone}</p></div>
-        <button className={styles.secondaryButton} onClick={onClose}>Close</button>
-      </div>
+      <div className={styles.detailHeader}><div><span className={styles.kicker}>Tenant detail</span><h2>{tenant.legal_name}</h2><p>{tenant.slug} · {tenant.data_region} · {tenant.timezone}</p></div><button className={styles.secondaryButton} onClick={onClose}>Close</button></div>
       <div className={styles.detailMetrics}>
         <Metric label="Institutions" value={portfolio?.institution_count ?? 0} detail="RLS scoped" />
         <Metric label="Campuses" value={portfolio?.campus_count ?? 0} detail="RLS scoped" />
@@ -283,23 +239,10 @@ function TenantDetail({ tenant, onClose }: { tenant: PlatformTenant; onClose: ()
         <Metric label="Onboarding blockers" value={portfolio?.onboarding?.blocking_item_count ?? 0} detail={portfolio?.onboarding?.status ?? "not started"} />
       </div>
       <div className={styles.detailGrid}>
-        <article>
-          <h3>Institution & campus structure</h3>
-          {(portfolio?.institutions ?? []).map((institution) => <div className={styles.row} key={institution.id}><span><strong>{institution.name}</strong><small>{institution.locale} · {institution.timezone}</small></span><StatusPill value={institution.status} /></div>)}
-          {(portfolio?.campuses ?? []).map((campus) => <div className={styles.row} key={campus.id}><span><strong>{campus.name}</strong><small>{campus.code} · {campus.timezone}</small></span><StatusPill value={campus.status} /></div>)}
-        </article>
-        <article>
-          <h3>Entitlements</h3>
-          {(portfolio?.feature_entitlements ?? []).map((entitlement) => <div className={styles.row} key={entitlement.feature_key}><span><strong>{entitlement.feature_key}</strong><small>{entitlement.source}</small></span><span className={`${styles.pill} ${entitlement.enabled ? styles.good : styles.neutral}`}>{entitlement.enabled ? "Enabled" : "Disabled"}</span></div>)}
-        </article>
-        <article>
-          <h3>Onboarding</h3>
-          {(portfolio?.onboarding_steps ?? []).map((step) => <div className={styles.row} key={step.step_key}><span><strong>{step.step_key}</strong><small>{step.template_version ?? "default template"}</small></span><StatusPill value={step.status} /></div>)}
-        </article>
-        <article>
-          <h3>Recent audit actions</h3>
-          {(portfolio?.recent_audit_actions ?? []).map((event) => <div className={styles.row} key={event.id}><span><strong>{event.action}</strong><small>{event.aggregate_type} · {formatDate(event.occurred_at)}</small></span></div>)}
-        </article>
+        <article><h3>Institution & campus structure</h3>{(portfolio?.institutions ?? []).map((institution) => <div className={styles.row} key={institution.id}><span><strong>{institution.name}</strong><small>{institution.locale} · {institution.timezone}</small></span><StatusPill value={institution.status} /></div>)}{(portfolio?.campuses ?? []).map((campus) => <div className={styles.row} key={campus.id}><span><strong>{campus.name}</strong><small>{campus.code} · {campus.timezone}</small></span><StatusPill value={campus.status} /></div>)}</article>
+        <article><h3>Entitlements</h3>{(portfolio?.feature_entitlements ?? []).map((entitlement) => <div className={styles.row} key={entitlement.feature_key}><span><strong>{entitlement.feature_key}</strong><small>{entitlement.source}</small></span><span className={`${styles.pill} ${entitlement.enabled ? styles.good : styles.neutral}`}>{entitlement.enabled ? "Enabled" : "Disabled"}</span></div>)}</article>
+        <article><h3>Onboarding</h3>{(portfolio?.onboarding_steps ?? []).map((step) => <div className={styles.row} key={step.step_key}><span><strong>{step.step_key}</strong><small>{step.template_version ?? "default template"}</small></span><StatusPill value={step.status} /></div>)}</article>
+        <article><h3>Recent audit actions</h3>{(portfolio?.recent_audit_actions ?? []).map((event) => <div className={styles.row} key={event.id}><span><strong>{event.action}</strong><small>{event.aggregate_type} · {formatDate(event.occurred_at)}</small></span></div>)}</article>
       </div>
     </section>
   );
