@@ -86,6 +86,7 @@ it('links one user to one student with exact replay and returns only that portal
         ->assertJsonCount(1, 'data.attributes.students')
         ->assertJsonPath('data.attributes.students.0.id', $student->getKey());
 
+    activateTestTenantContext($context);
     $guardianUser = User::query()->create([
         'name' => 'Portal Guardian', 'email' => 'portal-guardian@example.test', 'password' => 'not-used-in-test',
         'status' => 'active', 'email_verified_at' => now(),
@@ -106,5 +107,7 @@ it('links one user to one student with exact replay and returns only that portal
         ->assertJsonCount(1, 'data.attributes.students')
         ->assertJsonCount(1, 'data.attributes.students.0.attributes.guardians')
         ->assertJsonPath('data.attributes.students.0.attributes.guardians.0.id', $guardian->getKey());
+
+    activateTestTenantContext($context);
     $this->assertDatabaseHas('audit_events', ['action' => 'sis.portal.identity.linked']);
 });
