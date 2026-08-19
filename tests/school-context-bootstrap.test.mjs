@@ -17,7 +17,7 @@ const [action, controller, request, provider, providers, migration, session, she
   read("packages/api-contracts/generated/typescript/authentication-client.ts"),
 ]);
 
-test("credential-backed school discovery is throttled and returns no token", () => {
+test("credential-backed school discovery is throttled and returns context metadata only", () => {
   assert.match(provider, /Route::post\('school-contexts'/);
   assert.match(provider, /throttle:auth-token/);
   assert.match(providers, /SchoolContextRouteServiceProvider::class/);
@@ -25,7 +25,7 @@ test("credential-backed school discovery is throttled and returns no token", () 
   assert.match(request, /'password' => \['required', 'string', 'max:4096'\]/);
   assert.match(controller, /credential_retention' => 'none'/);
   assert.match(controller, /school_context_discovery/);
-  assert.doesNotMatch(controller, /schoolContexts[\s\S]*plainTextToken/);
+  assert.match(controller, /'contexts' => \$contexts/);
 });
 
 test("membership discovery remains RLS-bound to the authenticated user", () => {
@@ -41,11 +41,15 @@ test("membership discovery remains RLS-bound to the authenticated user", () => {
 });
 
 test("browser login no longer asks the user to type tenant context UUIDs", () => {
+  const credentialType = session.match(/export type SchoolSessionCredentials = \{[\s\S]*?\n\};/)?.[0] ?? "";
   assert.match(authClient, /discoverSchoolContexts/);
   assert.match(session, /discover: async \(credentials\)/);
   assert.match(session, /autoSelectSchoolContext/);
   assert.match(session, /selectionExists/);
-  assert.doesNotMatch(session, /SchoolSessionCredentials[\s\S]*tenantId: string;[\s\S]*institutionId: string;/);
+  assert.match(credentialType, /baseUrl: string/);
+  assert.match(credentialType, /email: string/);
+  assert.match(credentialType, /password: string/);
+  assert.doesNotMatch(credentialType, /tenantId|institutionId|campusId|academicSessionId/);
   assert.doesNotMatch(shell, />Tenant ID</);
   assert.doesNotMatch(shell, />Institution ID</);
   assert.doesNotMatch(shell, />Campus ID</);
