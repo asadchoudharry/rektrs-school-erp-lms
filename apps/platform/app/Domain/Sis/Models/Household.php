@@ -15,7 +15,7 @@ final class Household extends TenantModel
     {
         parent::booted();
 
-        static::creating(function (self $household): void {
+        self::creating(function (self $household): void {
             if ($household->institution_id !== null) {
                 return;
             }
