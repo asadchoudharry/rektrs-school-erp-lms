@@ -16,6 +16,21 @@ function academicSisContext(): array
     return runtimeTenantContext('example');
 }
 
+/** @param array<string, mixed> $context */
+function activateTestTenantContext(array $context): void
+{
+    $databaseScope = app(PostgresTenantScope::class);
+    $tenantContext = app(TenantContext::class);
+    $databaseScope->clear();
+    $tenantContext->clear();
+    $databaseScope->activate((string) $context['tenant_id']);
+    $tenantContext->initialize(
+        tenantId: (string) $context['tenant_id'],
+        institutionId: isset($context['institution_id']) ? (string) $context['institution_id'] : null,
+        campusId: isset($context['campus_id']) ? (string) $context['campus_id'] : null,
+    );
+}
+
 function runtimeTenantContext(string $label): array
 {
     $databaseScope = app(PostgresTenantScope::class);
