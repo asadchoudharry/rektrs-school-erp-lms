@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers\Api\V1\Authentication;
 
+use App\Domain\Authentication\Actions\DiscoverSchoolContexts;
 use App\Domain\Authentication\Actions\IssueAccessToken;
 use App\Domain\Authentication\Support\AuthenticationAudit;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\DiscoverSchoolContextsRequest;
 use App\Http\Requests\IssueAccessTokenRequest;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -14,6 +16,27 @@ use Laravel\Sanctum\PersonalAccessToken;
 
 final class AccessTokenController extends Controller
 {
+    public function schoolContexts(DiscoverSchoolContextsRequest $request, DiscoverSchoolContexts $discover): JsonResponse
+    {
+        /** @var array{email:string,password:string} $input */
+        $input = $request->validated();
+        $contexts = $discover->handle($input, $request->ip(), $request->userAgent());
+
+        return response()->json([
+            'data' => [
+                'type' => 'school_context_discovery',
+                'id' => hash('sha256', $input['email']),
+                'attributes' => [
+                    'contexts' => $contexts,
+                ],
+            ],
+            'meta' => [
+                'credential_retention' => 'none',
+                'selection_required' => count($contexts) > 1,
+            ],
+        ]);
+    }
+
     public function store(IssueAccessTokenRequest $request, IssueAccessToken $issue): JsonResponse
     {
         /** @var array{email:string,password:string,device_name:string,tenant_id?:string|null,mfa_code?:string|null} $input */
