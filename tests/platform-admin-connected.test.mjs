@@ -5,12 +5,15 @@ import test from "node:test";
 const root = new URL("../", import.meta.url);
 const read = (path) => readFile(new URL(path, root), "utf8");
 
-const [provider, controller, runtime, client, feature] = await Promise.all([
+const [provider, controller, runtime, client, feature, page, consoleSource, consoleStyles] = await Promise.all([
   read("apps/platform/app/Providers/PlatformAdminRouteServiceProvider.php"),
   read("apps/platform/app/Http/Controllers/Api/V1/Platform/PlatformQueryController.php"),
   read("app/platform-admin-runtime.ts"),
   read("packages/api-contracts/generated/typescript/platform-admin-client.ts"),
   read("apps/platform/tests/Feature/PlatformAdministrationReadTest.php"),
+  read("app/platform-admin/page.tsx"),
+  read("app/platform-admin/platform-admin-console.tsx"),
+  read("app/platform-admin/platform-admin-console.module.css"),
 ]);
 
 test("platform owner reads are protected by the verified platform operator boundary", () => {
@@ -45,12 +48,29 @@ test("platform portfolio responses preserve minimum disclosure", () => {
   assert.match(feature, /not->toContain\('metadata'\)/);
 });
 
-test("platform owner authentication is global, MFA-bound and memory-only", () => {
+test("platform owner authentication is global, MFA-bound, revocable and memory-only", () => {
   assert.match(runtime, /mfa_code: credentials\.mfaCode\.trim\(\)/);
   assert.match(runtime, /issued\.tenant_id !== null/);
   assert.match(runtime, /issued\.abilities\.includes\("platform:operator"\)/);
   assert.doesNotMatch(runtime, /tenant_id:/);
-  assert.doesNotMatch(`${runtime}\n${client}`, /localStorage|sessionStorage|indexedDB/i);
+  assert.match(runtime, /authentication\.revokeCurrent\(token\)/);
+  assert.match(runtime, /accessToken = null/);
+  assert.match(runtime, /assertConnected\(\)/);
+  assert.doesNotMatch(`${runtime}\n${client}\n${consoleSource}`, /localStorage|sessionStorage|indexedDB/i);
   assert.doesNotMatch(client, /x-tenant-id/i);
   assert.match(client, /authorization: `Bearer \$\{this\.context\.accessToken\}`/);
+});
+
+test("dedicated platform admin route uses live runtime data rather than rehearsal fixtures", () => {
+  assert.match(page, /PlatformAdminConsole/);
+  assert.match(consoleSource, /connectPlatformAdminRuntime/);
+  assert.match(consoleSource, /connected\.overview\(\)/);
+  assert.match(consoleSource, /connected\.tenants\(\{ limit: 50 \}\)/);
+  assert.match(consoleSource, /connected\.plans\(\)/);
+  assert.match(consoleSource, /runtime\.tenant\(selectedTenant\.id\)/);
+  assert.match(consoleSource, /await connected\.disconnect\(\)/);
+  assert.doesNotMatch(consoleSource, /saas-control-data|mockTenant|mockPlan/i);
+  assert.match(consoleStyles, /prefers-reduced-motion/);
+  assert.match(consoleStyles, /\.workspaceGrid/);
+  assert.match(consoleStyles, /\.tableWrap/);
 });
