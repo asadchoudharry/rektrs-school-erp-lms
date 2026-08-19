@@ -155,7 +155,7 @@ it('reads the live platform portfolio through tenant RLS without disclosing prov
             DB::table('audit_events')->insert([
                 'id' => (string) Str::uuid7(),
                 'tenant_id' => $tenantId,
-                'actor_id' => $actor->getKey(),
+                'actor_id' => null,
                 'action' => "platform.read.{$suffix}",
                 'aggregate_type' => 'tenant',
                 'aggregate_id' => $tenantId,
