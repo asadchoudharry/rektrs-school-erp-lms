@@ -10,6 +10,7 @@ use App\Http\Requests\LinkSisPortalIdentityRequest;
 use App\Http\Resources\StudentResource;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -102,6 +103,9 @@ final class SisPortalController extends Controller
         }
 
         $guardians = $document['attributes']['guardians'] ?? [];
+        if ($guardians instanceof Collection) {
+            $guardians = $guardians->all();
+        }
         if (! is_array($guardians)) {
             $guardians = [];
         }
