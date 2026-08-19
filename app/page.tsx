@@ -1,5 +1,5 @@
-import PlatformShell from "./platform-shell";
+import { redirect } from "next/navigation";
 
 export default function Home() {
-  return <PlatformShell />;
+  redirect("/dashboard");
 }
