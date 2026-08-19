@@ -227,11 +227,6 @@ final class DiscoverSchoolContexts
         }
 
         $user = $result['user'];
-        if (! $user instanceof User) {
-            throw ValidationException::withMessages([
-                'email' => 'The provided credentials or school access context are invalid.',
-            ]);
-        }
 
         $this->audit->record(
             eventType: 'school_context_discovered',
