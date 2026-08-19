@@ -2,9 +2,13 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import type { SchoolTenantContextOption } from "../packages/api-contracts/generated/typescript/authentication-client";
 import SchoolModuleDashboard from "./school-module-dashboard";
 import {
+  autoSelectSchoolContext,
   initialSchoolCredentials,
+  selectionExists,
+  type SchoolContextSelection,
   type SchoolSession,
   type SchoolSessionCredentials,
   useSchoolSession,
@@ -18,24 +22,69 @@ import {
 } from "./school-routes";
 
 type LoadState = { loading: boolean; error: string; data: unknown };
+type LoginBusyState = "" | "discovering" | "connecting";
+
+const emptySelection: SchoolContextSelection = {
+  tenantId: "",
+  institutionId: "",
+  campusId: "",
+  academicSessionId: "",
+};
 
 export default function SchoolAppShell({ routeId }: { routeId: SchoolRouteId }) {
   const route = schoolRouteById(routeId);
-  const { session, connect, disconnect } = useSchoolSession();
+  const { session, discover, connect, disconnect } = useSchoolSession();
   const [credentials, setCredentials] = useState<SchoolSessionCredentials>(initialSchoolCredentials);
-  const [connecting, setConnecting] = useState(false);
+  const [contexts, setContexts] = useState<SchoolTenantContextOption[]>([]);
+  const [selection, setSelection] = useState<SchoolContextSelection>(emptySelection);
+  const [busy, setBusy] = useState<LoginBusyState>("");
   const [connectionError, setConnectionError] = useState("");
 
-  const signIn = async () => {
-    setConnecting(true);
+  const clearSensitiveLoginState = () => {
+    setCredentials((current) => ({ ...current, password: "", mfaCode: "" }));
+    setContexts([]);
+    setSelection(emptySelection);
+  };
+
+  const beginSignIn = async () => {
+    setBusy("discovering");
     setConnectionError("");
     try {
-      await connect(credentials);
-      setCredentials((current) => ({ ...current, password: "", mfaCode: "" }));
+      const discovered = await discover(credentials);
+      if (discovered.length === 0) throw new Error("No active school membership is available for this account.");
+
+      const automatic = autoSelectSchoolContext(discovered);
+      if (automatic) {
+        setBusy("connecting");
+        await connect(credentials, automatic);
+        clearSensitiveLoginState();
+        return;
+      }
+
+      setContexts(discovered);
+      setSelection(seedSelection(discovered));
     } catch (cause) {
-      setConnectionError(cause instanceof Error ? cause.message : "Unable to connect to the School API.");
+      setConnectionError(cause instanceof Error ? cause.message : "Unable to discover your school access.");
     } finally {
-      setConnecting(false);
+      setBusy("");
+    }
+  };
+
+  const completeSignIn = async () => {
+    if (!selectionExists(contexts, selection)) {
+      setConnectionError("Choose a valid school, institution, campus and academic session.");
+      return;
+    }
+
+    setBusy("connecting");
+    setConnectionError("");
+    try {
+      await connect(credentials, selection);
+      clearSensitiveLoginState();
+    } catch (cause) {
+      setConnectionError(cause instanceof Error ? cause.message : "Unable to open the selected school workspace.");
+    } finally {
+      setBusy("");
     }
   };
 
@@ -65,7 +114,19 @@ export default function SchoolAppShell({ routeId }: { routeId: SchoolRouteId }) 
         </header>
 
         {!session ? (
-          <SchoolLoginCard credentials={credentials} setCredentials={setCredentials} busy={connecting} error={connectionError} onSubmit={signIn} />
+          contexts.length === 0 ? (
+            <SchoolLoginCard credentials={credentials} setCredentials={setCredentials} busy={busy === "discovering"} error={connectionError} onSubmit={beginSignIn} />
+          ) : (
+            <SchoolContextPicker
+              contexts={contexts}
+              selection={selection}
+              setSelection={setSelection}
+              busy={busy === "connecting"}
+              error={connectionError}
+              onBack={() => { setContexts([]); setSelection(emptySelection); setConnectionError(""); }}
+              onSubmit={completeSignIn}
+            />
+          )
         ) : (
           <ConnectedSchoolRoute route={route} session={session} />
         )}
@@ -83,19 +144,73 @@ function SchoolLoginCard({ credentials, setCredentials, busy, error, onSubmit }:
 }) {
   const field = (key: keyof SchoolSessionCredentials, value: string) => setCredentials((current) => ({ ...current, [key]: value }));
   return <section className="school-login-card">
-    <div><small>ONE SHARED SCHOOL SESSION</small><h2>Connect once for every school module</h2><p>The tenant-bound token stays in memory. Students, admissions, academics, attendance, finance, LMS, operations, reports and portals reuse this same verified context.</p></div>
+    <div><small>ONE SHARED SCHOOL SESSION</small><h2>Sign in to your school workspace</h2><p>Enter your account once. The server resolves your permitted school, institution, campus and current academic session without asking for UUIDs.</p></div>
     <div className="school-login-grid">
-      <label><span>School API URL</span><input value={credentials.baseUrl} onChange={(event) => field("baseUrl", event.target.value)} placeholder="https://staging.example.com" /></label>
+      <label className="school-login-wide"><span>School API URL</span><input value={credentials.baseUrl} onChange={(event) => field("baseUrl", event.target.value)} placeholder="https://staging.example.com" /></label>
       <label><span>Email</span><input type="email" autoComplete="username" value={credentials.email} onChange={(event) => field("email", event.target.value)} /></label>
       <label><span>Password</span><input type="password" autoComplete="current-password" value={credentials.password} onChange={(event) => field("password", event.target.value)} /></label>
-      <label><span>MFA code</span><input inputMode="numeric" autoComplete="one-time-code" value={credentials.mfaCode ?? ""} onChange={(event) => field("mfaCode", event.target.value)} /></label>
-      <label><span>Tenant ID</span><input value={credentials.tenantId} onChange={(event) => field("tenantId", event.target.value)} /></label>
-      <label><span>Institution ID</span><input value={credentials.institutionId} onChange={(event) => field("institutionId", event.target.value)} /></label>
-      <label><span>Campus ID</span><input value={credentials.campusId} onChange={(event) => field("campusId", event.target.value)} /></label>
-      <label><span>Academic Session ID</span><input value={credentials.academicSessionId} onChange={(event) => field("academicSessionId", event.target.value)} /></label>
+      <label><span>MFA code</span><input inputMode="numeric" autoComplete="one-time-code" value={credentials.mfaCode ?? ""} onChange={(event) => field("mfaCode", event.target.value)} placeholder="If required" /></label>
     </div>
+    <div className="school-login-assurance"><strong>No context IDs required</strong><span>Credentials and access tokens stay in browser memory only; tenant permissions remain server-authoritative.</span></div>
     {error && <div className="school-route-error">{error}</div>}
-    <button className="school-primary-button" disabled={busy} onClick={() => void onSubmit()}>{busy ? "Connecting…" : "Connect school"}</button>
+    <button className="school-primary-button" disabled={busy} onClick={() => void onSubmit()}>{busy ? "Finding your schools…" : "Continue"}</button>
+  </section>;
+}
+
+function SchoolContextPicker({ contexts, selection, setSelection, busy, error, onBack, onSubmit }: {
+  contexts: SchoolTenantContextOption[];
+  selection: SchoolContextSelection;
+  setSelection: React.Dispatch<React.SetStateAction<SchoolContextSelection>>;
+  busy: boolean;
+  error: string;
+  onBack: () => void;
+  onSubmit: () => Promise<void>;
+}) {
+  const readyContexts = contexts.filter((context) => context.membership.access_state === "ready");
+  const selectedContext = readyContexts.find((context) => context.tenant.id === selection.tenantId);
+  const institutions = selectedContext?.institutions ?? [];
+  const selectedInstitution = institutions.find((institution) => institution.id === selection.institutionId);
+  const campuses = selectedInstitution?.campuses ?? [];
+  const selectedCampus = campuses.find((campus) => campus.id === selection.campusId);
+  const sessions = selectedCampus?.academic_sessions ?? [];
+  const blocked = contexts.filter((context) => context.membership.access_state !== "ready");
+
+  const selectTenant = (tenantId: string) => {
+    const context = readyContexts.find((item) => item.tenant.id === tenantId);
+    const institution = context?.institutions[0];
+    const campus = institution?.campuses[0];
+    const academicSession = preferredSession(campus?.academic_sessions ?? []);
+    setSelection({
+      tenantId,
+      institutionId: institution?.id ?? "",
+      campusId: campus?.id ?? "",
+      academicSessionId: academicSession?.id ?? "",
+    });
+  };
+  const selectInstitution = (institutionId: string) => {
+    const institution = institutions.find((item) => item.id === institutionId);
+    const campus = institution?.campuses[0];
+    const academicSession = preferredSession(campus?.academic_sessions ?? []);
+    setSelection((current) => ({ ...current, institutionId, campusId: campus?.id ?? "", academicSessionId: academicSession?.id ?? "" }));
+  };
+  const selectCampus = (campusId: string) => {
+    const campus = campuses.find((item) => item.id === campusId);
+    const academicSession = preferredSession(campus?.academic_sessions ?? []);
+    setSelection((current) => ({ ...current, campusId, academicSessionId: academicSession?.id ?? "" }));
+  };
+
+  return <section className="school-login-card school-context-picker">
+    <div><small>AUTHORIZED SCHOOL CONTEXT</small><h2>Choose where you want to work</h2><p>Only active memberships returned after credential verification are available. A single unambiguous context is opened automatically.</p></div>
+    {readyContexts.length > 0 ? <div className="school-context-selector-grid">
+      <label><span>School</span><select value={selection.tenantId} onChange={(event) => selectTenant(event.target.value)}>{readyContexts.map((context) => <option key={context.tenant.id} value={context.tenant.id}>{context.tenant.name} · {humanizeRole(context.membership.role_key)}</option>)}</select></label>
+      <label><span>Institution</span><select value={selection.institutionId} onChange={(event) => selectInstitution(event.target.value)}>{institutions.map((institution) => <option key={institution.id} value={institution.id}>{institution.name}</option>)}</select></label>
+      <label><span>Campus</span><select value={selection.campusId} onChange={(event) => selectCampus(event.target.value)}>{campuses.map((campus) => <option key={campus.id} value={campus.id}>{campus.name} ({campus.code})</option>)}</select></label>
+      <label><span>Academic session</span><select value={selection.academicSessionId} onChange={(event) => setSelection((current) => ({ ...current, academicSessionId: event.target.value }))}>{sessions.map((academicSession) => <option key={academicSession.id} value={academicSession.id}>{academicSession.name}{academicSession.is_current ? " · Current" : ""}</option>)}</select></label>
+    </div> : <div className="school-route-error"><strong>No membership is ready for school access.</strong><span>Complete the required MFA setup or ask an administrator to activate your membership.</span></div>}
+
+    {blocked.length > 0 && <div className="school-context-blocked"><strong>Additional memberships need attention</strong>{blocked.map((context) => <span key={context.tenant.id}>{context.tenant.name}: {accessStateLabel(context.membership.access_state)}</span>)}</div>}
+    {error && <div className="school-route-error">{error}</div>}
+    <div className="school-context-actions"><button className="school-secondary-button" type="button" onClick={onBack}>Back</button><button className="school-primary-button" disabled={busy || readyContexts.length === 0} onClick={() => void onSubmit()}>{busy ? "Opening workspace…" : "Open school workspace"}</button></div>
   </section>;
 }
 
@@ -151,4 +266,27 @@ function routeLoader(routeId: SchoolRouteId, session: SchoolSession): () => Prom
   }
 }
 
+function seedSelection(contexts: SchoolTenantContextOption[]): SchoolContextSelection {
+  const context = contexts.find((item) => item.membership.access_state === "ready");
+  const institution = context?.institutions[0];
+  const campus = institution?.campuses[0];
+  const academicSession = preferredSession(campus?.academic_sessions ?? []);
+  return {
+    tenantId: context?.tenant.id ?? "",
+    institutionId: institution?.id ?? "",
+    campusId: campus?.id ?? "",
+    academicSessionId: academicSession?.id ?? "",
+  };
+}
+
+function preferredSession(sessions: SchoolTenantContextOption["institutions"][number]["campuses"][number]["academic_sessions"]) {
+  return sessions.find((session) => session.is_current) ?? sessions[0];
+}
+
+function humanizeRole(value: string) { return value.replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase()); }
+function accessStateLabel(value: SchoolTenantContextOption["membership"]["access_state"]) {
+  if (value === "mfa_enrollment_required") return "MFA enrollment required";
+  if (value === "mfa_verification_required") return "MFA verification required";
+  return "Ready";
+}
 function short(value: string) { return value.length > 12 ? `${value.slice(0, 8)}…` : value; }
