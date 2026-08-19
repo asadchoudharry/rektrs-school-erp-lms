@@ -11,7 +11,6 @@ use App\Domain\Identity\Models\TenantMembership;
 use App\Models\User;
 use App\Support\Tenancy\PostgresTenantScope;
 use DateTimeInterface;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -32,7 +31,6 @@ final class DiscoverSchoolContexts
     {
         $email = Str::lower(trim($input['email']));
 
-        /** @var array{rejected:string,user:?User}|array{contexts:array<int, array<string, mixed>>,user:User} $result */
         $result = DB::transaction(function () use ($email, $input): array {
             $user = User::query()->where('email', $email)->lockForUpdate()->first();
             $passwordValid = $user !== null
@@ -51,7 +49,6 @@ final class DiscoverSchoolContexts
                 return ['rejected' => 'account_unavailable', 'user' => $user];
             }
 
-            /** @var mixed $lockedUntil */
             $lockedUntil = $user->locked_until;
             if ($this->isFuture($lockedUntil)) {
                 return ['rejected' => 'account_locked', 'user' => $user];
@@ -74,7 +71,6 @@ final class DiscoverSchoolContexts
                 [(string) $user->getKey()],
             );
 
-            /** @var Collection<int, TenantMembership> $memberships */
             $memberships = TenantMembership::withoutGlobalScopes()
                 ->where('user_id', $user->getKey())
                 ->whereIn('status', ['active', 'pending_mfa'])
@@ -102,9 +98,8 @@ final class DiscoverSchoolContexts
             $contexts = [];
             foreach ($memberships as $membership) {
                 $tenantId = (string) $membership->tenant_id;
-                /** @var Tenant|null $tenant */
                 $tenant = $tenants->get($tenantId);
-                if ($tenant === null) {
+                if (! $tenant instanceof Tenant) {
                     continue;
                 }
 
@@ -215,13 +210,12 @@ final class DiscoverSchoolContexts
         }, attempts: 3);
 
         if (isset($result['rejected'])) {
-            /** @var User|null $rejectedUser */
             $rejectedUser = $result['user'];
             $this->audit->record(
                 eventType: 'school_context_discovered',
                 outcome: 'denied',
                 email: $email,
-                user: $rejectedUser,
+                user: $rejectedUser instanceof User ? $rejectedUser : null,
                 ipAddress: $ipAddress,
                 userAgent: $userAgent,
                 metadata: ['reason_code' => $result['rejected']],
@@ -232,8 +226,13 @@ final class DiscoverSchoolContexts
             ]);
         }
 
-        /** @var User $user */
         $user = $result['user'];
+        if (! $user instanceof User) {
+            throw ValidationException::withMessages([
+                'email' => 'The provided credentials or school access context are invalid.',
+            ]);
+        }
+
         $this->audit->record(
             eventType: 'school_context_discovered',
             outcome: 'succeeded',
