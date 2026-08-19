@@ -1,7 +1,10 @@
 "use client";
 
 import { createContext, useContext, useMemo, useState } from "react";
-import { AuthenticationClient } from "../packages/api-contracts/generated/typescript/authentication-client";
+import {
+  AuthenticationClient,
+  type SchoolTenantContextOption,
+} from "../packages/api-contracts/generated/typescript/authentication-client";
 import { SisApiClient } from "../packages/api-contracts/generated/typescript/sis-client";
 import { AcademicOperationsApiClient } from "../packages/api-contracts/generated/typescript/academic-operations-client";
 import { AdmissionsFinanceApiClient } from "../packages/api-contracts/generated/typescript/admissions-finance-client";
@@ -16,6 +19,9 @@ export type SchoolSessionCredentials = {
   email: string;
   password: string;
   mfaCode?: string;
+};
+
+export type SchoolContextSelection = {
   tenantId: string;
   institutionId: string;
   campusId: string;
@@ -44,7 +50,8 @@ export type SchoolSession = {
 
 type SchoolSessionContextValue = {
   session: SchoolSession | null;
-  connect: (credentials: SchoolSessionCredentials) => Promise<SchoolSession>;
+  discover: (credentials: SchoolSessionCredentials) => Promise<SchoolTenantContextOption[]>;
+  connect: (credentials: SchoolSessionCredentials, selection: SchoolContextSelection) => Promise<SchoolSession>;
   disconnect: () => Promise<void>;
 };
 
@@ -55,18 +62,26 @@ export function SchoolSessionProvider({ children }: { children: React.ReactNode 
 
   const value = useMemo<SchoolSessionContextValue>(() => ({
     session,
-    connect: async (credentials) => {
-      const baseUrl = credentials.baseUrl.trim().replace(/\/+$/, "");
-      if (!/^https:\/\//i.test(baseUrl) && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(baseUrl)) {
-        throw new Error("Use HTTPS for a deployed School API, or localhost for development.");
+    discover: async (credentials) => {
+      const baseUrl = normalizeRuntimeBaseUrl(credentials.baseUrl);
+      if (!credentials.email.trim() || !credentials.password) {
+        throw new Error("Enter your school email and password.");
       }
+
+      return new AuthenticationClient(baseUrl).discoverSchoolContexts({
+        email: credentials.email.trim().toLowerCase(),
+        password: credentials.password,
+      });
+    },
+    connect: async (credentials, selection) => {
+      const baseUrl = normalizeRuntimeBaseUrl(credentials.baseUrl);
       for (const [label, raw] of [
-        ["tenant", credentials.tenantId],
-        ["institution", credentials.institutionId],
-        ["campus", credentials.campusId],
-        ["academic session", credentials.academicSessionId],
+        ["tenant", selection.tenantId],
+        ["institution", selection.institutionId],
+        ["campus", selection.campusId],
+        ["academic session", selection.academicSessionId],
       ]) {
-        if (!isUuid(raw.trim())) throw new Error(`Enter a valid ${label} UUID.`);
+        if (!isUuid(raw.trim())) throw new Error(`Select a valid ${label}.`);
       }
 
       const authentication = new AuthenticationClient(baseUrl);
@@ -74,20 +89,28 @@ export function SchoolSessionProvider({ children }: { children: React.ReactNode 
         email: credentials.email.trim().toLowerCase(),
         password: credentials.password,
         device_name: "school-erp-web-shared-session",
-        tenant_id: credentials.tenantId.trim(),
+        tenant_id: selection.tenantId.trim(),
         ...(credentials.mfaCode?.trim() ? { mfa_code: credentials.mfaCode.trim() } : {}),
       });
-      if (issued.tenant_id !== credentials.tenantId.trim()) {
-        throw new Error("The issued token does not match the selected tenant.");
+      if (issued.tenant_id !== selection.tenantId.trim()) {
+        throw new Error("The issued token does not match the selected school.");
+      }
+      if (!issued.abilities.includes("tenant:access")) {
+        try {
+          await authentication.revokeCurrent(issued.token);
+        } catch {
+          // The restricted token will expire quickly even if explicit revocation is unavailable.
+        }
+        throw new Error("Complete the required MFA setup before opening the school workspace.");
       }
 
       const common = {
         accessToken: issued.token,
-        tenantId: credentials.tenantId.trim(),
-        institutionId: credentials.institutionId.trim(),
-        campusId: credentials.campusId.trim(),
+        tenantId: selection.tenantId.trim(),
+        institutionId: selection.institutionId.trim(),
+        campusId: selection.campusId.trim(),
       };
-      const academicContext = { ...common, academicSessionId: credentials.academicSessionId.trim() };
+      const academicContext = { ...common, academicSessionId: selection.academicSessionId.trim() };
 
       const connected: SchoolSession = {
         baseUrl,
@@ -97,7 +120,7 @@ export function SchoolSessionProvider({ children }: { children: React.ReactNode 
         tenantId: common.tenantId,
         institutionId: common.institutionId,
         campusId: common.campusId,
-        academicSessionId: credentials.academicSessionId.trim(),
+        academicSessionId: selection.academicSessionId.trim(),
         clients: {
           sis: new SisApiClient(baseUrl, academicContext),
           academic: new AcademicOperationsApiClient(baseUrl, academicContext),
@@ -138,11 +161,50 @@ export function initialSchoolCredentials(): SchoolSessionCredentials {
     email: "",
     password: "",
     mfaCode: "",
-    tenantId: "",
-    institutionId: "",
-    campusId: "",
-    academicSessionId: "",
   };
+}
+
+export function autoSelectSchoolContext(contexts: SchoolTenantContextOption[]): SchoolContextSelection | null {
+  const ready = contexts.filter((context) => context.membership.access_state === "ready");
+  if (ready.length !== 1) return null;
+
+  const context = ready[0];
+  if (context.institutions.length !== 1) return null;
+  const institution = context.institutions[0];
+  if (institution.campuses.length !== 1) return null;
+  const campus = institution.campuses[0];
+  const currentSessions = campus.academic_sessions.filter((session) => session.is_current);
+  const academicSession = currentSessions.length === 1
+    ? currentSessions[0]
+    : campus.academic_sessions.length === 1
+      ? campus.academic_sessions[0]
+      : null;
+  if (!academicSession) return null;
+
+  return {
+    tenantId: context.tenant.id,
+    institutionId: institution.id,
+    campusId: campus.id,
+    academicSessionId: academicSession.id,
+  };
+}
+
+export function selectionExists(
+  contexts: SchoolTenantContextOption[],
+  selection: SchoolContextSelection,
+): boolean {
+  const context = contexts.find((item) => item.tenant.id === selection.tenantId && item.membership.access_state === "ready");
+  const institution = context?.institutions.find((item) => item.id === selection.institutionId);
+  const campus = institution?.campuses.find((item) => item.id === selection.campusId);
+  return Boolean(campus?.academic_sessions.some((item) => item.id === selection.academicSessionId));
+}
+
+function normalizeRuntimeBaseUrl(value: string): string {
+  const baseUrl = value.trim().replace(/\/+$/, "");
+  if (!/^https:\/\//i.test(baseUrl) && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(baseUrl)) {
+    throw new Error("Use HTTPS for a deployed School API, or localhost for development.");
+  }
+  return baseUrl;
 }
 
 function isUuid(value: string): boolean {
