@@ -110,7 +110,10 @@ function ConnectedSchoolRoute({ route, session }: { route: SchoolRouteDefinition
       setState({ loading: false, error: cause instanceof Error ? cause.message : "Unable to load this workspace.", data: null });
     }
   }, [loader]);
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    const timer = window.setTimeout(() => { void load(); }, 0);
+    return () => window.clearTimeout(timer);
+  }, [load]);
 
   if (state.loading) return <section className="school-loading-card"><strong>Loading live school data…</strong><span>{route.label}</span></section>;
   if (state.error) return <section className="school-route-error"><strong>Live API request failed</strong><span>{state.error}</span><button onClick={() => void load()}>Retry</button></section>;
