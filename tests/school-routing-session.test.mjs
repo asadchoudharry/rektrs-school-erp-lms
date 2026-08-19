@@ -5,10 +5,11 @@ import test from "node:test";
 const root = new URL("../", import.meta.url);
 const read = (path) => readFile(new URL(path, root), "utf8");
 
-const [routes, session, shell, dynamicPage, rootPage, layout, styles] = await Promise.all([
+const [routes, session, shell, dashboards, dynamicPage, rootPage, layout, styles] = await Promise.all([
   read("app/school-routes.ts"),
   read("app/school-session.tsx"),
   read("app/school-app-shell.tsx"),
+  read("app/school-module-dashboard.tsx"),
   read("app/[module]/page.tsx"),
   read("app/page.tsx"),
   read("app/layout.tsx"),
@@ -57,14 +58,41 @@ test("connected routes load live APIs under the shared context", () => {
   assert.doesNotMatch(shell, /seedStudents|saas-control-data|dashboardKpis|mockTenant|mockPlan/i);
 });
 
+test("connected school routes render domain dashboards instead of raw JSON previews", () => {
+  assert.match(shell, /SchoolModuleDashboard/);
+  assert.doesNotMatch(shell, /JSON\.stringify|<pre>/);
+  for (const component of [
+    "CommandCenter", "StudentsDashboard", "AcademicsDashboard", "AdmissionsDashboard", "FinanceDashboard",
+    "AttendanceDashboard", "TimetableDashboard", "ExaminationsDashboard", "LmsDashboard",
+    "CommunicationsDashboard", "HrDashboard", "LibraryDashboard", "TransportDashboard", "HostelDashboard",
+    "InventoryDashboard", "StudentCareDashboard", "ReportsDashboard", "AiDashboard", "FamilyPortal",
+    "TeacherPortal", "SettingsDashboard",
+  ]) assert.match(dashboards, new RegExp(`function ${component}`));
+  assert.match(dashboards, /Live Laravel API/);
+  assert.match(dashboards, /server-authoritative permissions/);
+  assert.doesNotMatch(dashboards, /JSON\.stringify|<pre>|seedStudents|saas-control-data/i);
+});
+
+test("role portals use the same live school context with portal-scoped responses", () => {
+  assert.match(dashboards, /STUDENT PORTAL/);
+  assert.match(dashboards, /PARENT \/ GUARDIAN PORTAL/);
+  assert.match(dashboards, /TEACHER PORTAL/);
+  assert.match(dashboards, /Principal command center/);
+  assert.match(dashboards, /School administrator command center/);
+  assert.match(dashboards, /linked identities and server permissions/i);
+});
+
 test("platform administration stays outside the tenant-bound school session", () => {
   assert.match(shell, /href="\/platform-admin"/);
   assert.doesNotMatch(routes, /id: "platform-admin"/);
   assert.match(shell, /Platform Administration/);
 });
 
-test("school shell is responsive and respects reduced motion", () => {
+test("school shell and connected dashboards are responsive and respect reduced motion", () => {
   assert.match(styles, /@media\(max-width:980px\)/);
   assert.match(styles, /@media\(max-width:620px\)/);
   assert.match(styles, /prefers-reduced-motion/);
+  assert.match(styles, /school-module-metrics/);
+  assert.match(styles, /school-data-table/);
+  assert.match(styles, /school-status\.positive/);
 });
