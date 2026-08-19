@@ -3,6 +3,8 @@ import {
   PlatformAdminClient,
   type PlatformOverview,
   type PlatformPlan,
+  type PlatformProvisionedTenant,
+  type PlatformProvisionTenantInput,
   type PlatformTenant,
   type UUID,
 } from "../packages/api-contracts/generated/typescript/platform-admin-client";
@@ -25,6 +27,7 @@ export type ConnectedPlatformAdminRuntime = {
   }>;
   tenant: (tenantId: UUID) => Promise<PlatformTenant>;
   plans: () => Promise<PlatformPlan[]>;
+  provisionTenant: (input: PlatformProvisionTenantInput, idempotencyKey: string) => Promise<PlatformProvisionedTenant>;
   disconnect: () => Promise<void>;
 };
 
@@ -82,6 +85,10 @@ export async function connectPlatformAdminRuntime(
     plans: async () => {
       assertConnected();
       return client.plans();
+    },
+    provisionTenant: async (input, idempotencyKey) => {
+      assertConnected();
+      return client.provisionTenant(input, idempotencyKey);
     },
     disconnect: async () => {
       const token = accessToken;
