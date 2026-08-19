@@ -1,5 +1,11 @@
 import { AuthenticationClient } from "../packages/api-contracts/generated/typescript/authentication-client";
-import { PlatformAdminClient } from "../packages/api-contracts/generated/typescript/platform-admin-client";
+import {
+  PlatformAdminClient,
+  type PlatformOverview,
+  type PlatformPlan,
+  type PlatformTenant,
+  type UUID,
+} from "../packages/api-contracts/generated/typescript/platform-admin-client";
 
 export type PlatformAdminCredentials = {
   baseUrl: string;
@@ -9,10 +15,17 @@ export type PlatformAdminCredentials = {
 };
 
 export type ConnectedPlatformAdminRuntime = {
-  client: PlatformAdminClient;
   baseUrl: string;
   expiresAt: string;
   abilities: string[];
+  overview: () => Promise<PlatformOverview>;
+  tenants: (input?: { q?: string; status?: string; plan?: string; page?: number; limit?: number }) => Promise<{
+    tenants: PlatformTenant[];
+    meta: { page: number; limit: number; total: number; pages: number };
+  }>;
+  tenant: (tenantId: UUID) => Promise<PlatformTenant>;
+  plans: () => Promise<PlatformPlan[]>;
+  disconnect: () => Promise<void>;
 };
 
 export async function connectPlatformAdminRuntime(
@@ -41,10 +54,43 @@ export async function connectPlatformAdminRuntime(
     throw new Error("The issued token is not authorized for platform administration.");
   }
 
+  let accessToken: string | null = issued.token;
+  const client = new PlatformAdminClient(baseUrl, { accessToken: issued.token });
+
+  const assertConnected = () => {
+    if (accessToken === null) {
+      throw new Error("The platform administration session has been disconnected.");
+    }
+  };
+
   return {
     baseUrl,
-    client: new PlatformAdminClient(baseUrl, { accessToken: issued.token }),
     expiresAt: issued.expires_at,
     abilities: [...issued.abilities],
+    overview: async () => {
+      assertConnected();
+      return client.overview();
+    },
+    tenants: async (input = {}) => {
+      assertConnected();
+      return client.tenants(input);
+    },
+    tenant: async (tenantId) => {
+      assertConnected();
+      return client.tenant(tenantId);
+    },
+    plans: async () => {
+      assertConnected();
+      return client.plans();
+    },
+    disconnect: async () => {
+      const token = accessToken;
+      if (token === null) return;
+      try {
+        await authentication.revokeCurrent(token);
+      } finally {
+        accessToken = null;
+      }
+    },
   };
 }
