@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import "./school-routes.css";
+import "./school-context.css";
 import { SchoolSessionProvider } from "./school-session";
 
 export const metadata: Metadata = {
