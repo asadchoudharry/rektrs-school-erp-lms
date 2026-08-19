@@ -5,7 +5,7 @@ import test from "node:test";
 const root = new URL("../", import.meta.url);
 const read = (path) => readFile(new URL(path, root), "utf8");
 
-const [provider, controller, runtime, client, feature, page, consoleSource, consoleStyles] = await Promise.all([
+const [provider, controller, runtime, client, feature, page, consoleSource, consoleStyles, provisioningUi, provisioningStyles, provisioningController, provisioningAction] = await Promise.all([
   read("apps/platform/app/Providers/PlatformAdminRouteServiceProvider.php"),
   read("apps/platform/app/Http/Controllers/Api/V1/Platform/PlatformQueryController.php"),
   read("app/platform-admin-runtime.ts"),
@@ -14,6 +14,10 @@ const [provider, controller, runtime, client, feature, page, consoleSource, cons
   read("app/platform-admin/page.tsx"),
   read("app/platform-admin/platform-admin-console.tsx"),
   read("app/platform-admin/platform-admin-console.module.css"),
+  read("app/platform-admin/tenant-provisioning-panel.tsx"),
+  read("app/platform-admin/tenant-provisioning-panel.module.css"),
+  read("apps/platform/app/Http/Controllers/Api/V1/Platform/TenantProvisioningController.php"),
+  read("apps/platform/app/Domain/ControlPlane/Actions/ProvisionTenant.php"),
 ]);
 
 test("platform owner reads are protected by the verified platform operator boundary", () => {
@@ -56,7 +60,7 @@ test("platform owner authentication is global, MFA-bound, revocable and memory-o
   assert.match(runtime, /authentication\.revokeCurrent\(token\)/);
   assert.match(runtime, /accessToken = null/);
   assert.match(runtime, /assertConnected\(\)/);
-  assert.doesNotMatch(`${runtime}\n${client}\n${consoleSource}`, /localStorage|sessionStorage|indexedDB/i);
+  assert.doesNotMatch(`${runtime}\n${client}\n${consoleSource}\n${provisioningUi}`, /localStorage|sessionStorage|indexedDB/i);
   assert.doesNotMatch(client, /x-tenant-id/i);
   assert.match(client, /authorization: `Bearer \$\{this\.context\.accessToken\}`/);
 });
@@ -73,4 +77,24 @@ test("dedicated platform admin route uses live runtime data rather than rehearsa
   assert.match(consoleStyles, /prefers-reduced-motion/);
   assert.match(consoleStyles, /\.workspaceGrid/);
   assert.match(consoleStyles, /\.tableWrap/);
+});
+
+test("tenant provisioning UI invokes the existing idempotent RLS-safe command", () => {
+  assert.match(consoleSource, /TenantProvisioningPanel/);
+  assert.match(consoleSource, /onProvisioned=\{afterProvisioned\}/);
+  assert.match(provisioningUi, /runtime\.provisionTenant\(form, idempotencyKey\)/);
+  assert.match(provisioningUi, /crypto\.randomUUID\(\)/);
+  assert.match(provisioningUi, /activation is a separate approval workflow/i);
+  assert.match(client, /"POST", "\/api\/v1\/platform\/tenants"/);
+  assert.match(client, /"Idempotency-Key": idempotencyKey/);
+  assert.match(runtime, /provisionTenant: async \(input, idempotencyKey\)/);
+  assert.match(provisioningController, /header\('Idempotency-Key'\)/);
+  assert.match(provisioningAction, /platform\.tenants\.create/);
+  assert.match(provisioningAction, /\$this->databaseScope->activate\(\$tenant->getKey\(\)\)/);
+  assert.match(provisioningAction, /finally\s*\{\s*\$this->databaseScope->clear\(\);\s*\}/s);
+  assert.match(provisioningAction, /'status' => 'onboarding'/);
+  assert.match(provisioningAction, /'status' => 'trialing'/);
+  assert.match(provisioningAction, /tenant_onboarding_runs/);
+  assert.match(provisioningAction, /platform\.tenant\.provisioned/);
+  assert.match(provisioningStyles, /prefers-reduced-motion/);
 });
