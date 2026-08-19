@@ -66,45 +66,34 @@ final class DiscoverSchoolContexts
                 return ['rejected' => 'postgresql_required', 'user' => $user];
             }
 
-            DB::statement(
-                "select set_config('app.authenticated_user_id', ?, true)",
-                [(string) $user->getKey()],
-            );
-
-            $memberships = TenantMembership::withoutGlobalScopes()
-                ->where('user_id', $user->getKey())
-                ->whereIn('status', ['active', 'pending_mfa'])
-                ->orderBy('tenant_id')
-                ->get([
-                    'id',
-                    'tenant_id',
-                    'role_key',
-                    'status',
-                    'mfa_required_at',
-                    'mfa_verified_at',
-                ]);
-
-            if ($memberships->isEmpty()) {
-                return ['rejected' => 'membership_unavailable', 'user' => $user];
-            }
-
-            $tenantIds = $memberships->pluck('tenant_id')->filter()->values()->all();
             $tenants = Tenant::query()
-                ->whereIn('id', $tenantIds)
                 ->where('status', 'active')
-                ->get(['id', 'slug', 'legal_name', 'timezone', 'locale'])
-                ->keyBy(fn (Tenant $tenant): string => (string) $tenant->getKey());
+                ->orderBy('id')
+                ->get(['id', 'slug', 'legal_name', 'timezone', 'locale']);
 
             $contexts = [];
-            foreach ($memberships as $membership) {
-                $tenantId = (string) $membership->tenant_id;
-                $tenant = $tenants->get($tenantId);
-                if (! $tenant instanceof Tenant) {
-                    continue;
-                }
+            foreach ($tenants as $tenant) {
+                $tenantId = (string) $tenant->getKey();
 
                 $this->tenantScope->activate($tenantId);
                 try {
+                    $membership = TenantMembership::withoutGlobalScopes()
+                        ->where('tenant_id', $tenantId)
+                        ->where('user_id', $user->getKey())
+                        ->whereIn('status', ['active', 'pending_mfa'])
+                        ->first([
+                            'id',
+                            'tenant_id',
+                            'role_key',
+                            'status',
+                            'mfa_required_at',
+                            'mfa_verified_at',
+                        ]);
+
+                    if (! $membership instanceof TenantMembership) {
+                        continue;
+                    }
+
                     $institutions = Institution::query()
                         ->where('tenant_id', $tenantId)
                         ->where('status', 'active')
@@ -139,65 +128,65 @@ final class DiscoverSchoolContexts
                             'status',
                             'is_current',
                         ]);
+
+                    $contexts[] = [
+                        'tenant' => [
+                            'id' => $tenantId,
+                            'name' => (string) $tenant->legal_name,
+                            'slug' => (string) $tenant->slug,
+                            'timezone' => (string) $tenant->timezone,
+                            'locale' => (string) $tenant->locale,
+                        ],
+                        'membership' => [
+                            'id' => (string) $membership->getKey(),
+                            'role_key' => (string) $membership->role_key,
+                            'status' => (string) $membership->status,
+                            'access_state' => $this->membershipAccessState($membership),
+                        ],
+                        'institutions' => $institutions->map(function (Institution $institution) use ($campuses, $sessions): array {
+                            $institutionId = (string) $institution->getKey();
+
+                            return [
+                                'id' => $institutionId,
+                                'name' => (string) $institution->name,
+                                'timezone' => (string) $institution->timezone,
+                                'locale' => (string) $institution->locale,
+                                'campuses' => $campuses
+                                    ->where('institution_id', $institutionId)
+                                    ->values()
+                                    ->map(function (Campus $campus) use ($sessions): array {
+                                        $campusId = (string) $campus->getKey();
+
+                                        return [
+                                            'id' => $campusId,
+                                            'name' => (string) $campus->name,
+                                            'code' => (string) $campus->code,
+                                            'timezone' => (string) $campus->timezone,
+                                            'academic_sessions' => $sessions
+                                                ->where('campus_id', $campusId)
+                                                ->values()
+                                                ->map(static fn (AcademicSession $session): array => [
+                                                    'id' => (string) $session->getKey(),
+                                                    'code' => (string) $session->code,
+                                                    'name' => (string) $session->name,
+                                                    'starts_on' => $session->starts_on?->toDateString(),
+                                                    'ends_on' => $session->ends_on?->toDateString(),
+                                                    'is_current' => (bool) $session->is_current,
+                                                ])
+                                                ->all(),
+                                        ];
+                                    })
+                                    ->all(),
+                            ];
+                        })->all(),
+                    ];
                 } finally {
                     $this->tenantScope->clear();
                 }
-
-                $contexts[] = [
-                    'tenant' => [
-                        'id' => $tenantId,
-                        'name' => (string) $tenant->legal_name,
-                        'slug' => (string) $tenant->slug,
-                        'timezone' => (string) $tenant->timezone,
-                        'locale' => (string) $tenant->locale,
-                    ],
-                    'membership' => [
-                        'id' => (string) $membership->getKey(),
-                        'role_key' => (string) $membership->role_key,
-                        'status' => (string) $membership->status,
-                        'access_state' => $this->membershipAccessState($membership),
-                    ],
-                    'institutions' => $institutions->map(function (Institution $institution) use ($campuses, $sessions): array {
-                        $institutionId = (string) $institution->getKey();
-
-                        return [
-                            'id' => $institutionId,
-                            'name' => (string) $institution->name,
-                            'timezone' => (string) $institution->timezone,
-                            'locale' => (string) $institution->locale,
-                            'campuses' => $campuses
-                                ->where('institution_id', $institutionId)
-                                ->values()
-                                ->map(function (Campus $campus) use ($sessions): array {
-                                    $campusId = (string) $campus->getKey();
-
-                                    return [
-                                        'id' => $campusId,
-                                        'name' => (string) $campus->name,
-                                        'code' => (string) $campus->code,
-                                        'timezone' => (string) $campus->timezone,
-                                        'academic_sessions' => $sessions
-                                            ->where('campus_id', $campusId)
-                                            ->values()
-                                            ->map(static fn (AcademicSession $session): array => [
-                                                'id' => (string) $session->getKey(),
-                                                'code' => (string) $session->code,
-                                                'name' => (string) $session->name,
-                                                'starts_on' => $session->starts_on?->toDateString(),
-                                                'ends_on' => $session->ends_on?->toDateString(),
-                                                'is_current' => (bool) $session->is_current,
-                                            ])
-                                            ->all(),
-                                    ];
-                                })
-                                ->all(),
-                        ];
-                    })->all(),
-                ];
             }
 
             if ($contexts === []) {
-                return ['rejected' => 'tenant_unavailable', 'user' => $user];
+                return ['rejected' => 'membership_unavailable', 'user' => $user];
             }
 
             $user->forceFill([
