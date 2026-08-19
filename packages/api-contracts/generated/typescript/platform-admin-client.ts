@@ -129,6 +129,22 @@ export type PlatformPlan = {
   updated_at: string | null;
 };
 
+export type PlatformProvisionTenantInput = {
+  legal_name: string;
+  slug: string;
+  plan_code: string;
+  data_region: string;
+  currency: string;
+  locale: string;
+  timezone: string;
+  institution_name: string;
+  campus_name: string;
+  campus_code: string;
+  owner_email: string;
+};
+
+export type PlatformProvisionedTenant = Omit<PlatformTenant, "plan" | "portfolio" | "archived_at" | "created_at" | "updated_at">;
+
 export class PlatformAdminClient {
   constructor(
     private readonly baseUrl: string,
@@ -170,16 +186,39 @@ export class PlatformAdminClient {
     return document.data.attributes.plans;
   }
 
+  async provisionTenant(input: PlatformProvisionTenantInput, idempotencyKey: string): Promise<PlatformProvisionedTenant> {
+    const document = await this.request<{
+      data: { id: UUID; attributes: Omit<PlatformProvisionedTenant, "id"> };
+    }>("POST", "/api/v1/platform/tenants", input, {
+      "Idempotency-Key": idempotencyKey,
+    });
+    return { id: document.data.id, ...document.data.attributes };
+  }
+
   private async get<T>(path: string): Promise<T> {
+    return this.request<T>("GET", path);
+  }
+
+  private async request<T>(
+    method: "GET" | "POST",
+    path: string,
+    body?: unknown,
+    extraHeaders: Record<string, string> = {},
+  ): Promise<T> {
     const response = await fetch(`${this.baseUrl}${path}`, {
-      method: "GET",
+      method,
       headers: {
         accept: "application/json",
         authorization: `Bearer ${this.context.accessToken}`,
+        ...(body === undefined ? {} : { "content-type": "application/json" }),
+        ...extraHeaders,
       },
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     });
     if (!response.ok) {
-      throw new Error(`Platform administration request failed with ${response.status}`);
+      const payload = await response.json().catch(() => null) as { message?: string; errors?: Record<string, string[]> } | null;
+      const validation = payload?.errors ? Object.values(payload.errors).flat()[0] : null;
+      throw new Error(validation ?? payload?.message ?? `Platform administration request failed with ${response.status}`);
     }
     return response.json() as Promise<T>;
   }
