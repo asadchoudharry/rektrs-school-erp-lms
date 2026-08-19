@@ -11,6 +11,7 @@ import {
   type ConnectedPlatformAdminRuntime,
 } from "../platform-admin-runtime";
 import styles from "./platform-admin-console.module.css";
+import TenantProvisioningPanel from "./tenant-provisioning-panel";
 
 type ConnectionState = "disconnected" | "connecting" | "connected" | "error";
 type Credentials = { baseUrl: string; email: string; password: string; mfaCode: string };
@@ -102,6 +103,12 @@ export default function PlatformAdminConsole() {
     }
   }
 
+  async function afterProvisioned(tenantId: string) {
+    if (!runtime) return;
+    await loadPortfolio(runtime);
+    setSelectedTenant(await runtime.tenant(tenantId));
+  }
+
   async function disconnect() {
     const connected = runtime;
     setRuntime(null);
@@ -175,6 +182,8 @@ export default function PlatformAdminConsole() {
             <Metric label="Plans" value={overview.plans.total} detail={`${overview.plans.active} active`} />
             <Metric label="Loaded portfolio" value={tenants.length} detail={`token expires ${formatDate(runtime.expiresAt)}`} />
           </section>
+
+          <TenantProvisioningPanel runtime={runtime} plans={plans} onProvisioned={afterProvisioned} />
 
           <section className={styles.workspaceGrid}>
             <article className={styles.tenantCard}>
