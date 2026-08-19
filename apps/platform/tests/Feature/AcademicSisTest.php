@@ -157,6 +157,23 @@ it('enrolls, promotes and transitions a student idempotently without erasing his
         'aggregate_id' => $studentId,
     ]);
 
+    $targetSectionId = (string) Str::uuid7();
+    $academicClassId = (string) DB::table('academic_sections')
+        ->where('id', $context['section_id'])
+        ->value('academic_class_id');
+    DB::table('academic_sections')->insert([
+        'id' => $targetSectionId,
+        'tenant_id' => $context['tenant_id'],
+        'campus_id' => $context['campus_id'],
+        'academic_class_id' => $academicClassId,
+        'code' => 'B',
+        'name' => 'Section B',
+        'capacity' => 35,
+        'status' => 'active',
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+
     $targetSessionId = $next->json('data.id');
     $lifecycleHeaders = [
         ...$sessionHeaders,
@@ -167,9 +184,9 @@ it('enrolls, promotes and transitions a student idempotently without erasing his
         'expected_enrollment_version' => $currentEnrollmentVersion,
         'target_campus_id' => $context['campus_id'],
         'target_academic_session_id' => $targetSessionId,
-        'target_academic_section_id' => $context['section_id'],
+        'target_academic_section_id' => $targetSectionId,
         'effective_on' => '2027-09-01',
-        'roll_number' => '07-A-02',
+        'roll_number' => '07-B-02',
         'reason' => 'Approved section transfer',
     ];
 
@@ -219,9 +236,9 @@ it('enrolls, promotes and transitions a student idempotently without erasing his
             'expected_enrollment_version' => $withdrawnEnrollment->version,
             'target_campus_id' => $context['campus_id'],
             'target_academic_session_id' => $targetSessionId,
-            'target_academic_section_id' => $context['section_id'],
+            'target_academic_section_id' => $targetSectionId,
             'effective_on' => '2027-11-01',
-            'roll_number' => '07-A-03',
+            'roll_number' => '07-B-03',
             'reason' => 'Approved return',
         ],
         [
