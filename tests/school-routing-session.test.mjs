@@ -5,8 +5,10 @@ import test from "node:test";
 const root = new URL("../", import.meta.url);
 const read = (path) => readFile(new URL(path, root), "utf8");
 
-const [routes, session, shell, dashboards, dynamicPage, rootPage, layout, styles, contextStyles, authClient] = await Promise.all([
+const [routes, routeAccess, routeLoader, session, shell, dashboards, dynamicPage, rootPage, layout, styles, contextStyles, authClient] = await Promise.all([
   read("app/school-routes.ts"),
+  read("app/school-route-access.ts"),
+  read("app/school-route-loader.ts"),
   read("app/school-session.tsx"),
   read("app/school-app-shell.tsx"),
   read("app/school-module-dashboard.tsx"),
@@ -76,8 +78,46 @@ test("connected routes load live APIs under the shared context", () => {
     "operations.getHostel", "operations.getInventory", "studentCare.getOverview", "studentCare.getFamilyServices",
     "studentCare.getSafetyReadiness", "studentCare.getWellbeingSupport", "intelligence.getOverview",
     "intelligence.getAnalytics", "intelligence.getRiskSignals", "intelligence.getAiGovernance",
-  ]) assert.match(shell, new RegExp(call.replaceAll(".", "\\.")));
-  assert.doesNotMatch(shell, /seedStudents|saas-control-data|dashboardKpis|mockTenant|mockPlan/i);
+  ]) assert.match(routeLoader, new RegExp(call.replaceAll(".", "\\.")));
+  assert.match(shell, /schoolRouteLoader\(route\.id, session\)/);
+  assert.doesNotMatch(shell + routeLoader, /seedStudents|saas-control-data|dashboardKpis|mockTenant|mockPlan/i);
+});
+
+test("school navigation and direct routes fail closed from issued token abilities", () => {
+  for (const permissionName of [
+    "sis.students.read", "admissions.applications.read", "academics.structure.read", "attendance.registers.read",
+    "timetable.entries.read", "exams.read", "finance.family_accounts.read", "lms.overview.read",
+    "communications.campaigns.read", "operations.people.read", "operations.library.read", "operations.transport.read",
+    "operations.hostel.read", "operations.inventory.read", "student_care.overview.read", "academic_reports.read",
+    "analytics.metrics.read", "intelligence.overview.read",
+  ]) assert.match(routeAccess, new RegExp(permissionName.replaceAll(".", "\\.")));
+  assert.match(routeAccess, /canAccessSchoolRoute/);
+  assert.match(routeAccess, /visibleSchoolRoutes/);
+  assert.match(shell, /visibleSchoolRoutes\(session\.abilities\)/);
+  assert.match(shell, /canAccessSchoolRoute\(route\.id, session\.abilities\)/);
+  assert.match(shell, /if \(!allowed\) return;/);
+  assert.match(shell, /Access restricted/);
+  assert.match(shell, /No module API request was sent/);
+  assert.match(routeLoader, /whenAllowed/);
+});
+
+test("role portals and family reads stay minimum-scope", () => {
+  assert.match(routeAccess, /teacher: \{ allOf: \["tenant:access", "role:teacher"\] \}/);
+  assert.match(routeAccess, /student: \{ allOf: \["tenant:access", "role:student", permission\("sis\.portal\.self"\)\] \}/);
+  assert.match(routeAccess, /parent: \{ allOf: \["tenant:access", "role:guardian", permission\("sis\.portal\.self"\)\] \}/);
+  assert.match(routeAccess, /finance: \{ anyOf: \[permission\("finance\.family_accounts\.read"\), permission\("sis\.portal\.self"\)\] \}/);
+  assert.match(routeLoader, /const portal = allowed\("sis\.portal\.self"\)/);
+  assert.match(routeLoader, /allowed\("finance\.family_accounts\.read"\) \|\| portal/);
+  assert.match(routeLoader, /allowed\("lms\.overview\.read"\) \|\| portal/);
+});
+
+test("command-center and composite workspaces skip panels the token did not authorize", () => {
+  assert.match(routeLoader, /const commandCenter = \(\) => Promise\.all/);
+  assert.match(routeLoader, /whenAllowed\(allowed\("sis\.students\.read"\)/);
+  assert.match(routeLoader, /whenAllowed\(allowed\("academic_operations\.overview\.read"\)/);
+  assert.match(routeLoader, /whenAllowed\(allowed\("operations\.overview\.read"\)/);
+  assert.match(routeLoader, /whenAllowed\(allowed\("student_care\.overview\.read"\) \|\| portal/);
+  assert.doesNotMatch(routeLoader, /Promise\.allSettled/);
 });
 
 test("connected school routes render domain dashboards instead of raw JSON previews", () => {
@@ -104,10 +144,11 @@ test("role portals use the same live school context with portal-scoped responses
   assert.match(dashboards, /linked identities and server permissions/i);
 });
 
-test("platform administration stays outside the tenant-bound school session", () => {
+test("platform administration stays outside an active tenant-bound school session", () => {
   assert.match(shell, /href="\/platform-admin"/);
   assert.doesNotMatch(routes, /id: "platform-admin"/);
   assert.match(shell, /Platform Administration/);
+  assert.match(shell, /!session \|\| session\.abilities\.includes\("platform:operator"\)/);
 });
 
 test("school shell, context selector and connected dashboards are responsive and respect reduced motion", () => {
