@@ -1,0 +1,86 @@
+import { schoolRoutes, type SchoolRouteDefinition, type SchoolRouteId } from "./school-routes";
+
+export type SchoolRouteAccessPolicy = {
+  allOf?: readonly string[];
+  anyOf?: readonly string[];
+};
+
+const permission = (value: string) => `permission:${value}`;
+
+const commandCenterReads = [
+  permission("sis.students.read"),
+  permission("academic_operations.overview.read"),
+  permission("admissions.applications.read"),
+  permission("finance.family_accounts.read"),
+  permission("lms.overview.read"),
+  permission("operations.overview.read"),
+  permission("student_care.overview.read"),
+] as const;
+
+export const schoolRouteAccess: Record<SchoolRouteId, SchoolRouteAccessPolicy> = {
+  dashboard: { allOf: ["tenant:access"] },
+  students: { allOf: [permission("sis.students.read")] },
+  admissions: { allOf: [permission("admissions.applications.read")] },
+  academics: { allOf: [permission("academics.structure.read")] },
+  attendance: { allOf: [permission("attendance.registers.read")] },
+  timetable: { allOf: [permission("timetable.entries.read")] },
+  examinations: { allOf: [permission("exams.read")] },
+  finance: { anyOf: [permission("finance.family_accounts.read"), permission("sis.portal.self")] },
+  lms: { anyOf: [permission("lms.overview.read"), permission("lms.courses.read"), permission("lms.assessments.read"), permission("sis.portal.self")] },
+  communications: { anyOf: [permission("communications.campaigns.read"), permission("sis.portal.self")] },
+  hr: { allOf: [permission("operations.people.read")] },
+  library: { allOf: [permission("operations.library.read")] },
+  transport: { allOf: [permission("operations.transport.read")] },
+  hostel: { allOf: [permission("operations.hostel.read")] },
+  inventory: { allOf: [permission("operations.inventory.read")] },
+  "student-care": {
+    anyOf: [
+      permission("student_care.overview.read"),
+      permission("family_engagement.services.read"),
+      permission("campus_safety.readiness.read"),
+      permission("wellbeing.support.read"),
+      permission("sis.portal.self"),
+    ],
+  },
+  reports: { anyOf: [permission("academic_reports.read"), permission("analytics.metrics.read")] },
+  ai: {
+    anyOf: [
+      permission("intelligence.overview.read"),
+      permission("intelligence.risk_signals.read"),
+      permission("intelligence.ai_governance.read"),
+    ],
+  },
+  settings: { allOf: ["tenant:access"] },
+  teacher: { allOf: ["tenant:access", "role:teacher"] },
+  student: { allOf: ["tenant:access", "role:student", permission("sis.portal.self")] },
+  parent: { allOf: ["tenant:access", "role:guardian", permission("sis.portal.self")] },
+  principal: { allOf: ["tenant:access"], anyOf: ["role:principal", "role:institution_owner"] },
+  admin: { allOf: ["tenant:access", "role:institution_admin"] },
+};
+
+export function hasSchoolAbility(abilities: readonly string[], ability: string): boolean {
+  return abilities.includes(ability);
+}
+
+export function hasAnySchoolAbility(abilities: readonly string[], required: readonly string[]): boolean {
+  return required.some((ability) => hasSchoolAbility(abilities, ability));
+}
+
+export function canAccessSchoolRoute(routeId: SchoolRouteId, abilities: readonly string[]): boolean {
+  const policy = schoolRouteAccess[routeId];
+  const allAllowed = (policy.allOf ?? []).every((ability) => hasSchoolAbility(abilities, ability));
+  const anyAllowed = !policy.anyOf || policy.anyOf.length === 0 || hasAnySchoolAbility(abilities, policy.anyOf);
+  return allAllowed && anyAllowed;
+}
+
+export function visibleSchoolRoutes(abilities: readonly string[]): SchoolRouteDefinition[] {
+  return schoolRoutes.filter((route) => canAccessSchoolRoute(route.id, abilities));
+}
+
+export function commandCenterAbilityNames(): readonly string[] {
+  return commandCenterReads;
+}
+
+export function schoolPermissionAbility(permissionName: string): string {
+  return permission(permissionName);
+}
