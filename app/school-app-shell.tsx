@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { SchoolTenantContextOption } from "../packages/api-contracts/generated/typescript/authentication-client";
 import SchoolModuleDashboard from "./school-module-dashboard";
+import { canAccessSchoolRoute, visibleSchoolRoutes } from "./school-route-access";
+import { schoolRouteLoader } from "./school-route-loader";
 import {
   autoSelectSchoolContext,
   initialSchoolCredentials,
@@ -39,6 +41,7 @@ export default function SchoolAppShell({ routeId }: { routeId: SchoolRouteId }) 
   const [selection, setSelection] = useState<SchoolContextSelection>(emptySelection);
   const [busy, setBusy] = useState<LoginBusyState>("");
   const [connectionError, setConnectionError] = useState("");
+  const navigationRoutes = session ? visibleSchoolRoutes(session.abilities) : schoolRoutes;
 
   const clearSensitiveLoginState = () => {
     setCredentials((current) => ({ ...current, password: "", mfaCode: "" }));
@@ -94,15 +97,21 @@ export default function SchoolAppShell({ routeId }: { routeId: SchoolRouteId }) 
         <Link className="school-route-brand" href="/dashboard">
           <span>SE</span><strong>School ERP + LMS</strong>
         </Link>
-        {schoolRouteGroups.map((group) => (
-          <div className="school-route-group" key={group}>
-            <small>{group}</small>
-            {schoolRoutes.filter((item) => item.group === group).map((item) => (
-              <Link className={item.id === routeId ? "active" : ""} href={item.href} key={item.id}>{item.shortLabel}</Link>
-            ))}
-          </div>
-        ))}
-        <div className="school-route-platform"><Link href="/platform-admin">Platform Administration</Link></div>
+        {schoolRouteGroups.map((group) => {
+          const groupRoutes = navigationRoutes.filter((item) => item.group === group);
+          if (groupRoutes.length === 0) return null;
+          return (
+            <div className="school-route-group" key={group}>
+              <small>{group}</small>
+              {groupRoutes.map((item) => (
+                <Link className={item.id === routeId ? "active" : ""} href={item.href} key={item.id}>{item.shortLabel}</Link>
+              ))}
+            </div>
+          );
+        })}
+        {(!session || session.abilities.includes("platform:operator")) && (
+          <div className="school-route-platform"><Link href="/platform-admin">Platform Administration</Link></div>
+        )}
       </aside>
 
       <main className="school-route-main">
@@ -215,9 +224,11 @@ function SchoolContextPicker({ contexts, selection, setSelection, busy, error, o
 }
 
 function ConnectedSchoolRoute({ route, session }: { route: SchoolRouteDefinition; session: SchoolSession }) {
+  const allowed = canAccessSchoolRoute(route.id, session.abilities);
   const [state, setState] = useState<LoadState>({ loading: true, error: "", data: null });
-  const loader = useMemo(() => routeLoader(route.id, session), [route.id, session]);
+  const loader = useMemo(() => schoolRouteLoader(route.id, session), [route.id, session]);
   const load = useCallback(async () => {
+    if (!allowed) return;
     setState((current) => ({ ...current, loading: true, error: "" }));
     try {
       const data = await loader();
@@ -225,45 +236,17 @@ function ConnectedSchoolRoute({ route, session }: { route: SchoolRouteDefinition
     } catch (cause) {
       setState({ loading: false, error: cause instanceof Error ? cause.message : "Unable to load this workspace.", data: null });
     }
-  }, [loader]);
+  }, [allowed, loader]);
   useEffect(() => {
+    if (!allowed) return;
     const timer = window.setTimeout(() => { void load(); }, 0);
     return () => window.clearTimeout(timer);
-  }, [load]);
+  }, [allowed, load]);
 
+  if (!allowed) return <section className="school-route-error school-access-restricted"><strong>Access restricted</strong><span>This workspace is not included in the permissions issued for your current school role. No module API request was sent.</span><Link href="/dashboard">Return to dashboard</Link></section>;
   if (state.loading) return <section className="school-loading-card"><strong>Loading live school data…</strong><span>{route.label}</span></section>;
   if (state.error) return <section className="school-route-error"><strong>Live API request failed</strong><span>{state.error}</span><button onClick={() => void load()}>Retry</button></section>;
   return <SchoolModuleDashboard route={route} data={state.data} session={session} onRefresh={load} />;
-}
-
-function routeLoader(routeId: SchoolRouteId, session: SchoolSession): () => Promise<unknown> {
-  const { sis, academic, admissionsFinance, learning, operations, studentCare, intelligence } = session.clients;
-  switch (routeId) {
-    case "students": return () => sis.listStudents({ perPage: 100 });
-    case "academics": return () => sis.getAcademicStructure();
-    case "admissions": return () => Promise.all([admissionsFinance.getAdmissionsOverview(), admissionsFinance.getAdmissionApplications({ perPage: 50 })]);
-    case "finance": return () => Promise.all([admissionsFinance.getFinanceOverview(), admissionsFinance.getFamilyAccounts({ perPage: 50 })]);
-    case "attendance": return () => Promise.all([academic.getOverview(), academic.getAttendance({ perPage: 100 })]);
-    case "timetable": return () => Promise.all([academic.getOverview(), academic.getTimetable({ perPage: 100 })]);
-    case "examinations": return () => Promise.all([academic.getOverview(), academic.getExamWorkspace({ perPage: 100 })]);
-    case "lms": return () => Promise.all([learning.getLearningOverview(), learning.getLearningCourses({ perPage: 50 }), learning.getLearningAssessments()]);
-    case "communications": return () => Promise.all([learning.getLearningOverview(), learning.getCommunicationCampaigns()]);
-    case "hr": return () => Promise.all([operations.getOverview(), operations.getPeople({ perPage: 100 })]);
-    case "library": return () => Promise.all([operations.getOverview(), operations.getLibrary({ perPage: 100 })]);
-    case "transport": return () => Promise.all([operations.getOverview(), operations.getTransport()]);
-    case "hostel": return () => Promise.all([operations.getOverview(), operations.getHostel()]);
-    case "inventory": return () => Promise.all([operations.getOverview(), operations.getInventory({ perPage: 100 })]);
-    case "student-care": return () => Promise.all([studentCare.getOverview(), studentCare.getFamilyServices({ perPage: 50 }), studentCare.getSafetyReadiness(), studentCare.getWellbeingSupport()]);
-    case "reports": return () => Promise.all([academic.getReportJobs({ perPage: 100 }), intelligence.getAnalytics()]);
-    case "ai": return () => Promise.all([intelligence.getOverview(), intelligence.getRiskSignals(), intelligence.getAiGovernance()]);
-    case "student":
-    case "parent": return () => Promise.all([sis.getPortalView(), learning.getLearningOverview(), admissionsFinance.getFinanceOverview(), studentCare.getOverview()]);
-    case "teacher": return () => Promise.all([academic.getOverview(), academic.getAttendance({ perPage: 50 }), academic.getTimetable({ perPage: 50 }), learning.getLearningOverview()]);
-    case "principal":
-    case "admin":
-    case "dashboard": return () => Promise.all([sis.listStudents({ perPage: 1 }), academic.getOverview(), admissionsFinance.getAdmissionsOverview(), admissionsFinance.getFinanceOverview(), learning.getLearningOverview(), operations.getOverview(), studentCare.getOverview()]);
-    case "settings": return async () => ({ context: { tenantId: session.tenantId, institutionId: session.institutionId, campusId: session.campusId, academicSessionId: session.academicSessionId }, abilities: session.abilities, expiresAt: session.expiresAt });
-  }
 }
 
 function seedSelection(contexts: SchoolTenantContextOption[]): SchoolContextSelection {
