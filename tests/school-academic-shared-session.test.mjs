@@ -74,7 +74,7 @@ test("exam result progression maps to server capabilities", () => {
   assert.match(workspace, /RESULT STATE MACHINE/);
 });
 
-test("academic workspace styling is globally loaded and responsive", () => {
+test("academic workspace styling is globally loaded and responsive", async () => {
   assert.match(layout, /school-academic-workspace\.css/);
   const styles = await read("app/school-academic-workspace.css");
   assert.match(styles, /school-academic-workspace/);
