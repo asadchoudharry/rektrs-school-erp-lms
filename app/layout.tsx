@@ -3,6 +3,7 @@ import "./globals.css";
 import "./school-routes.css";
 import "./school-context.css";
 import "./school-sis-workspace.css";
+import "./school-academic-workspace.css";
 import { SchoolSessionProvider } from "./school-session";
 
 export const metadata: Metadata = {
