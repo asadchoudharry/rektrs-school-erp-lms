@@ -192,8 +192,9 @@ test("interactive Learning Operations and Delivery Center expose honest Phase 6 
   assert.match(workspace, /Consent-aware communication/);
   assert.match(deliveryWorkspace, /PHASE 6 LMS, LIVE CLASS & COMMUNICATION SLICE/);
   assert.match(delivery, /title: "LMS, live classes & communication"[\s\S]*status: "In progress"/);
-  assert.match(acceptance, /source controls are implemented and executable runtime acceptance is pending/i);
-  assert.match(acceptance, /Pending PostgreSQL\/Pest\/RLS and provider acceptance/);
+  assert.match(acceptance, /source controls and the canonical shared-session[\s\S]*workspace are runtime-verified/i);
+  assert.match(acceptance, /provider, approved-data and authenticated[\s\S]*role\/browser acceptance remain pending/i);
+  assert.match(acceptance, /Production posture remains \*\*NO-GO\*\*/i);
   assert.match(mapping, /online_courses/);
   assert.match(mapping, /communication_deliveries/);
 });
