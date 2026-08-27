@@ -95,7 +95,7 @@ test("school navigation and direct routes fail closed from issued token abilitie
   assert.match(routeAccess, /visibleSchoolRoutes/);
   assert.match(shell, /visibleSchoolRoutes\(session\.abilities\)/);
   assert.match(shell, /canAccessSchoolRoute\(route\.id, session\.abilities\)/);
-  assert.match(shell, /if \(!allowed\) return;/);
+  assert.match(shell, /if \(!allowed \|\| dedicatedSis\) return;/);
   assert.match(shell, /Access restricted/);
   assert.match(shell, /No module API request was sent/);
   assert.match(routeLoader, /whenAllowed/);
