@@ -4,6 +4,26 @@ This file is the compact human-readable memory of the School ERP + LMS rebuild.
 The structured source of truth is `docs/project-memory.json`; use
 `node scripts/project-context.mjs` to retrieve only the active module context.
 
+## 27 August 2026 — checkpoint 62 shared-session LMS + communications
+
+- Canonical `/lms` and `/communications` now reuse the one authenticated School
+  session instead of asking for a second password or tenant/institution/campus/
+  academic-session UUIDs.
+- Added a minimum-disclosure `/api/v1/lms/workspace-context` read for the current
+  academic context, enabled live-provider references, published certificate
+  templates, verified LTI tools, review-ready interoperability packages and the
+  authorized discussion-moderation queue.
+- Provider secret references, LTI issuer/client/endpoint values, storage paths,
+  manifest hashes, author identifiers, raw destinations and provider-message
+  identities are deliberately excluded from the browser document.
+- Connected course creation/publication/enrollment, optimistic grade recording,
+  live-class scheduling, communication campaign creation/approval, package
+  review, discussion moderation and certificate issuance now operate from the
+  shared School session with no rehearsal fallback on the canonical routes.
+- Source Quality and Platform Runtime passed on the implementation checkpoint;
+  approved data, official providers/interoperability fixtures, object storage,
+  browser/device UAT, security/performance and cutover remain external gates.
+
 ## 12 August 2026 — PHP 8.4 migration-loader staging hotfix
 
 - The first Dokploy PostgreSQL/Valkey deployment reached Laravel migration
@@ -90,16 +110,16 @@ The structured source of truth is `docs/project-memory.json`; use
 | 59 | Staff-scoped analytics/AI/extension reads plus connected minimum-disclosure intelligence workspace |
 | 60 | User-owned mobile reads, connected web/Flutter adapters and secure device-session vault |
 | 61 | Staff-only release reads, connected cutover-governance workspace and remaining-work scorecard |
+| 62 | Canonical LMS/communications shared-session workspace and minimum-disclosure operational context |
 
 ## Current program
 
-All nine indexed verticals now expose source-connected read boundaries. The
-final release-governance adapter adds seven staff-only views for migration,
-assurance, restore, UAT, candidates and cutover state, preserves denied/empty
-results without rehearsal fallback and never exposes evidence checksums, actor
-hashes, backup references or executable command material. Source-connected
-progress is therefore 9/9, while operational acceptance remains 0/9. The next
-program is executable production acceptance: finish partial command forms, run
-Laravel/PostgreSQL/Valkey, reconcile approved data, bind providers/devices,
-prove security/load/accessibility and backup/restore, complete authenticated
-role UAT and perform a separately approved VPS cutover.
+All nine indexed verticals expose source-connected read boundaries. The LMS and
+communications vertical now also uses the canonical shared School session for
+its operator workspace and removes the legacy second-login/manual-context
+requirement from `/lms` and `/communications`. Operational acceptance remains
+incomplete: approved institution data, official provider/interoperability and
+object-storage fixtures, authenticated role UAT, security/load/accessibility,
+backup/restore and cutover proof remain mandatory. Continue module by module,
+then perform the separately approved production cutover only after those gates
+pass.
