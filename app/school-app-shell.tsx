@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { SchoolTenantContextOption } from "../packages/api-contracts/generated/typescript/authentication-client";
 import SchoolAcademicWorkspace from "./school-academic-workspace";
 import SchoolAdmissionsFinanceWorkspace from "./school-admissions-finance-workspace";
+import SchoolLmsCommunicationsWorkspace from "./school-lms-communications-workspace";
 import SchoolModuleDashboard from "./school-module-dashboard";
 import SchoolSisWorkspace from "./school-sis-workspace";
 import { canAccessSchoolRoute, visibleSchoolRoutes } from "./school-route-access";
@@ -231,7 +232,8 @@ function ConnectedSchoolRoute({ route, session }: { route: SchoolRouteDefinition
   const dedicatedSis = route.id === "students";
   const dedicatedAcademic = route.id === "academics" || route.id === "attendance" || route.id === "timetable" || route.id === "examinations";
   const dedicatedAdmissionsFinance = route.id === "admissions" || route.id === "finance";
-  const dedicatedWorkspace = dedicatedSis || dedicatedAcademic || dedicatedAdmissionsFinance;
+  const dedicatedLearning = route.id === "lms" || route.id === "communications";
+  const dedicatedWorkspace = dedicatedSis || dedicatedAcademic || dedicatedAdmissionsFinance || dedicatedLearning;
   const [state, setState] = useState<LoadState>({ loading: true, error: "", data: null });
   const loader = useMemo(() => dedicatedWorkspace ? async () => null : schoolRouteLoader(route.id, session), [dedicatedWorkspace, route.id, session]);
   const load = useCallback(async () => {
@@ -254,6 +256,7 @@ function ConnectedSchoolRoute({ route, session }: { route: SchoolRouteDefinition
   if (dedicatedSis) return <SchoolSisWorkspace session={session} />;
   if (dedicatedAcademic) return <SchoolAcademicWorkspace session={session} routeId={route.id} />;
   if (dedicatedAdmissionsFinance) return <SchoolAdmissionsFinanceWorkspace session={session} routeId={route.id} />;
+  if (dedicatedLearning) return <SchoolLmsCommunicationsWorkspace session={session} routeId={route.id} />;
   if (state.loading) return <section className="school-loading-card"><strong>Loading live school data…</strong><span>{route.label}</span></section>;
   if (state.error) return <section className="school-route-error"><strong>Live API request failed</strong><span>{state.error}</span><button onClick={() => void load()}>Retry</button></section>;
   return <SchoolModuleDashboard route={route} data={state.data} session={session} onRefresh={load} />;
