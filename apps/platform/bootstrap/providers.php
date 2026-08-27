@@ -3,6 +3,7 @@
 use App\Providers\AdmissionsFinanceWorkspaceRouteServiceProvider;
 use App\Providers\AppServiceProvider;
 use App\Providers\Filament\PlatformPanelProvider;
+use App\Providers\LmsWorkspaceRouteServiceProvider;
 use App\Providers\PlatformAdminRouteServiceProvider;
 use App\Providers\SchoolContextRouteServiceProvider;
 
@@ -12,4 +13,5 @@ return [
     PlatformAdminRouteServiceProvider::class,
     SchoolContextRouteServiceProvider::class,
     AdmissionsFinanceWorkspaceRouteServiceProvider::class,
+    LmsWorkspaceRouteServiceProvider::class,
 ];
