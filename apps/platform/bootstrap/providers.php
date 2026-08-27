@@ -1,5 +1,6 @@
 <?php
 
+use App\Providers\AdmissionsFinanceWorkspaceRouteServiceProvider;
 use App\Providers\AppServiceProvider;
 use App\Providers\Filament\PlatformPanelProvider;
 use App\Providers\PlatformAdminRouteServiceProvider;
@@ -10,4 +11,5 @@ return [
     PlatformPanelProvider::class,
     PlatformAdminRouteServiceProvider::class,
     SchoolContextRouteServiceProvider::class,
+    AdmissionsFinanceWorkspaceRouteServiceProvider::class,
 ];
