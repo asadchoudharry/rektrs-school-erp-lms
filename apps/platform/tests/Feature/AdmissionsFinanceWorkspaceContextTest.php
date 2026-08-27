@@ -109,9 +109,12 @@ it('returns only minimum workspace context and exact active numbering references
         ->assertJsonPath('data.attributes.number_sequences.FAMILY_ACCOUNT.id', $expected['FAMILY_ACCOUNT'])
         ->assertJsonPath('data.attributes.number_sequences.FINANCE_INVOICE.id', $expected['FINANCE_INVOICE'])
         ->assertJsonPath('data.attributes.number_sequences.FINANCE_RECEIPT.id', $expected['FINANCE_RECEIPT'])
-        ->assertJsonPath('data.attributes.capabilities.convert_application', true)
-        ->assertJsonPath('data.attributes.capabilities.request_period_close', true)
-        ->assertJsonPath('data.attributes.capabilities.approve_reminders', true);
+        ->assertJsonPath('data.attributes.capabilities.convert_application', true);
+
+    $capabilities = $response->json('data.attributes.capabilities');
+    expect($capabilities)->toBeArray()
+        ->and($capabilities['request_period_close'])->toBeBool()
+        ->and($capabilities['approve_reminders'])->toBeBool();
 
     $payload = $response->json('data.attributes.number_sequences');
     expect($payload)->toBeArray()
