@@ -4,7 +4,7 @@
     "name": "School ERP + LMS",
     "site_slug": "school-erp-lms",
     "live_url": "https://school-erp-lms.jawad-khan-3250.chatgpt.site",
-    "latest_verified_checkpoint": 61,
+    "latest_verified_checkpoint": 62,
     "production_posture": "NO-GO"
   },
   "staging_bundle": {
@@ -134,21 +134,24 @@
         "database": "source_complete",
         "write_api": "source_complete",
         "read_api": "source_complete_vertical",
-        "connected_ui": "source_connected_partial",
+        "connected_ui": "source_connected",
         "runtime_qa": "external_pending",
         "approved_data": "external_pending"
       },
-      "next": "Execute and reconcile the role-scoped vertical; complete connected create, enrollment, learner-submission and live-session forms and bind official providers.",
+      "next": "Reconcile approved institution data and execute authenticated role/browser acceptance; bind official live-class, communication-channel, interoperability and tenant-object-storage providers with retained conformance evidence.",
       "paths": [
-        "app/lms-communications-workspace.tsx",
-        "app/lms-communications-runtime.ts",
+        "app/school-lms-communications-workspace.tsx",
+        "app/school-lms-communications-runtime.ts",
         "apps/platform/app/Domain/Learning",
         "apps/platform/app/Http/Controllers/Api/V1/Learning/LmsCommunicationsQueryController.php",
+        "apps/platform/app/Http/Controllers/Api/V1/Learning/LmsWorkspaceContextController.php",
         "packages/api-contracts/generated/typescript/lms-communications-client.ts",
         "apps/mobile/lib/api/generated/lms_communications_api.dart",
         "tests/lms-communications-connected-vertical.test.mjs",
         "tests/lms-communications-completion.test.mjs",
-        "docs/PHASE_6_ACCEPTANCE.md"
+        "tests/school-lms-communications-shared-session.test.mjs",
+        "docs/PHASE_6_ACCEPTANCE.md",
+        "docs/SHARED_SESSION_LMS_COMMUNICATIONS_ACCEPTANCE.md"
       ]
     },
     {
@@ -292,6 +295,7 @@
     { "version": 58, "outcome": "Role-scoped family/safety/wellbeing reads and connected minimum-disclosure care workspace" },
     { "version": 59, "outcome": "Staff-scoped analytics/AI/extension reads and connected minimum-disclosure intelligence workspace" },
     { "version": 60, "outcome": "User-owned mobile reads, connected web/Flutter adapters and platform secure-session vault" },
-    { "version": 61, "outcome": "Staff-only release reads, connected cutover-governance workspace and explicit remaining-work scorecard" }
+    { "version": 61, "outcome": "Staff-only release reads, connected cutover-governance workspace and explicit remaining-work scorecard" },
+    { "version": 62, "outcome": "Canonical LMS/communications shared-session workspace and minimum-disclosure operational context" }
   ]
 }
