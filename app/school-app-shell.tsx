@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { SchoolTenantContextOption } from "../packages/api-contracts/generated/typescript/authentication-client";
+import SchoolAcademicWorkspace from "./school-academic-workspace";
 import SchoolModuleDashboard from "./school-module-dashboard";
 import SchoolSisWorkspace from "./school-sis-workspace";
 import { canAccessSchoolRoute, visibleSchoolRoutes } from "./school-route-access";
@@ -227,10 +228,12 @@ function SchoolContextPicker({ contexts, selection, setSelection, busy, error, o
 function ConnectedSchoolRoute({ route, session }: { route: SchoolRouteDefinition; session: SchoolSession }) {
   const allowed = canAccessSchoolRoute(route.id, session.abilities);
   const dedicatedSis = route.id === "students";
+  const dedicatedAcademic = route.id === "academics" || route.id === "attendance" || route.id === "timetable" || route.id === "examinations";
+  const dedicatedWorkspace = dedicatedSis || dedicatedAcademic;
   const [state, setState] = useState<LoadState>({ loading: true, error: "", data: null });
-  const loader = useMemo(() => dedicatedSis ? async () => null : schoolRouteLoader(route.id, session), [dedicatedSis, route.id, session]);
+  const loader = useMemo(() => dedicatedWorkspace ? async () => null : schoolRouteLoader(route.id, session), [dedicatedWorkspace, route.id, session]);
   const load = useCallback(async () => {
-    if (!allowed || dedicatedSis) return;
+    if (!allowed || dedicatedWorkspace) return;
     setState((current) => ({ ...current, loading: true, error: "" }));
     try {
       const data = await loader();
@@ -238,15 +241,16 @@ function ConnectedSchoolRoute({ route, session }: { route: SchoolRouteDefinition
     } catch (cause) {
       setState({ loading: false, error: cause instanceof Error ? cause.message : "Unable to load this workspace.", data: null });
     }
-  }, [allowed, dedicatedSis, loader]);
+  }, [allowed, dedicatedWorkspace, loader]);
   useEffect(() => {
-    if (!allowed || dedicatedSis) return;
+    if (!allowed || dedicatedWorkspace) return;
     const timer = window.setTimeout(() => { void load(); }, 0);
     return () => window.clearTimeout(timer);
-  }, [allowed, dedicatedSis, load]);
+  }, [allowed, dedicatedWorkspace, load]);
 
   if (!allowed) return <section className="school-route-error school-access-restricted"><strong>Access restricted</strong><span>This workspace is not included in the permissions issued for your current school role. No module API request was sent.</span><Link href="/dashboard">Return to dashboard</Link></section>;
   if (dedicatedSis) return <SchoolSisWorkspace session={session} />;
+  if (dedicatedAcademic) return <SchoolAcademicWorkspace session={session} routeId={route.id} />;
   if (state.loading) return <section className="school-loading-card"><strong>Loading live school data…</strong><span>{route.label}</span></section>;
   if (state.error) return <section className="school-route-error"><strong>Live API request failed</strong><span>{state.error}</span><button onClick={() => void load()}>Retry</button></section>;
   return <SchoolModuleDashboard route={route} data={state.data} session={session} onRefresh={load} />;
