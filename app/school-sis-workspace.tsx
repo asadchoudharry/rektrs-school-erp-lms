@@ -22,6 +22,7 @@ import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import type {
   AcademicStructureDocument,
   HouseholdDocument,
+  RequestStudentProfileCorrection,
   SisPortalViewDocument,
   StudentDocument,
   StudentDuplicateCaseDocument,
@@ -43,6 +44,7 @@ type Structure = AcademicStructureDocument["data"]["attributes"];
 type Household = HouseholdDocument;
 type TransferCase = StudentHouseholdTransferDocument["data"];
 type DuplicateCase = StudentDuplicateCaseDocument["data"];
+type CorrectionField = keyof RequestStudentProfileCorrection["changes"];
 
 type GovernanceState = {
   households: Household[];
@@ -147,9 +149,20 @@ export default function SchoolSisWorkspace({ session }: { session: SchoolSession
     }
   }, [client]);
 
-  useEffect(() => { void loadStudents(); }, [loadStudents]);
-  useEffect(() => { if (hasPermission("academics.structure.read")) void loadStructure(); }, [hasPermission, loadStructure]);
-  useEffect(() => { if (tab === "governance") void loadGovernance(); }, [loadGovernance, tab]);
+  useEffect(() => {
+    const timer = window.setTimeout(() => { void loadStudents(); }, 0);
+    return () => window.clearTimeout(timer);
+  }, [loadStudents]);
+  useEffect(() => {
+    if (!hasPermission("academics.structure.read")) return;
+    const timer = window.setTimeout(() => { void loadStructure(); }, 0);
+    return () => window.clearTimeout(timer);
+  }, [hasPermission, loadStructure]);
+  useEffect(() => {
+    if (tab !== "governance") return;
+    const timer = window.setTimeout(() => { void loadGovernance(); }, 0);
+    return () => window.clearTimeout(timer);
+  }, [loadGovernance, tab]);
 
   const selectedStudent = students.find((student) => student.apiId === selectedStudentId) ?? students[0] ?? null;
   const selectedDocument = selectedStudent ? studentDocuments[selectedStudent.apiId] ?? null : null;
@@ -188,7 +201,7 @@ export default function SchoolSisWorkspace({ session }: { session: SchoolSession
 
       {tab === "register" && <RegisterTab students={students} selectedStudent={selectedStudent} loading={loading} onSelect={(studentId) => { setSelectedStudentId(studentId); void loadStudentDetail(studentId); }} />}
       {tab === "profiles" && <ProfileCorrectionsTab session={session} selectedStudent={selectedStudent} selectedDocument={selectedDocument} onChanged={async () => { if (selectedStudent) await loadStudentDetail(selectedStudent.apiId); }} />}
-      {tab === "governance" && <GovernanceTab session={session} students={students} documents={studentDocuments} state={governance} loading={governanceLoading} onRefresh={loadGovernance} onStudentChanged={replaceStudent} />}
+      {tab === "governance" && <GovernanceTab session={session} students={students} documents={studentDocuments} state={governance} loading={governanceLoading} onRefresh={loadGovernance} />}
       {tab === "structure" && <StructureTab session={session} structure={structure} loading={structureLoading} onRefresh={loadStructure} />}
       {tab === "lifecycle" && <LifecycleTab session={session} students={students} structure={structure} onStudentChanged={replaceStudent} />}
       {tab === "portal" && <PortalTab session={session} />}
@@ -251,7 +264,7 @@ function ProfileCorrectionsTab({ session, selectedStudent, selectedDocument, onC
   const client = session.clients.sis;
   const canRequest = hasPermission(session, "sis.students.profile.correct");
   const canApprove = hasPermission(session, "sis.students.profile.approve");
-  const [field, setField] = useState("given_name");
+  const [field, setField] = useState<CorrectionField>("given_name");
   const [value, setValue] = useState("");
   const [reason, setReason] = useState("");
   const [correctionId, setCorrectionId] = useState("");
@@ -265,8 +278,8 @@ function ProfileCorrectionsTab({ session, selectedStudent, selectedDocument, onC
     setBusy(true); setError("");
     try {
       const primaryGuardian = selectedDocument.attributes.guardians.find((guardian) => guardian.is_primary) ?? selectedDocument.attributes.guardians[0];
-      const changes = { [field]: value };
-      const request = {
+      const changes: RequestStudentProfileCorrection["changes"] = { [field]: value };
+      const request: RequestStudentProfileCorrection = {
         expected_student_version: selectedDocument.attributes.profile_version,
         ...(field.startsWith("guardian_") && primaryGuardian ? { guardian_id: primaryGuardian.id, expected_guardian_version: primaryGuardian.profile_version } : {}),
         ...((field.startsWith("household_") || field === "primary_language") && selectedDocument.attributes.household ? { expected_household_version: selectedDocument.attributes.household.profile_version } : {}),
@@ -295,7 +308,7 @@ function ProfileCorrectionsTab({ session, selectedStudent, selectedDocument, onC
     <header><div><small>MAKER-CHECKER PROFILE GOVERNANCE</small><h3>Profile correction request</h3><p>Changes are version-bound, evidence-hashed and submitted through the authenticated tenant scope.</p></div><PermissionBadge allowed={canRequest} label="Correction permission" /></header>
     {!selectedStudent ? <EmptyState title="No student available" detail="The live register has no learner to correct." /> : <form onSubmit={submit} className="school-sis-form-grid">
       <label><span>Student</span><input readOnly value={`${selectedStudent.name} · ${selectedStudent.studentNumber}`} /></label>
-      <label><span>Field</span><select value={field} onChange={(event) => setField(event.target.value)}><option value="given_name">Given name</option><option value="middle_name">Middle name</option><option value="family_name">Family name</option><option value="date_of_birth">Date of birth</option><option value="student_email">Student email</option><option value="student_phone">Student phone</option><option value="guardian_given_name">Guardian given name</option><option value="guardian_family_name">Guardian family name</option><option value="guardian_email">Guardian email</option><option value="guardian_phone">Guardian phone</option><option value="household_name">Household name</option><option value="primary_language">Primary language</option></select></label>
+      <label><span>Field</span><select value={field} onChange={(event) => setField(event.target.value as CorrectionField)}><option value="given_name">Given name</option><option value="middle_name">Middle name</option><option value="family_name">Family name</option><option value="date_of_birth">Date of birth</option><option value="student_email">Student email</option><option value="student_phone">Student phone</option><option value="guardian_given_name">Guardian given name</option><option value="guardian_family_name">Guardian family name</option><option value="guardian_email">Guardian email</option><option value="guardian_phone">Guardian phone</option><option value="household_name">Household name</option><option value="primary_language">Primary language</option></select></label>
       <label className="wide"><span>Correct value</span><input required value={value} onChange={(event) => setValue(event.target.value)} /></label>
       <label className="wide"><span>Reason and source evidence</span><textarea required value={reason} onChange={(event) => setReason(event.target.value)} placeholder="State what was verified and from which approved record." /></label>
       {error && <div className="school-sis-inline-error wide">{error}</div>}
@@ -305,14 +318,13 @@ function ProfileCorrectionsTab({ session, selectedStudent, selectedDocument, onC
   </section>;
 }
 
-function GovernanceTab({ session, students, documents, state, loading, onRefresh, onStudentChanged }: {
+function GovernanceTab({ session, students, documents, state, loading, onRefresh }: {
   session: SchoolSession;
   students: SchoolSisStudent[];
   documents: Record<string, StudentData>;
   state: GovernanceState;
   loading: boolean;
   onRefresh: () => Promise<void>;
-  onStudentChanged: (document: StudentData) => void;
 }) {
   const client = session.clients.sis;
   const canTransferRequest = hasPermission(session, "sis.households.transfer.request");
@@ -330,23 +342,22 @@ function GovernanceTab({ session, students, documents, state, loading, onRefresh
   const [error, setError] = useState("");
 
   const targetHousehold = state.households.find((household) => household.id === targetHouseholdId);
-  useEffect(() => {
-    if (!targetHousehold) { setTargetGuardianId(""); return; }
-    if (!targetHousehold.attributes.guardians.some((guardian) => guardian.id === targetGuardianId)) setTargetGuardianId(targetHousehold.attributes.guardians[0]?.id ?? "");
-  }, [targetGuardianId, targetHousehold]);
+  const validTargetGuardianId = targetHousehold?.attributes.guardians.some((guardian) => guardian.id === targetGuardianId)
+    ? targetGuardianId
+    : (targetHousehold?.attributes.guardians[0]?.id ?? "");
 
   const requestTransfer = async (event: FormEvent) => {
     event.preventDefault();
     const student = students.find((item) => item.apiId === transferStudentId);
     const sourceHousehold = student?.household;
     const target = state.households.find((household) => household.id === targetHouseholdId);
-    if (!student || !sourceHousehold || !target || !targetGuardianId || !canTransferRequest) return;
+    if (!student || !sourceHousehold || !target || !validTargetGuardianId || !canTransferRequest) return;
     setBusy(true); setError("");
     try {
       await client.requestHouseholdTransfer(student.apiId, {
         source_household_id: sourceHousehold.id,
         target_household_id: target.id,
-        target_primary_guardian_id: targetGuardianId,
+        target_primary_guardian_id: validTargetGuardianId,
         expected_student_version: student.profileVersion,
         expected_source_household_version: sourceHousehold.profileVersion,
         expected_target_household_version: target.attributes.profile_version,
@@ -354,7 +365,7 @@ function GovernanceTab({ session, students, documents, state, loading, onRefresh
         target_financial_responsibility: true,
         target_can_pick_up: true,
         reason: transferReason,
-        evidence_checksum: await schoolSisEvidenceChecksum({ student: student.apiId, source: sourceHousehold.id, target: target.id, guardian: targetGuardianId, reason: transferReason }),
+        evidence_checksum: await schoolSisEvidenceChecksum({ student: student.apiId, source: sourceHousehold.id, target: target.id, guardian: validTargetGuardianId, reason: transferReason }),
       }, schoolSisIdempotencyKey("sis-household-transfer"));
       setTransferReason(""); await onRefresh();
     } catch (cause) { setError(messageFrom(cause, "Unable to request the household transfer.")); }
@@ -400,17 +411,17 @@ function GovernanceTab({ session, students, documents, state, loading, onRefresh
   return <div className="school-sis-stack">
     <section className="school-sis-card"><header><div><small>HOUSEHOLD & IDENTITY GOVERNANCE</small><h3>Pending governance queues</h3><p>No learner row is destructively merged; approved duplicate cases preserve history behind the canonical identity alias.</p></div><button type="button" onClick={() => void onRefresh()} disabled={loading}>{loading ? "Loading…" : "Refresh queues"}</button></header>
       {error && <div className="school-sis-inline-error">{error}</div>}
-      <div className="school-sis-governance-grid"><QueueCard title="Household transfers" count={state.transfers.length}>{state.transfers.slice(0, 6).map((item) => <div className="school-sis-queue-row" key={item.id}><span><strong>{shortId(item.student_id)}</strong><small>{shortId(item.source_household_id)} → {shortId(item.target_household_id)}</small></span><Status value={item.attributes.status} />{canTransferApprove && <span className="school-sis-mini-actions"><button disabled={busy} onClick={() => void decideTransfer(item.id, "approved")}>Approve</button><button disabled={busy} onClick={() => void decideTransfer(item.id, "rejected")}>Reject</button></span>}</div>)}</QueueCard>
+      <div className="school-sis-governance-grid"><QueueCard title="Household transfers" count={state.transfers.length}>{state.transfers.slice(0, 6).map((item) => <div className="school-sis-queue-row" key={item.id}><span><strong>{shortId(item.attributes.student_id)}</strong><small>{shortId(item.attributes.source_household_id)} → {shortId(item.attributes.target_household_id)}</small></span><Status value={item.attributes.status} />{canTransferApprove && <span className="school-sis-mini-actions"><button disabled={busy} onClick={() => void decideTransfer(item.id, "approved")}>Approve</button><button disabled={busy} onClick={() => void decideTransfer(item.id, "rejected")}>Reject</button></span>}</div>)}</QueueCard>
         <QueueCard title="Duplicate reviews" count={state.duplicates.length}>{state.duplicates.slice(0, 6).map((item) => <div className="school-sis-queue-row" key={item.id}><span><strong>{shortId(item.attributes.canonical_student_id)}</strong><small>Candidate {shortId(item.attributes.duplicate_student_id)} · {item.attributes.confidence_basis_points / 100}%</small></span><Status value={item.attributes.status} />{canDuplicateApprove && <span className="school-sis-mini-actions"><button disabled={busy} onClick={() => void decideDuplicate(item.id, "canonicalize")}>Canonicalize</button><button disabled={busy} onClick={() => void decideDuplicate(item.id, "not_duplicate")}>Distinct</button></span>}</div>)}</QueueCard></div>
     </section>
 
     <div className="school-sis-split">
       <section className="school-sis-card school-sis-form-card"><header><div><h3>Request household transfer</h3><p>Moves relationship authority after maker-checker approval.</p></div><PermissionBadge allowed={canTransferRequest} label="Request" /></header><form onSubmit={requestTransfer} className="school-sis-form-grid">
         <label><span>Student</span><select value={transferStudentId} onChange={(event) => setTransferStudentId(event.target.value)}>{students.filter((student) => student.household).map((student) => <option key={student.apiId} value={student.apiId}>{student.name} · {student.studentNumber}</option>)}</select></label>
-        <label><span>Target household</span><select value={targetHouseholdId} onChange={(event) => setTargetHouseholdId(event.target.value)}><option value="">Select household</option>{state.households.filter((household) => household.id !== students.find((student) => student.apiId === transferStudentId)?.household?.id).map((household) => <option key={household.id} value={household.id}>{household.attributes.name} · {household.attributes.number}</option>)}</select></label>
-        <label><span>Target primary guardian</span><select value={targetGuardianId} onChange={(event) => setTargetGuardianId(event.target.value)}><option value="">Select guardian</option>{targetHousehold?.attributes.guardians.map((guardian) => <option key={guardian.id} value={guardian.id}>{guardian.name}</option>)}</select></label>
+        <label><span>Target household</span><select value={targetHouseholdId} onChange={(event) => { const nextId = event.target.value; const next = state.households.find((household) => household.id === nextId); setTargetHouseholdId(nextId); setTargetGuardianId(next?.attributes.guardians[0]?.id ?? ""); }}><option value="">Select household</option>{state.households.filter((household) => household.id !== students.find((student) => student.apiId === transferStudentId)?.household?.id).map((household) => <option key={household.id} value={household.id}>{household.attributes.name} · {household.attributes.number}</option>)}</select></label>
+        <label><span>Target primary guardian</span><select value={validTargetGuardianId} onChange={(event) => setTargetGuardianId(event.target.value)}><option value="">Select guardian</option>{targetHousehold?.attributes.guardians.map((guardian) => <option key={guardian.id} value={guardian.id}>{guardian.name}</option>)}</select></label>
         <label className="wide"><span>Reason</span><textarea required value={transferReason} onChange={(event) => setTransferReason(event.target.value)} /></label>
-        <div className="school-sis-form-actions wide"><button disabled={!canTransferRequest || busy || !targetHouseholdId || !targetGuardianId || !transferReason}>Submit transfer request</button></div>
+        <div className="school-sis-form-actions wide"><button disabled={!canTransferRequest || busy || !targetHouseholdId || !validTargetGuardianId || !transferReason}>Submit transfer request</button></div>
       </form></section>
 
       <section className="school-sis-card school-sis-form-card"><header><div><h3>Request duplicate review</h3><p>Requires two supported matching signals and preserves downstream history.</p></div><PermissionBadge allowed={canDuplicateRequest} label="Reconcile" /></header><form onSubmit={requestDuplicate} className="school-sis-form-grid">
@@ -453,25 +464,22 @@ function LifecycleTab({ session, students, structure, onStudentChanged }: { sess
   const selectedStudent = students.find((student) => student.apiId === studentId) ?? students[0];
   const sessions = structure?.sessions.filter((item) => item.campus_id === targetCampusId && ["active", "planning"].includes(item.status)) ?? [];
   const sections = structure?.programs.flatMap((program) => program.classes.flatMap((academicClass) => academicClass.sections)).filter((section) => section.campus_id === targetCampusId) ?? [];
-
-  useEffect(() => {
-    if (targetSectionId && sections.some((section) => section.id === targetSectionId)) return;
-    setTargetSectionId(sections[0]?.id ?? "");
-  }, [sections, targetSectionId]);
+  const selectedTargetSessionId = sessions.some((item) => item.id === targetSessionId) ? targetSessionId : (sessions.find((item) => item.is_current)?.id ?? sessions[0]?.id ?? "");
+  const selectedTargetSectionId = sections.some((item) => item.id === targetSectionId) ? targetSectionId : (sections[0]?.id ?? "");
 
   const execute = async (event: FormEvent) => {
     event.preventDefault();
     if (!selectedStudent?.enrollment || !availableActions.some((action) => action.id === actionId)) return;
-    if (selectedAction.needsTarget && (!targetSessionId || !targetSectionId || !structure)) return;
+    if (selectedAction.needsTarget && (!selectedTargetSessionId || !selectedTargetSectionId || !structure)) return;
     setBusy(true); setError("");
     try {
       const expected = { expected_enrollment_id: selectedStudent.enrollment.id, expected_enrollment_version: selectedStudent.enrollment.version, effective_on: effectiveOn, reason };
       let result: StudentDocument;
-      if (actionId === "promotion") result = await client.promoteStudent(selectedStudent.apiId, { ...expected, target_academic_session_id: targetSessionId, target_academic_section_id: targetSectionId, roll_number: rollNumber || null }, schoolSisIdempotencyKey("sis-promotion"));
-      else if (actionId === "transfer") result = await client.transferStudent(selectedStudent.apiId, { ...expected, target_campus_id: targetCampusId, target_academic_session_id: targetSessionId, target_academic_section_id: targetSectionId, roll_number: rollNumber || null }, schoolSisIdempotencyKey("sis-transfer"));
+      if (actionId === "promotion") result = await client.promoteStudent(selectedStudent.apiId, { ...expected, target_academic_session_id: selectedTargetSessionId, target_academic_section_id: selectedTargetSectionId, roll_number: rollNumber || null }, schoolSisIdempotencyKey("sis-promotion"));
+      else if (actionId === "transfer") result = await client.transferStudent(selectedStudent.apiId, { ...expected, target_campus_id: targetCampusId, target_academic_session_id: selectedTargetSessionId, target_academic_section_id: selectedTargetSectionId, roll_number: rollNumber || null }, schoolSisIdempotencyKey("sis-transfer"));
       else if (actionId === "withdrawal") result = await client.withdrawStudent(selectedStudent.apiId, expected, schoolSisIdempotencyKey("sis-withdrawal"));
       else if (actionId === "graduation") result = await client.graduateStudent(selectedStudent.apiId, expected, schoolSisIdempotencyKey("sis-graduation"));
-      else result = await client.readmitStudent(selectedStudent.apiId, { ...expected, target_campus_id: targetCampusId, target_academic_session_id: targetSessionId, target_academic_section_id: targetSectionId, roll_number: rollNumber || null }, schoolSisIdempotencyKey("sis-readmission"));
+      else result = await client.readmitStudent(selectedStudent.apiId, { ...expected, target_campus_id: targetCampusId, target_academic_session_id: selectedTargetSessionId, target_academic_section_id: selectedTargetSectionId, roll_number: rollNumber || null }, schoolSisIdempotencyKey("sis-readmission"));
       onStudentChanged(result.data); setReason("");
     } catch (cause) { setError(messageFrom(cause, "Lifecycle command failed.")); }
     finally { setBusy(false); }
@@ -484,11 +492,11 @@ function LifecycleTab({ session, students, structure, onStudentChanged }: { sess
       <label><span>Student</span><select value={studentId} onChange={(event) => setStudentId(event.target.value)}>{students.map((student) => <option key={student.apiId} value={student.apiId}>{student.name} · {student.studentNumber}</option>)}</select></label>
       <label><span>Effective date</span><input required type="date" value={effectiveOn} onChange={(event) => setEffectiveOn(event.target.value)} /></label>
       <label><span>Enrollment precondition</span><input readOnly value={selectedStudent?.enrollment ? `${shortId(selectedStudent.enrollment.id)} · v${selectedStudent.enrollment.version}` : "No lifecycle enrollment"} /></label>
-      {selectedAction.needsTarget && <><label><span>Target campus</span><select value={targetCampusId} onChange={(event) => { setTargetCampusId(event.target.value); setTargetSessionId(""); setTargetSectionId(""); }}>{structure?.campuses.map((campus) => <option key={campus.id} value={campus.id}>{campus.name}</option>)}</select></label><label><span>Target session</span><select value={targetSessionId} onChange={(event) => setTargetSessionId(event.target.value)}><option value="">Select session</option>{sessions.map((academicSession) => <option key={academicSession.id} value={academicSession.id}>{academicSession.name}{academicSession.is_current ? " · Current" : ""}</option>)}</select></label><label><span>Target section</span><select value={targetSectionId} onChange={(event) => setTargetSectionId(event.target.value)}><option value="">Select section</option>{sections.map((section) => <option key={section.id} value={section.id}>{section.name} · {section.code}</option>)}</select></label><label><span>Roll number</span><input value={rollNumber} onChange={(event) => setRollNumber(event.target.value)} placeholder="Optional" /></label></>}
+      {selectedAction.needsTarget && <><label><span>Target campus</span><select value={targetCampusId} onChange={(event) => { setTargetCampusId(event.target.value); setTargetSessionId(""); setTargetSectionId(""); }}>{structure?.campuses.map((campus) => <option key={campus.id} value={campus.id}>{campus.name}</option>)}</select></label><label><span>Target session</span><select value={selectedTargetSessionId} onChange={(event) => setTargetSessionId(event.target.value)}><option value="">Select session</option>{sessions.map((academicSession) => <option key={academicSession.id} value={academicSession.id}>{academicSession.name}{academicSession.is_current ? " · Current" : ""}</option>)}</select></label><label><span>Target section</span><select value={selectedTargetSectionId} onChange={(event) => setTargetSectionId(event.target.value)}><option value="">Select section</option>{sections.map((section) => <option key={section.id} value={section.id}>{section.name} · {section.code}</option>)}</select></label><label><span>Roll number</span><input value={rollNumber} onChange={(event) => setRollNumber(event.target.value)} placeholder="Optional" /></label></>}
       <label className="wide"><span>Reason</span><textarea required value={reason} onChange={(event) => setReason(event.target.value)} /></label>
       {selectedAction.needsTarget && !structure && <div className="school-sis-inline-error wide">Academic structure access is required to choose a validated target campus, session and section.</div>}
       {error && <div className="school-sis-inline-error wide">{error}</div>}
-      <div className="school-sis-form-actions wide"><button disabled={busy || !selectedStudent?.enrollment || !reason || (selectedAction.needsTarget && (!targetSessionId || !targetSectionId))}>{busy ? "Executing…" : `Execute ${selectedAction.label.toLowerCase()}`}</button></div>
+      <div className="school-sis-form-actions wide"><button disabled={busy || !selectedStudent?.enrollment || !reason || (selectedAction.needsTarget && (!selectedTargetSessionId || !selectedTargetSectionId))}>{busy ? "Executing…" : `Execute ${selectedAction.label.toLowerCase()}`}</button></div>
     </form></section>
   </div>;
 }
@@ -506,7 +514,11 @@ function PortalTab({ session }: { session: SchoolSession }) {
     catch (cause) { setError(messageFrom(cause, "No linked student or guardian portal identity is available.")); }
     finally { setLoading(false); }
   }, [allowed, client]);
-  useEffect(() => { if (allowed) void load(); }, [allowed, load]);
+  useEffect(() => {
+    if (!allowed) return;
+    const timer = window.setTimeout(() => { void load(); }, 0);
+    return () => window.clearTimeout(timer);
+  }, [allowed, load]);
   if (!allowed) return <section className="school-sis-card"><div className="school-sis-portal-boundary"><ShieldCheck size={26} /><div><h3>Portal view is identity-scoped</h3><p>This staff session does not carry sis.portal.self. Student and guardian data is therefore not impersonated or broadened. Use the dedicated role account routes to verify a linked portal identity.</p><span><Link href="/student">Student portal</Link><Link href="/parent">Parent / Guardian portal</Link></span></div></div></section>;
   const role = document?.data.attributes.role_type;
   const students = document?.data.attributes.students.map(mapSchoolSisStudent) ?? [];
