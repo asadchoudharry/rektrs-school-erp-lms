@@ -19,6 +19,7 @@ function configurationActor(array $context, string $role): User
         'platform_role' => $role,
         'status' => 'active',
         'email_verified_at' => now(),
+        'platform_mfa_verified_at' => now(),
     ]);
 
     activateTestTenantContext($context);
