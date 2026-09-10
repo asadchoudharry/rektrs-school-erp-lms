@@ -807,6 +807,10 @@ final class GovernedIntegrationOperations
         }
     }
 
+    /**
+     * @param  array<array-key, mixed>  $codes
+     * @return list<string>
+     */
     private function normalizedCodes(array $codes): array
     {
         $normalized = array_values(array_unique(array_map('strval', $codes)));
@@ -815,6 +819,7 @@ final class GovernedIntegrationOperations
         return $normalized;
     }
 
+    /** @param list<string> $requested */
     private function storedCodesMatch(mixed $stored, array $requested): bool
     {
         $storedCodes = is_string($stored) ? json_decode($stored, true, flags: JSON_THROW_ON_ERROR) : $stored;
@@ -850,6 +855,7 @@ final class GovernedIntegrationOperations
         return (int) $stored === (int) $requested;
     }
 
+    /** @param array<string, mixed> $input */
     private function deliveryEvidenceChecksum(array $input): string
     {
         return hash('sha256', json_encode([
