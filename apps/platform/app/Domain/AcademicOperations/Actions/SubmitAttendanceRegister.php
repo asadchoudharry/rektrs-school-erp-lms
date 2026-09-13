@@ -84,8 +84,9 @@ final class SubmitAttendanceRegister
                     ->where('actor_id', $actor->getKey())
                     ->orderByDesc('occurred_at')
                     ->first();
-                $recordedChecksum = is_array($receipt?->metadata)
-                    ? ($receipt->metadata['request_checksum'] ?? null)
+                $recordedMetadata = $receipt?->getAttribute('metadata');
+                $recordedChecksum = is_array($recordedMetadata)
+                    ? ($recordedMetadata['request_checksum'] ?? null)
                     : null;
 
                 if (! is_string($recordedChecksum) || ! hash_equals($recordedChecksum, $requestChecksum)) {
