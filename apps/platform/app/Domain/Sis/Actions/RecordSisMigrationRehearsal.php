@@ -54,8 +54,9 @@ final class RecordSisMigrationRehearsal
                     ->where('aggregate_id', $existing->id)
                     ->orderByDesc('occurred_at')
                     ->first();
-                $recordedChecksum = is_array($receipt?->after)
-                    ? ($receipt->after['report_checksum'] ?? null)
+                $recordedEvidence = $receipt?->getAttribute('after');
+                $recordedChecksum = is_array($recordedEvidence)
+                    ? ($recordedEvidence['report_checksum'] ?? null)
                     : null;
 
                 if (! is_string($recordedChecksum)
