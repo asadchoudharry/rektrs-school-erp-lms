@@ -19,6 +19,17 @@ final class PublishLmsCourse
 
         return DB::transaction(function () use ($actor, $context, $course): LmsCourse {
             $locked = LmsCourse::query()->lockForUpdate()->findOrFail($course->getKey());
+
+            if ($locked->status === 'published') {
+                if ((string) $locked->published_by === (string) $actor->getKey()) {
+                    return $locked->refresh();
+                }
+
+                throw ValidationException::withMessages([
+                    'course' => 'Published-course replay does not match the original publisher.',
+                ]);
+            }
+
             if ($locked->status !== 'draft') {
                 throw ValidationException::withMessages(['course' => 'Only a draft course can be published.']);
             }
