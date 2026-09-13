@@ -42,6 +42,7 @@ final class PublishFeePlan
 
             $version = (int) ($input['version'] ?? 1);
             $operation = (string) $input['operation'];
+            $inputFingerprint = $this->inputFingerprint($input);
             $this->lockPlanIdentity($context->tenantId(), (string) $input['code'], $version);
             $plan = FeePlan::query()
                 ->where('code', $input['code'])
@@ -51,10 +52,32 @@ final class PublishFeePlan
 
             if ($operation === 'stage') {
                 if ($plan !== null) {
+                    $plan->load('lines');
+                    $receipt = AuditEvent::query()
+                        ->where('tenant_id', $context->tenantId())
+                        ->where('action', 'finance.fee_plan.staged')
+                        ->where('aggregate_type', 'fee_plan')
+                        ->where('aggregate_id', $plan->getKey())
+                        ->where('actor_id', $actor->getKey())
+                        ->orderByDesc('occurred_at')
+                        ->first();
+                    $metadata = $receipt?->getAttribute('metadata');
+                    $recordedFingerprint = is_array($metadata)
+                        ? ($metadata['payload_fingerprint'] ?? null)
+                        : null;
+
+                    if (is_string($recordedFingerprint)
+                        && hash_equals($recordedFingerprint, $inputFingerprint)
+                        && hash_equals($this->planFingerprint($plan), $inputFingerprint)
+                        && (string) $plan->created_by === (string) $actor->getKey()) {
+                        return $plan;
+                    }
+
                     throw ValidationException::withMessages([
-                        'plan' => 'This fee-plan version is already staged or published.',
+                        'plan' => 'Fee-plan stage replay does not match the original payload or maker.',
                     ]);
                 }
+
                 $plan = FeePlan::query()->create([
                     'institution_id' => $institutionId,
                     'campus_id' => $context->campusId(),
@@ -95,8 +118,9 @@ final class PublishFeePlan
                     ],
                     'metadata' => [
                         'maker_checker_state' => 'awaiting_independent_publisher',
-                        'payload_fingerprint' => $this->inputFingerprint($input),
+                        'payload_fingerprint' => $inputFingerprint,
                     ],
+                    'occurred_at' => now(),
                 ]);
 
                 return $plan->load('lines');
@@ -108,19 +132,46 @@ final class PublishFeePlan
                 ]);
             }
 
+            $plan->load('lines');
+
+            if ($plan->status === 'published') {
+                $receipt = AuditEvent::query()
+                    ->where('tenant_id', $context->tenantId())
+                    ->where('action', 'finance.fee_plan.published')
+                    ->where('aggregate_type', 'fee_plan')
+                    ->where('aggregate_id', $plan->getKey())
+                    ->where('actor_id', $actor->getKey())
+                    ->orderByDesc('occurred_at')
+                    ->first();
+                $metadata = $receipt?->getAttribute('metadata');
+                $recordedFingerprint = is_array($metadata)
+                    ? ($metadata['payload_fingerprint'] ?? null)
+                    : null;
+
+                if (is_string($recordedFingerprint)
+                    && hash_equals($recordedFingerprint, $inputFingerprint)
+                    && hash_equals($this->planFingerprint($plan), $inputFingerprint)
+                    && (string) $plan->published_by === (string) $actor->getKey()) {
+                    return $plan;
+                }
+
+                throw ValidationException::withMessages([
+                    'plan' => 'Fee-plan publish replay does not match the original payload or publisher.',
+                ]);
+            }
+
             if ($plan->status !== 'draft') {
                 throw ValidationException::withMessages([
                     'plan' => 'Only a draft fee-plan version can be published.',
                 ]);
             }
-            if ($plan->created_by === null || $plan->created_by === $actor->getKey()) {
+            if ($plan->created_by === null || (string) $plan->created_by === (string) $actor->getKey()) {
                 throw ValidationException::withMessages([
                     'actor' => 'Maker-checker control requires a different fee-plan publisher.',
                 ]);
             }
 
-            $plan->load('lines');
-            if (! hash_equals($this->planFingerprint($plan), $this->inputFingerprint($input))) {
+            if (! hash_equals($this->planFingerprint($plan), $inputFingerprint)) {
                 throw ValidationException::withMessages([
                     'plan' => 'Published input must exactly match the independently staged fee-plan version.',
                 ]);
@@ -147,12 +198,13 @@ final class PublishFeePlan
                     'maker_checker_enforced' => true,
                     'prepared_by' => $plan->created_by,
                     'published_by' => $actor->getKey(),
-                    'payload_fingerprint' => $this->planFingerprint($plan),
+                    'payload_fingerprint' => $inputFingerprint,
                 ],
+                'occurred_at' => now(),
             ]);
 
             return $plan;
-        });
+        }, attempts: 3);
     }
 
     /** @param array<string, mixed> $input */
@@ -258,6 +310,7 @@ final class PublishFeePlan
         if (! is_array($value)) {
             return $value;
         }
+
         if (array_is_list($value)) {
             return array_map(fn (mixed $item): mixed => $this->canonicalize($item), $value);
         }
