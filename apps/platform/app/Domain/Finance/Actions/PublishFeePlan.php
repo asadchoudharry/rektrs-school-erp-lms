@@ -52,32 +52,10 @@ final class PublishFeePlan
 
             if ($operation === 'stage') {
                 if ($plan !== null) {
-                    $plan->load('lines');
-                    $receipt = AuditEvent::query()
-                        ->where('tenant_id', $context->tenantId())
-                        ->where('action', 'finance.fee_plan.staged')
-                        ->where('aggregate_type', 'fee_plan')
-                        ->where('aggregate_id', $plan->getKey())
-                        ->where('actor_id', $actor->getKey())
-                        ->orderByDesc('occurred_at')
-                        ->first();
-                    $metadata = $receipt?->getAttribute('metadata');
-                    $recordedFingerprint = is_array($metadata)
-                        ? ($metadata['payload_fingerprint'] ?? null)
-                        : null;
-
-                    if (is_string($recordedFingerprint)
-                        && hash_equals($recordedFingerprint, $inputFingerprint)
-                        && hash_equals($this->planFingerprint($plan), $inputFingerprint)
-                        && (string) $plan->created_by === (string) $actor->getKey()) {
-                        return $plan;
-                    }
-
                     throw ValidationException::withMessages([
-                        'plan' => 'Fee-plan stage replay does not match the original payload or maker.',
+                        'plan' => 'This fee-plan version is already staged or published.',
                     ]);
                 }
-
                 $plan = FeePlan::query()->create([
                     'institution_id' => $institutionId,
                     'campus_id' => $context->campusId(),
