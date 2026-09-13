@@ -46,6 +46,7 @@ final class TransitionAdmissionApplication
                     ->where('aggregate_type', 'admission_application')
                     ->where('aggregate_id', $locked->getKey())
                     ->where('actor_id', $actor->getKey())
+                    ->where('after->status', $target)
                     ->orderByDesc('occurred_at')
                     ->first();
                 $metadata = $receipt?->getAttribute('metadata');
