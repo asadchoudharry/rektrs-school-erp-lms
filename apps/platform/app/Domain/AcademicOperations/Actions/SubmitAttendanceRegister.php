@@ -107,16 +107,16 @@ final class SubmitAttendanceRegister
                 ->pluck('enrollment_id')
                 ->unique()
                 ->values();
-            $eligibleCount = Enrollment::query()
+            $eligibleEnrollmentIds = Enrollment::query()
                 ->whereIn('id', $enrollmentIds)
                 ->where('campus_id', $campusId)
                 ->where('academic_session_id', $academicSessionId)
                 ->where('academic_section_id', $input['academic_section_id'])
                 ->where('status', 'active')
                 ->lockForUpdate()
-                ->count();
+                ->pluck('id');
 
-            if ($eligibleCount !== $enrollmentIds->count()) {
+            if ($eligibleEnrollmentIds->count() !== $enrollmentIds->count()) {
                 throw ValidationException::withMessages([
                     'entries' => 'Every learner must have an active enrollment in this campus, section and session.',
                 ]);
