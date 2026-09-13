@@ -31,6 +31,17 @@ final class TransitionExamResults
             $exam = Exam::query()->lockForUpdate()->findOrFail($exam->getKey());
 
             if ($transition === 'lock') {
+                if ($exam->status === 'moderation'
+                    && (string) $exam->marks_locked_by === (string) $actor->getKey()) {
+                    return $exam->refresh();
+                }
+
+                if ($exam->status !== 'marks_entry') {
+                    throw ValidationException::withMessages([
+                        'exam' => 'Only an exam in marks entry may be locked for moderation.',
+                    ]);
+                }
+
                 $this->ensureNoIncompleteResults($exam);
                 $exam->update([
                     'status' => 'moderation',
@@ -40,10 +51,15 @@ final class TransitionExamResults
             }
 
             if ($transition === 'approve') {
+                if ($exam->status === 'approved'
+                    && (string) $exam->approved_by === (string) $actor->getKey()) {
+                    return $exam->refresh();
+                }
+
                 if ($exam->status !== 'moderation' || $exam->marks_locked_by === null) {
                     throw ValidationException::withMessages(['exam' => 'Marks must be locked before approval.']);
                 }
-                if ($exam->marks_locked_by === $actor->getKey()) {
+                if ((string) $exam->marks_locked_by === (string) $actor->getKey()) {
                     throw ValidationException::withMessages([
                         'actor' => 'Maker-checker control requires a different result approver.',
                     ]);
