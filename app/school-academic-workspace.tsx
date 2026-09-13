@@ -15,7 +15,7 @@ import {
   UsersRound,
   Workflow,
 } from "lucide-react";
-import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
+import { FormEvent, useCallback, useEffect, useState } from "react";
 import type {
   AcademicAttendanceViewDocument,
   AcademicExamViewDocument,
@@ -70,11 +70,33 @@ const tabPermission: Record<AcademicTab, string> = {
   exams: "exams.read",
 };
 
+const routeCopy: Record<AcademicTab, { eyebrow: string; title: string; description: string }> = {
+  structure: {
+    eyebrow: "ACADEMIC STRUCTURE",
+    title: "Programs, classes, sections and subject structure",
+    description: "Manage the academic hierarchy for the selected campus and session without mixing attendance, timetable or examination workflows into this screen.",
+  },
+  attendance: {
+    eyebrow: "ATTENDANCE",
+    title: "Student attendance and correction workflow",
+    description: "Run daily registers, review recorded attendance and process governed correction requests in one attendance-only workspace.",
+  },
+  timetable: {
+    eyebrow: "TIMETABLE",
+    title: "Schedule, conflicts and teacher substitutions",
+    description: "Build the teaching schedule, inspect overlap evidence and govern replacement-teacher requests without unrelated academic tabs.",
+  },
+  exams: {
+    eyebrow: "EXAMINATIONS",
+    title: "Assessments, marks, approvals and result publication",
+    description: "Operate the complete examination lifecycle from marks entry through maker-checker approval and publication.",
+  },
+};
+
 export default function SchoolAcademicWorkspace({ session, routeId }: { session: SchoolSession; routeId: SchoolRouteId }) {
   const academic = session.clients.academic;
   const sis = session.clients.sis;
-  const initialTab = routeTab[routeId] ?? "structure";
-  const [tab, setTab] = useState<AcademicTab>(initialTab);
+  const activeTab = routeTab[routeId] ?? "structure";
   const [overview, setOverview] = useState<Overview | null>(null);
   const [structure, setStructure] = useState<Structure | null>(null);
   const [attendance, setAttendance] = useState<AttendanceView | null>(null);
@@ -193,51 +215,55 @@ export default function SchoolAcademicWorkspace({ session, routeId }: { session:
   }, [loadAttendance, loadExams, loadOverview, loadStructure, loadTimetable]);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      setTab(initialTab);
-      void loadTab(initialTab);
-    }, 0);
+    const timer = window.setTimeout(() => { void loadTab(activeTab); }, 0);
     return () => window.clearTimeout(timer);
-  }, [initialTab, loadTab]);
-
-  const availableTabs = useMemo(
-    () => (Object.keys(tabPermission) as AcademicTab[]).filter((item) => canRead(tabPermission[item])),
-    [canRead],
-  );
-
-  const openTab = (next: AcademicTab) => {
-    setTab(next);
-    void loadTab(next);
-  };
+  }, [activeTab, loadTab]);
 
   const currentSession = structure?.sessions.find((item) => item.id === session.academicSessionId)
     ?? structure?.sessions.find((item) => item.is_current && item.campus_id === session.campusId)
     ?? structure?.sessions[0];
   const currentCampus = structure?.campuses.find((item) => item.id === session.campusId);
+  const copy = routeCopy[activeTab];
 
-  return <div className="school-academic-workspace">
+  return <div className={`school-academic-workspace route-${activeTab}`}>
     <section className="school-academic-hero">
-      <div><small>LIVE ACADEMIC OPERATIONS</small><h2>Academic structure, attendance, timetable and examination control</h2><p>The shared School session supplies the tenant, institution, campus, academic session, bearer token and issued abilities. No second academic login or context UUID form exists in this route.</p></div>
+      <div><small>{copy.eyebrow}</small><h2>{copy.title}</h2><p>{copy.description}</p></div>
       <div className="school-academic-context"><span>Academic session</span><strong>{currentSession?.name ?? academicShortId(session.academicSessionId)}</strong><small>{currentCampus?.name ?? academicShortId(session.campusId)}</small></div>
     </section>
 
     <section className="school-academic-metrics">
-      <Metric label="Attendance today" value={overview ? overview.attendance.present + overview.attendance.late : "—"} detail={overview ? `${overview.attendance.absent} absent · ${overview.attendance.registers} registers` : "overview permission dependent"} />
-      <Metric label="Timetable entries" value={overview?.timetable.entries ?? timetable?.entries.length ?? "—"} detail={`${overview?.timetable.open_conflicts ?? timetable?.conflicts.filter((item) => item.status !== "resolved").length ?? 0} open conflicts`} />
-      <Metric label="Exams" value={overview?.exams.total ?? exams?.exams.length ?? "—"} detail={`${overview?.exams.awaiting_marks ?? 0} awaiting marks`} />
-      <Metric label="Academic scope" value={structure?.totals.sections ?? "—"} detail={structure ? `${structure.totals.classes} classes · ${structure.totals.active_enrollments} enrollments` : "live structure when authorized"} />
+      {activeTab === "structure" && <>
+        <Metric label="Programs" value={structure?.totals.programs ?? "—"} detail="academic programs" />
+        <Metric label="Classes" value={structure?.totals.classes ?? "—"} detail="configured classes" />
+        <Metric label="Sections" value={structure?.totals.sections ?? "—"} detail="teaching sections" />
+        <Metric label="Enrollments" value={structure?.totals.active_enrollments ?? "—"} detail={structure ? `${structure.totals.capacity} total capacity` : "live structure"} />
+      </>}
+      {activeTab === "attendance" && <>
+        <Metric label="Present" value={overview?.attendance.present ?? "—"} detail="today" />
+        <Metric label="Absent" value={overview?.attendance.absent ?? "—"} detail="today" />
+        <Metric label="Late" value={overview?.attendance.late ?? "—"} detail="today" />
+        <Metric label="Registers" value={overview?.attendance.registers ?? attendance?.registers.length ?? "—"} detail="current attendance view" />
+      </>}
+      {activeTab === "timetable" && <>
+        <Metric label="Entries" value={overview?.timetable.entries ?? timetable?.entries.length ?? "—"} detail="scheduled periods" />
+        <Metric label="Open conflicts" value={overview?.timetable.open_conflicts ?? timetable?.conflicts.filter((item) => item.status !== "resolved").length ?? "—"} detail="requires scheduling review" />
+        <Metric label="Substitutions" value={overview?.timetable.pending_substitutions ?? timetable?.substitutions.length ?? "—"} detail="replacement-teacher workflow" />
+        <Metric label="Offerings" value={timetable?.offerings.length ?? "—"} detail="subject-teacher links" />
+      </>}
+      {activeTab === "exams" && <>
+        <Metric label="Exams" value={overview?.exams.total ?? exams?.exams.length ?? "—"} detail="current session" />
+        <Metric label="Awaiting marks" value={overview?.exams.awaiting_marks ?? "—"} detail="teacher action" />
+        <Metric label="Awaiting approval" value={overview?.exams.awaiting_approval ?? "—"} detail="maker-checker queue" />
+        <Metric label="Published" value={overview?.exams.published ?? "—"} detail="released results" />
+      </>}
     </section>
-
-    <nav className="school-academic-tabs" aria-label="Academic operations sections">
-      {availableTabs.map((item) => <button type="button" className={tab === item ? "active" : ""} key={item} onClick={() => openTab(item)}>{tabIcon(item)}<span>{tabLabel(item)}</span></button>)}
-    </nav>
 
     {error && <div className="school-academic-error"><CircleAlert size={17} /><span>{error}</span></div>}
 
-    {tab === "structure" && <StructureTab session={session} structure={structure} timetable={timetable} loading={loadFlags.structure} onRefresh={loadStructure} />}
-    {tab === "attendance" && <AttendanceTab session={session} view={attendance} date={attendanceDate} setDate={setAttendanceDate} sectionId={attendanceSectionId} setSectionId={setAttendanceSectionId} draft={attendanceDraft} setDraft={setAttendanceDraft} loading={loadFlags.attendance} onLoad={loadAttendance} />}
-    {tab === "timetable" && <TimetableTab session={session} view={timetable} loading={loadFlags.timetable} onRefresh={loadTimetable} />}
-    {tab === "exams" && <ExamsTab session={session} view={exams} marksDraft={marksDraft} setMarksDraft={setMarksDraft} loading={loadFlags.exams} onLoad={loadExams} />}
+    {activeTab === "structure" && <StructureTab session={session} structure={structure} timetable={timetable} loading={loadFlags.structure} onRefresh={loadStructure} />}
+    {activeTab === "attendance" && <AttendanceTab session={session} view={attendance} date={attendanceDate} setDate={setAttendanceDate} sectionId={attendanceSectionId} setSectionId={setAttendanceSectionId} draft={attendanceDraft} setDraft={setAttendanceDraft} loading={loadFlags.attendance} onLoad={loadAttendance} />}
+    {activeTab === "timetable" && <TimetableTab session={session} view={timetable} loading={loadFlags.timetable} onRefresh={loadTimetable} />}
+    {activeTab === "exams" && <ExamsTab session={session} view={exams} marksDraft={marksDraft} setMarksDraft={setMarksDraft} loading={loadFlags.exams} onLoad={loadExams} />}
   </div>;
 }
 
@@ -545,20 +571,6 @@ function InlineError({ message }: { message: string }) {
 
 function CommandButton({ icon, label, detail, allowed, disabled, onClick }: { icon: React.ReactNode; label: string; detail: string; allowed: boolean; disabled: boolean; onClick: () => void }) {
   return <button type="button" disabled={disabled || !allowed} onClick={onClick}>{icon}<span><strong>{label}</strong><small>{allowed ? detail : "Permission not issued"}</small></span></button>;
-}
-
-function tabIcon(tab: AcademicTab) {
-  if (tab === "structure") return <BookOpenCheck size={16} />;
-  if (tab === "attendance") return <ClipboardCheck size={16} />;
-  if (tab === "timetable") return <CalendarClock size={16} />;
-  return <GraduationCap size={16} />;
-}
-
-function tabLabel(tab: AcademicTab): string {
-  if (tab === "structure") return "Academic Structure";
-  if (tab === "attendance") return "Attendance";
-  if (tab === "timetable") return "Timetable";
-  return "Examinations";
 }
 
 function weekdayName(day: number): string {
