@@ -40,6 +40,14 @@ final class SubmitAttendanceRegister
         $academicSessionId = $context->academicSessionId()
             ?? throw ValidationException::withMessages(['context' => 'Academic session context is required.']);
         $scope = "attendance.register.submit.{$context->tenantId()}";
+        $requestChecksum = $this->requestChecksum([
+            'tenant_id' => $context->tenantId(),
+            'institution_id' => $institutionId,
+            'campus_id' => $campusId,
+            'academic_session_id' => $academicSessionId,
+            'actor_id' => (string) $actor->getKey(),
+            'input' => $input,
+        ]);
 
         return DB::transaction(function () use (
             $academicSessionId,
@@ -49,16 +57,44 @@ final class SubmitAttendanceRegister
             $idempotencyKey,
             $input,
             $institutionId,
+            $requestChecksum,
             $scope,
         ): array {
             $keyHash = hash('sha256', $idempotencyKey);
+            $this->advisoryLock("attendance-register:{$scope}:{$keyHash}");
+
             $existingKey = DB::table('idempotency_keys')
                 ->where('scope', $scope)
                 ->where('key_hash', $keyHash)
                 ->lockForUpdate()
                 ->first();
 
-            if ($existingKey?->resource_id) {
+            if ($existingKey !== null) {
+                if ($existingKey->resource_type !== 'attendance_register' || ! is_string($existingKey->resource_id)) {
+                    throw ValidationException::withMessages([
+                        'idempotency_key' => 'Attendance replay key has no verifiable completed resource.',
+                    ]);
+                }
+
+                $receipt = AuditEvent::query()
+                    ->where('tenant_id', $context->tenantId())
+                    ->where('action', 'attendance.register.submitted')
+                    ->where('aggregate_type', 'attendance_register')
+                    ->where('aggregate_id', $existingKey->resource_id)
+                    ->where('actor_id', $actor->getKey())
+                    ->orderByDesc('occurred_at')
+                    ->first();
+                $recordedMetadata = $receipt?->getAttribute('metadata');
+                $recordedChecksum = is_array($recordedMetadata)
+                    ? ($recordedMetadata['request_checksum'] ?? null)
+                    : null;
+
+                if (! is_string($recordedChecksum) || ! hash_equals($recordedChecksum, $requestChecksum)) {
+                    throw ValidationException::withMessages([
+                        'idempotency_key' => 'Attendance replay does not match the original request evidence or actor.',
+                    ]);
+                }
+
                 return [
                     'register' => AttendanceRegister::query()
                         ->with('entries')
@@ -73,6 +109,7 @@ final class SubmitAttendanceRegister
                 ->values();
             $eligibleCount = Enrollment::query()
                 ->whereIn('id', $enrollmentIds)
+                ->where('campus_id', $campusId)
                 ->where('academic_session_id', $academicSessionId)
                 ->where('academic_section_id', $input['academic_section_id'])
                 ->where('status', 'active')
@@ -81,7 +118,7 @@ final class SubmitAttendanceRegister
 
             if ($eligibleCount !== $enrollmentIds->count()) {
                 throw ValidationException::withMessages([
-                    'entries' => 'Every learner must have an active enrollment in this section and session.',
+                    'entries' => 'Every learner must have an active enrollment in this campus, section and session.',
                 ]);
             }
 
@@ -136,7 +173,10 @@ final class SubmitAttendanceRegister
                     'late_count' => $register->late_count,
                     'excused_count' => $register->excused_count,
                 ],
-                'metadata' => ['idempotency_key_hash' => $keyHash],
+                'metadata' => [
+                    'idempotency_key_hash' => $keyHash,
+                    'request_checksum' => $requestChecksum,
+                ],
                 'occurred_at' => now(),
             ]);
 
@@ -152,5 +192,35 @@ final class SubmitAttendanceRegister
 
             return ['register' => $register->load('entries'), 'replayed' => false];
         }, attempts: 3);
+    }
+
+    /** @param array<string, mixed> $payload */
+    private function requestChecksum(array $payload): string
+    {
+        return hash('sha256', json_encode($this->canonicalize($payload), JSON_THROW_ON_ERROR));
+    }
+
+    private function canonicalize(mixed $value): mixed
+    {
+        if (! is_array($value)) {
+            return $value;
+        }
+        if (array_is_list($value)) {
+            return array_map(fn (mixed $item): mixed => $this->canonicalize($item), $value);
+        }
+
+        ksort($value, SORT_STRING);
+        foreach ($value as $key => $item) {
+            $value[$key] = $this->canonicalize($item);
+        }
+
+        return $value;
+    }
+
+    private function advisoryLock(string $key): void
+    {
+        if (DB::getDriverName() === 'pgsql') {
+            DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', [$key]);
+        }
     }
 }
