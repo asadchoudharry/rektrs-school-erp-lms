@@ -34,15 +34,38 @@ final class RecordSisMigrationRehearsal
         }
 
         $context = app(TenantContext::class);
+        $reportChecksum = $this->reportChecksum($report);
 
-        return DB::transaction(function () use ($actor, $context, $fingerprint, $report): array {
+        return DB::transaction(function () use ($actor, $context, $fingerprint, $report, $reportChecksum): array {
+            $tenantId = $context->tenantId();
+            $this->advisoryLock("sis-migration-rehearsal:{$tenantId}:{$fingerprint}");
+
             $existing = DB::table('sis_migration_batches')
-                ->where('tenant_id', $context->tenantId())
+                ->where('tenant_id', $tenantId)
                 ->where('source_fingerprint', $fingerprint)
                 ->lockForUpdate()
                 ->first();
 
             if ($existing !== null) {
+                $receipt = AuditEvent::query()
+                    ->where('tenant_id', $tenantId)
+                    ->where('action', 'sis.migration.rehearsal.recorded')
+                    ->where('aggregate_type', 'sis_migration_batch')
+                    ->where('aggregate_id', $existing->id)
+                    ->orderByDesc('occurred_at')
+                    ->first();
+                $recordedChecksum = is_array($receipt?->after)
+                    ? ($receipt->after['report_checksum'] ?? null)
+                    : null;
+
+                if (! is_string($recordedChecksum)
+                    || ! hash_equals($recordedChecksum, $reportChecksum)
+                    || (string) $existing->initiated_by !== (string) $actor->getKey()) {
+                    throw ValidationException::withMessages([
+                        'source_fingerprint' => 'Migration rehearsal replay does not match the original report evidence or actor.',
+                    ]);
+                }
+
                 return ['batch_id' => $existing->id, 'replayed' => true];
             }
 
@@ -54,7 +77,7 @@ final class RecordSisMigrationRehearsal
 
             DB::table('sis_migration_batches')->insert([
                 'id' => $batchId,
-                'tenant_id' => $context->tenantId(),
+                'tenant_id' => $tenantId,
                 'source_name' => $report['source_name'],
                 'source_fingerprint' => $fingerprint,
                 'sanitized_at' => $report['sanitized_at'],
@@ -70,7 +93,7 @@ final class RecordSisMigrationRehearsal
             foreach ($checks as $check) {
                 DB::table('sis_reconciliation_checks')->insert([
                     'id' => (string) Str::uuid7(),
-                    'tenant_id' => $context->tenantId(),
+                    'tenant_id' => $tenantId,
                     'batch_id' => $batchId,
                     'check_name' => $check['name'],
                     'source_count' => $check['source_count'] ?? null,
@@ -85,7 +108,7 @@ final class RecordSisMigrationRehearsal
             foreach ($reviewItems as $item) {
                 DB::table('sis_migration_review_items')->insert([
                     'id' => (string) Str::uuid7(),
-                    'tenant_id' => $context->tenantId(),
+                    'tenant_id' => $tenantId,
                     'batch_id' => $batchId,
                     'severity' => $item['severity'],
                     'issue_type' => $item['issue_type'],
@@ -99,13 +122,14 @@ final class RecordSisMigrationRehearsal
             }
 
             AuditEvent::query()->create([
-                'tenant_id' => $context->tenantId(),
+                'tenant_id' => $tenantId,
                 'actor_id' => $actor->getKey(),
                 'action' => 'sis.migration.rehearsal.recorded',
                 'aggregate_type' => 'sis_migration_batch',
                 'aggregate_id' => $batchId,
                 'after' => [
                     'source_fingerprint' => $fingerprint,
+                    'report_checksum' => $reportChecksum,
                     'status' => $hasBlockingIssues ? 'blocked' : 'review',
                     'check_count' => count($checks),
                     'review_count' => count($reviewItems),
@@ -115,5 +139,39 @@ final class RecordSisMigrationRehearsal
 
             return ['batch_id' => $batchId, 'replayed' => false];
         }, attempts: 3);
+    }
+
+    /** @param array<string, mixed> $report */
+    private function reportChecksum(array $report): string
+    {
+        return hash('sha256', json_encode(
+            $this->canonicalize($report),
+            JSON_THROW_ON_ERROR | JSON_PRESERVE_ZERO_FRACTION,
+        ));
+    }
+
+    private function canonicalize(mixed $value): mixed
+    {
+        if (! is_array($value)) {
+            return $value;
+        }
+
+        if (array_is_list($value)) {
+            return array_map(fn (mixed $item): mixed => $this->canonicalize($item), $value);
+        }
+
+        ksort($value, SORT_STRING);
+        foreach ($value as $key => $item) {
+            $value[$key] = $this->canonicalize($item);
+        }
+
+        return $value;
+    }
+
+    private function advisoryLock(string $key): void
+    {
+        if (DB::getDriverName() === 'pgsql') {
+            DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', [$key]);
+        }
     }
 }
