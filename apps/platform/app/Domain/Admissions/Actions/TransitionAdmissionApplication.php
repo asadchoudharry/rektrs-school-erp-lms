@@ -27,9 +27,46 @@ final class TransitionAdmissionApplication
     {
         Gate::forUser($actor)->authorize('admissions.applications.decide');
 
-        return DB::transaction(function () use ($actor, $application, $input): AdmissionApplication {
+        $context = app(TenantContext::class);
+        $requestChecksum = $this->requestChecksum([
+            'tenant_id' => $context->tenantId(),
+            'application_id' => (string) $application->getKey(),
+            'actor_id' => (string) $actor->getKey(),
+            'input' => $input,
+        ]);
+
+        return DB::transaction(function () use ($actor, $application, $context, $input, $requestChecksum): AdmissionApplication {
             $locked = AdmissionApplication::query()->lockForUpdate()->findOrFail($application->getKey());
             $target = $input['status'];
+
+            if ($locked->status === $target) {
+                $receipt = AuditEvent::query()
+                    ->where('tenant_id', $context->tenantId())
+                    ->where('action', 'admission.application.transitioned')
+                    ->where('aggregate_type', 'admission_application')
+                    ->where('aggregate_id', $locked->getKey())
+                    ->where('actor_id', $actor->getKey())
+                    ->orderByDesc('occurred_at')
+                    ->first();
+                $metadata = $receipt?->getAttribute('metadata');
+                $after = $receipt?->getAttribute('after');
+                $recordedChecksum = is_array($metadata)
+                    ? ($metadata['request_checksum'] ?? null)
+                    : null;
+                $recordedStatus = is_array($after)
+                    ? ($after['status'] ?? null)
+                    : null;
+
+                if (! is_string($recordedChecksum)
+                    || ! hash_equals($recordedChecksum, $requestChecksum)
+                    || $recordedStatus !== $target) {
+                    throw ValidationException::withMessages([
+                        'status' => 'Admission transition replay does not match the original decision evidence or actor.',
+                    ]);
+                }
+
+                return $locked->refresh();
+            }
 
             if (! in_array($target, self::TRANSITIONS[$locked->status] ?? [], true)) {
                 throw ValidationException::withMessages([
@@ -39,7 +76,7 @@ final class TransitionAdmissionApplication
 
             if (
                 in_array($target, ['offered', 'rejected', 'accepted'], true)
-                && $locked->submitted_by === $actor->getKey()
+                && (string) $locked->submitted_by === (string) $actor->getKey()
             ) {
                 throw ValidationException::withMessages([
                     'actor' => 'Maker-checker control requires a different admissions decision maker.',
@@ -67,17 +104,48 @@ final class TransitionAdmissionApplication
             ]);
 
             AuditEvent::query()->create([
-                'tenant_id' => app(TenantContext::class)->tenantId(),
+                'tenant_id' => $context->tenantId(),
                 'actor_id' => $actor->getKey(),
                 'action' => 'admission.application.transitioned',
                 'aggregate_type' => 'admission_application',
                 'aggregate_id' => $locked->getKey(),
                 'before' => ['status' => $from],
                 'after' => ['status' => $target],
-                'metadata' => ['maker_checker_enforced' => true],
+                'metadata' => [
+                    'maker_checker_enforced' => true,
+                    'request_checksum' => $requestChecksum,
+                ],
+                'occurred_at' => now(),
             ]);
 
             return $locked->refresh();
-        });
+        }, attempts: 3);
+    }
+
+    /** @param array<string, mixed> $payload */
+    private function requestChecksum(array $payload): string
+    {
+        return hash('sha256', json_encode(
+            $this->canonicalize($payload),
+            JSON_THROW_ON_ERROR | JSON_PRESERVE_ZERO_FRACTION,
+        ));
+    }
+
+    private function canonicalize(mixed $value): mixed
+    {
+        if (! is_array($value)) {
+            return $value;
+        }
+
+        if (array_is_list($value)) {
+            return array_map(fn (mixed $item): mixed => $this->canonicalize($item), $value);
+        }
+
+        ksort($value, SORT_STRING);
+        foreach ($value as $key => $item) {
+            $value[$key] = $this->canonicalize($item);
+        }
+
+        return $value;
     }
 }
