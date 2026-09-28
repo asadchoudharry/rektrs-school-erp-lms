@@ -24,6 +24,10 @@ The detailed shared-session checkpoint is recorded in
   forced RLS under the canonical `app.tenant_id` boundary.
 - Course creation stores ordered content with a deterministic checksum; course
   publication requires a complete draft and separate authorized publication.
+- Course publication replay additionally binds the original publisher to a
+  canonical fingerprint of the locked ordered section and learning-item graph,
+  so an in-place title/checksum/reference/metadata change cannot masquerade as
+  the original publication simply because row counts are unchanged.
 - Course enrollment, assignment submission, quiz attempts, live scheduling and
   live attendance use stable replay identities.
 - LMS grades use integer basis points from 0 through 10000 with optimistic
