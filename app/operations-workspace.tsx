@@ -41,7 +41,7 @@ import {
   Workflow,
   X,
 } from "lucide-react";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type {
   OperationsFrontOfficeDocument,
   OperationsHostelDocument,
@@ -51,9 +51,10 @@ import type {
   OperationsPeopleDocument,
   OperationsTransportDocument,
 } from "../packages/api-contracts/generated/typescript/operations-client";
-import type { ConnectedOperationsRuntime, OperationsRuntimeCredentials } from "./operations-runtime";
-import { connectOperationsRuntime } from "./operations-runtime";
-import { defaultRuntimeBaseUrl } from "./runtime-origin";
+import type { ConnectedOperationsRuntime } from "./operations-runtime";
+import type { SchoolSession } from "./school-session";
+import { useSchoolSession } from "./school-session";
+import SharedSchoolSessionModal from "./shared-school-session-modal";
 
 type OperationsTab = "command" | "people" | "library" | "transport" | "hostel" | "inventory" | "front-office" | "assurance";
 type PayrollState = "Prepared" | "Review ready" | "Approved";
@@ -93,48 +94,18 @@ function money(value: number, currency = "PKR"): string {
   return new Intl.NumberFormat("en-PK", { style: "currency", currency, maximumFractionDigits: 0 }).format(value / 100);
 }
 
-function OperationsRuntimeModal({ open, onClose, onConnected }: {
-  open: boolean;
-  onClose: () => void;
-  onConnected: (runtime: ConnectedOperationsRuntime) => Promise<void>;
-}) {
-  const [credentials, setCredentials] = useState<OperationsRuntimeCredentials>({
-    baseUrl: defaultRuntimeBaseUrl(), email: "", password: "", mfaCode: "", tenantId: "", institutionId: "", campusId: "",
-  });
-  const [state, setState] = useState(emptyRuntimeState);
-  if (!open) return null;
-  const update = (key: keyof OperationsRuntimeCredentials, value: string) => setCredentials((current) => ({ ...current, [key]: value }));
-  const submit = async (event: React.FormEvent) => {
-    event.preventDefault();
-    setState({ loading: true, error: "" });
-    try {
-      const runtime = await connectOperationsRuntime(credentials);
-      await onConnected(runtime);
-      setCredentials((current) => ({ ...current, password: "", mfaCode: "" }));
-      setState(emptyRuntimeState);
-      onClose();
-    } catch (cause) {
-      setState({ loading: false, error: cause instanceof Error ? cause.message : "Unable to connect school operations." });
-    }
+function operationsRuntimeFromSchoolSession(session: SchoolSession): ConnectedOperationsRuntime {
+  return {
+    client: session.clients.operations,
+    context: {
+      accessToken: session.accessToken,
+      tenantId: session.tenantId,
+      institutionId: session.institutionId,
+      campusId: session.campusId,
+    },
+    baseUrl: session.baseUrl,
+    expiresAt: session.expiresAt,
   };
-  return <div className="modal-layer sis-modal-layer" role="dialog" aria-modal="true" aria-label="Connect HR and school operations runtime">
-    <button className="modal-backdrop" onClick={onClose} aria-label="Close runtime connection" />
-    <form className="sis-modal sis-runtime-modal" onSubmit={submit}>
-      <div className="sis-modal-head"><span><Cable size={20} /></span><div><strong>Connect HR & school operations</strong><small>Credentials and token stay only in memory and go directly to your Laravel API.</small></div><button type="button" onClick={onClose} aria-label="Close"><X size={18} /></button></div>
-      <div className="sis-form-grid">
-        <label className="wide"><span>Laravel API URL</span><input required value={credentials.baseUrl} onChange={(event) => update("baseUrl", event.target.value)} placeholder="https://school-api.example.com" /></label>
-        <label><span>Email</span><input required type="email" value={credentials.email} onChange={(event) => update("email", event.target.value)} /></label>
-        <label><span>Password</span><input required type="password" value={credentials.password} onChange={(event) => update("password", event.target.value)} /></label>
-        <label><span>MFA code</span><input inputMode="numeric" value={credentials.mfaCode} onChange={(event) => update("mfaCode", event.target.value)} /></label>
-        <label><span>Tenant UUID</span><input required value={credentials.tenantId} onChange={(event) => update("tenantId", event.target.value)} /></label>
-        <label><span>Institution UUID</span><input required value={credentials.institutionId} onChange={(event) => update("institutionId", event.target.value)} /></label>
-        <label className="wide"><span>Campus UUID</span><input required value={credentials.campusId} onChange={(event) => update("campusId", event.target.value)} /></label>
-      </div>
-      <div className="sis-form-notice"><LockKeyhole size={16} /><span>No credential or access token is written to local storage, session storage, source files or the hosted review record.</span></div>
-      {state.error && <div className="sis-runtime-error"><CircleAlert size={16} /><span>{state.error}</span></div>}
-      <div className="sis-modal-actions"><button type="button" onClick={onClose}>Cancel</button><button disabled={state.loading}>{state.loading ? <LoaderCircle className="spin" size={16} /> : <Cable size={16} />} Connect authorized role</button></div>
-    </form>
-  </div>;
 }
 
 function ConnectedUnavailable({ state, onConnect }: { state: RuntimeState; onConnect: () => void }) {
@@ -625,6 +596,7 @@ export default function OperationsWorkspace({
   activeModule: string;
   onOpenDelivery: () => void;
 }) {
+  const { session } = useSchoolSession();
   const [tab, setTab] = useState<OperationsTab>(moduleTabs[activeModule] ?? "command");
   const [runtime, setRuntime] = useState<ConnectedOperationsRuntime | null>(null);
   const [runtimeOpen, setRuntimeOpen] = useState(false);
@@ -663,6 +635,27 @@ export default function OperationsWorkspace({
     setRuntimeState({ loading: false, error: denied ? `${denied} role-restricted operations views were withheld; authorized domains are connected.` : "" });
   }, []);
 
+  useEffect(() => {
+    if (!session) {
+      setRuntime(null);
+      setOverview(null); setPeopleDocument(null); setLibraryDocument(null); setTransportDocument(null);
+      setHostelDocument(null); setInventoryDocument(null); setFrontOfficeDocument(null);
+      setRuntimeState(emptyRuntimeState);
+      return;
+    }
+
+    const connected = operationsRuntimeFromSchoolSession(session);
+    setOverview(null); setPeopleDocument(null); setLibraryDocument(null); setTransportDocument(null);
+    setHostelDocument(null); setInventoryDocument(null); setFrontOfficeDocument(null);
+    setRuntime(connected);
+    void loadAll(connected).catch((cause) => {
+      setRuntimeState({
+        loading: false,
+        error: cause instanceof Error ? cause.message : "Unable to load the authorized operations workspace.",
+      });
+    });
+  }, [session, loadAll]);
+
   const acceptRuntime = async (connected: ConnectedOperationsRuntime) => {
     setOverview(null); setPeopleDocument(null); setLibraryDocument(null); setTransportDocument(null);
     setHostelDocument(null); setInventoryDocument(null); setFrontOfficeDocument(null);
@@ -683,7 +676,7 @@ export default function OperationsWorkspace({
           <h1>{title}</h1>
           <p>Governed people, custody, safety and service workflows across Allahabad Campus.</p>
         </div>
-        <div><OpsStatus tone={runtime ? "green" : "violet"}>{runtime ? `${connectedDocuments.filter(Boolean).length}/7 API views connected` : "Connected UI ready"}</OpsStatus><button className="button secondary" onClick={() => setRuntimeOpen(true)}>{runtime ? <RefreshCcw size={14} /> : <Cable size={14} />} {runtime ? "Change role" : "Connect runtime"}</button><button className="button secondary" onClick={onOpenDelivery}>Delivery evidence <ArrowRight size={15} /></button></div>
+        <div><OpsStatus tone={runtime ? "green" : "violet"}>{runtime ? `${connectedDocuments.filter(Boolean).length}/7 API views connected` : "Shared session ready"}</OpsStatus><button className="button secondary" onClick={() => setRuntimeOpen(true)}>{runtime ? <RefreshCcw size={14} /> : <Cable size={14} />} {runtime ? "Change school session" : "Connect school"}</button><button className="button secondary" onClick={onOpenDelivery}>Delivery evidence <ArrowRight size={15} /></button></div>
       </header>
 
       <nav className="ops-tabs" aria-label="Operational module tabs">
@@ -708,7 +701,7 @@ export default function OperationsWorkspace({
         <span><Fingerprint size={16} /><strong>Replay safe</strong><small>Idempotent operational event identities</small></span>
         <span><MapPin size={16} /><strong>Campus scoped</strong><small>Institution and location evidence</small></span>
       </footer>
-      <OperationsRuntimeModal open={runtimeOpen} onClose={() => setRuntimeOpen(false)} onConnected={acceptRuntime} />
+      <SharedSchoolSessionModal open={runtimeOpen} onClose={() => setRuntimeOpen(false)} onConnected={(connected) => acceptRuntime(operationsRuntimeFromSchoolSession(connected))} />
     </div>
   );
 }
