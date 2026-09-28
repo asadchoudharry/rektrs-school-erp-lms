@@ -15,7 +15,21 @@ uses(RefreshDatabase::class);
 
 it('allows only the exact learning certificate replay without duplicate audit evidence', function (): void {
     $runtime = runtimeTenantContext('learning-certificate-replay');
-    $academicSessionId = DB::table('academic_sessions')->value('id');
+    $academicSessionId = (string) Str::uuid7();
+    DB::table('academic_sessions')->insert([
+        'id' => $academicSessionId,
+        'tenant_id' => $runtime['tenant_id'],
+        'institution_id' => $runtime['institution_id'],
+        'campus_id' => $runtime['campus_id'],
+        'code' => 'AY-2026-27',
+        'name' => 'Academic Year 2026-27',
+        'starts_on' => '2026-08-01',
+        'ends_on' => '2027-07-31',
+        'status' => 'active',
+        'is_current' => true,
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
 
     $maker = User::query()->create([
         'name' => 'Certificate Template Maker',
@@ -109,7 +123,21 @@ it('allows only the exact learning certificate replay without duplicate audit ev
 
 it('preserves certificate maker-checker enforcement', function (): void {
     $runtime = runtimeTenantContext('learning-certificate-maker-checker');
-    $academicSessionId = DB::table('academic_sessions')->value('id');
+    $academicSessionId = (string) Str::uuid7();
+    DB::table('academic_sessions')->insert([
+        'id' => $academicSessionId,
+        'tenant_id' => $runtime['tenant_id'],
+        'institution_id' => $runtime['institution_id'],
+        'campus_id' => $runtime['campus_id'],
+        'code' => 'AY-2026-27',
+        'name' => 'Academic Year 2026-27',
+        'starts_on' => '2026-08-01',
+        'ends_on' => '2027-07-31',
+        'status' => 'active',
+        'is_current' => true,
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
 
     $student = Student::query()->create([
         'institution_id' => $runtime['institution_id'],
