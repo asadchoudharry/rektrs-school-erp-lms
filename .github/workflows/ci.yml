@@ -25,13 +25,13 @@ jobs:
       postgres:
         image: postgres:18.1-bookworm
         env:
-          POSTGRES_DB: school_test
-          POSTGRES_USER: school_app
-          POSTGRES_PASSWORD: school-ci-only-not-a-secret
+          POSTGRES_DB: postgres
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres-ci-admin-not-a-secret
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U school_app -d school_test"
+          --health-cmd "pg_isready -U postgres -d postgres"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 12
@@ -54,5 +54,15 @@ jobs:
           php-version: "8.5"
           extensions: bcmath, intl, pdo_pgsql, redis, zip
           coverage: none
+      - name: Prepare non-superuser test database
+        env:
+          PGPASSWORD: postgres-ci-admin-not-a-secret
+        run: |
+          psql --host=127.0.0.1 --username=postgres --dbname=postgres \
+            --set=ON_ERROR_STOP=1 \
+            --command="CREATE ROLE school_app LOGIN PASSWORD 'school-ci-only-not-a-secret' NOSUPERUSER NOBYPASSRLS;"
+          createdb --host=127.0.0.1 --username=postgres \
+            --owner=school_app school_test
       - run: composer install --no-interaction --no-progress --prefer-dist
+      - run: cp .env.example .env
       - run: composer test
