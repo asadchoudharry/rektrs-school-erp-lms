@@ -39,7 +39,6 @@ import {
   WalletCards,
   Wrench,
   Workflow,
-  X,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type {
@@ -636,31 +635,39 @@ export default function OperationsWorkspace({
   }, []);
 
   useEffect(() => {
-    if (!session) {
-      setRuntime(null);
+    let cancelled = false;
+
+    const synchronizeSession = async () => {
+      await Promise.resolve();
+      if (cancelled) return;
+
       setOverview(null); setPeopleDocument(null); setLibraryDocument(null); setTransportDocument(null);
       setHostelDocument(null); setInventoryDocument(null); setFrontOfficeDocument(null);
-      setRuntimeState(emptyRuntimeState);
-      return;
-    }
 
-    const connected = operationsRuntimeFromSchoolSession(session);
-    setOverview(null); setPeopleDocument(null); setLibraryDocument(null); setTransportDocument(null);
-    setHostelDocument(null); setInventoryDocument(null); setFrontOfficeDocument(null);
-    setRuntime(connected);
-    void loadAll(connected).catch((cause) => {
-      setRuntimeState({
-        loading: false,
-        error: cause instanceof Error ? cause.message : "Unable to load the authorized operations workspace.",
-      });
-    });
+      if (!session) {
+        setRuntime(null);
+        setRuntimeState(emptyRuntimeState);
+        return;
+      }
+
+      const connected = operationsRuntimeFromSchoolSession(session);
+      setRuntime(connected);
+      try {
+        await loadAll(connected);
+      } catch (cause) {
+        if (!cancelled) {
+          setRuntimeState({
+            loading: false,
+            error: cause instanceof Error ? cause.message : "Unable to load the authorized operations workspace.",
+          });
+        }
+      }
+    };
+
+    void synchronizeSession();
+    return () => { cancelled = true; };
   }, [session, loadAll]);
 
-  const acceptRuntime = async (connected: ConnectedOperationsRuntime) => {
-    setOverview(null); setPeopleDocument(null); setLibraryDocument(null); setTransportDocument(null);
-    setHostelDocument(null); setInventoryDocument(null); setFrontOfficeDocument(null);
-    await loadAll(connected); setRuntime(connected);
-  };
   const refreshOverview = async () => { if (runtime) setOverview(await runtime.client.getOverview()); };
   const refreshPeople = async () => { if (runtime) { setPeopleDocument(await runtime.client.getPeople({ perPage: 100 })); await refreshOverview(); } };
   const refreshHostel = async () => { if (runtime) { setHostelDocument(await runtime.client.getHostel()); await refreshOverview(); } };
@@ -701,7 +708,7 @@ export default function OperationsWorkspace({
         <span><Fingerprint size={16} /><strong>Replay safe</strong><small>Idempotent operational event identities</small></span>
         <span><MapPin size={16} /><strong>Campus scoped</strong><small>Institution and location evidence</small></span>
       </footer>
-      <SharedSchoolSessionModal open={runtimeOpen} onClose={() => setRuntimeOpen(false)} onConnected={(connected) => acceptRuntime(operationsRuntimeFromSchoolSession(connected))} />
+      <SharedSchoolSessionModal open={runtimeOpen} onClose={() => setRuntimeOpen(false)} />
     </div>
   );
 }
