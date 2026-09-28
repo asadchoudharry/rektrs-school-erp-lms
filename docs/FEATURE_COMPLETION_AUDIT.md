@@ -1,6 +1,6 @@
 # Functional completion audit
 
-Audit date: 27 August 2026.
+Audit date: 28 September 2026.
 
 ## Executive truth
 
@@ -22,9 +22,10 @@ At this checkpoint:
 - all nine indexed verticals have source-connected runtime adapters, although
   several later verticals still have partial command surfaces;
 - the repository-level Laravel/PostgreSQL/Valkey runtime gate has executed
-  successfully on the shared-session LMS implementation checkpoint, but this is
-  not a substitute for provider, approved-data, browser/device or role-UAT
-  acceptance;
+  successfully across the checkpoint-63 workflow, SIS, academics, admissions,
+  finance-receipt, operations, LMS submission/certificate and wellbeing
+  hardening tranche; this is still not a substitute for Dokploy staging,
+  provider, approved-data, browser/device or role-UAT acceptance;
 - zero modules have passed the full completion definition below; and
 - production remains NO-GO.
 
@@ -48,12 +49,12 @@ itself satisfy this definition.
 | Module | Database | Write API | Read API | Connected UI | Runtime QA | Approved data |
 | --- | --- | --- | --- | --- | --- | --- |
 | Platform and tenancy | Implemented source | Implemented source | Partial | Rehearsal | Pending | Required |
-| SIS and lifecycle | Implemented source | Implemented source | Student/household/governance/structure/portal reads implemented | Connected source adapter | Pending | Required |
-| Academics | Implemented source | Implemented source | Role-scoped overview/attendance/timetable/exam/report reads implemented | Connected source adapter | Pending | Required |
+| SIS and lifecycle | Implemented source | Implemented source | Student/household/governance/structure/portal reads implemented | Connected source adapter | Repository gate passed; approved-data/role acceptance pending | Required |
+| Academics | Implemented source | Implemented source | Role-scoped overview/attendance/timetable/exam/report reads implemented | Connected source adapter | Repository gate passed; approved-data/role acceptance pending | Required |
 | Admissions and finance | Implemented source | Implemented source | Role-scoped admission/family/ledger/operations reads implemented | Shared-session operational source workspace | Runtime gate passed; role/data acceptance pending | Required |
 | LMS and communications | Implemented source | Implemented source | Role-scoped learning and communication reads implemented | Shared-session operational source workspace | Runtime gate passed; provider/role/data acceptance pending | Required |
-| HR and operations | Implemented source | Implemented source | Seven role-scoped operations reads implemented | Partial connected source adapter | Pending | Required |
-| Family, safety and wellbeing | Implemented source | Implemented source | Seven role-scoped minimum-disclosure reads implemented | Partial connected source adapter | Pending | Required |
+| HR and operations | Implemented source | Implemented source | Seven role-scoped operations reads implemented | Partial connected source adapter | Repository gate passed; device/data/role acceptance pending | Required |
+| Family, safety and wellbeing | Implemented source | Implemented source | Seven role-scoped minimum-disclosure reads implemented | Partial connected source adapter | Repository gate passed for wellbeing hardening; broader role/data acceptance pending | Required |
 | Analytics, AI and extensions | Implemented source | Implemented source | Seven staff-only aggregate/governance/extension reads implemented | Partial connected source adapter | Pending | Required |
 | Flutter mobile | Implemented source | Implemented source | Seven user-owned and role-scoped reads implemented | Partial connected source adapter | Device runtime required | Required |
 | Migration and release | Implemented source | Implemented source | Seven staff-only minimum-disclosure reads implemented | Partial connected source adapter | Pending | Required |
@@ -98,6 +99,10 @@ SIS and academic boundaries:
 
 Admissions and finance boundaries:
 
+- fee-plan publication exact replay is bound to the independently authorized
+  publisher plus the canonical staged-plan/request fingerprint; payload or
+  publisher drift fails closed without duplicating publication evidence;
+
 - eight institution/context-scoped admissions and finance reads;
 - portal family-account scope restricted to the caller's linked household;
 - minimum-disclosure family documents, payments, allocations and append-only
@@ -111,6 +116,10 @@ Admissions and finance boundaries:
   allocation internals.
 
 LMS and communications boundaries:
+
+- course publication exact replay is bound to the original publisher and the
+  locked ordered section/learning-item graph; parent or in-place child-content
+  drift fails closed without duplicating publication evidence;
 
 - canonical `/lms` and `/communications` reuse the same in-memory School token
   and selected institution/campus/academic-session context; there is no second
@@ -149,6 +158,13 @@ HR/operations and care boundaries remain source-connected but partial:
   safeguarding state; and
 - portal users are restricted to linked learners while restricted casework
   remains staff-only and narratives/direct identities are withheld.
+
+Checkpoint-63 runtime integrity additionally proves executable exact-replay and
+concurrency controls for admissions decisions, finance receipt rendering,
+inventory/library/transport custody, payroll approval, LMS assignment
+submission/certificate issuance and wellbeing policy/clinic operations. Legacy
+operations receipts are accepted only when the old key hash, actor and persisted
+business evidence all match; unverifiable or drifted retries fail closed.
 
 Repository runtime success proves the code can execute against the canonical
 Laravel/PostgreSQL/Valkey acceptance harness. It does not establish approved
