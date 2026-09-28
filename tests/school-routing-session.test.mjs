@@ -120,8 +120,14 @@ test("command-center and composite workspaces skip panels the token did not auth
   assert.doesNotMatch(routeLoader, /Promise\.allSettled/);
 });
 
-test("connected school routes render domain dashboards instead of raw JSON previews", () => {
+test("connected school routes render canonical domain workspaces instead of raw JSON previews", () => {
   assert.match(shell, /SchoolModuleDashboard/);
+  assert.match(shell, /<OperationsWorkspace activeModule=\{route\.id\}/);
+  assert.match(shell, /<StudentCareWorkspace activeModule=\{route\.id\}/);
+  assert.match(shell, /<AnalyticsAiWorkspace activeModule=\{route\.id\}/);
+  assert.match(shell, /const dedicatedOperations = route\.id === "hr"/);
+  assert.match(shell, /const dedicatedStudentCare = route\.id === "student-care"/);
+  assert.match(shell, /const dedicatedIntelligence = route\.id === "ai"/);
   assert.doesNotMatch(shell, /JSON\.stringify|<pre>/);
   for (const component of [
     "CommandCenter", "StudentsDashboard", "AcademicsDashboard", "AdmissionsDashboard", "FinanceDashboard",
