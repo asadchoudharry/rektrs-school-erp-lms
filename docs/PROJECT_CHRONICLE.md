@@ -4,6 +4,20 @@ This file is the compact human-readable memory of the School ERP + LMS rebuild.
 The structured source of truth is `docs/project-memory.json`; use
 `node scripts/project-context.mjs` to retrieve only the active module context.
 
+## 28 September 2026 — checkpoint 65 LMS course-publication graph integrity
+
+- Course publication now serializes on the course identity and locks the ordered
+  section/learning-item graph before publication evidence is calculated.
+- Exact publication replay is bound to the original publisher plus course
+  fields and canonical section/item values, including item checksums, references,
+  metadata and release state; changing a child row without changing its count
+  no longer preserves the replay fingerprint.
+- Publisher drift, parent checksum drift and in-place learning-item drift all
+  fail closed without creating a second publication audit receipt.
+- The final Source Quality and PostgreSQL/Valkey gate must pass on this
+  checkpoint before merge; provider, object-storage, approved-data and
+  authenticated browser/device acceptance remain external.
+
 ## 28 September 2026 — checkpoint 64 fee-plan publication exact replay
 
 - Fee-plan publication now permits a retry only when the already-published plan,
@@ -149,6 +163,7 @@ The structured source of truth is `docs/project-memory.json`; use
 | 62 | Canonical LMS/communications shared-session workspace and minimum-disclosure operational context |
 | 63 | Cross-module PostgreSQL/Valkey runtime-integrity tranche with external acceptance still pending |
 | 64 | Fee-plan publication exact replay bound to original payload and publisher |
+| 65 | LMS course publication exact replay bound to the locked ordered content graph |
 
 ## Current program
 
