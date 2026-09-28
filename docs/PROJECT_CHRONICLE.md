@@ -12,8 +12,9 @@ The structured source of truth is `docs/project-memory.json`; use
 - Web mobile control and release governance now reuse the same authenticated
   School session and discovered tenant/institution/campus context; the duplicate
   manual UUID/credential connection flows were removed from those workspaces.
-- Checkpoint 66 live Dokploy evidence passed before this checkpoint: the public
-  release marker matched, Laravel `/up` responded and the frontend was reachable.
+- Checkpoint 67 is now deployed to Dokploy staging. The retained live-smoke
+  workflow matched the public checkpoint marker, verified Laravel `/up`,
+  verified frontend reachability and preserved the evidence artifact.
 - Source completion still does not authorize production. Approved institution
   data, real providers/devices, authenticated role UAT, security/performance/
   accessibility, backup/restore and the separately approved production cutover
