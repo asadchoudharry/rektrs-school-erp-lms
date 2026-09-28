@@ -4,6 +4,21 @@ This file is the compact human-readable memory of the School ERP + LMS rebuild.
 The structured source of truth is `docs/project-memory.json`; use
 `node scripts/project-context.mjs` to retrieve only the active module context.
 
+## 28 September 2026 — checkpoint 67 canonical shared-session routes
+
+- Canonical school routes for HR/operations, student care and institutional
+  intelligence now render their full connected workspaces instead of the
+  reduced generic dashboard projection.
+- Web mobile control and release governance now reuse the same authenticated
+  School session and discovered tenant/institution/campus context; the duplicate
+  manual UUID/credential connection flows were removed from those workspaces.
+- Checkpoint 66 live Dokploy evidence passed before this checkpoint: the public
+  release marker matched, Laravel `/up` responded and the frontend was reachable.
+- Source completion still does not authorize production. Approved institution
+  data, real providers/devices, authenticated role UAT, security/performance/
+  accessibility, backup/restore and the separately approved production cutover
+  remain external gates. Production remains **NO-GO**.
+
 ## 28 September 2026 — checkpoint 66 staging release evidence
 
 - Frontend builds now derive a deterministic public
@@ -16,9 +31,9 @@ The structured source of truth is `docs/project-memory.json`; use
 - The marker is intentionally non-secret and checkpoint-scoped. It prevents an
   older healthy deployment from being mistaken for the current checkpoint when
   Dokploy auto-deployment has not completed.
-- The first checkpoint-66 live smoke remains **pending until this checkpoint is
-  merged to `staging` and Dokploy publishes the new frontend**. Repository
-  gates alone do not satisfy that live-deployment claim.
+- Checkpoint 66 was merged to `staging` and the retained live-smoke workflow
+  passed the release-marker match, Laravel `/up` and frontend reachability
+  checks. Repository gates alone would not have satisfied that claim.
 - Approved data, providers/devices, authenticated role UAT,
   security/performance/accessibility, backup/restore and production cutover
   remain external. Production remains **NO-GO**.
@@ -184,14 +199,15 @@ The structured source of truth is `docs/project-memory.json`; use
 | 64 | Fee-plan publication exact replay bound to original payload and publisher |
 | 65 | LMS course publication exact replay bound to the locked ordered content graph |
 | 66 | Deterministic staging release marker and retained live Dokploy smoke evidence |
+| 67 | Canonical shared-session operations/care/intelligence routes plus shared mobile/release session |
 
 ## Current program
 
-All nine indexed verticals expose source-connected read boundaries. The LMS and
-communications vertical now also uses the canonical shared School session for
-its operator workspace and removes the legacy second-login/manual-context
-requirement from `/lms` and `/communications`. Operational acceptance remains
-incomplete: approved institution data, official provider/interoperability and
+All nine indexed verticals expose source-connected read boundaries. LMS,
+communications, operations, student care and institutional intelligence now use
+canonical shared-session workspaces, while web mobile control and release
+governance reuse the same discovered School context instead of separate manual
+UUID connection forms. Operational acceptance remains incomplete: approved institution data, official provider/interoperability and
 object-storage fixtures, authenticated role UAT, security/load/accessibility,
 backup/restore and cutover proof remain mandatory. Continue module by module,
 then perform the separately approved production cutover only after those gates

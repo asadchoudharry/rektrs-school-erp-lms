@@ -10,13 +10,14 @@ import {
   connectPlatformAdminRuntime,
   type ConnectedPlatformAdminRuntime,
 } from "../platform-admin-runtime";
+import { defaultRuntimeBaseUrl } from "../runtime-origin";
 import styles from "./platform-admin-console.module.css";
 
 type ConnectionState = "disconnected" | "connecting" | "connected" | "error";
 type Credentials = { baseUrl: string; email: string; password: string; mfaCode: string };
 
 const initialCredentials: Credentials = {
-  baseUrl: process.env.NEXT_PUBLIC_STAGING_API_ORIGIN ?? "",
+  baseUrl: defaultRuntimeBaseUrl(),
   email: "",
   password: "",
   mfaCode: "",
@@ -140,17 +141,16 @@ export default function PlatformAdminConsole() {
         <section className={styles.connectGrid}>
           <article className={styles.connectCard}>
             <div className={styles.cardHeading}>
-              <div><span className={styles.kicker}>Verified operator access</span><h2>Connect to the platform API</h2></div>
+              <div><span className={styles.kicker}>Verified operator access</span><h2>Sign in to Platform Administration</h2></div>
               <span className={styles.secureBadge}>MFA required</span>
             </div>
             <p className={styles.muted}>Credentials and the issued platform token stay in memory only. Tenant-bound tokens are rejected.</p>
             <div className={styles.formGrid}>
-              <label><span>API origin</span><input value={credentials.baseUrl} onChange={(event) => setCredentials((current) => ({ ...current, baseUrl: event.target.value }))} placeholder="https://staging.example.com" autoComplete="url" /></label>
               <label><span>Platform email</span><input type="email" value={credentials.email} onChange={(event) => setCredentials((current) => ({ ...current, email: event.target.value }))} placeholder="owner@example.com" autoComplete="username" /></label>
               <label><span>Password</span><input type="password" value={credentials.password} onChange={(event) => setCredentials((current) => ({ ...current, password: event.target.value }))} autoComplete="current-password" /></label>
               <label><span>MFA code</span><input inputMode="numeric" value={credentials.mfaCode} onChange={(event) => setCredentials((current) => ({ ...current, mfaCode: event.target.value }))} placeholder="123456" autoComplete="one-time-code" /></label>
             </div>
-            <button className={styles.primaryButton} onClick={connect} disabled={connection === "connecting"}>{connection === "connecting" ? "Connecting…" : "Connect platform"}</button>
+            <button className={styles.primaryButton} onClick={connect} disabled={connection === "connecting"}>{connection === "connecting" ? "Signing in…" : "Sign in"}</button>
           </article>
 
           <aside className={styles.assuranceCard}>

@@ -44,7 +44,9 @@ test("all connected workspaces use the build-time staging API origin", () => {
   ]) {
     assert.match(read(workspace), /useSchoolSession/, workspace);
   }
-  assert.match(read("app/shared-school-session-modal.tsx"), /initialSchoolCredentials/);
+  const sharedModal = read("app/shared-school-session-modal.tsx");
+  assert.match(sharedModal, /initialSchoolCredentials/);
+  assert.doesNotMatch(sharedModal, /Laravel API URL/);
   assert.match(read("app/runtime-origin.ts"), /NEXT_PUBLIC_RUNTIME_API_URL/);
 });
 

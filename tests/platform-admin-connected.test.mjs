@@ -64,6 +64,10 @@ test("platform owner authentication is global, MFA-bound, revocable and memory-o
 test("dedicated platform admin route uses live runtime data rather than rehearsal fixtures", () => {
   assert.match(page, /PlatformAdminConsole/);
   assert.match(consoleSource, /connectPlatformAdminRuntime/);
+  assert.match(consoleSource, /baseUrl: defaultRuntimeBaseUrl\(\)/);
+  assert.match(consoleSource, /Sign in to Platform Administration/);
+  assert.doesNotMatch(consoleSource, />API origin</);
+  assert.doesNotMatch(consoleSource, /NEXT_PUBLIC_STAGING_API_ORIGIN/);
   assert.match(consoleSource, /connected\.overview\(\)/);
   assert.match(consoleSource, /connected\.tenants\(\{ limit: 50 \}\)/);
   assert.match(consoleSource, /connected\.plans\(\)/);

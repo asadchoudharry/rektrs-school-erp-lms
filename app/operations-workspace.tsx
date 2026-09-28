@@ -593,7 +593,7 @@ export default function OperationsWorkspace({
   onOpenDelivery,
 }: {
   activeModule: string;
-  onOpenDelivery: () => void;
+  onOpenDelivery?: () => void;
 }) {
   const { session } = useSchoolSession();
   const [tab, setTab] = useState<OperationsTab>(moduleTabs[activeModule] ?? "command");
@@ -683,7 +683,7 @@ export default function OperationsWorkspace({
           <h1>{title}</h1>
           <p>Governed people, custody, safety and service workflows across Allahabad Campus.</p>
         </div>
-        <div><OpsStatus tone={runtime ? "green" : "violet"}>{runtime ? `${connectedDocuments.filter(Boolean).length}/7 API views connected` : "Shared session ready"}</OpsStatus><button className="button secondary" onClick={() => setRuntimeOpen(true)}>{runtime ? <RefreshCcw size={14} /> : <Cable size={14} />} {runtime ? "Change school session" : "Connect school"}</button><button className="button secondary" onClick={onOpenDelivery}>Delivery evidence <ArrowRight size={15} /></button></div>
+        <div><OpsStatus tone={runtime ? "green" : "violet"}>{runtime ? `${connectedDocuments.filter(Boolean).length}/7 API views connected` : "Shared session ready"}</OpsStatus><button className="button secondary" onClick={() => setRuntimeOpen(true)}>{runtime ? <RefreshCcw size={14} /> : <Cable size={14} />} {runtime ? "Change school session" : "Connect school"}</button>{onOpenDelivery && <button className="button secondary" onClick={onOpenDelivery}>Delivery evidence <ArrowRight size={15} /></button>}</div>
       </header>
 
       <nav className="ops-tabs" aria-label="Operational module tabs">

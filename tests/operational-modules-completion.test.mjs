@@ -26,6 +26,7 @@ const [
   queryController,
   schoolSession,
   sharedSessionModal,
+  schoolShell,
   gateProvider,
 ] = await Promise.all([
   read("../apps/platform/database/migrations/2026_07_28_080000_complete_operational_modules.php"),
@@ -49,6 +50,7 @@ const [
   read("../apps/platform/app/Http/Controllers/Api/V1/Operations/OperationsQueryController.php"),
   read("../app/school-session.tsx"),
   read("../app/shared-school-session-modal.tsx"),
+  read("../app/school-app-shell.tsx"),
   read("../apps/platform/app/Providers/AppServiceProvider.php"),
 ]);
 const fixture = JSON.parse(fixtureText);
@@ -206,6 +208,7 @@ test("connected operations reuses the memory-only shared school session and neve
   assert.match(workspace, /Connected mode never substitutes sample counts or fake custody/);
   assert.match(workspace, /7 API views connected/);
   assert.match(workspace, /Device ingestion only/);
+  assert.match(schoolShell, /<OperationsWorkspace activeModule=\{route\.id\}/);
 });
 
 test("interactive extended controls and Delivery Center expose the categorical runtime checkpoint", () => {

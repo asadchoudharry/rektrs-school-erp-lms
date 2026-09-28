@@ -94,8 +94,8 @@ test("delivery truth separates source-connected progress from operational accept
   assert.match(delivery, /9 source-connected verticals/);
   assert.match(workspace, /9 \/ 9/);
   assert.match(workspace, /0 \/ 9/);
-  assert.match(memory, /"latest_verified_checkpoint": 66/);
-  assert.match(memory, /"id": "migration_release"[\s\S]*"read_api": "source_complete_vertical"[\s\S]*"connected_ui": "source_connected_partial"/);
+  assert.match(memory, /"latest_verified_checkpoint": 67/);
+  assert.match(memory, /"id": "migration_release"[\s\S]*"read_api": "source_complete_vertical"[\s\S]*"connected_ui": "source_connected"/);
   assert.match(audit, /all nine indexed verticals have source-connected runtime adapters/);
   assert.match(audit, /zero modules have passed/);
 });
