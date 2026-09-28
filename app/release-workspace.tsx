@@ -5,15 +5,16 @@ import {
   CloudCog, DatabaseBackup, Gauge, LoaderCircle, LockKeyhole, RefreshCcw, RotateCcw,
   ShieldAlert, ShieldCheck, UsersRound, X,
 } from "lucide-react";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type {
   ReleaseCandidatesDocument, ReleaseCutoversDocument, ReleaseEvidenceDocument,
   ReleaseMigrationDocument, ReleaseOverviewDocument, ReleaseRestoreDocument, ReleaseUatDocument,
 } from "../packages/api-contracts/generated/typescript/release-readiness-client";
 import {
-  connectReleaseRuntime, type ConnectedReleaseRuntime, type ReleaseRuntimeCredentials,
+  releaseRuntimeFromSchoolSession, type ConnectedReleaseRuntime,
 } from "./release-runtime";
-import { defaultRuntimeBaseUrl } from "./runtime-origin";
+import { useSchoolSession } from "./school-session";
+import SharedSchoolSessionModal from "./shared-school-session-modal";
 
 type ReleaseTab = "migration" | "hardening" | "uat" | "cutover";
 type GateTone = "green" | "blue" | "amber" | "rose" | "neutral";
@@ -53,48 +54,6 @@ function statusTone(status: string): GateTone {
   if (["failed", "rejected", "blocked", "no_go", "expired"].includes(status)) return "rose";
   if (["pending", "quarantined", "draft", "recorded"].includes(status)) return "amber";
   return "blue";
-}
-
-function ReleaseRuntimeModal({ open, onClose, onConnected }: {
-  open: boolean; onClose: () => void; onConnected: (runtime: ConnectedReleaseRuntime) => Promise<void>;
-}) {
-  const [credentials, setCredentials] = useState<ReleaseRuntimeCredentials>({
-    baseUrl: defaultRuntimeBaseUrl(), email: "", password: "", mfaCode: "", tenantId: "", institutionId: "", campusId: "",
-  });
-  const [state, setState] = useState(emptyState);
-  if (!open) return null;
-  const update = (key: keyof ReleaseRuntimeCredentials, value: string) => setCredentials((current) => ({ ...current, [key]: value }));
-  const submit = async (event: React.FormEvent) => {
-    event.preventDefault();
-    setState({ loading: true, error: "" });
-    try {
-      const runtime = await connectReleaseRuntime(credentials);
-      await onConnected(runtime);
-      setCredentials((current) => ({ ...current, password: "", mfaCode: "" }));
-      setState(emptyState);
-      onClose();
-    } catch (cause) {
-      setState({ loading: false, error: cause instanceof Error ? cause.message : "Unable to connect release governance." });
-    }
-  };
-  return <div className="modal-layer sis-modal-layer" role="dialog" aria-modal="true" aria-label="Connect production readiness runtime">
-    <button className="modal-backdrop" onClick={onClose} aria-label="Close runtime connection" />
-    <form className="sis-modal sis-runtime-modal" onSubmit={submit}>
-      <div className="sis-modal-head"><span><ShieldCheck size={20} /></span><div><strong>Connect release governance</strong><small>Use an authorized, MFA-protected migration or release account.</small></div><button type="button" onClick={onClose} aria-label="Close"><X size={18} /></button></div>
-      <div className="sis-form-grid">
-        <label className="wide"><span>Laravel API URL</span><input required value={credentials.baseUrl} onChange={(event) => update("baseUrl", event.target.value)} placeholder="https://school-api.example.com" /></label>
-        <label><span>Email</span><input required type="email" value={credentials.email} onChange={(event) => update("email", event.target.value)} /></label>
-        <label><span>Password</span><input required type="password" value={credentials.password} onChange={(event) => update("password", event.target.value)} /></label>
-        <label><span>MFA code</span><input inputMode="numeric" value={credentials.mfaCode} onChange={(event) => update("mfaCode", event.target.value)} /></label>
-        <label><span>Tenant UUID</span><input required value={credentials.tenantId} onChange={(event) => update("tenantId", event.target.value)} /></label>
-        <label><span>Institution UUID</span><input required value={credentials.institutionId} onChange={(event) => update("institutionId", event.target.value)} /></label>
-        <label className="wide"><span>Campus UUID (optional)</span><input value={credentials.campusId} onChange={(event) => update("campusId", event.target.value)} /></label>
-      </div>
-      <div className="sis-form-notice"><LockKeyhole size={16} /><span>Password and bearer token stay in memory only. Evidence checksums, actor hashes, backup references and infrastructure secrets are never returned by this workspace.</span></div>
-      {state.error && <div className="sis-runtime-error"><CircleAlert size={16} /><span>{state.error}</span></div>}
-      <div className="sis-modal-actions"><button type="button" onClick={onClose}>Cancel</button><button disabled={state.loading}>{state.loading ? <LoaderCircle className="spin" size={16} /> : <Cable size={16} />} Connect authorized role</button></div>
-    </form>
-  </div>;
 }
 
 function SourceBoundary({ onConnect }: { onConnect: () => void }) {
@@ -170,6 +129,7 @@ function LockedView({ onConnect }: { onConnect: () => void }) {
 }
 
 export default function ReleaseWorkspace({ onOpenDelivery }: { onOpenDelivery: () => void }) {
+  const { session, disconnect: disconnectSchool } = useSchoolSession();
   const [tab, setTab] = useState<ReleaseTab>("migration");
   const [runtime, setRuntime] = useState<ConnectedReleaseRuntime | null>(null);
   const [documents, setDocuments] = useState<ReleaseDocuments>({});
@@ -193,13 +153,36 @@ export default function ReleaseWorkspace({ onOpenDelivery }: { onOpenDelivery: (
     setDocuments(next);
     setState({ loading: false, error: errors.length === results.length ? errors[0] : errors.length ? `${errors.length} restricted view${errors.length === 1 ? "" : "s"} could not be loaded.` : "" });
   }, []);
-  const connect = async (connected: ConnectedReleaseRuntime) => { setRuntime(connected); await load(connected); };
-  const disconnect = () => { setRuntime(null); setDocuments({}); setState(emptyState); };
+  useEffect(() => {
+    let cancelled = false;
+    const synchronizeSession = async () => {
+      await Promise.resolve();
+      if (cancelled) return;
+      setDocuments({});
+      if (!session) {
+        setRuntime(null);
+        setState(emptyState);
+        return;
+      }
+      const connected = releaseRuntimeFromSchoolSession(session);
+      setRuntime(connected);
+      await load(connected);
+    };
+    void synchronizeSession();
+    return () => { cancelled = true; };
+  }, [session, load]);
+
+  const disconnect = async () => {
+    setRuntime(null);
+    setDocuments({});
+    setState(emptyState);
+    await disconnectSchool();
+  };
   const tabAvailable = { migration: documents.overview && documents.migrations, hardening: documents.overview && documents.evidence && documents.restores, uat: documents.overview && documents.uat, cutover: documents.overview && documents.candidates && documents.cutovers } as Record<ReleaseTab, unknown>;
 
   return <div className="release-workspace">
-    <ReleaseRuntimeModal open={modal} onClose={() => setModal(false)} onConnected={connect} />
-    <header className="rel-heading"><div><span className="rel-heading-mark"><ShieldCheck size={23} /></span><div><div className="rel-eyebrow">Phase 10 · release governance <i /> 12 August 2026</div><h1>{title}</h1><p>Migration truth, security assurance, UAT evidence, recovery drills and fail-closed cutover governance.</p></div></div><div className="rel-heading-actions"><GatePill tone={runtime ? "green" : "blue"}>{runtime ? "API connected" : "9/9 source verticals"}</GatePill>{runtime ? <button onClick={disconnect}>Disconnect</button> : <button onClick={() => setModal(true)}><Cable size={15} /> Connect</button>}<button onClick={onOpenDelivery}>Delivery evidence <ArrowRight size={15} /></button></div></header>
+    <SharedSchoolSessionModal open={modal} onClose={() => setModal(false)} />
+    <header className="rel-heading"><div><span className="rel-heading-mark"><ShieldCheck size={23} /></span><div><div className="rel-eyebrow">Phase 10 · release governance <i /> 12 August 2026</div><h1>{title}</h1><p>Migration truth, security assurance, UAT evidence, recovery drills and fail-closed cutover governance.</p></div></div><div className="rel-heading-actions"><GatePill tone={runtime ? "green" : "blue"}>{runtime ? "API connected" : "9/9 source verticals"}</GatePill>{runtime ? <button onClick={() => void disconnect()}>Disconnect</button> : <button onClick={() => setModal(true)}><Cable size={15} /> Connect</button>}<button onClick={onOpenDelivery}>Delivery evidence <ArrowRight size={15} /></button></div></header>
     <section className="rel-truth-banner"><span><ShieldAlert size={18} /></span><div><strong>Source-complete is not production-ready</strong><small>Nine verticals have source-connected read boundaries. Zero verticals have yet passed real Laravel/PostgreSQL/Valkey, approved-data and authenticated operational acceptance.</small></div><GatePill tone="amber">Production NO-GO</GatePill></section>
     <nav className="rel-tabs" aria-label="Production readiness sections">{tabs.map((item) => { const Icon = item.icon; return <button className={tab === item.id ? "active" : ""} key={item.id} onClick={() => setTab(item.id)}><Icon size={16} /><span>{item.label}</span></button>; })}</nav>
     {state.loading && <div className="ops-loading"><LoaderCircle className="spin" size={22} /><span>Loading authorized release evidence…</span></div>}
