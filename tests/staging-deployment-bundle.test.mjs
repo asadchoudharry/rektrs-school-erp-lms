@@ -30,14 +30,18 @@ test("all connected workspaces use the build-time staging API origin", () => {
     "app/academic-operations-workspace.tsx",
     "app/admissions-finance-workspace.tsx",
     "app/lms-communications-workspace.tsx",
-    "app/mobile-workspace.tsx",
-    "app/release-workspace.tsx",
   ];
   for (const workspace of directWorkspaces) {
     assert.match(read(workspace), /baseUrl: defaultRuntimeBaseUrl\(\)/, workspace);
   }
   assert.match(read("app/school-session.tsx"), /baseUrl: defaultRuntimeBaseUrl\(\)/);
-  for (const workspace of ["app/operations-workspace.tsx", "app/student-care-workspace.tsx", "app/analytics-ai-workspace.tsx"]) {
+  for (const workspace of [
+    "app/operations-workspace.tsx",
+    "app/student-care-workspace.tsx",
+    "app/analytics-ai-workspace.tsx",
+    "app/mobile-workspace.tsx",
+    "app/release-workspace.tsx",
+  ]) {
     assert.match(read(workspace), /useSchoolSession/, workspace);
   }
   assert.match(read("app/shared-school-session-modal.tsx"), /initialSchoolCredentials/);
