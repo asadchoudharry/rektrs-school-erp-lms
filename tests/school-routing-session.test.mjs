@@ -64,6 +64,7 @@ test("school login discovers authorized context instead of asking for UUIDs", ()
   assert.doesNotMatch(shell, />Institution ID</);
   assert.doesNotMatch(shell, />Campus ID</);
   assert.doesNotMatch(shell, />Academic Session ID</);
+  assert.doesNotMatch(shell, /School API URL/);
   assert.match(shell, /mfa_enrollment_required/);
   assert.match(shell, /mfa_verification_required/);
 });
