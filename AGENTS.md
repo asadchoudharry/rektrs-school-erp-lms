@@ -1,6 +1,6 @@
 # School ERP + LMS working contract
 
-Read `docs/project-memory.json` before planning or editing. It is the compact,
+For substantial project work, also load `.openai/skills/rektrs-school-engineering/SKILL.md`; it owns the durable principal-engineering guardrails for tenancy/data safety, vertical delivery, project truth and deployment evidence.\n\nRead `docs/project-memory.json` before planning or editing. It is the compact,
 machine-readable source of truth for current scope, completion state, external
 gates and the next executable vertical slice.
 
