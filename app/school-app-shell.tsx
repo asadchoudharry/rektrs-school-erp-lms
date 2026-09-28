@@ -8,6 +8,9 @@ import SchoolAdmissionsFinanceWorkspace from "./school-admissions-finance-worksp
 import SchoolLmsCommunicationsWorkspace from "./school-lms-communications-workspace";
 import SchoolModuleDashboard from "./school-module-dashboard";
 import SchoolSisWorkspace from "./school-sis-workspace";
+import OperationsWorkspace from "./operations-workspace";
+import StudentCareWorkspace from "./student-care-workspace";
+import AnalyticsAiWorkspace from "./analytics-ai-workspace";
 import { canAccessSchoolRoute, visibleSchoolRoutes } from "./school-route-access";
 import { schoolRouteLoader } from "./school-route-loader";
 import {
@@ -233,7 +236,10 @@ function ConnectedSchoolRoute({ route, session }: { route: SchoolRouteDefinition
   const dedicatedAcademic = route.id === "academics" || route.id === "attendance" || route.id === "timetable" || route.id === "examinations";
   const dedicatedAdmissionsFinance = route.id === "admissions" || route.id === "finance";
   const dedicatedLearning = route.id === "lms" || route.id === "communications";
-  const dedicatedWorkspace = dedicatedSis || dedicatedAcademic || dedicatedAdmissionsFinance || dedicatedLearning;
+  const dedicatedOperations = route.id === "hr" || route.id === "library" || route.id === "transport" || route.id === "hostel" || route.id === "inventory";
+  const dedicatedStudentCare = route.id === "student-care";
+  const dedicatedIntelligence = route.id === "ai";
+  const dedicatedWorkspace = dedicatedSis || dedicatedAcademic || dedicatedAdmissionsFinance || dedicatedLearning || dedicatedOperations || dedicatedStudentCare || dedicatedIntelligence;
   const [state, setState] = useState<LoadState>({ loading: true, error: "", data: null });
   const loader = useMemo(() => dedicatedWorkspace ? async () => null : schoolRouteLoader(route.id, session), [dedicatedWorkspace, route.id, session]);
   const load = useCallback(async () => {
@@ -257,6 +263,9 @@ function ConnectedSchoolRoute({ route, session }: { route: SchoolRouteDefinition
   if (dedicatedAcademic) return <SchoolAcademicWorkspace session={session} routeId={route.id} />;
   if (dedicatedAdmissionsFinance) return <SchoolAdmissionsFinanceWorkspace session={session} routeId={route.id} />;
   if (dedicatedLearning) return <SchoolLmsCommunicationsWorkspace session={session} routeId={route.id} />;
+  if (dedicatedOperations) return <OperationsWorkspace activeModule={route.id} />;
+  if (dedicatedStudentCare) return <StudentCareWorkspace activeModule={route.id} />;
+  if (dedicatedIntelligence) return <AnalyticsAiWorkspace activeModule={route.id} />;
   if (state.loading) return <section className="school-loading-card"><strong>Loading live school data…</strong><span>{route.label}</span></section>;
   if (state.error) return <section className="school-route-error"><strong>Live API request failed</strong><span>{state.error}</span><button onClick={() => void load()}>Retry</button></section>;
   return <SchoolModuleDashboard route={route} data={state.data} session={session} onRefresh={load} />;
