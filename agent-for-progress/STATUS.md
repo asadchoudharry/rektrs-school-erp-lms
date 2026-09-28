@@ -20,7 +20,7 @@ Draft PR [#27](https://github.com/asadchoudharry/rektrs-school-erp-lms/pull/27) 
 
 - Laravel Pint, PHPStan, and Pest/PHPUnit against PostgreSQL 18.1 and Valkey 9.1.1.
 
-The workflow is bounded by least-privilege permissions, concurrency cancellation, and a job timeout. Its first execution reached `composer test` but failed with 9 RLS-sensitive assertions and 78 missing-`.env` warnings because the initial CI service incorrectly made `school_app` the PostgreSQL superuser. PR #27 now creates a separate non-superuser, non-`BYPASSRLS` application role and seeds `.env` before rerunning the suite.
+The workflow is bounded by least-privilege permissions, concurrency cancellation, and a job timeout. After correcting the CI database identity, `Platform runtime` run 10 passed on commit `e6996fb309550c9c868c5d955d14f202464e131f`: Pint checked 725 files, PHPStan completed, and 97 tests passed with 723 assertions. Existing `Source quality` run 196 also passed its `source` and `dokploy-compose` jobs on that commit.
 
 ## Repository Context
 
@@ -29,10 +29,10 @@ The workflow is bounded by least-privilege permissions, concurrency cancellation
 
 ## Blockers And Risks
 
-- Corrected platform CI results are pending. The first run failed: `9 failed, 78 warnings, 10 passed (689 assertions)`.
+- The new passing checks are on draft PR #27 and are not yet present on `staging`.
 - Vercel is producing a failing status even though Dokploy is the documented deployment path; repository settings/integration ownership needs confirmation.
 - Non-production deployment, security, performance, restore, and UAT gates remain unproven.
 
 ## Next Action
 
-Inspect the draft PR's first CI run. Use the failing job logs, if any, to make only the smallest CI or source correction needed, then update these records with direct evidence.
+Verify PR #27 remains current with `staging` and that its latest `Platform runtime` and `Source quality` checks remain green. Do not merge it. Then obtain direct Dokploy `/up` and frontend smoke evidence, or document the exact access/ownership action required; treat the failing Vercel context separately because it is not the documented staging deployment path.
