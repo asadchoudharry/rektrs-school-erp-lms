@@ -20,7 +20,7 @@ Draft PR [#27](https://github.com/asadchoudharry/rektrs-school-erp-lms/pull/27) 
 
 - Laravel Pint, PHPStan, and Pest/PHPUnit against PostgreSQL 18.1 and Valkey 9.1.1.
 
-The workflow is bounded by least-privilege permissions, concurrency cancellation, and a job timeout. Its first completed GitHub run is required before the platform checks can be claimed as passing.
+The workflow is bounded by least-privilege permissions, concurrency cancellation, and a job timeout. Its first execution reached `composer test` but failed with 9 RLS-sensitive assertions and 78 missing-`.env` warnings because the initial CI service incorrectly made `school_app` the PostgreSQL superuser. PR #27 now creates a separate non-superuser, non-`BYPASSRLS` application role and seeds `.env` before rerunning the suite.
 
 ## Repository Context
 
@@ -29,7 +29,7 @@ The workflow is bounded by least-privilege permissions, concurrency cancellation
 
 ## Blockers And Risks
 
-- CI results for the new workflow are pending until the draft PR run completes.
+- Corrected platform CI results are pending. The first run failed: `9 failed, 78 warnings, 10 passed (689 assertions)`.
 - Vercel is producing a failing status even though Dokploy is the documented deployment path; repository settings/integration ownership needs confirmation.
 - Non-production deployment, security, performance, restore, and UAT gates remain unproven.
 
