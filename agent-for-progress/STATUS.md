@@ -9,19 +9,18 @@ Inspected `staging`: `a64070aec0ae30270fc5aca52bc06dae71a15e85`
 
 Current evidence does not satisfy the production-readiness gate:
 
-- GitHub reports no Actions workflow runs for the inspected `staging` commit.
+- GitHub returned no pull-request-triggered Actions runs for the inspected `staging` commit. The existing `Source quality` workflow was subsequently observed on PR #27 and covers root build/lint/tests plus Dokploy Compose validation.
 - The only combined status on `staging` is a failing `Vercel` deployment, while the documented non-production path is Dokploy.
 - The agent environment could not reach `https://staging.rektrs.com/up` or `/` because its outbound CONNECT tunnel returned HTTP 403, so this run has no current deployment proof.
 - Current security-scan, performance-target, backup/restore, and authenticated UAT evidence was not found in the inspected GitHub state.
 
 ## Current Improvement
 
-Draft PR [#27](https://github.com/asadchoudharry/rektrs-school-erp-lms/pull/27) adds `.github/workflows/ci.yml` so `staging` pushes and pull requests execute:
+Draft PR [#27](https://github.com/asadchoudharry/rektrs-school-erp-lms/pull/27) adds `.github/workflows/ci.yml` so `staging` pushes and pull requests execute the missing Laravel runtime checks:
 
-- root frontend install, lint, verified build, and Node tests;
 - Laravel Pint, PHPStan, and Pest/PHPUnit against PostgreSQL 18.1 and Valkey 9.1.1.
 
-The workflow is bounded by least-privilege permissions, concurrency cancellation, and job timeouts. Its first GitHub run is required before any check can be claimed as passing.
+The workflow is bounded by least-privilege permissions, concurrency cancellation, and a job timeout. Its first completed GitHub run is required before the platform checks can be claimed as passing.
 
 ## Repository Context
 
