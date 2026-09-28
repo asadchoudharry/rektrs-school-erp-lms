@@ -24,6 +24,10 @@ The detailed shared-session checkpoint is recorded in
   forced RLS under the canonical `app.tenant_id` boundary.
 - Course creation stores ordered content with a deterministic checksum; course
   publication requires a complete draft and separate authorized publication.
+- Assignment submission now serializes the absent idempotency identity and binds
+  exact retries to the original learner, assignment, answer evidence and actor.
+  Certificate issuance applies the same replay discipline, locks the issuance
+  identity and enforces the normalized 16-character minimum before persistence.
 - Course enrollment, assignment submission, quiz attempts, live scheduling and
   live attendance use stable replay identities.
 - LMS grades use integer basis points from 0 through 10000 with optimistic
@@ -97,6 +101,14 @@ The document deliberately excludes provider secret references, LTI issuer,
 client and endpoint material, storage paths, manifest checksums, discussion
 author IDs, raw destinations, provider message IDs and unrelated tenant data.
 No RLS bypass or second tenant policy was introduced.
+
+## Checkpoint-63 runtime-hardening evidence
+
+The merged LMS runtime slice passed Source Quality and the full
+Laravel/PostgreSQL/Valkey Platform Runtime gate for assignment-submission and
+certificate-issuance replay, drift and state integrity. That evidence is
+repository-scoped: approved data, object storage, providers and authenticated
+browser/device journeys remain external.
 
 ## Runtime evidence already established for this checkpoint
 
