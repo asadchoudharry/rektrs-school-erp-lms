@@ -15,6 +15,7 @@ uses(RefreshDatabase::class);
 
 it('allows only the exact learning certificate replay without duplicate audit evidence', function (): void {
     $runtime = runtimeTenantContext('learning-certificate-replay');
+    $academicSessionId = DB::table('academic_sessions')->value('id');
 
     $maker = User::query()->create([
         'name' => 'Certificate Template Maker',
@@ -35,7 +36,7 @@ it('allows only the exact learning certificate replay without duplicate audit ev
     $course = LmsCourse::query()->create([
         'institution_id' => $runtime['institution_id'],
         'campus_id' => $runtime['campus_id'],
-        'academic_session_id' => $runtime['academic_session_id'],
+        'academic_session_id' => $academicSessionId,
         'code' => 'CERT-COURSE-001',
         'title' => 'Certificate Runtime Course',
         'version' => 1,
@@ -63,7 +64,7 @@ it('allows only the exact learning certificate replay without duplicate audit ev
 
     LmsGradebookEntry::query()->create([
         'institution_id' => $runtime['institution_id'],
-        'academic_session_id' => $runtime['academic_session_id'],
+        'academic_session_id' => $academicSessionId,
         'lms_course_id' => $course->getKey(),
         'student_id' => $student->getKey(),
         'source_type' => 'assignment_submission',
@@ -108,6 +109,7 @@ it('allows only the exact learning certificate replay without duplicate audit ev
 
 it('preserves certificate maker-checker enforcement', function (): void {
     $runtime = runtimeTenantContext('learning-certificate-maker-checker');
+    $academicSessionId = DB::table('academic_sessions')->value('id');
 
     $student = Student::query()->create([
         'institution_id' => $runtime['institution_id'],
@@ -120,7 +122,7 @@ it('preserves certificate maker-checker enforcement', function (): void {
     $course = LmsCourse::query()->create([
         'institution_id' => $runtime['institution_id'],
         'campus_id' => $runtime['campus_id'],
-        'academic_session_id' => $runtime['academic_session_id'],
+        'academic_session_id' => $academicSessionId,
         'code' => 'CERT-COURSE-002',
         'title' => 'Certificate Maker Checker',
         'version' => 1,
@@ -148,7 +150,7 @@ it('preserves certificate maker-checker enforcement', function (): void {
 
     LmsGradebookEntry::query()->create([
         'institution_id' => $runtime['institution_id'],
-        'academic_session_id' => $runtime['academic_session_id'],
+        'academic_session_id' => $academicSessionId,
         'lms_course_id' => $course->getKey(),
         'student_id' => $student->getKey(),
         'source_type' => 'assignment_submission',
