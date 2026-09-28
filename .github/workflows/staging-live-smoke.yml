@@ -69,17 +69,21 @@ jobs:
         shell: bash
         run: |
           set +e
+          cmp -s expected-release.json live-release.json
+          marker_status=$?
           curl --fail --silent --show-error "https://${STAGING_DOMAIN}/up" > up.txt
           up_status=$?
           curl --fail --silent --show-error -D frontend-headers.txt -o /dev/null "https://${STAGING_DOMAIN}/"
           frontend_status=$?
           set -e
 
-          checkpoint="$(node --input-type=module -e "import fs from 'node:fs'; const m=JSON.parse(fs.readFileSync('docs/project-memory.json','utf8')); process.stdout.write(String(m.project.latest_verified_checkpoint));")"
+          checkpoint="$(node --input-type=module -e 'import fs from "node:fs"; const m=JSON.parse(fs.readFileSync("docs/project-memory.json","utf8")); process.stdout.write(String(m.project.latest_verified_checkpoint));')"
+          marker_match="$([[ "$marker_status" -eq 0 ]] && echo true || echo false)"
 
           printf '%s\n' \
             "schema_version=1" \
-            "status=$([[ "$up_status" -eq 0 && "$frontend_status" -eq 0 ]] && echo passed || echo failed)" \
+            "status=$([[ "$marker_status" -eq 0 && "$up_status" -eq 0 && "$frontend_status" -eq 0 ]] && echo passed || echo failed)" \
+            "marker_match=${marker_match}" \
             "commit_sha=${GITHUB_SHA}" \
             "workflow_run_id=${GITHUB_RUN_ID}" \
             "checkpoint=${checkpoint}" \
