@@ -4,6 +4,56 @@ This file is the compact human-readable memory of the School ERP + LMS rebuild.
 The structured source of truth is `docs/project-memory.json`; use
 `node scripts/project-context.mjs` to retrieve only the active module context.
 
+## 28 September 2026 — checkpoint 65 LMS course-publication graph integrity
+
+- Course publication now serializes on the course identity and locks the ordered
+  section/learning-item graph before publication evidence is calculated.
+- Exact publication replay is bound to the original publisher plus course
+  fields and canonical section/item values, including item checksums, references,
+  metadata and release state; changing a child row without changing its count
+  no longer preserves the replay fingerprint.
+- Publisher drift, parent checksum drift and in-place learning-item drift all
+  fail closed without creating a second publication audit receipt.
+- The final Source Quality and PostgreSQL/Valkey gate must pass on this
+  checkpoint before merge; provider, object-storage, approved-data and
+  authenticated browser/device acceptance remain external.
+
+## 28 September 2026 — checkpoint 64 fee-plan publication exact replay
+
+- Fee-plan publication now permits a retry only when the already-published plan,
+  the original independently authorized publisher, the persisted plan graph and
+  the canonical request fingerprint all still match.
+- A changed amount, line, scope or publisher fails closed and cannot create a
+  second publication audit receipt.
+- The publication transaction retains advisory serialization and maker-checker
+  separation; the final Source Quality and PostgreSQL/Valkey gate must pass on
+  this checkpoint before merge.
+- Approved fee data, authenticated finance-role UAT, provider/accounting
+  fixtures and production cutover remain external acceptance gates.
+
+## 28 September 2026 — checkpoint 63 repository runtime-integrity tranche
+
+- Merged the accepted runtime-hardening slices for workflow/approval, SIS
+  migration rehearsal, academics, admissions decisions, finance receipt
+  rendering, operational custody/payroll, LMS submission/certificate issuance
+  and wellbeing policy/clinic execution.
+- Source Quality and the canonical Laravel/PostgreSQL/Valkey Platform Runtime
+  gates passed on the merged slices. Operations now binds mutation abilities,
+  serializes replay identities and preserves exact legacy retries only when the
+  persisted business evidence and original audit key hash still match.
+- LMS assignment submission and certificate issuance now serialize absent
+  replay identities; certificate issuance also enforces the 16-character
+  identity minimum after normalization rather than only at request parsing.
+- Superseded Admissions PRs #18 and #19 were closed after the accepted
+  replacement (#22) merged. Fee-plan publication and LMS course-publication
+  hardening are being rebuilt from current staging rather than merging the
+  older diverged branches.
+- This checkpoint does **not** promote any module to operationally complete:
+  Dokploy staging redeploy/evidence, approved institution data, provider/device
+  conformance, authenticated browser/device UAT, security/performance,
+  backup/restore and the separately approved production cutover remain external
+  gates. Production remains **NO-GO**.
+
 ## 27 August 2026 — checkpoint 62 shared-session LMS + communications
 
 - Canonical `/lms` and `/communications` now reuse the one authenticated School
@@ -111,6 +161,9 @@ The structured source of truth is `docs/project-memory.json`; use
 | 60 | User-owned mobile reads, connected web/Flutter adapters and secure device-session vault |
 | 61 | Staff-only release reads, connected cutover-governance workspace and remaining-work scorecard |
 | 62 | Canonical LMS/communications shared-session workspace and minimum-disclosure operational context |
+| 63 | Cross-module PostgreSQL/Valkey runtime-integrity tranche with external acceptance still pending |
+| 64 | Fee-plan publication exact replay bound to original payload and publisher |
+| 65 | LMS course publication exact replay bound to the locked ordered content graph |
 
 ## Current program
 
