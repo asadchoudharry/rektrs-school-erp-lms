@@ -32,6 +32,25 @@ feature branch and source/runtime gates before reaching `staging`; promotion to
 `main` follows staging UAT. Database migrations must remain backward-compatible
 with the previous accepted image until rollback authority is retired.
 
+## Staging live evidence
+
+Checkpoint identity is part of the public staging artifact without exposing a
+Git commit, secret, infrastructure identifier or school data.
+`scripts/write-release-marker.mjs` derives
+`public/.well-known/rektrs-release.json` from `docs/project-memory.json`
+before both the root review build and the Dokploy frontend image build.
+
+On every push to `staging`, `.github/workflows/staging-live-smoke.yml` waits
+for the live marker to match the expected project checkpoint. Only after that
+match does it run the existing Laravel `/up` and frontend smoke checks. The
+workflow stores the expected/live marker, health response, frontend headers,
+result metadata and a SHA-256 manifest for 90 days.
+
+This evidence proves that the expected checkpoint reached the live staging
+origin and that the Laravel health endpoint plus frontend responded. It does
+not prove approved data, provider/device conformance, authenticated role UAT or
+production readiness. Those remain separate acceptance gates.
+
 ## Target environments
 
 | Environment | Purpose | Data policy |

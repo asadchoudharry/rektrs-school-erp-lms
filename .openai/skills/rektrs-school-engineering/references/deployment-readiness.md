@@ -54,7 +54,15 @@ Repository CI does not prove the live staging origin. For staging acceptance, ve
 4. `bash deploy/dokploy/healthcheck.sh` succeeds from a trusted network, proving `/up` and frontend reachability.
 5. Capture deployment/log evidence without exposing secrets.
 
-If direct origin access is unavailable, state **not verified** rather than inferring success from GitHub.
+Checkpoint 66 adds a deterministic public `/.well-known/rektrs-release.json`
+marker derived from `docs/project-memory.json` plus
+`.github/workflows/staging-live-smoke.yml`. Treat a live checkpoint as verified
+only when the live marker exactly matches the expected marker and `/up` plus
+the frontend succeed. This proves the checkpoint reached staging, not an exact
+Git SHA when the deployment platform does not expose one.
+
+If direct origin access is unavailable and no retained live-smoke run exists,
+state **not verified** rather than inferring success from GitHub.
 
 ## Backup and rollback
 
