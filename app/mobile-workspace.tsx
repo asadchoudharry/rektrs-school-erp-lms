@@ -40,7 +40,7 @@ import {
   WalletCards,
   X,
 } from "lucide-react";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type {
   MobileHandoffsMediaDocument,
   MobileInstallationsDocument,
@@ -50,8 +50,9 @@ import type {
   MobileReleaseReadinessDocument,
   MobileSyncStateDocument,
 } from "../packages/api-contracts/generated/typescript/mobile-foundation-client";
-import { connectMobileRuntime, type ConnectedMobileRuntime, type MobileRuntimeCredentials } from "./mobile-runtime";
-import { defaultRuntimeBaseUrl } from "./runtime-origin";
+import { mobileRuntimeFromSchoolSession, type ConnectedMobileRuntime } from "./mobile-runtime";
+import { useSchoolSession } from "./school-session";
+import SharedSchoolSessionModal from "./shared-school-session-modal";
 
 type MobileTab = "preview" | "roles" | "sync" | "trust" | "handoffs" | "parity" | "release";
 type MobileRole = "student" | "guardian" | "teacher";
@@ -140,50 +141,6 @@ function MobileStatus({ children, tone = "blue" }: { children: React.ReactNode; 
 
 function titleCase(value: string): string {
   return value ? `${value[0].toUpperCase()}${value.slice(1).replaceAll("_", " ")}` : "Unknown";
-}
-
-function MobileRuntimeModal({ open, onClose, onConnected }: {
-  open: boolean;
-  onClose: () => void;
-  onConnected: (runtime: ConnectedMobileRuntime) => Promise<void>;
-}) {
-  const [credentials, setCredentials] = useState<MobileRuntimeCredentials>({
-    baseUrl: defaultRuntimeBaseUrl(), email: "", password: "", mfaCode: "", tenantId: "", institutionId: "", campusId: "",
-  });
-  const [state, setState] = useState(emptyRuntimeState);
-  if (!open) return null;
-  const update = (key: keyof MobileRuntimeCredentials, value: string) => setCredentials((current) => ({ ...current, [key]: value }));
-  const submit = async (event: React.FormEvent) => {
-    event.preventDefault();
-    setState({ loading: true, error: "" });
-    try {
-      const runtime = await connectMobileRuntime(credentials);
-      await onConnected(runtime);
-      setCredentials((current) => ({ ...current, password: "", mfaCode: "" }));
-      setState(emptyRuntimeState);
-      onClose();
-    } catch (cause) {
-      setState({ loading: false, error: cause instanceof Error ? cause.message : "Unable to connect the mobile runtime." });
-    }
-  };
-  return <div className="modal-layer sis-modal-layer" role="dialog" aria-modal="true" aria-label="Connect mobile runtime">
-    <button className="modal-backdrop" onClick={onClose} aria-label="Close runtime connection" />
-    <form className="sis-modal sis-runtime-modal" onSubmit={submit}>
-      <div className="sis-modal-head"><span><Smartphone size={20} /></span><div><strong>Connect mobile control</strong><small>Use an authorized student, guardian, teacher or mobile-release account.</small></div><button type="button" onClick={onClose} aria-label="Close"><X size={18} /></button></div>
-      <div className="sis-form-grid">
-        <label className="wide"><span>Laravel API URL</span><input required value={credentials.baseUrl} onChange={(event) => update("baseUrl", event.target.value)} placeholder="https://school-api.example.com" /></label>
-        <label><span>Email</span><input required type="email" value={credentials.email} onChange={(event) => update("email", event.target.value)} /></label>
-        <label><span>Password</span><input required type="password" value={credentials.password} onChange={(event) => update("password", event.target.value)} /></label>
-        <label><span>MFA code</span><input inputMode="numeric" value={credentials.mfaCode} onChange={(event) => update("mfaCode", event.target.value)} /></label>
-        <label><span>Tenant UUID</span><input required value={credentials.tenantId} onChange={(event) => update("tenantId", event.target.value)} /></label>
-        <label><span>Institution UUID</span><input required value={credentials.institutionId} onChange={(event) => update("institutionId", event.target.value)} /></label>
-        <label className="wide"><span>Campus UUID</span><input required value={credentials.campusId} onChange={(event) => update("campusId", event.target.value)} /></label>
-      </div>
-      <div className="sis-form-notice"><LockKeyhole size={16} /><span>Password and bearer token stay in memory only. Device hashes, push tokens, storage references and release checksums are never requested by this workspace.</span></div>
-      {state.error && <div className="sis-runtime-error"><CircleAlert size={16} /><span>{state.error}</span></div>}
-      <div className="sis-modal-actions"><button type="button" onClick={onClose}>Cancel</button><button disabled={state.loading}>{state.loading ? <LoaderCircle className="spin" size={16} /> : <Cable size={16} />} Connect authorized role</button></div>
-    </form>
-  </div>;
 }
 
 function ConnectedUnavailable({ state, onConnect }: { state: RuntimeState; onConnect: () => void }) {
@@ -608,6 +565,7 @@ function ReleaseView() {
 }
 
 export default function MobileWorkspace({ onOpenDelivery }: { onOpenDelivery: () => void }) {
+  const { session, disconnect: disconnectSchool } = useSchoolSession();
   const [tab, setTab] = useState<MobileTab>("preview");
   const [role, setRole] = useState<MobileRole>("student");
   const [runtime, setRuntime] = useState<ConnectedMobileRuntime | null>(null);
@@ -657,9 +615,31 @@ export default function MobileWorkspace({ onOpenDelivery }: { onOpenDelivery: ()
     setRuntimeState({ loading: false, error: denied > 0 ? `${denied} role-restricted mobile views were withheld; authorized views remain connected.` : "" });
   }, []);
 
-  const acceptRuntime = async (connected: ConnectedMobileRuntime) => {
-    setRuntime(connected);
-    await loadConnected(connected);
+  useEffect(() => {
+    let cancelled = false;
+    const synchronizeSession = async () => {
+      await Promise.resolve();
+      if (cancelled) return;
+      setDocuments({});
+      if (!session) {
+        setRuntime(null);
+        setRuntimeState(emptyRuntimeState);
+        return;
+      }
+      const connected = mobileRuntimeFromSchoolSession(session);
+      setRuntime(connected);
+      await loadConnected(connected);
+    };
+    void synchronizeSession();
+    return () => { cancelled = true; };
+  }, [session, loadConnected]);
+
+  const changeRole = async () => {
+    setRuntime(null);
+    setDocuments({});
+    setRuntimeState(emptyRuntimeState);
+    await disconnectSchool();
+    setRuntimeOpen(true);
   };
 
   const connectedView = runtime ? <ConnectedMobileView tab={tab} documents={documents} /> : null;
@@ -674,7 +654,7 @@ export default function MobileWorkspace({ onOpenDelivery }: { onOpenDelivery: ()
     <div className="mob-workspace">
       <header className="mob-heading">
         <div><span>Phase 9 · Flutter mobile rebuild</span><h1>Mobile command center</h1><p>Journey-complete role experiences with encrypted sync, server-trusted handoffs and explicit release gates.</p></div>
-        <div><MobileStatus tone={runtime ? "green" : "amber"}>{runtime ? <><CheckCircle2 size={12} /> {titleCase(documents.overview?.data.attributes.role_scope ?? "Role")} API connected</> : <><ShieldAlert size={12} /> Connected UI ready</>}</MobileStatus><button onClick={() => setRuntimeOpen(true)}>{runtime ? <RefreshCcw size={14} /> : <Cable size={14} />} {runtime ? "Change role" : "Connect runtime"}</button><button onClick={onOpenDelivery}>Delivery evidence <ChevronRight size={14} /></button></div>
+        <div><MobileStatus tone={runtime ? "green" : "amber"}>{runtime ? <><CheckCircle2 size={12} /> {titleCase(documents.overview?.data.attributes.role_scope ?? "Role")} API connected</> : <><ShieldAlert size={12} /> Connected UI ready</>}</MobileStatus><button onClick={() => runtime ? void changeRole() : setRuntimeOpen(true)}>{runtime ? <RefreshCcw size={14} /> : <Cable size={14} />} {runtime ? "Change role" : "Connect school session"}</button><button onClick={onOpenDelivery}>Delivery evidence <ChevronRight size={14} /></button></div>
       </header>
       <section className={`ops-truth-banner ${runtime ? "connected" : ""}`}><ShieldCheck size={16} /><span><strong>Evidence boundary:</strong> {runtime ? "this session reads only the authenticated user's own installations and role-allowed mobile records. Connected mode never substitutes sample rows." : "the polished phone and operational rows below are rehearsal data until an authorized Laravel runtime is connected."}</span></section>
       {runtimeState.error && <div className="sis-runtime-error"><CircleAlert size={16} /><span>{runtimeState.error}</span></div>}
@@ -690,7 +670,7 @@ export default function MobileWorkspace({ onOpenDelivery }: { onOpenDelivery: ()
         {tab === "parity" && <ParityView />}
         {tab === "release" && <ReleaseView />}
       </>}
-      <MobileRuntimeModal open={runtimeOpen} onClose={() => setRuntimeOpen(false)} onConnected={acceptRuntime} />
+      <SharedSchoolSessionModal open={runtimeOpen} onClose={() => setRuntimeOpen(false)} />
     </div>
   );
 }
