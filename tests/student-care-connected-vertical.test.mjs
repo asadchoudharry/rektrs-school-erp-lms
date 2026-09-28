@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
-const [routes, openapi, controller, provider, webClient, dartClient, runtime, workspace, shell, delivery, memory] = await Promise.all([
+const [routes, openapi, controller, provider, webClient, dartClient, runtime, schoolSession, sharedSessionModal, workspace, shell, delivery, memory] = await Promise.all([
   read("../apps/platform/routes/api.php"),
   read("../packages/api-contracts/openapi.yaml"),
   read("../apps/platform/app/Http/Controllers/Api/V1/StudentCare/StudentCareQueryController.php"),
@@ -11,6 +11,8 @@ const [routes, openapi, controller, provider, webClient, dartClient, runtime, wo
   read("../packages/api-contracts/generated/typescript/student-care-client.ts"),
   read("../apps/mobile/lib/api/generated/student_care_api.dart"),
   read("../app/student-care-runtime.ts"),
+  read("../app/school-session.tsx"),
+  read("../app/shared-school-session-modal.tsx"),
   read("../app/student-care-workspace.tsx"),
   read("../app/platform-shell.tsx"),
   read("../app/delivery-data.ts"),
@@ -71,10 +73,13 @@ test("minimum-disclosure selections exclude identities, narratives and evidence 
   }
 });
 
-test("connected student-care authentication is memory-only and fail-closed", () => {
-  assert.match(runtime, /school-erp-web-student-care/);
-  assert.match(runtime, /The issued token does not match the selected tenant/);
-  assert.doesNotMatch(runtime, /localStorage|sessionStorage|indexedDB/);
+test("connected student-care authentication reuses the memory-only shared school session and fails closed", () => {
+  assert.match(schoolSession, /school-erp-web-shared-session/);
+  assert.match(schoolSession, /The issued token does not match the selected school/);
+  assert.doesNotMatch(schoolSession, /localStorage|sessionStorage|indexedDB/);
+  assert.match(sharedSessionModal, /Context UUIDs are selected from the authenticated discovery response instead of being typed manually/);
+  assert.match(workspace, /useSchoolSession/);
+  assert.doesNotMatch(workspace, /connectStudentCareRuntime/);
   assert.match(workspace, /No rehearsal records are substituted in connected mode/);
   assert.match(workspace, /No safeguarding or clinical narrative is requested/);
   assert.match(workspace, /Portal identities can never enumerate safeguarding cases/);
@@ -90,6 +95,7 @@ test("connected actions use governed command endpoints and refresh server truth"
   }
   assert.match(workspace, /await onRefresh\(\)/);
   assert.match(workspace, /studentCareEvidenceHash/);
+  assert.match(runtime, /studentCareEvidenceHash/);
   assert.match(workspace, /current_sequence/);
 });
 
