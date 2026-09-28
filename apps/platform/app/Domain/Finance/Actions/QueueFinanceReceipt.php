@@ -53,7 +53,7 @@ final class QueueFinanceReceipt
 
             if ($lockedPayment === null || $lockedPayment->status !== 'posted') {
                 throw ValidationException::withMessages([
-                    'payment' => 'A posted payment in the current institution is required for receipt rendering.',
+                    'payment' => 'A receipt can only be rendered from a posted payment in the current institution.',
                 ]);
             }
 
