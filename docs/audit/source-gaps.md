@@ -12,7 +12,7 @@
 
 ## Still required for full parity and release acceptance
 
-1. Approved sanitized production-shaped Smart School/institution database data plus uploaded-file manifest. The supplied install/seed schema is not production data.
+1. Sanitized production database dump or equivalent approved production-shaped Smart School/institution data, plus the uploaded-file manifest. The supplied install/seed schema is not production data.
 2. A safe runnable legacy environment with representative users and verified workflows for calculation, permissions, reports, notifications and gateway behavior where parity cannot be established from source alone.
 3. Representative production report/print outputs for content and layout reconciliation.
 4. Any authoritative SRS/ERD/issue/test/deployment documents that exist outside the current repository and supplied source set.
