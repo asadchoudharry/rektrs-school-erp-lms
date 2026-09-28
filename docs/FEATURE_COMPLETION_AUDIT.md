@@ -117,6 +117,10 @@ Admissions and finance boundaries:
 
 LMS and communications boundaries:
 
+- course publication exact replay is bound to the original publisher and the
+  locked ordered section/learning-item graph; parent or in-place child-content
+  drift fails closed without duplicating publication evidence;
+
 - canonical `/lms` and `/communications` reuse the same in-memory School token
   and selected institution/campus/academic-session context; there is no second
   learning login or manual tenant/context UUID form;
