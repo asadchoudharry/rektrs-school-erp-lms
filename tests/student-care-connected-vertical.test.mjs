@@ -81,7 +81,7 @@ test("connected student-care authentication reuses the memory-only shared school
   assert.match(workspace, /useSchoolSession/);
   assert.doesNotMatch(workspace, /connectStudentCareRuntime/);
   assert.match(workspace, /No rehearsal records are substituted in connected mode/);
-  assert.match(workspace, /No safeguarding or clinical narrative is requested/);
+  assert.match(workspace, /never requests safeguarding or clinical narratives/);
   assert.match(workspace, /Portal identities can never enumerate safeguarding cases/);
   assert.match(workspace, /Promise\.allSettled/);
   assert.match(shell, /StudentCareWorkspace/);
