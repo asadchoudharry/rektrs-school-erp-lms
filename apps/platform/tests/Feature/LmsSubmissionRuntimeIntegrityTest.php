@@ -13,6 +13,7 @@ uses(RefreshDatabase::class);
 
 it('allows only the exact LMS assignment replay and prevents duplicate attempt identities', function (): void {
     $runtime = runtimeTenantContext('lms-submission-replay');
+    $academicSessionId = DB::table('academic_sessions')->value('id');
 
     $student = Student::query()->create([
         'institution_id' => $runtime['institution_id'],
@@ -25,7 +26,7 @@ it('allows only the exact LMS assignment replay and prevents duplicate attempt i
     $course = LmsCourse::query()->create([
         'institution_id' => $runtime['institution_id'],
         'campus_id' => $runtime['campus_id'],
-        'academic_session_id' => $runtime['academic_session_id'],
+        'academic_session_id' => $academicSessionId,
         'code' => 'LMS-RUNTIME-001',
         'title' => 'Runtime Integrity',
         'version' => 1,
@@ -41,7 +42,7 @@ it('allows only the exact LMS assignment replay and prevents duplicate attempt i
     LmsEnrollment::query()->create([
         'institution_id' => $runtime['institution_id'],
         'campus_id' => $runtime['campus_id'],
-        'academic_session_id' => $runtime['academic_session_id'],
+        'academic_session_id' => $academicSessionId,
         'lms_course_id' => $course->getKey(),
         'student_id' => $student->getKey(),
         'enrollment_key' => 'lms-runtime-enrollment-0001',
@@ -107,6 +108,7 @@ it('allows only the exact LMS assignment replay and prevents duplicate attempt i
 
 it('revalidates assignment and enrollment state under the submission transaction', function (): void {
     $runtime = runtimeTenantContext('lms-submission-state');
+    $academicSessionId = DB::table('academic_sessions')->value('id');
 
     $student = Student::query()->create([
         'institution_id' => $runtime['institution_id'],
@@ -119,7 +121,7 @@ it('revalidates assignment and enrollment state under the submission transaction
     $course = LmsCourse::query()->create([
         'institution_id' => $runtime['institution_id'],
         'campus_id' => $runtime['campus_id'],
-        'academic_session_id' => $runtime['academic_session_id'],
+        'academic_session_id' => $academicSessionId,
         'code' => 'LMS-RUNTIME-002',
         'title' => 'Runtime State',
         'version' => 1,
@@ -135,7 +137,7 @@ it('revalidates assignment and enrollment state under the submission transaction
     LmsEnrollment::query()->create([
         'institution_id' => $runtime['institution_id'],
         'campus_id' => $runtime['campus_id'],
-        'academic_session_id' => $runtime['academic_session_id'],
+        'academic_session_id' => $academicSessionId,
         'lms_course_id' => $course->getKey(),
         'student_id' => $student->getKey(),
         'enrollment_key' => 'lms-runtime-enrollment-0002',
