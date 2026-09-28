@@ -4,6 +4,25 @@ This file is the compact human-readable memory of the School ERP + LMS rebuild.
 The structured source of truth is `docs/project-memory.json`; use
 `node scripts/project-context.mjs` to retrieve only the active module context.
 
+## 28 September 2026 — checkpoint 66 staging release evidence
+
+- Frontend builds now derive a deterministic public
+  `/.well-known/rektrs-release.json` marker from the machine-readable project
+  checkpoint instead of relying on an opaque healthy response to identify the
+  deployed release.
+- A `Staging live smoke` GitHub workflow waits for the live marker to match the
+  expected checkpoint, then verifies Laravel `/up` plus frontend reachability
+  and retains checksummed smoke evidence for 90 days.
+- The marker is intentionally non-secret and checkpoint-scoped. It prevents an
+  older healthy deployment from being mistaken for the current checkpoint when
+  Dokploy auto-deployment has not completed.
+- The first checkpoint-66 live smoke remains **pending until this checkpoint is
+  merged to `staging` and Dokploy publishes the new frontend**. Repository
+  gates alone do not satisfy that live-deployment claim.
+- Approved data, providers/devices, authenticated role UAT,
+  security/performance/accessibility, backup/restore and production cutover
+  remain external. Production remains **NO-GO**.
+
 ## 28 September 2026 — checkpoint 65 LMS course-publication graph integrity
 
 - Course publication now serializes on the course identity and locks the ordered
@@ -164,6 +183,7 @@ The structured source of truth is `docs/project-memory.json`; use
 | 63 | Cross-module PostgreSQL/Valkey runtime-integrity tranche with external acceptance still pending |
 | 64 | Fee-plan publication exact replay bound to original payload and publisher |
 | 65 | LMS course publication exact replay bound to the locked ordered content graph |
+| 66 | Deterministic staging release marker and retained live Dokploy smoke evidence |
 
 ## Current program
 
