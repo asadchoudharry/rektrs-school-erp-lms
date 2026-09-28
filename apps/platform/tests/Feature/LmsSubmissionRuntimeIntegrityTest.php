@@ -7,13 +7,28 @@ use App\Domain\Learning\Models\LmsEnrollment;
 use App\Domain\Sis\Models\Student;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 uses(RefreshDatabase::class);
 
 it('allows only the exact LMS assignment replay and prevents duplicate attempt identities', function (): void {
     $runtime = runtimeTenantContext('lms-submission-replay');
-    $academicSessionId = DB::table('academic_sessions')->value('id');
+    $academicSessionId = (string) Str::uuid7();
+    DB::table('academic_sessions')->insert([
+        'id' => $academicSessionId,
+        'tenant_id' => $runtime['tenant_id'],
+        'institution_id' => $runtime['institution_id'],
+        'campus_id' => $runtime['campus_id'],
+        'code' => 'AY-2026-27',
+        'name' => 'Academic Year 2026-27',
+        'starts_on' => '2026-08-01',
+        'ends_on' => '2027-07-31',
+        'status' => 'active',
+        'is_current' => true,
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
 
     $student = Student::query()->create([
         'institution_id' => $runtime['institution_id'],
@@ -108,7 +123,21 @@ it('allows only the exact LMS assignment replay and prevents duplicate attempt i
 
 it('revalidates assignment and enrollment state under the submission transaction', function (): void {
     $runtime = runtimeTenantContext('lms-submission-state');
-    $academicSessionId = DB::table('academic_sessions')->value('id');
+    $academicSessionId = (string) Str::uuid7();
+    DB::table('academic_sessions')->insert([
+        'id' => $academicSessionId,
+        'tenant_id' => $runtime['tenant_id'],
+        'institution_id' => $runtime['institution_id'],
+        'campus_id' => $runtime['campus_id'],
+        'code' => 'AY-2026-27',
+        'name' => 'Academic Year 2026-27',
+        'starts_on' => '2026-08-01',
+        'ends_on' => '2027-07-31',
+        'status' => 'active',
+        'is_current' => true,
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
 
     $student = Student::query()->create([
         'institution_id' => $runtime['institution_id'],
