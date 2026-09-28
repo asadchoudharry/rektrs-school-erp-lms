@@ -11,7 +11,7 @@
     "domain": "staging.rektrs.com",
     "source_checkpoint": 67,
     "bundle_revision": 4,
-    "status": "checkpoint_66_live_smoke_passed_checkpoint_67_pending_staging_evidence",
+    "status": "checkpoint_67_live_smoke_passed_external_acceptance_pending",
     "entrypoint": "INSTALL-DOKPLOY.md",
     "repository": "asadchoudharry/rektrs-school-erp-lms",
     "stable_branch": "main",
@@ -22,7 +22,7 @@
       "result": "migration_loader_blocked",
       "cause": "PHP 8.4 treats a global non-compound RuntimeException import as ineffective and Laravel promoted the warning to an exception",
       "remediation": "Removed all six ineffective migration imports, used fully qualified RuntimeException references and added a repository-wide migration compatibility regression test",
-      "next": "Checkpoint 66 reached Dokploy staging and passed the retained live-smoke gate. Deploy checkpoint 67 from staging and capture the matching release-marker, /up and frontend evidence before advancing any external acceptance gate."
+      "next": "Checkpoint 67 reached Dokploy staging and passed the retained release-marker, Laravel /up and frontend reachability gate. Continue only with approved-data reconciliation, provider/device conformance, authenticated role UAT, security/performance/accessibility, backup/restore and separately authorized production cutover."
     },
     "last_repository_gate": {
       "date": "2026-09-28",
@@ -32,16 +32,17 @@
     },
     "live_smoke": {
       "checkpoint": 67,
-      "status": "checkpoint_66_passed_checkpoint_67_pending_staging_run",
+      "status": "checkpoint_67_passed",
       "workflow": ".github/workflows/staging-live-smoke.yml",
       "marker_path": "/.well-known/rektrs-release.json",
       "evidence_retention_days": 90,
-      "last_passed_checkpoint": 66,
-      "last_passed_run_id": 36446232444,
-      "last_passed_commit": "059b40645cf46e9600764e8d39fb2f6cdf42abd1",
-      "post_shared_session_run_id": 36447002551,
-      "post_shared_session_commit": "9f116b2a530c65d61836ce72350c2c638019463c",
-      "limitation": "A matching public checkpoint marker plus /up and frontend reachability proves the checkpoint reached live staging; it does not replace approved-data, provider/device, authenticated role UAT, backup/restore or production-cutover evidence."
+      "last_passed_checkpoint": 67,
+      "last_passed_run_id": 36448841594,
+      "last_passed_commit": "5a5e1e5258a885f7bc07b858d68a1eb6faaa22ad",
+      "limitation": "A matching public checkpoint marker plus /up and frontend reachability proves the checkpoint reached live staging; it does not replace approved-data, provider/device, authenticated role UAT, backup/restore or production-cutover evidence.",
+      "previous_passed_checkpoint": 66,
+      "previous_passed_run_id": 36446232444,
+      "previous_passed_commit": "059b40645cf46e9600764e8d39fb2f6cdf42abd1"
     }
   },
   "truth_model": {
@@ -283,7 +284,7 @@
         "runtime_qa": "external_pending",
         "approved_data": "external_pending"
       },
-      "next": "Capture checkpoint-67 Dokploy smoke evidence, then execute approved-data reconciliation, backup/restore, provider/device, security/performance/accessibility and authenticated UAT before any production cutover.",
+      "next": "Checkpoint 67 live Dokploy evidence is retained. Execute approved-data reconciliation, backup/restore, provider/device, security/performance/accessibility and authenticated UAT before any separately authorized production cutover.",
       "paths": [
         "scripts/runtime-acceptance.sh",
         "scripts/verify-runtime-evidence.sh",
