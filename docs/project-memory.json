@@ -4,14 +4,14 @@
     "name": "School ERP + LMS",
     "site_slug": "school-erp-lms",
     "live_url": "https://school-erp-lms.jawad-khan-3250.chatgpt.site",
-    "latest_verified_checkpoint": 62,
+    "latest_verified_checkpoint": 64,
     "production_posture": "NO-GO"
   },
   "staging_bundle": {
     "domain": "staging.rektrs.com",
-    "source_checkpoint": 61,
+    "source_checkpoint": 64,
     "bundle_revision": 3,
-    "status": "dokploy_redeploy_pending_after_php84_migration_hotfix",
+    "status": "repository_runtime_hardened_dokploy_redeploy_and_external_acceptance_pending",
     "entrypoint": "INSTALL-DOKPLOY.md",
     "repository": "asadchoudharry/rektrs-school-erp-lms",
     "stable_branch": "main",
@@ -23,6 +23,12 @@
       "cause": "PHP 8.4 treats a global non-compound RuntimeException import as ineffective and Laravel promoted the warning to an exception",
       "remediation": "Removed all six ineffective migration imports, used fully qualified RuntimeException references and added a repository-wide migration compatibility regression test",
       "next": "Redeploy the staging branch and capture the next migration/runtime result"
+    },
+    "last_repository_gate": {
+      "date": "2026-09-28",
+      "result": "passed_on_merged_runtime_hardening_slices",
+      "evidence": "Source Quality and Laravel/PostgreSQL/Valkey Platform Runtime gates passed for merged workflow, SIS, academics, admissions, finance receipt, operations, LMS submission/certificate and wellbeing runtime-hardening slices.",
+      "limitation": "Repository runtime evidence does not replace Dokploy staging deployment, approved institution data, provider/device conformance, browser/device UAT, backup/restore or production cutover evidence."
     }
   },
   "truth_model": {
@@ -64,7 +70,7 @@
         "write_api": "source_complete",
         "read_api": "source_complete_vertical",
         "connected_ui": "source_connected",
-        "runtime_qa": "external_pending",
+        "runtime_qa": "repository_gate_passed_external_acceptance_pending",
         "approved_data": "external_pending"
       },
       "next": "Execute the connected vertical on the approved PostgreSQL runtime and reconcile approved institution data.",
@@ -86,7 +92,7 @@
         "write_api": "source_complete",
         "read_api": "source_complete_vertical",
         "connected_ui": "source_connected",
-        "runtime_qa": "external_pending",
+        "runtime_qa": "repository_gate_passed_external_acceptance_pending",
         "approved_data": "external_pending"
       },
       "next": "Execute the role-scoped academic vertical on an approved Laravel/PostgreSQL/Valkey runtime and reconcile approved institution data.",
@@ -112,10 +118,10 @@
         "write_api": "source_complete",
         "read_api": "source_complete_vertical",
         "connected_ui": "source_connected_partial",
-        "runtime_qa": "external_pending",
+        "runtime_qa": "repository_gate_passed_external_acceptance_pending",
         "approved_data": "external_pending"
       },
-      "next": "Execute and reconcile the role-scoped vertical; complete connected new-application, accepted-conversion, assignment, receipt and reminder forms.",
+      "next": "Reconcile approved family/fee data, execute authenticated finance-role journeys and complete remaining assignment/load/provider acceptance.",
       "paths": [
         "app/admissions-finance-workspace.tsx",
         "app/admissions-finance-runtime.ts",
@@ -135,7 +141,7 @@
         "write_api": "source_complete",
         "read_api": "source_complete_vertical",
         "connected_ui": "source_connected",
-        "runtime_qa": "external_pending",
+        "runtime_qa": "repository_gate_passed_external_acceptance_pending",
         "approved_data": "external_pending"
       },
       "next": "Reconcile approved institution data and execute authenticated role/browser acceptance; bind official live-class, communication-channel, interoperability and tenant-object-storage providers with retained conformance evidence.",
@@ -163,7 +169,7 @@
         "write_api": "source_complete",
         "read_api": "source_complete_vertical",
         "connected_ui": "source_connected_partial",
-        "runtime_qa": "external_pending",
+        "runtime_qa": "repository_gate_passed_external_acceptance_pending",
         "approved_data": "external_pending"
       },
       "next": "Execute and reconcile the connected role-scoped vertical; complete evidence-heavy forms and bind approved devices, bank/export workers and provider fixtures.",
@@ -187,7 +193,7 @@
         "write_api": "source_complete",
         "read_api": "source_complete_vertical",
         "connected_ui": "source_connected_partial",
-        "runtime_qa": "external_pending",
+        "runtime_qa": "repository_gate_passed_external_acceptance_pending",
         "approved_data": "external_pending"
       },
       "next": "Execute and reconcile the role-scoped vertical; complete evidence-heavy consent, accountability, clinic and disclosure forms.",
@@ -279,23 +285,85 @@
     }
   ],
   "checkpoint_history": [
-    { "version": 45, "outcome": "Invoice replay integrity and server numbering" },
-    { "version": 46, "outcome": "Payment and gateway replay integrity" },
-    { "version": 47, "outcome": "Admission replay integrity and server application numbering" },
-    { "version": 48, "outcome": "Atomic accepted-admission conversion" },
-    { "version": 49, "outcome": "Direct SIS enrollment integrity" },
-    { "version": 50, "outcome": "Student lifecycle transition integrity" },
-    { "version": 51, "outcome": "Six-layer Feature Truth and profile corrections" },
-    { "version": 52, "outcome": "Connected SIS directory and household/duplicate governance" },
-    { "version": 53, "outcome": "Connected SIS structure, lifecycle and role portals" },
-    { "version": 54, "outcome": "Compact project index and connected academic teacher/admin vertical" },
-    { "version": 55, "outcome": "Role-scoped admissions/finance reads and connected operator/family-account commands" },
-    { "version": 56, "outcome": "Role-scoped LMS/communications reads and connected learning portals" },
-    { "version": 57, "outcome": "Role-scoped HR/operations reads and connected operational control screens" },
-    { "version": 58, "outcome": "Role-scoped family/safety/wellbeing reads and connected minimum-disclosure care workspace" },
-    { "version": 59, "outcome": "Staff-scoped analytics/AI/extension reads and connected minimum-disclosure intelligence workspace" },
-    { "version": 60, "outcome": "User-owned mobile reads, connected web/Flutter adapters and platform secure-session vault" },
-    { "version": 61, "outcome": "Staff-only release reads, connected cutover-governance workspace and explicit remaining-work scorecard" },
-    { "version": 62, "outcome": "Canonical LMS/communications shared-session workspace and minimum-disclosure operational context" }
+    {
+      "version": 45,
+      "outcome": "Invoice replay integrity and server numbering"
+    },
+    {
+      "version": 46,
+      "outcome": "Payment and gateway replay integrity"
+    },
+    {
+      "version": 47,
+      "outcome": "Admission replay integrity and server application numbering"
+    },
+    {
+      "version": 48,
+      "outcome": "Atomic accepted-admission conversion"
+    },
+    {
+      "version": 49,
+      "outcome": "Direct SIS enrollment integrity"
+    },
+    {
+      "version": 50,
+      "outcome": "Student lifecycle transition integrity"
+    },
+    {
+      "version": 51,
+      "outcome": "Six-layer Feature Truth and profile corrections"
+    },
+    {
+      "version": 52,
+      "outcome": "Connected SIS directory and household/duplicate governance"
+    },
+    {
+      "version": 53,
+      "outcome": "Connected SIS structure, lifecycle and role portals"
+    },
+    {
+      "version": 54,
+      "outcome": "Compact project index and connected academic teacher/admin vertical"
+    },
+    {
+      "version": 55,
+      "outcome": "Role-scoped admissions/finance reads and connected operator/family-account commands"
+    },
+    {
+      "version": 56,
+      "outcome": "Role-scoped LMS/communications reads and connected learning portals"
+    },
+    {
+      "version": 57,
+      "outcome": "Role-scoped HR/operations reads and connected operational control screens"
+    },
+    {
+      "version": 58,
+      "outcome": "Role-scoped family/safety/wellbeing reads and connected minimum-disclosure care workspace"
+    },
+    {
+      "version": 59,
+      "outcome": "Staff-scoped analytics/AI/extension reads and connected minimum-disclosure intelligence workspace"
+    },
+    {
+      "version": 60,
+      "outcome": "User-owned mobile reads, connected web/Flutter adapters and platform secure-session vault"
+    },
+    {
+      "version": 61,
+      "outcome": "Staff-only release reads, connected cutover-governance workspace and explicit remaining-work scorecard"
+    },
+    {
+      "version": 62,
+      "outcome": "Canonical LMS/communications shared-session workspace and minimum-disclosure operational context"
+    },
+    {
+      "version": 63,
+      "outcome": "Cross-module runtime-integrity tranche: workflow, SIS, academics, admissions, finance receipt, operations custody/payroll, LMS submission/certificates and wellbeing policy/clinic passed repository PostgreSQL/Valkey gates; production acceptance remains externally gated"
+    },
+    {
+      "version": 64,
+      "outcome": "Fee-plan publication exact replay binds retry to the original payload and independent publisher; final repository runtime gate required before merge"
+    }
   ]
 }
