@@ -121,7 +121,7 @@
         "runtime_qa": "repository_gate_passed_external_acceptance_pending",
         "approved_data": "external_pending"
       },
-      "next": "Merge and execute the fee-plan publication exact-replay checkpoint, then reconcile approved family/fee data and complete authenticated institution-role acceptance.",
+      "next": "Reconcile approved family/fee data, execute authenticated finance-role journeys and complete remaining assignment/load/provider acceptance.",
       "paths": [
         "app/admissions-finance-workspace.tsx",
         "app/admissions-finance-runtime.ts",
