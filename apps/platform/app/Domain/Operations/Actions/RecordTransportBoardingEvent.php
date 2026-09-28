@@ -7,6 +7,7 @@ use App\Domain\ControlPlane\Models\AuditEvent;
 use App\Domain\Operations\Models\TransportAssignment;
 use App\Domain\Operations\Models\TransportBoardingEvent;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
@@ -44,7 +45,7 @@ final class RecordTransportBoardingEvent
                     aggregateId: (string) $existing->getKey(),
                     actorId: (string) $actor->getKey(),
                     requestChecksum: $requestChecksum,
-                )) {
+                ) || $this->legacyReplayMatches($existing, $assignment, $actor, $input, $key, $tenantId)) {
                     return ['event' => $existing, 'replayed' => true];
                 }
 
@@ -110,6 +111,39 @@ final class RecordTransportBoardingEvent
         $recorded = is_array($metadata) ? ($metadata['request_checksum'] ?? null) : null;
 
         return is_string($recorded) && hash_equals($recorded, $requestChecksum);
+    }
+
+    /** @param array<string, mixed> $input */
+    private function legacyReplayMatches(
+        TransportBoardingEvent $existing,
+        TransportAssignment $assignment,
+        User $actor,
+        array $input,
+        string $key,
+        string $tenantId,
+    ): bool {
+        $receipt = AuditEvent::query()
+            ->where('tenant_id', $tenantId)
+            ->where('aggregate_type', 'transport_boarding_event')
+            ->where('aggregate_id', $existing->getKey())
+            ->where('actor_id', $actor->getKey())
+            ->orderByDesc('occurred_at')
+            ->first();
+        $metadata = $receipt?->getAttribute('metadata');
+        if (! is_array($metadata) || array_key_exists('request_checksum', $metadata)) {
+            return false;
+        }
+        if (! hash_equals((string) ($metadata['event_key_hash'] ?? ''), hash('sha256', $key))) {
+            return false;
+        }
+
+        return (string) $existing->transport_assignment_id === (string) $assignment->getKey()
+            && (string) $existing->event_type === (string) $input['event_type']
+            && (string) $existing->source === (string) $input['source']
+            && (string) $existing->stop_code === (string) $input['stop_code']
+            && hash_equals((string) $existing->device_reference_hash, (string) $input['device_reference_hash'])
+            && hash_equals((string) $existing->payload_checksum, (string) $input['payload_checksum'])
+            && CarbonImmutable::parse($existing->occurred_at)->equalTo(CarbonImmutable::parse((string) $input['occurred_at']));
     }
 
     /** @param array<string, mixed> $payload */
