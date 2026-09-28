@@ -31,7 +31,7 @@ final class IssueLearningCertificate
         $tenantId = $context->tenantId();
         $issuanceKey = trim((string) $input['issuance_key']);
 
-        if ($issuanceKey === '' || mb_strlen($issuanceKey) > 180) {
+        if (mb_strlen($issuanceKey) < 16 || mb_strlen($issuanceKey) > 180) {
             throw ValidationException::withMessages([
                 'issuance_key' => 'A bounded certificate issuance identity is required.',
             ]);
