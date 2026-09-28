@@ -16,7 +16,7 @@ Current evidence does not satisfy the production-readiness gate:
 
 ## Current Improvement
 
-A draft pull request adds `.github/workflows/ci.yml` so `staging` pushes and pull requests execute:
+Draft PR [#27](https://github.com/asadchoudharry/rektrs-school-erp-lms/pull/27) adds `.github/workflows/ci.yml` so `staging` pushes and pull requests execute:
 
 - root frontend install, lint, verified build, and Node tests;
 - Laravel Pint, PHPStan, and Pest/PHPUnit against PostgreSQL 18.1 and Valkey 9.1.1.
