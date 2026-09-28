@@ -19,8 +19,35 @@ use Illuminate\Validation\ValidationException;
 
 uses(RefreshDatabase::class);
 
+/** @param array<string, mixed> $runtime */
+function operationsRuntimeActor(array $runtime): User
+{
+    $operator = User::query()->create([
+        'name' => 'Operations Runtime Operator',
+        'email' => 'operations-operator-'.Str::lower((string) Str::uuid()).'@example.test',
+        'password' => 'not-used-in-test',
+        'platform_role' => null,
+        'email_verified_at' => now(),
+    ]);
+
+    DB::table('tenant_memberships')->insert([
+        'id' => (string) Str::uuid7(),
+        'tenant_id' => $runtime['tenant_id'],
+        'user_id' => $operator->getKey(),
+        'role_key' => 'institution_admin',
+        'permissions' => json_encode(['*'], JSON_THROW_ON_ERROR),
+        'status' => 'active',
+        'accepted_at' => now(),
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+
+    return $operator;
+}
+
 it('binds inventory movement replay to the original item actor and evidence', function (): void {
     $runtime = runtimeTenantContext('operations-inventory-replay');
+    $operator = operationsRuntimeActor($runtime);
     $item = InventoryItem::query()->create([
         'institution_id' => $runtime['institution_id'],
         'campus_id' => $runtime['campus_id'],
@@ -44,8 +71,8 @@ it('binds inventory movement replay to the original item actor and evidence', fu
     ];
     $action = app(RecordInventoryMovement::class);
 
-    $first = $action->handle($runtime['actor'], $item, $input);
-    $replayed = $action->handle($runtime['actor'], $item, $input);
+    $first = $action->handle($operator, $item, $input);
+    $replayed = $action->handle($operator, $item, $input);
 
     expect($first['replayed'])->toBeFalse()
         ->and($replayed['replayed'])->toBeTrue()
@@ -55,7 +82,7 @@ it('binds inventory movement replay to the original item actor and evidence', fu
         ->and(DB::table('audit_events')->where('action', 'operations.inventory.movement_posted')->count())->toBe(1);
 
     expect(fn () => $action->handle(
-        $runtime['actor'],
+        $operator,
         $item,
         [...$input, 'quantity' => 4],
     ))->toThrow(
@@ -68,6 +95,7 @@ it('binds inventory movement replay to the original item actor and evidence', fu
 
 it('binds library loan replay to accession borrower actor and evidence', function (): void {
     $runtime = runtimeTenantContext('operations-library-replay');
+    $operator = operationsRuntimeActor($runtime);
     $item = LibraryItem::query()->create([
         'institution_id' => $runtime['institution_id'],
         'campus_id' => $runtime['campus_id'],
@@ -88,8 +116,8 @@ it('binds library loan replay to accession borrower actor and evidence', functio
     ];
     $action = app(IssueLibraryLoan::class);
 
-    $first = $action->handle($runtime['actor'], $item, $input);
-    $replayed = $action->handle($runtime['actor'], $item, $input);
+    $first = $action->handle($operator, $item, $input);
+    $replayed = $action->handle($operator, $item, $input);
 
     expect($first['replayed'])->toBeFalse()
         ->and($replayed['replayed'])->toBeTrue()
@@ -98,7 +126,7 @@ it('binds library loan replay to accession borrower actor and evidence', functio
         ->and(DB::table('audit_events')->where('action', 'operations.library.loan_issued')->count())->toBe(1);
 
     expect(fn () => $action->handle(
-        $runtime['actor'],
+        $operator,
         $item,
         [...$input, 'condition_out_checksum' => hash('sha256', 'changed-condition')],
     ))->toThrow(
@@ -109,6 +137,7 @@ it('binds library loan replay to accession borrower actor and evidence', functio
 
 it('binds transport event replay to assignment actor and provider evidence', function (): void {
     $runtime = runtimeTenantContext('operations-transport-replay');
+    $operator = operationsRuntimeActor($runtime);
     $student = Student::query()->create([
         'institution_id' => $runtime['institution_id'],
         'student_number' => 'TRANS-STUDENT-001',
@@ -147,8 +176,8 @@ it('binds transport event replay to assignment actor and provider evidence', fun
     ];
     $action = app(RecordTransportBoardingEvent::class);
 
-    $first = $action->handle($runtime['actor'], $assignment, $input);
-    $replayed = $action->handle($runtime['actor'], $assignment, $input);
+    $first = $action->handle($operator, $assignment, $input);
+    $replayed = $action->handle($operator, $assignment, $input);
 
     expect($first['replayed'])->toBeFalse()
         ->and($replayed['replayed'])->toBeTrue()
@@ -156,7 +185,7 @@ it('binds transport event replay to assignment actor and provider evidence', fun
         ->and(DB::table('audit_events')->where('aggregate_type', 'transport_boarding_event')->count())->toBe(1);
 
     expect(fn () => $action->handle(
-        $runtime['actor'],
+        $operator,
         $assignment,
         [...$input, 'payload_checksum' => hash('sha256', 'changed-payload')],
     ))->toThrow(
@@ -167,6 +196,7 @@ it('binds transport event replay to assignment actor and provider evidence', fun
 
 it('allows exact payroll decision replay while preserving maker checker evidence', function (): void {
     $runtime = runtimeTenantContext('operations-payroll-replay');
+    $operator = operationsRuntimeActor($runtime);
 
     $preparer = User::query()->create([
         'name' => 'Payroll Preparer',
@@ -199,13 +229,13 @@ it('allows exact payroll decision replay while preserving maker checker evidence
     ]);
     $action = app(DecidePayrollRun::class);
 
-    $first = $action->handle($runtime['actor'], $run, 'approved');
-    $replayed = $action->handle($runtime['actor'], $first, 'approved');
+    $first = $action->handle($operator, $run, 'approved');
+    $replayed = $action->handle($operator, $first, 'approved');
 
     expect($first->status)->toBe('approved')
         ->and($replayed->status)->toBe('approved')
         ->and(DB::table('audit_events')->where('action', 'operations.payroll.approved')->count())->toBe(1);
 
-    expect(fn () => $action->handle($runtime['actor'], $replayed, 'rejected'))
+    expect(fn () => $action->handle($operator, $replayed, 'rejected'))
         ->toThrow(ValidationException::class, 'Only a review-ready payroll run may be decided.');
 });
