@@ -7,6 +7,7 @@ use App\Domain\ControlPlane\Models\AuditEvent;
 use App\Domain\Operations\Models\LibraryItem;
 use App\Domain\Operations\Models\LibraryLoan;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
@@ -41,7 +42,7 @@ final class IssueLibraryLoan
                     aggregateId: (string) $existing->getKey(),
                     actorId: (string) $actor->getKey(),
                     requestChecksum: $requestChecksum,
-                )) {
+                ) || $this->legacyReplayMatches($existing, $item, $actor, $input, $key, $tenantId)) {
                     return ['loan' => $existing, 'replayed' => true];
                 }
 
@@ -107,6 +108,39 @@ final class IssueLibraryLoan
         $recorded = is_array($metadata) ? ($metadata['request_checksum'] ?? null) : null;
 
         return is_string($recorded) && hash_equals($recorded, $requestChecksum);
+    }
+
+    /** @param array<string, mixed> $input */
+    private function legacyReplayMatches(
+        LibraryLoan $existing,
+        LibraryItem $item,
+        User $actor,
+        array $input,
+        string $key,
+        string $tenantId,
+    ): bool {
+        $receipt = AuditEvent::query()
+            ->where('tenant_id', $tenantId)
+            ->where('action', 'operations.library.loan_issued')
+            ->where('aggregate_id', $existing->getKey())
+            ->where('actor_id', $actor->getKey())
+            ->orderByDesc('occurred_at')
+            ->first();
+        $metadata = $receipt?->getAttribute('metadata');
+        if (! is_array($metadata) || array_key_exists('request_checksum', $metadata)) {
+            return false;
+        }
+        if (! hash_equals((string) ($metadata['loan_key_hash'] ?? ''), hash('sha256', $key))) {
+            return false;
+        }
+
+        return (string) $existing->library_item_id === (string) $item->getKey()
+            && (string) $existing->issued_by === (string) $actor->getKey()
+            && (string) $existing->borrower_type === (string) $input['borrower_type']
+            && (string) $existing->borrower_id === (string) $input['borrower_id']
+            && CarbonImmutable::parse($existing->issued_at)->equalTo(CarbonImmutable::parse((string) $input['issued_at']))
+            && CarbonImmutable::parse($existing->due_at)->equalTo(CarbonImmutable::parse((string) $input['due_at']))
+            && hash_equals((string) $existing->condition_out_checksum, (string) $input['condition_out_checksum']);
     }
 
     /** @param array<string, mixed> $payload */
