@@ -7,6 +7,7 @@
 - Waveor authorized source archive: **supplied and audited**.
 - Add-on and Flutter/mobile sources: **supplied and audited**.
 - Private GitHub source and phase-by-phase PR workflow: **available and in use**.
+- PHP 8.3+, Composer, PostgreSQL, Redis/Valkey and Docker delivery runtime: **available through the canonical CI/Dokploy path**.
 - Canonical Laravel/PostgreSQL/Valkey repository runtime gate: **passing on accepted runtime-hardening slices**.
 - Dokploy staging deployment identity and basic reachability: **checkpoint 66 passed the retained release-marker, Laravel /up and frontend live-smoke gate**.
 
