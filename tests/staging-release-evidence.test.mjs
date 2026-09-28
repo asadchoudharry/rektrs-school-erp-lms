@@ -43,5 +43,5 @@ test("project truth and deployment docs distinguish live smoke from production a
   assert.match(memory, /"live_smoke"/);
   assert.match(installDokploy, /rektrs-release\.json/);
   assert.match(deployment, /Staging live evidence/);
-  assert.ok(deployment.replace(/\\s+/g, " ").includes("does not prove approved data, provider/device conformance, authenticated role UAT or production readiness"));
+  assert.ok(deployment.replace(/\s+/g, " ").includes("does not prove approved data, provider/device conformance, authenticated role UAT or production readiness"));
 });
