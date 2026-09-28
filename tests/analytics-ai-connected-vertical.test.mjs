@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
-const [routes, openapi, controller, provider, webClient, dartClient, schoolSession, sharedSessionModal, workspace, delivery, memory] = await Promise.all([
+const [routes, openapi, controller, provider, webClient, dartClient, schoolSession, sharedSessionModal, workspace, schoolShell, delivery, memory] = await Promise.all([
   read("../apps/platform/routes/api.php"),
   read("../packages/api-contracts/openapi.yaml"),
   read("../apps/platform/app/Http/Controllers/Api/V1/Intelligence/IntelligenceQueryController.php"),
@@ -13,6 +13,7 @@ const [routes, openapi, controller, provider, webClient, dartClient, schoolSessi
   read("../app/school-session.tsx"),
   read("../app/shared-school-session-modal.tsx"),
   read("../app/analytics-ai-workspace.tsx"),
+  read("../app/school-app-shell.tsx"),
   read("../app/delivery-data.ts"),
   read("../docs/project-memory.json"),
 ]);
@@ -73,6 +74,7 @@ test("connected intelligence reuses the memory-only shared school session and ne
   assert.match(workspace, /This view is not authorized/);
   assert.match(workspace, /Students and guardians cannot open institutional intelligence/);
   assert.match(workspace, /No raw prompt, response or provider request ID/);
+  assert.match(schoolShell, /<AnalyticsAiWorkspace activeModule=\{route\.id\}/);
 });
 
 test("connected decisions use governed APIs and reload server truth", () => {
@@ -88,6 +90,6 @@ test("connected decisions use governed APIs and reload server truth", () => {
 test("delivery truth and compact memory mark intelligence as source-connected", () => {
   assert.match(delivery, /Analytics, AI & extensions[\s\S]*readApi: "Implemented"[\s\S]*connectedUi: "Partial"/);
   assert.match(delivery, /Seven role-scoped intelligence reads/);
-  assert.match(memory, /"latest_verified_checkpoint": 66/);
+  assert.match(memory, /"latest_verified_checkpoint": 67/);
   assert.match(memory, /"id": "analytics_extensions"[\s\S]*"read_api": "source_complete_vertical"[\s\S]*"connected_ui": "source_connected_partial"/);
 });
