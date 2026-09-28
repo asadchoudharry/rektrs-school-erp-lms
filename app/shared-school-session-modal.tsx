@@ -134,7 +134,6 @@ export default function SharedSchoolSessionModal({
       </div>
 
       {step === "credentials" ? <div className="sis-form-grid">
-        <label className="wide"><span>Laravel API URL</span><input required value={credentials.baseUrl} onChange={(event) => updateCredential("baseUrl", event.target.value)} placeholder="https://school-api.example.com" /></label>
         <label><span>Email</span><input required type="email" autoComplete="username" value={credentials.email} onChange={(event) => updateCredential("email", event.target.value)} /></label>
         <label><span>Password</span><input required type="password" autoComplete="current-password" value={credentials.password} onChange={(event) => updateCredential("password", event.target.value)} /></label>
         <label className="wide"><span>MFA code</span><input inputMode="numeric" autoComplete="one-time-code" value={credentials.mfaCode ?? ""} onChange={(event) => updateCredential("mfaCode", event.target.value)} placeholder="If required" /></label>
