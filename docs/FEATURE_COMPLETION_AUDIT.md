@@ -26,6 +26,9 @@ At this checkpoint:
   finance-receipt, operations, LMS submission/certificate and wellbeing
   hardening tranche; this is still not a substitute for Dokploy staging,
   provider, approved-data, browser/device or role-UAT acceptance;
+- checkpoint 66 adds a deterministic public staging checkpoint marker and a
+  retained live-smoke workflow, but its first live Dokploy match remains
+  pending until the checkpoint is merged and deployed;
 - zero modules have passed the full completion definition below; and
 - production remains NO-GO.
 
@@ -57,7 +60,7 @@ itself satisfy this definition.
 | Family, safety and wellbeing | Implemented source | Implemented source | Seven role-scoped minimum-disclosure reads implemented | Partial connected source adapter | Repository gate passed for wellbeing hardening; broader role/data acceptance pending | Required |
 | Analytics, AI and extensions | Implemented source | Implemented source | Seven staff-only aggregate/governance/extension reads implemented | Partial connected source adapter | Pending | Required |
 | Flutter mobile | Implemented source | Implemented source | Seven user-owned and role-scoped reads implemented | Partial connected source adapter | Device runtime required | Required |
-| Migration and release | Implemented source | Implemented source | Seven staff-only minimum-disclosure reads implemented | Partial connected source adapter | Pending | Required |
+| Migration and release | Implemented source | Implemented source | Seven staff-only minimum-disclosure reads implemented | Partial connected source adapter | Repository runtime established; checkpoint-66 live staging smoke pending | Required |
 
 ## Current functional slice
 
@@ -165,6 +168,12 @@ inventory/library/transport custody, payroll approval, LMS assignment
 submission/certificate issuance and wellbeing policy/clinic operations. Legacy
 operations receipts are accepted only when the old key hash, actor and persisted
 business evidence all match; unverifiable or drifted retries fail closed.
+
+Checkpoint-66 release evidence separates live deployment identity from generic
+health. The built frontend exposes only a non-secret project/checkpoint marker;
+the staging smoke workflow must match that marker before `/up` and frontend
+reachability can be retained as live checkpoint evidence. Until that workflow
+passes on merged `staging`, the current Dokploy deployment remains unverified.
 
 Repository runtime success proves the code can execute against the canonical
 Laravel/PostgreSQL/Valkey acceptance harness. It does not establish approved
