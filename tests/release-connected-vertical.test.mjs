@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
-const [controller, routes, gates, openapi, webClient, dartClient, runtime, workspace, delivery, memory, audit] = await Promise.all([
+const [controller, routes, gates, openapi, webClient, dartClient, runtime, schoolSession, sharedSessionModal, workspace, delivery, memory, audit] = await Promise.all([
   read("../apps/platform/app/Http/Controllers/Api/V1/Release/ReleaseReadinessQueryController.php"),
   read("../apps/platform/routes/api.php"),
   read("../apps/platform/app/Providers/AppServiceProvider.php"),
@@ -11,6 +11,8 @@ const [controller, routes, gates, openapi, webClient, dartClient, runtime, works
   read("../packages/api-contracts/generated/typescript/release-readiness-client.ts"),
   read("../apps/mobile/lib/api/generated/release_readiness_api.dart"),
   read("../app/release-runtime.ts"),
+  read("../app/school-session.tsx"),
+  read("../app/shared-school-session-modal.tsx"),
   read("../app/release-workspace.tsx"),
   read("../app/delivery-workspace.tsx"),
   read("../docs/project-memory.json"),
@@ -66,10 +68,20 @@ test("release documents withhold checksum, actor, backup, command and provider s
   ]) assert.doesNotMatch(controller, new RegExp(`select\\(\\[[^\\]]*'${forbidden}'`, "s"));
 });
 
-test("connected release runtime is memory-only and never substitutes rehearsal rows", () => {
-  assert.match(runtime, /school-erp-web-release-governance/);
-  assert.match(runtime, /The issued token does not match the selected tenant/);
-  assert.doesNotMatch(runtime + workspace, /localStorage|sessionStorage|indexedDB/i);
+test("connected release governance reuses the memory-only shared school session and never substitutes rehearsal rows", () => {
+  assert.match(schoolSession, /school-erp-web-shared-session/);
+  assert.match(schoolSession, /The issued token does not match the selected school/);
+  assert.match(runtime, /releaseRuntimeFromSchoolSession\(session: SchoolSession\)/);
+  assert.match(runtime, /accessToken: session\.accessToken/);
+  assert.match(runtime, /tenantId: session\.tenantId/);
+  assert.match(runtime, /institutionId: session\.institutionId/);
+  assert.match(runtime, /campusId: session\.campusId/);
+  assert.match(workspace, /useSchoolSession/);
+  assert.match(workspace, /SharedSchoolSessionModal/);
+  assert.match(workspace, /releaseRuntimeFromSchoolSession\(session\)/);
+  assert.match(sharedSessionModal, /Context UUIDs are selected from the authenticated discovery response instead of being typed manually/);
+  assert.doesNotMatch(runtime + schoolSession + workspace, /localStorage|sessionStorage|indexedDB/i);
+  assert.doesNotMatch(workspace, /connectReleaseRuntime|ReleaseRuntimeCredentials|>Tenant UUID<|>Institution UUID<|Laravel API URL/);
   assert.match(workspace, /Promise\.allSettled/);
   assert.match(workspace, /Connected mode never substitutes rehearsal data/);
   assert.match(workspace, /This release view is not authorized/);
