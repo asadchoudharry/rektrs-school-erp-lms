@@ -21,9 +21,8 @@ import {
   Siren,
   UserRoundCheck,
   UsersRound,
-  X,
 } from "lucide-react";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type {
   CampusSafetyCommandDocument,
   CampusSafetyReadinessDocument,
@@ -34,12 +33,12 @@ import type {
   WellbeingSupportDocument,
 } from "../packages/api-contracts/generated/typescript/student-care-client";
 import {
-  connectStudentCareRuntime,
   studentCareEvidenceHash,
   type ConnectedStudentCareRuntime,
-  type StudentCareRuntimeCredentials,
 } from "./student-care-runtime";
-import { defaultRuntimeBaseUrl } from "./runtime-origin";
+import type { SchoolSession } from "./school-session";
+import { useSchoolSession } from "./school-session";
+import SharedSchoolSessionModal from "./shared-school-session-modal";
 
 type StudentCareTab = "overview" | "family" | "consent" | "safety" | "wellbeing" | "restricted";
 type RuntimeState = { loading: boolean; error: string };
@@ -72,48 +71,18 @@ function CareStatus({ children, tone = "blue" }: { children: React.ReactNode; to
   return <span className={`ops-status ops-${tone}`}>{children}</span>;
 }
 
-function StudentCareRuntimeModal({ open, onClose, onConnected }: {
-  open: boolean;
-  onClose: () => void;
-  onConnected: (runtime: ConnectedStudentCareRuntime) => Promise<void>;
-}) {
-  const [credentials, setCredentials] = useState<StudentCareRuntimeCredentials>({
-    baseUrl: defaultRuntimeBaseUrl(), email: "", password: "", mfaCode: "", tenantId: "", institutionId: "", campusId: "",
-  });
-  const [state, setState] = useState(emptyRuntimeState);
-  if (!open) return null;
-  const update = (key: keyof StudentCareRuntimeCredentials, value: string) => setCredentials((current) => ({ ...current, [key]: value }));
-  const submit = async (event: React.FormEvent) => {
-    event.preventDefault();
-    setState({ loading: true, error: "" });
-    try {
-      const runtime = await connectStudentCareRuntime(credentials);
-      await onConnected(runtime);
-      setCredentials((current) => ({ ...current, password: "", mfaCode: "" }));
-      setState(emptyRuntimeState);
-      onClose();
-    } catch (cause) {
-      setState({ loading: false, error: cause instanceof Error ? cause.message : "Unable to connect student care." });
-    }
+function studentCareRuntimeFromSchoolSession(session: SchoolSession): ConnectedStudentCareRuntime {
+  return {
+    client: session.clients.studentCare,
+    context: {
+      accessToken: session.accessToken,
+      tenantId: session.tenantId,
+      institutionId: session.institutionId,
+      campusId: session.campusId,
+    },
+    baseUrl: session.baseUrl,
+    expiresAt: session.expiresAt,
   };
-  return <div className="modal-layer sis-modal-layer" role="dialog" aria-modal="true" aria-label="Connect family, safety and wellbeing runtime">
-    <button className="modal-backdrop" onClick={onClose} aria-label="Close runtime connection" />
-    <form className="sis-modal sis-runtime-modal" onSubmit={submit}>
-      <div className="sis-modal-head"><span><HeartPulse size={20} /></span><div><strong>Connect student care</strong><small>Use an authorized family, teacher, safety, clinical or safeguarding account.</small></div><button type="button" onClick={onClose} aria-label="Close"><X size={18} /></button></div>
-      <div className="sis-form-grid">
-        <label className="wide"><span>Laravel API URL</span><input required value={credentials.baseUrl} onChange={(event) => update("baseUrl", event.target.value)} placeholder="https://school-api.example.com" /></label>
-        <label><span>Email</span><input required type="email" value={credentials.email} onChange={(event) => update("email", event.target.value)} /></label>
-        <label><span>Password</span><input required type="password" value={credentials.password} onChange={(event) => update("password", event.target.value)} /></label>
-        <label><span>MFA code</span><input inputMode="numeric" value={credentials.mfaCode} onChange={(event) => update("mfaCode", event.target.value)} /></label>
-        <label><span>Tenant UUID</span><input required value={credentials.tenantId} onChange={(event) => update("tenantId", event.target.value)} /></label>
-        <label><span>Institution UUID</span><input required value={credentials.institutionId} onChange={(event) => update("institutionId", event.target.value)} /></label>
-        <label className="wide"><span>Campus UUID</span><input required value={credentials.campusId} onChange={(event) => update("campusId", event.target.value)} /></label>
-      </div>
-      <div className="sis-form-notice"><LockKeyhole size={16} /><span>Password and access token stay only in memory. No safeguarding or clinical narrative is requested by these dashboards.</span></div>
-      {state.error && <div className="sis-runtime-error"><CircleAlert size={16} /><span>{state.error}</span></div>}
-      <div className="sis-modal-actions"><button type="button" onClick={onClose}>Cancel</button><button disabled={state.loading}>{state.loading ? <LoaderCircle className="spin" size={16} /> : <Cable size={16} />} Connect authorized role</button></div>
-    </form>
-  </div>;
 }
 
 function RehearsalBoundary({ onConnect }: { onConnect: () => void }) {
@@ -197,6 +166,7 @@ function RestrictedView({ document, runtime, onRefresh }: { document?: Wellbeing
 }
 
 export default function StudentCareWorkspace({ activeModule, onOpenDelivery }: { activeModule: string; onOpenDelivery: () => void }) {
+  const { session } = useSchoolSession();
   const initialTab = activeModule === "family-engagement" ? "family" : activeModule === "campus-safety" ? "safety" : "overview";
   const [tab, setTab] = useState<StudentCareTab>(initialTab);
   const [runtime, setRuntime] = useState<ConnectedStudentCareRuntime | null>(null);
@@ -224,12 +194,30 @@ export default function StudentCareWorkspace({ activeModule, onOpenDelivery }: {
     setState({ loading: false, error: coreFailures.length ? `${coreFailures.length} view${coreFailures.length === 1 ? " was" : "s were"} withheld by this role. No rehearsal records were substituted.` : "" });
   }, []);
 
-  const onConnected = async (connected: ConnectedStudentCareRuntime) => { await load(connected); setRuntime(connected); };
+  useEffect(() => {
+    let cancelled = false;
+    const synchronizeSession = async () => {
+      await Promise.resolve();
+      if (cancelled) return;
+      setDocuments({});
+      if (!session) {
+        setRuntime(null);
+        setState(emptyRuntimeState);
+        return;
+      }
+      const connected = studentCareRuntimeFromSchoolSession(session);
+      setRuntime(connected);
+      await load(connected);
+    };
+    void synchronizeSession();
+    return () => { cancelled = true; };
+  }, [session, load]);
+
   const refresh = useCallback(async () => { if (runtime) await load(runtime); }, [load, runtime]);
   const status = useMemo(() => runtime ? `${titleCase(documents.overview?.data.attributes.role_scope ?? "authorized")} · connected` : "Controlled rehearsal", [documents.overview, runtime]);
 
   return <div className="wellbeing-workspace student-care-workspace">
-    <StudentCareRuntimeModal open={modalOpen} onClose={() => setModalOpen(false)} onConnected={onConnected} />
+    <SharedSchoolSessionModal open={modalOpen} onClose={() => setModalOpen(false)} />
     <header className="care-heading"><div><span><HeartPulse size={24} /></span><div><div className="care-eyebrow">Family · safety · wellbeing <i /> 9 August 2026</div><h1>Support every learner. Share only what each role needs.</h1><p>Family service, campus command and learner care in one connected minimum-disclosure workspace.</p></div></div><div className="safety-hero-actions"><CareStatus tone={runtime ? "green" : "amber"}>{runtime ? <CheckCircle2 size={12} /> : <AlertTriangle size={12} />} {status}</CareStatus><button onClick={() => runtime ? refresh() : setModalOpen(true)}>{state.loading ? <LoaderCircle className="spin" size={14} /> : runtime ? <RefreshCcw size={14} /> : <Cable size={14} />} {runtime ? "Refresh" : "Connect"}</button><button onClick={onOpenDelivery}>Delivery truth <ArrowRight size={14} /></button></div></header>
     {state.error && <div className="sis-runtime-error"><CircleAlert size={16} /><span>{state.error}</span><button onClick={() => setModalOpen(true)}>Change role</button></div>}
     <nav className="care-tabs" aria-label="Family, safety and wellbeing sections">{tabs.map(({ id, label, icon: Icon }) => <button className={tab === id ? "active" : ""} key={id} onClick={() => setTab(id)}><Icon size={16} /><span>{label}</span></button>)}</nav>

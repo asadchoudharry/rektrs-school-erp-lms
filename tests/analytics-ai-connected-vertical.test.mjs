@@ -3,14 +3,15 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
-const [routes, openapi, controller, provider, webClient, dartClient, runtime, workspace, delivery, memory] = await Promise.all([
+const [routes, openapi, controller, provider, webClient, dartClient, schoolSession, sharedSessionModal, workspace, delivery, memory] = await Promise.all([
   read("../apps/platform/routes/api.php"),
   read("../packages/api-contracts/openapi.yaml"),
   read("../apps/platform/app/Http/Controllers/Api/V1/Intelligence/IntelligenceQueryController.php"),
   read("../apps/platform/app/Providers/AppServiceProvider.php"),
   read("../packages/api-contracts/generated/typescript/analytics-ai-client.ts"),
   read("../apps/mobile/lib/api/generated/analytics_ai_api.dart"),
-  read("../app/analytics-ai-runtime.ts"),
+  read("../app/school-session.tsx"),
+  read("../app/shared-school-session-modal.tsx"),
   read("../app/analytics-ai-workspace.tsx"),
   read("../app/delivery-data.ts"),
   read("../docs/project-memory.json"),
@@ -60,14 +61,18 @@ test("read selections withhold learner identity, protected factors, raw AI and c
   }
 });
 
-test("connected runtime is memory-only and connected views never substitute rehearsal records", () => {
-  assert.match(runtime, /school-erp-web-intelligence/);
-  assert.match(runtime, /The issued token does not match the selected tenant/);
-  assert.doesNotMatch(runtime, /localStorage|sessionStorage|indexedDB/);
+test("connected intelligence reuses the memory-only shared school session and never substitutes rehearsal records", () => {
+  assert.match(schoolSession, /school-erp-web-shared-session/);
+  assert.match(schoolSession, /The issued token does not match the selected school/);
+  assert.doesNotMatch(schoolSession, /localStorage|sessionStorage|indexedDB/);
+  assert.match(sharedSessionModal, /Context UUIDs are selected from the authenticated discovery response instead of being typed manually/);
+  assert.match(workspace, /useSchoolSession/);
+  assert.doesNotMatch(workspace, /connectIntelligenceRuntime/);
   assert.match(workspace, /No rehearsal records are substituted in connected mode/);
   assert.match(workspace, /Promise\.allSettled/);
   assert.match(workspace, /This view is not authorized/);
-  assert.match(workspace, /Portal users, raw AI content and direct learner identities are denied/);
+  assert.match(workspace, /Students and guardians cannot open institutional intelligence/);
+  assert.match(workspace, /No raw prompt, response or provider request ID/);
 });
 
 test("connected decisions use governed APIs and reload server truth", () => {
