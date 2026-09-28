@@ -19,14 +19,39 @@ final class RecordInventoryMovement
     public function handle(User $actor, InventoryItem $item, array $input): array
     {
         Gate::forUser($actor)->authorize('operations.inventory.movements.post');
+        $tenantId = app(TenantContext::class)->tenantId();
+        $key = trim((string) $input['movement_key']);
+        $requestChecksum = $this->requestChecksum([
+            'tenant_id' => $tenantId,
+            'inventory_item_id' => (string) $item->getKey(),
+            'actor_id' => (string) $actor->getKey(),
+            'input' => $input,
+        ]);
 
-        return DB::transaction(function () use ($actor, $input, $item): array {
+        return DB::transaction(function () use ($actor, $input, $item, $key, $requestChecksum, $tenantId): array {
+            DB::select(
+                'SELECT pg_advisory_xact_lock(hashtextextended(?, 0))',
+                ["operations-inventory:{$tenantId}:{$key}"],
+            );
+
             $existing = InventoryMovement::query()
-                ->where('movement_key', $input['movement_key'])
+                ->where('movement_key', $key)
                 ->lockForUpdate()
                 ->first();
-            if ($existing) {
-                return ['movement' => $existing, 'replayed' => true];
+            if ($existing !== null) {
+                if ($this->receiptMatches(
+                    tenantId: $tenantId,
+                    action: 'operations.inventory.movement_posted',
+                    aggregateId: (string) $existing->getKey(),
+                    actorId: (string) $actor->getKey(),
+                    requestChecksum: $requestChecksum,
+                )) {
+                    return ['movement' => $existing, 'replayed' => true];
+                }
+
+                throw ValidationException::withMessages([
+                    'movement_key' => 'Inventory movement replay does not match the original item, actor or evidence.',
+                ]);
             }
 
             $locked = InventoryItem::query()->lockForUpdate()->findOrFail($item->getKey());
@@ -41,7 +66,7 @@ final class RecordInventoryMovement
 
             $movement = InventoryMovement::query()->create([
                 'inventory_item_id' => $locked->getKey(),
-                'movement_key' => $input['movement_key'],
+                'movement_key' => $key,
                 'movement_type' => $input['movement_type'],
                 'quantity' => $quantity,
                 'balance_after' => $balanceAfter,
@@ -55,7 +80,7 @@ final class RecordInventoryMovement
             $locked->update(['quantity_on_hand' => $balanceAfter]);
 
             AuditEvent::query()->create([
-                'tenant_id' => app(TenantContext::class)->tenantId(),
+                'tenant_id' => $tenantId,
                 'actor_id' => $actor->getKey(),
                 'action' => 'operations.inventory.movement_posted',
                 'aggregate_type' => 'inventory_movement',
@@ -66,11 +91,57 @@ final class RecordInventoryMovement
                     'quantity' => $quantity,
                     'balance_after' => $balanceAfter,
                 ],
-                'metadata' => ['movement_key_hash' => hash('sha256', $input['movement_key'])],
+                'metadata' => [
+                    'movement_key_hash' => hash('sha256', $key),
+                    'request_checksum' => $requestChecksum,
+                ],
                 'occurred_at' => now(),
             ]);
 
             return ['movement' => $movement, 'replayed' => false];
         }, attempts: 3);
+    }
+
+    private function receiptMatches(
+        string $tenantId,
+        string $action,
+        string $aggregateId,
+        string $actorId,
+        string $requestChecksum,
+    ): bool {
+        $receipt = AuditEvent::query()
+            ->where('tenant_id', $tenantId)
+            ->where('action', $action)
+            ->where('aggregate_id', $aggregateId)
+            ->where('actor_id', $actorId)
+            ->orderByDesc('occurred_at')
+            ->first();
+        $metadata = $receipt?->getAttribute('metadata');
+        $recorded = is_array($metadata) ? ($metadata['request_checksum'] ?? null) : null;
+
+        return is_string($recorded) && hash_equals($recorded, $requestChecksum);
+    }
+
+    /** @param array<string, mixed> $payload */
+    private function requestChecksum(array $payload): string
+    {
+        return hash('sha256', json_encode($this->canonicalize($payload), JSON_THROW_ON_ERROR));
+    }
+
+    private function canonicalize(mixed $value): mixed
+    {
+        if (! is_array($value)) {
+            return $value;
+        }
+        if (array_is_list($value)) {
+            return array_map(fn (mixed $item): mixed => $this->canonicalize($item), $value);
+        }
+
+        ksort($value, SORT_STRING);
+        foreach ($value as $key => $item) {
+            $value[$key] = $this->canonicalize($item);
+        }
+
+        return $value;
     }
 }
