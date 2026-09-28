@@ -162,7 +162,6 @@ function SchoolLoginCard({ credentials, setCredentials, busy, error, onSubmit }:
   return <section className="school-login-card">
     <div><small>ONE SHARED SCHOOL SESSION</small><h2>Sign in to your school workspace</h2><p>Enter your account once. The server resolves your permitted school, institution, campus and current academic session without asking for UUIDs.</p></div>
     <div className="school-login-grid">
-      <label className="school-login-wide"><span>School API URL</span><input value={credentials.baseUrl} onChange={(event) => field("baseUrl", event.target.value)} placeholder="https://staging.example.com" /></label>
       <label><span>Email</span><input type="email" autoComplete="username" value={credentials.email} onChange={(event) => field("email", event.target.value)} /></label>
       <label><span>Password</span><input type="password" autoComplete="current-password" value={credentials.password} onChange={(event) => field("password", event.target.value)} /></label>
       <label><span>MFA code</span><input inputMode="numeric" autoComplete="one-time-code" value={credentials.mfaCode ?? ""} onChange={(event) => field("mfaCode", event.target.value)} placeholder="If required" /></label>
