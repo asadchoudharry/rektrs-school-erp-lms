@@ -71,7 +71,8 @@ test("connected intelligence reuses the memory-only shared school session and ne
   assert.match(workspace, /No rehearsal records are substituted in connected mode/);
   assert.match(workspace, /Promise\.allSettled/);
   assert.match(workspace, /This view is not authorized/);
-  assert.match(workspace, /Students and guardians cannot open institutional intelligence/);\n  assert.match(workspace, /No raw prompt, response or provider request ID/);
+  assert.match(workspace, /Students and guardians cannot open institutional intelligence/);
+  assert.match(workspace, /No raw prompt, response or provider request ID/);
 });
 
 test("connected decisions use governed APIs and reload server truth", () => {
