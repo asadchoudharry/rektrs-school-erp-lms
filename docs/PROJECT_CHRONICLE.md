@@ -4,6 +4,29 @@ This file is the compact human-readable memory of the School ERP + LMS rebuild.
 The structured source of truth is `docs/project-memory.json`; use
 `node scripts/project-context.mjs` to retrieve only the active module context.
 
+## 28 September 2026 — checkpoint 63 repository runtime-integrity tranche
+
+- Merged the accepted runtime-hardening slices for workflow/approval, SIS
+  migration rehearsal, academics, admissions decisions, finance receipt
+  rendering, operational custody/payroll, LMS submission/certificate issuance
+  and wellbeing policy/clinic execution.
+- Source Quality and the canonical Laravel/PostgreSQL/Valkey Platform Runtime
+  gates passed on the merged slices. Operations now binds mutation abilities,
+  serializes replay identities and preserves exact legacy retries only when the
+  persisted business evidence and original audit key hash still match.
+- LMS assignment submission and certificate issuance now serialize absent
+  replay identities; certificate issuance also enforces the 16-character
+  identity minimum after normalization rather than only at request parsing.
+- Superseded Admissions PRs #18 and #19 were closed after the accepted
+  replacement (#22) merged. Fee-plan publication and LMS course-publication
+  hardening are being rebuilt from current staging rather than merging the
+  older diverged branches.
+- This checkpoint does **not** promote any module to operationally complete:
+  Dokploy staging redeploy/evidence, approved institution data, provider/device
+  conformance, authenticated browser/device UAT, security/performance,
+  backup/restore and the separately approved production cutover remain external
+  gates. Production remains **NO-GO**.
+
 ## 27 August 2026 — checkpoint 62 shared-session LMS + communications
 
 - Canonical `/lms` and `/communications` now reuse the one authenticated School
@@ -111,6 +134,7 @@ The structured source of truth is `docs/project-memory.json`; use
 | 60 | User-owned mobile reads, connected web/Flutter adapters and secure device-session vault |
 | 61 | Staff-only release reads, connected cutover-governance workspace and remaining-work scorecard |
 | 62 | Canonical LMS/communications shared-session workspace and minimum-disclosure operational context |
+| 63 | Cross-module PostgreSQL/Valkey runtime-integrity tranche with external acceptance still pending |
 
 ## Current program
 
