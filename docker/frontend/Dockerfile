@@ -7,6 +7,7 @@ RUN npm ci --no-audit --no-fund
 COPY . .
 ARG NEXT_PUBLIC_RUNTIME_API_URL
 ENV NEXT_PUBLIC_RUNTIME_API_URL=${NEXT_PUBLIC_RUNTIME_API_URL}
+RUN node scripts/write-release-marker.mjs
 RUN ./node_modules/.bin/vinext build
 
 FROM node:24.14.0-bookworm-slim@sha256:d8e448a56fc63242f70026718378bd4b00f8c82e78d20eefb199224a4d8e33d8 AS production
