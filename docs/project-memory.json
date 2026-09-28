@@ -4,14 +4,14 @@
     "name": "School ERP + LMS",
     "site_slug": "school-erp-lms",
     "live_url": "https://school-erp-lms.jawad-khan-3250.chatgpt.site",
-    "latest_verified_checkpoint": 65,
+    "latest_verified_checkpoint": 66,
     "production_posture": "NO-GO"
   },
   "staging_bundle": {
     "domain": "staging.rektrs.com",
-    "source_checkpoint": 65,
+    "source_checkpoint": 66,
     "bundle_revision": 3,
-    "status": "repository_runtime_hardened_dokploy_redeploy_and_external_acceptance_pending",
+    "status": "staging_release_marker_and_live_smoke_pending_first_evidence",
     "entrypoint": "INSTALL-DOKPLOY.md",
     "repository": "asadchoudharry/rektrs-school-erp-lms",
     "stable_branch": "main",
@@ -22,13 +22,21 @@
       "result": "migration_loader_blocked",
       "cause": "PHP 8.4 treats a global non-compound RuntimeException import as ineffective and Laravel promoted the warning to an exception",
       "remediation": "Removed all six ineffective migration imports, used fully qualified RuntimeException references and added a repository-wide migration compatibility regression test",
-      "next": "Redeploy the staging branch and capture the next migration/runtime result"
+      "next": "Deploy checkpoint 66 from staging and let the staging live-smoke workflow capture the first matching release-marker, /up and frontend evidence."
     },
     "last_repository_gate": {
       "date": "2026-09-28",
       "result": "passed_on_merged_runtime_hardening_slices",
       "evidence": "Source Quality and Laravel/PostgreSQL/Valkey Platform Runtime gates passed for merged workflow, SIS, academics, admissions, finance receipt, operations, LMS submission/certificate and wellbeing runtime-hardening slices.",
       "limitation": "Repository runtime evidence does not replace Dokploy staging deployment, approved institution data, provider/device conformance, browser/device UAT, backup/restore or production cutover evidence."
+    },
+    "live_smoke": {
+      "checkpoint": 66,
+      "status": "pending_first_staging_run",
+      "workflow": ".github/workflows/staging-live-smoke.yml",
+      "marker_path": "/.well-known/rektrs-release.json",
+      "evidence_retention_days": 90,
+      "limitation": "A matching public checkpoint marker plus /up and frontend reachability proves the checkpoint reached live staging; it does not replace approved-data, provider/device, authenticated role UAT, backup/restore or production-cutover evidence."
     }
   },
   "truth_model": {
@@ -270,7 +278,7 @@
         "runtime_qa": "external_pending",
         "approved_data": "external_pending"
       },
-      "next": "Execute all connected verticals on the canonical runtime, finish partial command forms, reconcile approved data, prove backup/restore and providers/devices, complete authenticated UAT and perform the separately approved VPS cutover.",
+      "next": "Capture checkpoint-66 live Dokploy smoke evidence, then execute approved-data reconciliation, backup/restore, provider/device, security/performance/accessibility and authenticated UAT before any production cutover.",
       "paths": [
         "scripts/runtime-acceptance.sh",
         "scripts/verify-runtime-evidence.sh",
@@ -368,6 +376,10 @@
     {
       "version": 65,
       "outcome": "LMS course publication exact replay binds publisher to the locked ordered section/learning-item graph, detecting in-place child-content drift; final repository runtime gate required before merge"
+    },
+    {
+      "version": 66,
+      "outcome": "Deterministic staging release marker and retained live Dokploy smoke evidence workflow; first live checkpoint match pending after merge"
     }
   ]
 }
