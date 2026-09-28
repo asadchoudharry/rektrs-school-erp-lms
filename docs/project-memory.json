@@ -4,12 +4,12 @@
     "name": "School ERP + LMS",
     "site_slug": "school-erp-lms",
     "live_url": "https://school-erp-lms.jawad-khan-3250.chatgpt.site",
-    "latest_verified_checkpoint": 64,
+    "latest_verified_checkpoint": 65,
     "production_posture": "NO-GO"
   },
   "staging_bundle": {
     "domain": "staging.rektrs.com",
-    "source_checkpoint": 64,
+    "source_checkpoint": 65,
     "bundle_revision": 3,
     "status": "repository_runtime_hardened_dokploy_redeploy_and_external_acceptance_pending",
     "entrypoint": "INSTALL-DOKPLOY.md",
@@ -144,7 +144,7 @@
         "runtime_qa": "repository_gate_passed_external_acceptance_pending",
         "approved_data": "external_pending"
       },
-      "next": "Reconcile approved institution data and execute authenticated role/browser acceptance; bind official live-class, communication-channel, interoperability and tenant-object-storage providers with retained conformance evidence.",
+      "next": "Reconcile approved institution data, bind official LMS/live/communication/object-storage providers and execute authenticated admin/teacher/student/guardian browser acceptance.",
       "paths": [
         "app/school-lms-communications-workspace.tsx",
         "app/school-lms-communications-runtime.ts",
@@ -364,6 +364,10 @@
     {
       "version": 64,
       "outcome": "Fee-plan publication exact replay binds retry to the original payload and independent publisher; final repository runtime gate required before merge"
+    },
+    {
+      "version": 65,
+      "outcome": "LMS course publication exact replay binds publisher to the locked ordered section/learning-item graph, detecting in-place child-content drift; final repository runtime gate required before merge"
     }
   ]
 }
