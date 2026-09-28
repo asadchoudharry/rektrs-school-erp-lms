@@ -96,7 +96,7 @@ it('rejects receipt rendering when the locked payment is no longer posted', func
         ],
     ))->toThrow(
         ValidationException::class,
-        'A posted payment in the current institution is required for receipt rendering.',
+        'A receipt can only be rendered from a posted payment in the current institution.',
     );
 
     expect(DB::table('finance_receipt_jobs')->count())->toBe(0);
