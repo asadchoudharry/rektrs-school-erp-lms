@@ -26,9 +26,12 @@ At this checkpoint:
   finance-receipt, operations, LMS submission/certificate and wellbeing
   hardening tranche; this is still not a substitute for Dokploy staging,
   provider, approved-data, browser/device or role-UAT acceptance;
-- checkpoint 66 adds a deterministic public staging checkpoint marker and a
-  retained live-smoke workflow, but its first live Dokploy match remains
-  pending until the checkpoint is merged and deployed;
+- checkpoint 66 reached Dokploy staging and passed the retained live-smoke
+  gate: the public release marker matched, Laravel `/up` responded and the
+  frontend was reachable;
+- checkpoint 67 makes the richer operations, student-care and intelligence
+  workspaces canonical on their school routes while mobile and release
+  governance reuse the same authenticated School session;
 - zero modules have passed the full completion definition below; and
 - production remains NO-GO.
 
@@ -56,11 +59,11 @@ itself satisfy this definition.
 | Academics | Implemented source | Implemented source | Role-scoped overview/attendance/timetable/exam/report reads implemented | Connected source adapter | Repository gate passed; approved-data/role acceptance pending | Required |
 | Admissions and finance | Implemented source | Implemented source | Role-scoped admission/family/ledger/operations reads implemented | Shared-session operational source workspace | Runtime gate passed; role/data acceptance pending | Required |
 | LMS and communications | Implemented source | Implemented source | Role-scoped learning and communication reads implemented | Shared-session operational source workspace | Runtime gate passed; provider/role/data acceptance pending | Required |
-| HR and operations | Implemented source | Implemented source | Seven role-scoped operations reads implemented | Partial connected source adapter | Repository gate passed; device/data/role acceptance pending | Required |
-| Family, safety and wellbeing | Implemented source | Implemented source | Seven role-scoped minimum-disclosure reads implemented | Partial connected source adapter | Repository gate passed for wellbeing hardening; broader role/data acceptance pending | Required |
-| Analytics, AI and extensions | Implemented source | Implemented source | Seven staff-only aggregate/governance/extension reads implemented | Partial connected source adapter | Pending | Required |
+| HR and operations | Implemented source | Implemented source | Seven role-scoped operations reads implemented | Canonical shared-session connected workspace | Repository gate passed; device/data/role acceptance pending | Required |
+| Family, safety and wellbeing | Implemented source | Implemented source | Seven role-scoped minimum-disclosure reads implemented | Canonical shared-session connected workspace | Repository gate passed for wellbeing hardening; broader role/data acceptance pending | Required |
+| Analytics, AI and extensions | Implemented source | Implemented source | Seven staff-only aggregate/governance/extension reads implemented | Canonical shared-session connected workspace | Provider/data/role acceptance pending | Required |
 | Flutter mobile | Implemented source | Implemented source | Seven user-owned and role-scoped reads implemented | Partial connected source adapter | Device runtime required | Required |
-| Migration and release | Implemented source | Implemented source | Seven staff-only minimum-disclosure reads implemented | Partial connected source adapter | Repository runtime established; checkpoint-66 live staging smoke pending | Required |
+| Migration and release | Implemented source | Implemented source | Seven staff-only minimum-disclosure reads implemented | Shared-session connected source workspace | Repository runtime established; checkpoint-66 live staging smoke passed; checkpoint-67 staging evidence pending | Required |
 
 ## Current functional slice
 
@@ -147,7 +150,7 @@ LMS and communications boundaries:
   protocol ingestion, realtime transport and channel-provider execution remain
   behind provider/object-storage adapters until official fixtures are bound.
 
-HR/operations and care boundaries remain source-connected but partial:
+HR/operations and care boundaries now use the canonical shared-session workspaces:
 
 - seven institution/campus-scoped HR and operations read models cover employee/
   leave/payroll, library custody, transport, hostel, inventory/assets and front
@@ -171,9 +174,10 @@ business evidence all match; unverifiable or drifted retries fail closed.
 
 Checkpoint-66 release evidence separates live deployment identity from generic
 health. The built frontend exposes only a non-secret project/checkpoint marker;
-the staging smoke workflow must match that marker before `/up` and frontend
-reachability can be retained as live checkpoint evidence. Until that workflow
-passes on merged `staging`, the current Dokploy deployment remains unverified.
+the staging smoke workflow matched that marker and then passed Laravel `/up`
+and frontend reachability on merged `staging`. Checkpoint 67 must independently
+repeat that evidence after its merge; neither smoke run replaces approved-data,
+provider/device, role-UAT, backup/restore or production-cutover acceptance.
 
 Repository runtime success proves the code can execute against the canonical
 Laravel/PostgreSQL/Valkey acceptance harness. It does not establish approved
@@ -193,12 +197,11 @@ isolated write contracts:
 4. reconcile LMS/communications against approved data and bind official live,
    channel, interoperability and tenant-object-storage providers with browser
    role acceptance;
-5. move HR/operations from its partial connected adapter to the canonical shared
-   School session, complete its evidence-heavy workflows and bind approved
-   devices/providers;
-6. execute and reconcile family, safety and wellbeing, completing its
-   evidence-heavy consent, accountability, clinic and disclosure forms;
-7. connect analytics, AI and extensions to approved aggregate/provider reads;
+5. execute the canonical shared-session HR/operations workspace against approved
+   data, complete its evidence-heavy workflows and bind approved devices/providers;
+6. execute and reconcile the canonical family, safety and wellbeing workspace,
+   completing its evidence-heavy consent, accountability, clinic and disclosure forms;
+7. execute analytics, AI and extensions against approved aggregate/provider reads;
 8. complete Flutter domain journeys; and
 9. execute the integrated provider, data, security, performance, backup/restore,
    UAT and cutover gates.
