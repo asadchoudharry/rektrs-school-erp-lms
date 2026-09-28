@@ -7,6 +7,7 @@ use App\Domain\ControlPlane\Models\AuditEvent;
 use App\Domain\Operations\Models\InventoryItem;
 use App\Domain\Operations\Models\InventoryMovement;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
@@ -45,7 +46,7 @@ final class RecordInventoryMovement
                     aggregateId: (string) $existing->getKey(),
                     actorId: (string) $actor->getKey(),
                     requestChecksum: $requestChecksum,
-                )) {
+                ) || $this->legacyReplayMatches($existing, $item, $actor, $input, $key, $tenantId)) {
                     return ['movement' => $existing, 'replayed' => true];
                 }
 
@@ -120,6 +121,45 @@ final class RecordInventoryMovement
         $recorded = is_array($metadata) ? ($metadata['request_checksum'] ?? null) : null;
 
         return is_string($recorded) && hash_equals($recorded, $requestChecksum);
+    }
+
+    /** @param array<string, mixed> $input */
+    private function legacyReplayMatches(
+        InventoryMovement $existing,
+        InventoryItem $item,
+        User $actor,
+        array $input,
+        string $key,
+        string $tenantId,
+    ): bool {
+        $receipt = AuditEvent::query()
+            ->where('tenant_id', $tenantId)
+            ->where('action', 'operations.inventory.movement_posted')
+            ->where('aggregate_id', $existing->getKey())
+            ->where('actor_id', $actor->getKey())
+            ->orderByDesc('occurred_at')
+            ->first();
+        $metadata = $receipt?->getAttribute('metadata');
+        if (! is_array($metadata) || array_key_exists('request_checksum', $metadata)) {
+            return false;
+        }
+        if (! hash_equals((string) ($metadata['movement_key_hash'] ?? ''), hash('sha256', $key))) {
+            return false;
+        }
+
+        $postedAtMatches = ! array_key_exists('posted_at', $input)
+            || $input['posted_at'] === null
+            || CarbonImmutable::parse($existing->posted_at)->equalTo(CarbonImmutable::parse((string) $input['posted_at']));
+
+        return (string) $existing->inventory_item_id === (string) $item->getKey()
+            && (string) $existing->posted_by === (string) $actor->getKey()
+            && (string) $existing->movement_type === (string) $input['movement_type']
+            && (int) $existing->quantity === (int) $input['quantity']
+            && (string) $existing->purpose_code === (string) $input['purpose_code']
+            && (string) ($existing->custodian_type ?? '') === (string) ($input['custodian_type'] ?? '')
+            && (string) ($existing->custodian_id ?? '') === (string) ($input['custodian_id'] ?? '')
+            && hash_equals((string) $existing->evidence_checksum, (string) $input['evidence_checksum'])
+            && $postedAtMatches;
     }
 
     /** @param array<string, mixed> $payload */
