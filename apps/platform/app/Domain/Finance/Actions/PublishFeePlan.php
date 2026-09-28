@@ -97,6 +97,7 @@ final class PublishFeePlan
                         'maker_checker_state' => 'awaiting_independent_publisher',
                         'payload_fingerprint' => $this->inputFingerprint($input),
                     ],
+                    'occurred_at' => now(),
                 ]);
 
                 return $plan->load('lines');
@@ -105,6 +106,36 @@ final class PublishFeePlan
             if ($plan === null) {
                 throw ValidationException::withMessages([
                     'plan' => 'The exact fee-plan version must be staged before independent publication.',
+                ]);
+            }
+
+            $plan->load('lines');
+
+            if ($plan->status === 'published') {
+                $receipt = AuditEvent::query()
+                    ->where('tenant_id', $context->tenantId())
+                    ->where('action', 'finance.fee_plan.published')
+                    ->where('aggregate_type', 'fee_plan')
+                    ->where('aggregate_id', $plan->getKey())
+                    ->where('actor_id', $actor->getKey())
+                    ->orderByDesc('occurred_at')
+                    ->first();
+                $metadata = $receipt?->getAttribute('metadata');
+                $recordedFingerprint = is_array($metadata)
+                    ? ($metadata['payload_fingerprint'] ?? null)
+                    : null;
+
+                if (
+                    is_string($recordedFingerprint)
+                    && hash_equals($recordedFingerprint, $this->inputFingerprint($input))
+                    && hash_equals($this->planFingerprint($plan), $this->inputFingerprint($input))
+                    && (string) $plan->published_by === (string) $actor->getKey()
+                ) {
+                    return $plan;
+                }
+
+                throw ValidationException::withMessages([
+                    'plan' => 'Fee-plan publish replay does not match the original payload or publisher.',
                 ]);
             }
 
@@ -119,7 +150,6 @@ final class PublishFeePlan
                 ]);
             }
 
-            $plan->load('lines');
             if (! hash_equals($this->planFingerprint($plan), $this->inputFingerprint($input))) {
                 throw ValidationException::withMessages([
                     'plan' => 'Published input must exactly match the independently staged fee-plan version.',
@@ -147,12 +177,13 @@ final class PublishFeePlan
                     'maker_checker_enforced' => true,
                     'prepared_by' => $plan->created_by,
                     'published_by' => $actor->getKey(),
-                    'payload_fingerprint' => $this->planFingerprint($plan),
+                    'payload_fingerprint' => $this->inputFingerprint($input),
                 ],
+                'occurred_at' => now(),
             ]);
 
             return $plan;
-        });
+        }, attempts: 3);
     }
 
     /** @param array<string, mixed> $input */

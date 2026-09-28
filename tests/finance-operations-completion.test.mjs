@@ -151,7 +151,7 @@ test("interactive finance operations and delivery evidence expose honest boundar
   assert.match(workspace, /Accounting close/);
   assert.match(workspace, /Finance exports/);
   assert.match(delivery, /title: "Admissions, fees, payments & finance"[\s\S]*status: "In progress"/);
-  assert.match(acceptance, /source controls are implemented and executable runtime acceptance is pending/i);
+  assert.match(acceptance, /Phase 5 is \*\*in progress[\s\S]*acceptance remain pending/i);
   assert.match(phaseStatus, /official provider sandbox fixtures/);
   assert.match(acceptance, /Official raw sandbox fixtures/);
 });
