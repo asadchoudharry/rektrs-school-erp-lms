@@ -13,9 +13,9 @@ const targetTables = new Set([
 ]);
 
 const requiredColumns = {
-  sessions: ["id"],
-  classes: ["id"],
-  sections: ["id"],
+  sessions: ["id", "session"],
+  classes: ["id", "class"],
+  sections: ["id", "section"],
   class_sections: ["id", "class_id", "section_id"],
   students: ["id", "admission_no", "is_active"],
   student_session: [
@@ -27,7 +27,7 @@ const requiredColumns = {
     "is_leave",
     "is_alumni",
   ],
-  sch_settings: ["session_id"],
+  sch_settings: ["session_id", "start_month"],
 };
 
 function mysqlUnescape(value) {
@@ -214,6 +214,29 @@ function zeroFlag(value) {
   );
 }
 
+function sessionYearRange(label, startMonth) {
+  const match = /^(\d{4})-(\d{2}|\d{4})$/.exec(String(label).trim());
+  if (!match) {
+    throw new Error("Smart School session label cannot be converted to an academic-year range: " + label);
+  }
+  const startYear = Number(match[1]);
+  const endYear = match[2].length === 2
+    ? Number(String(startYear).slice(0, 2) + match[2])
+    : Number(match[2]);
+  if (endYear !== startYear + 1) {
+    throw new Error("Smart School session label must span exactly one year: " + label);
+  }
+  const endMonth = startMonth === 1 ? 12 : startMonth - 1;
+  const endDate = new Date(Date.UTC(endYear, endMonth, 0));
+  return {
+    starts_on: String(startYear).padStart(4, "0") + "-" + String(startMonth).padStart(2, "0") + "-01",
+    ends_on:
+      String(endDate.getUTCFullYear()).padStart(4, "0") + "-" +
+      String(endDate.getUTCMonth() + 1).padStart(2, "0") + "-" +
+      String(endDate.getUTCDate()).padStart(2, "0"),
+  };
+}
+
 export function projectSisRehearsalSql(sql, key) {
   requirePseudonymizationKey(key);
 
@@ -243,6 +266,19 @@ export function projectSisRehearsalSql(sql, key) {
   }
 
   const [currentSessionId] = currentSessionIds;
+  const startMonths = new Set(
+    tables.sch_settings
+      .map((row) => Number(row.start_month))
+      .filter((value) => Number.isInteger(value) && value >= 1 && value <= 12),
+  );
+  if (startMonths.size !== 1) {
+    throw new Error(
+      "Expected exactly one valid Smart School academic start month, found " +
+        startMonths.size,
+    );
+  }
+  const [academicYearStartMonth] = startMonths;
+
   if (!tables.sessions.some((row) => String(row.id) === currentSessionId)) {
     throw new Error(
       "Configured current Smart School session does not exist in sessions",
@@ -259,17 +295,24 @@ export function projectSisRehearsalSql(sql, key) {
       source_sha256: createHash("sha256").update(sql).digest("hex"),
       contains_direct_identifiers: false,
       current_session_ref: pseudonym(key, "sessions", currentSessionId),
+      academic_year_start_month: academicYearStartMonth,
+      session_date_rule:
+        "Smart School sessionYearDetails(session, start_month) semantics",
       status_rule:
         "active when enrollment belongs to configured current session, student is active, and leave/alumni flags are clear",
     },
     sessions: tables.sessions.map((row) => ({
       id: pseudonym(key, "sessions", row.id),
+      label: String(row.session).trim(),
+      ...sessionYearRange(row.session, academicYearStartMonth),
     })),
     classes: tables.classes.map((row) => ({
       id: pseudonym(key, "classes", row.id),
+      label: String(row.class).trim(),
     })),
     sections: tables.sections.map((row) => ({
       id: pseudonym(key, "sections", row.id),
+      label: String(row.section).trim(),
     })),
     class_sections: tables.class_sections.map((row) => ({
       id: pseudonym(key, "class_sections", row.id),
