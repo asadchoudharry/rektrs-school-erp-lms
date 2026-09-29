@@ -30,7 +30,7 @@ final class ExecuteSisAcademicStructureImport
     }
 
     /**
-     * @param array<string, mixed> $plan
+     * @param  array<string, mixed>  $plan
      * @return array<string, mixed>
      */
     public function preflight(User $actor, string $batchId, array $plan): array
@@ -47,7 +47,7 @@ final class ExecuteSisAcademicStructureImport
     }
 
     /**
-     * @param array<string, mixed> $plan
+     * @param  array<string, mixed>  $plan
      * @return array<string, mixed>
      */
     public function execute(User $actor, string $batchId, array $plan): array
@@ -184,7 +184,7 @@ final class ExecuteSisAcademicStructureImport
     }
 
     /**
-     * @param array<string, mixed> $plan
+     * @param  array<string, mixed>  $plan
      * @return array<string, mixed>
      */
     private function validatePlanAndBatch(
@@ -357,7 +357,7 @@ final class ExecuteSisAcademicStructureImport
     }
 
     /**
-     * @param array<string, mixed> $plan
+     * @param  array<string, mixed>  $plan
      * @return array<string, mixed>
      */
     private function inspectTargets(string $batchId, array $plan): array
@@ -516,7 +516,7 @@ final class ExecuteSisAcademicStructureImport
         ];
     }
 
-    /** @param list<array<string, mixed>> $sessions */
+    /** @param  list<array<string, mixed>>  $sessions */
     private function assertCurrentSessionAvailability(array $sessions): void
     {
         foreach ($sessions as $row) {
@@ -540,8 +540,8 @@ final class ExecuteSisAcademicStructureImport
     }
 
     /**
-     * @param array<string, scalar|null> $targetWhere
-     * @param array<string, scalar|null> $expected
+     * @param  array<string, scalar|null>  $targetWhere
+     * @param  array<string, scalar|null>  $expected
      * @return array<string, mixed>
      */
     private function inspectTarget(
@@ -599,7 +599,7 @@ final class ExecuteSisAcademicStructureImport
     }
 
     /**
-     * @param array<string, mixed> $plan
+     * @param  array<string, mixed>  $plan
      * @return array<string, mixed>
      */
     private function materializeProgram(string $batchId, array $plan): array
@@ -636,7 +636,7 @@ final class ExecuteSisAcademicStructureImport
     }
 
     /**
-     * @param array<string, mixed> $plan
+     * @param  array<string, mixed>  $plan
      * @return list<array<string, mixed>>
      */
     private function materializeSessions(string $batchId, array $plan): array
@@ -711,7 +711,7 @@ final class ExecuteSisAcademicStructureImport
     }
 
     /**
-     * @param array<string, mixed> $plan
+     * @param  array<string, mixed>  $plan
      * @return list<array<string, mixed>>
      */
     private function materializeClasses(
@@ -759,8 +759,8 @@ final class ExecuteSisAcademicStructureImport
     }
 
     /**
-     * @param array<string, mixed> $plan
-     * @param array<string, array<string, mixed>> $classesBySource
+     * @param  array<string, mixed>  $plan
+     * @param  array<string, array<string, mixed>>  $classesBySource
      * @return list<array<string, mixed>>
      */
     private function materializeSections(
@@ -817,10 +817,10 @@ final class ExecuteSisAcademicStructureImport
     }
 
     /**
-     * @param array<string, scalar|null> $targetWhere
-     * @param array<string, scalar|null> $expected
-     * @param array<string, mixed> $create
-     * @param array<string, mixed> $plan
+     * @param  array<string, scalar|null>  $targetWhere
+     * @param  array<string, scalar|null>  $expected
+     * @param  array<string, mixed>  $create
+     * @param  array<string, mixed>  $plan
      * @return array{target_id:string,mode:string}
      */
     private function materializeTarget(
@@ -900,7 +900,7 @@ final class ExecuteSisAcademicStructureImport
         return ['target_id' => $target->id, 'mode' => $mode];
     }
 
-    /** @param array<string, scalar|null> $expected */
+    /** @param  array<string, scalar|null>  $expected */
     private function assertExactTarget(
         ?object $target,
         array $expected,
