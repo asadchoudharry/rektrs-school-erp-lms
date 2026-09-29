@@ -6,6 +6,7 @@ const requiredCollections = [
   "sessions",
   "classes",
   "sections",
+  "class_sections",
   "students",
   "student_sessions",
 ];
@@ -92,23 +93,33 @@ export function reconcileSisExport(source, {
     source[name].map((row) => ({ ...row, __table: name })),
   );
 
-  const duplicateLegacyIds = duplicateValues(allRows, "id");
-  for (const duplicate of duplicateLegacyIds) {
-    reviews.push({
-      severity: "blocking",
-      issue_type: "duplicate_legacy_id",
-      source_table: "multiple",
-      source_id: duplicate.value,
-      payload: { row_ids: duplicate.ids },
-    });
+  const duplicateLegacyIds = [];
+  for (const collection of requiredCollections) {
+    for (const duplicate of duplicateValues(source[collection], "id")) {
+      duplicateLegacyIds.push({ collection, ...duplicate });
+      reviews.push({
+        severity: "blocking",
+        issue_type: "duplicate_legacy_id",
+        source_table: collection,
+        source_id: duplicate.value,
+        payload: { row_ids: duplicate.ids },
+      });
+    }
   }
+  const duplicateLegacyRows = duplicateLegacyIds.reduce(
+    (total, duplicate) => total + duplicate.ids.length - 1,
+    0,
+  );
   checks.push(
     check(
-      "Unique legacy row IDs",
+      "Unique legacy row IDs per source table",
       duplicateLegacyIds.length === 0 ? "passed" : "blocked",
       allRows.length,
-      allRows.length - duplicateLegacyIds.length,
-      { duplicate_groups: duplicateLegacyIds.length },
+      allRows.length - duplicateLegacyRows,
+      {
+        duplicate_groups: duplicateLegacyIds.length,
+        duplicate_rows: duplicateLegacyRows,
+      },
     ),
   );
 
@@ -134,15 +145,15 @@ export function reconcileSisExport(source, {
 
   const studentIds = new Set(source.students.map((row) => String(row.id)));
   const sessionIds = new Set(source.sessions.map((row) => String(row.id)));
+  const classIds = new Set(source.classes.map((row) => String(row.id)));
   const sectionIds = new Set(source.sections.map((row) => String(row.id)));
 
-  const referenceChecks = [
+  const enrollmentReferenceChecks = [
     ["student_id", "students", studentIds, "orphan_enrollment_student"],
     ["session_id", "sessions", sessionIds, "orphan_enrollment_session"],
-    ["section_id", "sections", sectionIds, "orphan_enrollment_section"],
   ];
 
-  for (const [field, target, knownIds, issueType] of referenceChecks) {
+  for (const [field, target, knownIds, issueType] of enrollmentReferenceChecks) {
     const orphans = source.student_sessions.filter(
       (row) => !knownIds.has(String(row[field])),
     );
@@ -165,6 +176,96 @@ export function reconcileSisExport(source, {
       ),
     );
   }
+
+  const classSectionReferenceChecks = [
+    ["class_id", "classes", classIds, "orphan_class_section_class"],
+    ["section_id", "sections", sectionIds, "orphan_class_section_section"],
+  ];
+
+  for (const [field, target, knownIds, issueType] of classSectionReferenceChecks) {
+    const orphans = source.class_sections.filter(
+      (row) => !knownIds.has(String(row[field])),
+    );
+    for (const row of orphans) {
+      reviews.push({
+        severity: "blocking",
+        issue_type: issueType,
+        source_table: "class_sections",
+        source_id: String(row.id),
+        payload: { [field]: row[field] },
+      });
+    }
+    checks.push(
+      check(
+        `Class-section ${target} references`,
+        orphans.length === 0 ? "passed" : "blocked",
+        source.class_sections.length,
+        source.class_sections.length - orphans.length,
+        { orphan_rows: orphans.length },
+      ),
+    );
+  }
+
+  const duplicateClassSectionPairs = duplicateValues(
+    source.class_sections.map((row) => ({
+      ...row,
+      pair: `${row.class_id}:${row.section_id}`,
+    })),
+    "pair",
+  );
+  for (const duplicate of duplicateClassSectionPairs) {
+    reviews.push({
+      severity: "blocking",
+      issue_type: "duplicate_class_section_pair",
+      source_table: "class_sections",
+      source_id: duplicate.value,
+      payload: { class_section_refs: duplicate.ids },
+    });
+  }
+  checks.push(
+    check(
+      "Unique class-section pairs",
+      duplicateClassSectionPairs.length === 0 ? "passed" : "blocked",
+      source.class_sections.length,
+      source.class_sections.length - duplicateClassSectionPairs.length,
+      { duplicate_groups: duplicateClassSectionPairs.length },
+    ),
+  );
+
+  const validClassSectionPairs = new Set(
+    source.class_sections
+      .filter(
+        (row) =>
+          classIds.has(String(row.class_id)) &&
+          sectionIds.has(String(row.section_id)),
+      )
+      .map((row) => `${row.class_id}:${row.section_id}`),
+  );
+  const invalidEnrollmentClassSections = source.student_sessions.filter(
+    (row) =>
+      !validClassSectionPairs.has(`${row.class_id}:${row.section_id}`),
+  );
+  for (const row of invalidEnrollmentClassSections) {
+    reviews.push({
+      severity: "blocking",
+      issue_type: "invalid_enrollment_class_section",
+      source_table: "student_session",
+      source_id: String(row.id),
+      payload: {
+        class_id: row.class_id,
+        section_id: row.section_id,
+      },
+    });
+  }
+  checks.push(
+    check(
+      "Enrollment class-section references",
+      invalidEnrollmentClassSections.length === 0 ? "passed" : "blocked",
+      source.student_sessions.length,
+      source.student_sessions.length - invalidEnrollmentClassSections.length,
+      { orphan_rows: invalidEnrollmentClassSections.length },
+    ),
+  );
 
   const activePairs = duplicateValues(
     source.student_sessions
@@ -191,29 +292,6 @@ export function reconcileSisExport(source, {
       source.student_sessions.length,
       source.student_sessions.length - activePairs.length,
       { duplicate_active_pairs: activePairs.length },
-    ),
-  );
-
-  const classIds = new Set(source.classes.map((row) => String(row.id)));
-  const orphanSections = source.sections.filter(
-    (row) => !classIds.has(String(row.class_id)),
-  );
-  for (const row of orphanSections) {
-    reviews.push({
-      severity: "blocking",
-      issue_type: "orphan_section_class",
-      source_table: "sections",
-      source_id: String(row.id),
-      payload: { class_id: row.class_id },
-    });
-  }
-  checks.push(
-    check(
-      "Section class references",
-      orphanSections.length === 0 ? "passed" : "blocked",
-      source.sections.length,
-      source.sections.length - orphanSections.length,
-      { orphan_rows: orphanSections.length },
     ),
   );
 
