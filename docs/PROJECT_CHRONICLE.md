@@ -221,6 +221,7 @@ The structured source of truth is `docs/project-memory.json`; use
 | 65 | LMS course publication exact replay bound to the locked ordered content graph |
 | 66 | Deterministic staging release marker and retained live Dokploy smoke evidence |
 | 67 | Canonical shared-session operations/care/intelligence routes plus shared mobile/release session |
+| 68 | Governed SIS academic-structure execution with independently approved plan binding, replay-stable receipts, target-hierarchy validation and shared current-session serialization |
 
 ## Current program
 
