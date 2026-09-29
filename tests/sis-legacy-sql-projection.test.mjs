@@ -26,8 +26,8 @@ INSERT INTO \`students\` (\`id\`, \`admission_no\`, \`firstname\`, \`email\`, \`
 INSERT INTO \`student_session\` (\`id\`, \`session_id\`, \`student_id\`, \`class_id\`, \`section_id\`, \`is_leave\`, \`is_alumni\`, \`is_active\`) VALUES
 (88, 21, 63, 21, 21, 0, 0, 'no');
 
-INSERT INTO \`sch_settings\` (\`id\`, \`session_id\`) VALUES
-(1, 21);
+INSERT INTO \`sch_settings\` (\`id\`, \`session_id\`, \`start_month\`) VALUES
+(1, 21, 4);
 `;
 
 test("Smart School SQL projection removes direct identifiers and preserves SIS relationships", () => {
@@ -44,6 +44,12 @@ test("Smart School SQL projection removes direct identifiers and preserves SIS r
   }
 
   assert.equal(projection.expected_counts.sessions, 1);
+  assert.equal(projection.projection_metadata.academic_year_start_month, 4);
+  assert.equal(projection.sessions[0].label, "2026-27");
+  assert.equal(projection.sessions[0].starts_on, "2026-04-01");
+  assert.equal(projection.sessions[0].ends_on, "2027-03-31");
+  assert.equal(projection.classes[0].label, "Grade 6");
+  assert.equal(projection.sections[0].label, "A");
   assert.equal(projection.expected_counts.class_sections, 1);
   assert.equal(projection.expected_counts.students, 1);
   assert.equal(projection.expected_counts.student_sessions, 1);

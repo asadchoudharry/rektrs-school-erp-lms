@@ -18,8 +18,8 @@ INSERT INTO \`students\` (\`id\`, \`admission_no\`, \`firstname\`, \`email\`, \`
 (63, 'ADM-001', 'Alice', 'alice@example.test', '0500000000', 'yes');
 INSERT INTO \`student_session\` (\`id\`, \`session_id\`, \`student_id\`, \`class_id\`, \`section_id\`, \`is_leave\`, \`is_alumni\`) VALUES
 (88, 21, 63, 6, 1, 0, 0);
-INSERT INTO \`sch_settings\` (\`id\`, \`session_id\`) VALUES
-(1, 21);
+INSERT INTO \`sch_settings\` (\`id\`, \`session_id\`, \`start_month\`) VALUES
+(1, 21, 4);
 `;
 
 function fixture() {
