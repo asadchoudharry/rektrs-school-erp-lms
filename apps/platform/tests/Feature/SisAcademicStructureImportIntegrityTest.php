@@ -10,7 +10,7 @@ uses(RefreshDatabase::class);
 
 function sisAcademicStructureCanonicalize(mixed $value): mixed
 {
-    if (! is_array($value)) {
+    if (!is_array($value)) {
         return $value;
     }
 
