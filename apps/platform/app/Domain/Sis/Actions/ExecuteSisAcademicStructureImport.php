@@ -973,7 +973,7 @@ final class ExecuteSisAcademicStructureImport
      * Execution mode is intentionally excluded: create/adopt becomes replay on
      * an exact retry, while the committed target identity must remain stable.
      *
-     * @param array<string, mixed> $receipt
+     * @param  array<string, mixed>  $receipt
      * @return array<string, mixed>
      */
     private function checkpointReceipt(array $receipt): array
