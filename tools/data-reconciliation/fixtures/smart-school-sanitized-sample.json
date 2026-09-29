@@ -3,89 +3,35 @@
     "sessions": 2,
     "classes": 2,
     "sections": 2,
+    "class_sections": 2,
     "students": 3,
     "student_sessions": 4
   },
   "sessions": [
-    {
-      "id": "session-2026",
-      "code": "2026-27"
-    },
-    {
-      "id": "session-2027",
-      "code": "2027-28"
-    }
+    { "id": "session-2026", "code": "2026-27" },
+    { "id": "session-2027", "code": "2027-28" }
   ],
   "classes": [
-    {
-      "id": "class-06",
-      "code": "G06"
-    },
-    {
-      "id": "class-07",
-      "code": "G07"
-    }
+    { "id": "class-06", "code": "G06" },
+    { "id": "class-07", "code": "G07" }
   ],
   "sections": [
-    {
-      "id": "section-06-a",
-      "class_id": "class-06",
-      "code": "A"
-    },
-    {
-      "id": "section-07-a",
-      "class_id": "class-07",
-      "code": "A"
-    }
+    { "id": "section-a", "code": "A" },
+    { "id": "section-b", "code": "B" }
+  ],
+  "class_sections": [
+    { "id": "class-section-06-a", "class_id": "class-06", "section_id": "section-a" },
+    { "id": "class-section-07-b", "class_id": "class-07", "section_id": "section-b" }
   ],
   "students": [
-    {
-      "id": "student-001",
-      "student_number": "SAN-001",
-      "household_ref": "household-001",
-      "guardian_ref": "guardian-001"
-    },
-    {
-      "id": "student-002",
-      "student_number": "SAN-002",
-      "household_ref": "household-002",
-      "guardian_ref": "guardian-002"
-    },
-    {
-      "id": "student-003",
-      "student_number": "SAN-002",
-      "household_ref": "household-003",
-      "guardian_ref": "guardian-003"
-    }
+    { "id": "student-001", "student_number": "SAN-001", "household_ref": "household-001", "guardian_ref": "guardian-001" },
+    { "id": "student-002", "student_number": "SAN-002", "household_ref": "household-002", "guardian_ref": "guardian-002" },
+    { "id": "student-003", "student_number": "SAN-002", "household_ref": "household-003", "guardian_ref": "guardian-003" }
   ],
   "student_sessions": [
-    {
-      "id": "enrollment-001",
-      "student_id": "student-001",
-      "session_id": "session-2026",
-      "section_id": "section-06-a",
-      "status": "active"
-    },
-    {
-      "id": "enrollment-002",
-      "student_id": "student-002",
-      "session_id": "session-2026",
-      "section_id": "section-06-a",
-      "status": "active"
-    },
-    {
-      "id": "enrollment-003",
-      "student_id": "student-missing",
-      "session_id": "session-2026",
-      "section_id": "section-06-a",
-      "status": "active"
-    },
-    {
-      "id": "enrollment-004",
-      "student_id": "student-003",
-      "session_id": "session-missing",
-      "section_id": "section-07-a",
-      "status": "active"
-    }
+    { "id": "enrollment-001", "student_id": "student-001", "session_id": "session-2026", "class_id": "class-06", "section_id": "section-a", "status": "active" },
+    { "id": "enrollment-002", "student_id": "student-002", "session_id": "session-2026", "class_id": "class-06", "section_id": "section-a", "status": "active" },
+    { "id": "enrollment-003", "student_id": "student-missing", "session_id": "session-2026", "class_id": "class-06", "section_id": "section-a", "status": "active" },
+    { "id": "enrollment-004", "student_id": "student-003", "session_id": "session-missing", "class_id": "class-07", "section_id": "section-b", "status": "active" }
   ]
 }
