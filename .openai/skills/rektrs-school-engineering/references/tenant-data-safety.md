@@ -58,3 +58,34 @@ For persistent-state changes:
 - consider long locks, indexes and rolling-version compatibility;
 - update expected tenant-table/runtime manifests when the schema contract changes;
 - require backup/restore strategy before destructive production migration.
+
+
+## Smart School legacy migration invariants
+
+These rules are verified from the authorized Smart School source/schema and must
+be preserved by future migration work:
+
+- Legacy primary keys are scoped by source table. The same numeric ID may
+  legitimately occur in `sessions`, `classes`, `sections`, `students` or
+  other tables; never enforce global legacy-ID uniqueness.
+- `sections` does not own `class_id`. The authoritative class-to-section
+  relation is `class_sections(class_id, section_id)`; `student_session`
+  carries the selected class and section and must resolve through that join.
+- Do not interpret `student_session.is_active` as enrollment-active state.
+  Smart School current learner queries use the configured
+  `sch_settings.session_id`, active student state and, where relevant,
+  leave/alumni flags.
+- Smart School's `sessionYearDetails()` derives the academic-year date range
+  from the session label plus `sch_settings.start_month`. Treat that as legacy
+  source evidence, but bind the target calendar to an explicit approved mapping
+  before target writes.
+- Raw school SQL, names, guardian contacts and other direct identifiers stay
+  outside Git/source-test evidence. Use the HMAC-pseudonymous SIS projection for
+  reconciliation and structural planning.
+- The approved migration sequence is: raw-source fingerprint -> pseudonymous
+  projection -> real-schema reconciliation -> checksum-bound structural plan ->
+  privileged PII-bearing executor -> target reconciliation/rollback evidence.
+  A green structural rehearsal is not permission to import production PII.
+- Preserve `legacy_record_links` identity semantics and bind every privileged
+  migration effect to the approved tenant, institution, campus, source
+  fingerprint, mapping checksum and governed import batch.
