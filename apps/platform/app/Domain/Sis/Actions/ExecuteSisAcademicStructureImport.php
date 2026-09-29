@@ -13,11 +13,21 @@ use Illuminate\Validation\ValidationException;
 
 final class ExecuteSisAcademicStructureImport
 {
+    private readonly TenantContext $tenantContext;
+
+    private readonly GovernedImportOperations $imports;
+
+    private readonly CurrentAcademicSessionLock $currentSessionLock;
+
     public function __construct(
-        private readonly TenantContext $tenantContext,
-        private readonly GovernedImportOperations $imports,
-        private readonly CurrentAcademicSessionLock $currentSessionLock,
-    ) {}
+        TenantContext $tenantContext,
+        GovernedImportOperations $imports,
+        CurrentAcademicSessionLock $currentSessionLock,
+    ) {
+        $this->tenantContext = $tenantContext;
+        $this->imports = $imports;
+        $this->currentSessionLock = $currentSessionLock;
+    }
 
     /**
      * @param array<string, mixed> $plan
