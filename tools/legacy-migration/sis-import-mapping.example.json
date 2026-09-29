@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "source_sha256": "<copy projection_metadata.source_sha256>",
+  "target_context": {
+    "tenant_id": "<target tenant UUID>",
+    "institution_id": "<target institution UUID>",
+    "campus_id": "<target campus UUID>"
+  },
+  "academic_program": {
+    "code": "SCHOOL",
+    "name": "General School",
+    "kind": "school",
+    "status": "active"
+  },
+  "sessions": [
+    {
+      "source_ref": "<pseudonymous source session ref>",
+      "target": {
+        "code": "2026-27",
+        "name": "2026-27",
+        "starts_on": "2026-04-01",
+        "ends_on": "2027-03-31",
+        "status": "active",
+        "is_current": true
+      }
+    }
+  ],
+  "classes": [
+    {
+      "source_ref": "<pseudonymous source class ref>",
+      "target": {
+        "code": "G06",
+        "name": "Grade 6",
+        "sequence": 6,
+        "status": "active"
+      }
+    }
+  ],
+  "class_sections": [
+    {
+      "source_ref": "<pseudonymous source class_sections ref>",
+      "target": {
+        "code": "A",
+        "name": "Section A",
+        "capacity": null,
+        "status": "active"
+      }
+    }
+  ],
+  "ignored_section_refs": []
+}
