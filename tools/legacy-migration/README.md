@@ -40,6 +40,32 @@ node tools/data-reconciliation/reconcile_sis.mjs \
 
 Generated projections and reports are local evidence. Do not commit them.
 
+## Deterministic structural import plan
+
+Before any privileged target write, compile the pseudonymous projection against
+an explicit approved mapping:
+
+```bash
+node tools/legacy-migration/compile_sis_import_plan.mjs \
+  artifacts/legacy-migration/sis-pseudonymous.json \
+  /secure/path/approved-sis-mapping.json \
+  artifacts/legacy-migration/sis-import-plan.json
+```
+
+Start from `sis-import-mapping.example.json`, but do not treat example dates,
+codes or capacities as school facts.
+
+The compiler binds the mapping to the exact raw-source SHA-256, target tenant,
+institution and campus. It requires exact source coverage for sessions, classes
+and class-section joins, one explicit current session, unique class progression
+sequences and explicit treatment of standalone legacy sections. The output is
+checksum-bound and still contains no direct student identifiers.
+
+A structurally valid plan is **not** permission to write production data. Student
+names, guardian contacts and other direct identifiers may enter only the later
+privileged migration executor, where they must be encrypted/hashed under the
+target tenant controls and reconciled against this plan.
+
 ## Production migration contract
 
 The eventual MySQL/CodeIgniter to PostgreSQL migration remains idempotent and

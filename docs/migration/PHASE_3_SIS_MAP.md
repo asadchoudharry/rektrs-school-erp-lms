@@ -1,7 +1,8 @@
 # Phase 3 Smart School to Laravel SIS map
 
-Status: lifecycle and reconciliation source adaptation implemented; executable
-Laravel/PostgreSQL and production-data reconciliation remain acceptance gates.
+Status: lifecycle, privacy-safe SQL projection, reconciliation and deterministic
+structural import-plan adaptation implemented; privileged Laravel/PostgreSQL
+target writes and production-data reconciliation remain acceptance gates.
 
 | Smart School 7.2 evidence | New bounded model | Migration rule |
 | --- | --- | --- |
@@ -35,6 +36,13 @@ Laravel/PostgreSQL and production-data reconciliation remain acceptance gates.
 - OpenAPI requests and JSON:API-style resources.
 - Deterministic sanitized reconciliation, source fingerprints, explicit checks
   and blocking duplicate/orphan review queues.
+- A privacy-safe Smart School SQL projector that HMAC-pseudonymizes legacy
+  identities and derives current enrollment from the configured session plus
+  student/leave/alumni state without committing direct identifiers.
+- A checksum-bound structural import-plan compiler that requires explicit
+  tenant/institution/campus, session dates, program, class progression,
+  class-section mappings and deliberate handling of unused source sections
+  before any privileged write executor may run.
 - Typed TypeScript and Flutter/Dart contract snapshots.
 
 ## Required acceptance evidence
@@ -44,8 +52,11 @@ Laravel/PostgreSQL and production-data reconciliation remain acceptance gates.
    concurrent different-key lifecycle commands, duplicate roll numbers,
    adversarial cross-tenant headers and RLS queries.
 3. Add invitation/MFA integration tests for non-platform tenant users.
-4. Import a sanitized Smart School database rehearsal.
-5. Reconcile sessions, classes, sections, students, guardians and enrollments.
+4. Run the privacy-safe SQL projection and deterministic structural-plan
+   compiler against the approved source fingerprint and approved target mapping.
+5. Execute the still-pending privileged PII-bearing importer only after the
+   plan is approved, then reconcile sessions, classes, sections, students,
+   guardians and enrollments.
 6. Resolve duplicates and orphans through review queues, never silent merges.
 7. Execute the generated TypeScript and Dart clients against the accepted API
    and complete Flutter device/offline integration.

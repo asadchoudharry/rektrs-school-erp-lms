@@ -86,14 +86,16 @@
         "runtime_qa": "repository_gate_passed_external_acceptance_pending",
         "approved_data": "external_pending"
       },
-      "next": "Execute the connected vertical on the approved PostgreSQL runtime and reconcile approved institution data.",
+      "next": "Compile and approve the checksum-bound structural SIS import plan for the authorized source fingerprint, then execute the still-pending privileged PII-bearing importer and reconcile approved institution data on PostgreSQL.",
       "paths": [
         "app/sis-workspace.tsx",
         "app/sis-runtime.ts",
         "apps/platform/app/Http/Controllers/Api/V1/Sis",
         "packages/api-contracts/generated/typescript/sis-client.ts",
         "tests/sis-operational-vertical.test.mjs",
-        "docs/FEATURE_COMPLETION_AUDIT.md"
+        "docs/FEATURE_COMPLETION_AUDIT.md",
+        "tools/legacy-migration/project_sis_rehearsal.mjs",
+        "tools/legacy-migration/compile_sis_import_plan.mjs"
       ]
     },
     {
