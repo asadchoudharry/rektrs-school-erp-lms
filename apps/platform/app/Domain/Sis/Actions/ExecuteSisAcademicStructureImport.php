@@ -391,26 +391,27 @@ final class ExecuteSisAcademicStructureImport
                 continue;
             }
 
+            $inspectedClass = $this->inspectTarget(
+                batchId: $batchId,
+                sourceTable: 'classes',
+                sourceId: $row['source_ref'],
+                targetType: 'academic_class',
+                targetTable: 'academic_classes',
+                targetWhere: [
+                    'academic_program_id' => $program['target_id'],
+                    'code' => $row['target']['code'],
+                ],
+                expected: [
+                    'academic_program_id' => $program['target_id'],
+                    'code' => $row['target']['code'],
+                    'name' => $row['target']['name'],
+                    'sequence' => $row['target']['sequence'],
+                    'status' => $row['target']['status'],
+                ],
+            );
             $classes[] = [
                 'target_code' => $row['target']['code'],
-                ...$this->inspectTarget(
-                    batchId: $batchId,
-                    sourceTable: 'classes',
-                    sourceId: $row['source_ref'],
-                    targetType: 'academic_class',
-                    targetTable: 'academic_classes',
-                    targetWhere: [
-                        'academic_program_id' => $program['target_id'],
-                        'code' => $row['target']['code'],
-                    ],
-                    expected: [
-                        'academic_program_id' => $program['target_id'],
-                        'code' => $row['target']['code'],
-                        'name' => $row['target']['name'],
-                        'sequence' => $row['target']['sequence'],
-                        'status' => $row['target']['status'],
-                    ],
-                ),
+                ...$inspectedClass,
             ];
         }
 
@@ -438,28 +439,29 @@ final class ExecuteSisAcademicStructureImport
                 continue;
             }
 
+            $inspectedSection = $this->inspectTarget(
+                batchId: $batchId,
+                sourceTable: 'class_sections',
+                sourceId: $row['source_ref'],
+                targetType: 'academic_section',
+                targetTable: 'academic_sections',
+                targetWhere: [
+                    'campus_id' => $this->tenantContext->campusId(),
+                    'academic_class_id' => $class['target_id'],
+                    'code' => $row['target']['code'],
+                ],
+                expected: [
+                    'campus_id' => $this->tenantContext->campusId(),
+                    'academic_class_id' => $class['target_id'],
+                    'code' => $row['target']['code'],
+                    'name' => $row['target']['name'],
+                    'capacity' => $row['target']['capacity'],
+                    'status' => $row['target']['status'],
+                ],
+            );
             $sections[] = [
                 'target_key' => $row['target_class_code'].':'.$row['target']['code'],
-                ...$this->inspectTarget(
-                    batchId: $batchId,
-                    sourceTable: 'class_sections',
-                    sourceId: $row['source_ref'],
-                    targetType: 'academic_section',
-                    targetTable: 'academic_sections',
-                    targetWhere: [
-                        'campus_id' => $this->tenantContext->campusId(),
-                        'academic_class_id' => $class['target_id'],
-                        'code' => $row['target']['code'],
-                    ],
-                    expected: [
-                        'campus_id' => $this->tenantContext->campusId(),
-                        'academic_class_id' => $class['target_id'],
-                        'code' => $row['target']['code'],
-                        'name' => $row['target']['name'],
-                        'capacity' => $row['target']['capacity'],
-                        'status' => $row['target']['status'],
-                    ],
-                ),
+                ...$inspectedSection,
             ];
         }
 
@@ -613,41 +615,42 @@ final class ExecuteSisAcademicStructureImport
                 }
             }
 
+            $materializedSession = $this->materializeTarget(
+                batchId: $batchId,
+                sourceTable: 'sessions',
+                sourceId: $row['source_ref'],
+                targetType: 'academic_session',
+                targetTable: 'academic_sessions',
+                targetWhere: [
+                    'campus_id' => $this->tenantContext->campusId(),
+                    'code' => $spec['code'],
+                ],
+                expected: [
+                    'institution_id' => $this->tenantContext->institutionId(),
+                    'campus_id' => $this->tenantContext->campusId(),
+                    'code' => $spec['code'],
+                    'name' => $spec['name'],
+                    'starts_on' => $spec['starts_on'],
+                    'ends_on' => $spec['ends_on'],
+                    'status' => $spec['status'],
+                    'is_current' => $spec['is_current'],
+                ],
+                create: [
+                    'tenant_id' => $this->tenantContext->tenantId(),
+                    'institution_id' => $this->tenantContext->institutionId(),
+                    'campus_id' => $this->tenantContext->campusId(),
+                    'code' => $spec['code'],
+                    'name' => $spec['name'],
+                    'starts_on' => $spec['starts_on'],
+                    'ends_on' => $spec['ends_on'],
+                    'status' => $spec['status'],
+                    'is_current' => $spec['is_current'],
+                ],
+                plan: $plan,
+            );
             $results[] = [
                 'source_ref' => $row['source_ref'],
-                ...$this->materializeTarget(
-                    batchId: $batchId,
-                    sourceTable: 'sessions',
-                    sourceId: $row['source_ref'],
-                    targetType: 'academic_session',
-                    targetTable: 'academic_sessions',
-                    targetWhere: [
-                        'campus_id' => $this->tenantContext->campusId(),
-                        'code' => $spec['code'],
-                    ],
-                    expected: [
-                        'institution_id' => $this->tenantContext->institutionId(),
-                        'campus_id' => $this->tenantContext->campusId(),
-                        'code' => $spec['code'],
-                        'name' => $spec['name'],
-                        'starts_on' => $spec['starts_on'],
-                        'ends_on' => $spec['ends_on'],
-                        'status' => $spec['status'],
-                        'is_current' => $spec['is_current'],
-                    ],
-                    create: [
-                        'tenant_id' => $this->tenantContext->tenantId(),
-                        'institution_id' => $this->tenantContext->institutionId(),
-                        'campus_id' => $this->tenantContext->campusId(),
-                        'code' => $spec['code'],
-                        'name' => $spec['name'],
-                        'starts_on' => $spec['starts_on'],
-                        'ends_on' => $spec['ends_on'],
-                        'status' => $spec['status'],
-                        'is_current' => $spec['is_current'],
-                    ],
-                    plan: $plan,
-                ),
+                ...$materializedSession,
             ];
         }
 
@@ -666,35 +669,36 @@ final class ExecuteSisAcademicStructureImport
         $results = [];
         foreach ($plan['classes'] as $row) {
             $spec = $row['target'];
+            $materializedClass = $this->materializeTarget(
+                batchId: $batchId,
+                sourceTable: 'classes',
+                sourceId: $row['source_ref'],
+                targetType: 'academic_class',
+                targetTable: 'academic_classes',
+                targetWhere: [
+                    'academic_program_id' => $programId,
+                    'code' => $spec['code'],
+                ],
+                expected: [
+                    'academic_program_id' => $programId,
+                    'code' => $spec['code'],
+                    'name' => $spec['name'],
+                    'sequence' => $spec['sequence'],
+                    'status' => $spec['status'],
+                ],
+                create: [
+                    'tenant_id' => $this->tenantContext->tenantId(),
+                    'academic_program_id' => $programId,
+                    'code' => $spec['code'],
+                    'name' => $spec['name'],
+                    'sequence' => $spec['sequence'],
+                    'status' => $spec['status'],
+                ],
+                plan: $plan,
+            );
             $results[] = [
                 'source_ref' => $row['source_ref'],
-                ...$this->materializeTarget(
-                    batchId: $batchId,
-                    sourceTable: 'classes',
-                    sourceId: $row['source_ref'],
-                    targetType: 'academic_class',
-                    targetTable: 'academic_classes',
-                    targetWhere: [
-                        'academic_program_id' => $programId,
-                        'code' => $spec['code'],
-                    ],
-                    expected: [
-                        'academic_program_id' => $programId,
-                        'code' => $spec['code'],
-                        'name' => $spec['name'],
-                        'sequence' => $spec['sequence'],
-                        'status' => $spec['status'],
-                    ],
-                    create: [
-                        'tenant_id' => $this->tenantContext->tenantId(),
-                        'academic_program_id' => $programId,
-                        'code' => $spec['code'],
-                        'name' => $spec['name'],
-                        'sequence' => $spec['sequence'],
-                        'status' => $spec['status'],
-                    ],
-                    plan: $plan,
-                ),
+                ...$materializedClass,
             ];
         }
 
@@ -720,38 +724,39 @@ final class ExecuteSisAcademicStructureImport
                 ]);
             }
             $spec = $row['target'];
+            $materializedSection = $this->materializeTarget(
+                batchId: $batchId,
+                sourceTable: 'class_sections',
+                sourceId: $row['source_ref'],
+                targetType: 'academic_section',
+                targetTable: 'academic_sections',
+                targetWhere: [
+                    'campus_id' => $this->tenantContext->campusId(),
+                    'academic_class_id' => $class['target_id'],
+                    'code' => $spec['code'],
+                ],
+                expected: [
+                    'campus_id' => $this->tenantContext->campusId(),
+                    'academic_class_id' => $class['target_id'],
+                    'code' => $spec['code'],
+                    'name' => $spec['name'],
+                    'capacity' => $spec['capacity'],
+                    'status' => $spec['status'],
+                ],
+                create: [
+                    'tenant_id' => $this->tenantContext->tenantId(),
+                    'campus_id' => $this->tenantContext->campusId(),
+                    'academic_class_id' => $class['target_id'],
+                    'code' => $spec['code'],
+                    'name' => $spec['name'],
+                    'capacity' => $spec['capacity'],
+                    'status' => $spec['status'],
+                ],
+                plan: $plan,
+            );
             $results[] = [
                 'source_ref' => $row['source_ref'],
-                ...$this->materializeTarget(
-                    batchId: $batchId,
-                    sourceTable: 'class_sections',
-                    sourceId: $row['source_ref'],
-                    targetType: 'academic_section',
-                    targetTable: 'academic_sections',
-                    targetWhere: [
-                        'campus_id' => $this->tenantContext->campusId(),
-                        'academic_class_id' => $class['target_id'],
-                        'code' => $spec['code'],
-                    ],
-                    expected: [
-                        'campus_id' => $this->tenantContext->campusId(),
-                        'academic_class_id' => $class['target_id'],
-                        'code' => $spec['code'],
-                        'name' => $spec['name'],
-                        'capacity' => $spec['capacity'],
-                        'status' => $spec['status'],
-                    ],
-                    create: [
-                        'tenant_id' => $this->tenantContext->tenantId(),
-                        'campus_id' => $this->tenantContext->campusId(),
-                        'academic_class_id' => $class['target_id'],
-                        'code' => $spec['code'],
-                        'name' => $spec['name'],
-                        'capacity' => $spec['capacity'],
-                        'status' => $spec['status'],
-                    ],
-                    plan: $plan,
-                ),
+                ...$materializedSection,
             ];
         }
 
