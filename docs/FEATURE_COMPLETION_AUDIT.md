@@ -26,7 +26,7 @@ At this checkpoint:
   finance-receipt, operations, LMS submission/certificate and wellbeing
   hardening tranche; this is still not a substitute for Dokploy staging,
   provider, approved-data, browser/device or role-UAT acceptance;
-- checkpoint 66 reached Dokploy staging and passed the retained live-smoke
+- checkpoint 67 reached Dokploy staging and passed the retained live-smoke
   gate: the public release marker matched, Laravel `/up` responded and the
   frontend was reachable;
 - checkpoint 67 makes the richer operations, student-care and intelligence
@@ -63,7 +63,7 @@ itself satisfy this definition.
 | Family, safety and wellbeing | Implemented source | Implemented source | Seven role-scoped minimum-disclosure reads implemented | Canonical shared-session connected workspace | Repository gate passed for wellbeing hardening; broader role/data acceptance pending | Required |
 | Analytics, AI and extensions | Implemented source | Implemented source | Seven staff-only aggregate/governance/extension reads implemented | Canonical shared-session connected workspace | Provider/data/role acceptance pending | Required |
 | Flutter mobile | Implemented source | Implemented source | Seven user-owned and role-scoped reads implemented | Partial connected source adapter | Device runtime required | Required |
-| Migration and release | Implemented source | Implemented source | Seven staff-only minimum-disclosure reads implemented | Shared-session connected source workspace | Repository runtime established; checkpoint-66 live staging smoke passed; checkpoint-67 staging evidence pending | Required |
+| Migration and release | Implemented source | Implemented source | Seven staff-only minimum-disclosure reads implemented | Shared-session connected source workspace | Repository runtime established; checkpoint-67 live staging smoke passed; external acceptance pending | Required |
 
 ## Current functional slice
 
@@ -175,9 +175,9 @@ business evidence all match; unverifiable or drifted retries fail closed.
 Checkpoint-66 release evidence separates live deployment identity from generic
 health. The built frontend exposes only a non-secret project/checkpoint marker;
 the staging smoke workflow matched that marker and then passed Laravel `/up`
-and frontend reachability on merged `staging`. Checkpoint 67 must independently
-repeat that evidence after its merge; neither smoke run replaces approved-data,
-provider/device, role-UAT, backup/restore or production-cutover acceptance.
+and frontend reachability on merged `staging`. Checkpoint 67 independently
+repeated that evidence after its merge; the smoke run still does not replace
+approved-data, provider/device, role-UAT, backup/restore or production-cutover acceptance.
 
 Repository runtime success proves the code can execute against the canonical
 Laravel/PostgreSQL/Valkey acceptance harness. It does not establish approved
