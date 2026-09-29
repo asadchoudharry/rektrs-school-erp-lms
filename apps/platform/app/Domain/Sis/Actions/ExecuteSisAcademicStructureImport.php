@@ -423,6 +423,7 @@ final class ExecuteSisAcademicStructureImport
                     'target_id' => null,
                     'target_code' => $row['target']['code'],
                 ];
+
                 continue;
             }
 
@@ -477,6 +478,7 @@ final class ExecuteSisAcademicStructureImport
                     'target_id' => null,
                     'target_key' => $row['target_class_code'].':'.$row['target']['code'],
                 ];
+
                 continue;
             }
 
