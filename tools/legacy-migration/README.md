@@ -115,7 +115,11 @@ php artisan sis:migrate-academic-structure \
 
 Execution requires the approved SIS template, zero-blocker validation, independent
 batch approval, exact source/projection/mapping checksums and matching
-tenant/institution/campus context. Existing target rows are adopted only when
+tenant/institution/campus context. For this SIS academic-structure stage, the
+persisted batch approval `approval_evidence_checksum` must equal the compiled
+`plan_checksum`; the CLI preflight checksum alone is not approval authority.
+A recomputed or edited plan therefore fails even when its internal checksum is
+self-consistent. Existing target rows are adopted only when
 every approved field matches exactly; conflicts fail closed. Every migrated or
 adopted target receives a `legacy_record_links` receipt bound to the governed
 batch. Structure writes and Import Center chunk 1 commit in one database

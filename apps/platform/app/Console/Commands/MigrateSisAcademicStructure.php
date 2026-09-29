@@ -7,6 +7,7 @@ use App\Domain\Sis\Actions\ExecuteSisAcademicStructureImport;
 use App\Models\User;
 use App\Support\Tenancy\PostgresTenantScope;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use JsonException;
@@ -94,13 +95,30 @@ final class MigrateSisAcademicStructure extends Command
         }
 
         $databaseScope->activate((string) $targetContext['tenant_id']);
-        $context->initialize(
-            tenantId: (string) $targetContext['tenant_id'],
-            institutionId: (string) $targetContext['institution_id'],
-            campusId: (string) $targetContext['campus_id'],
-        );
 
         try {
+            $institutionExists = DB::table('institutions')
+                ->where('id', (string) $targetContext['institution_id'])
+                ->where('tenant_id', (string) $targetContext['tenant_id'])
+                ->exists();
+            $campusExists = DB::table('campuses')
+                ->where('id', (string) $targetContext['campus_id'])
+                ->where('tenant_id', (string) $targetContext['tenant_id'])
+                ->where('institution_id', (string) $targetContext['institution_id'])
+                ->exists();
+
+            if (! $institutionExists || ! $campusExists) {
+                $this->components->error('The SIS import plan target tenant/institution/campus hierarchy is invalid.');
+
+                return self::INVALID;
+            }
+
+            $context->initialize(
+                tenantId: (string) $targetContext['tenant_id'],
+                institutionId: (string) $targetContext['institution_id'],
+                campusId: (string) $targetContext['campus_id'],
+            );
+
             $result = $execute
                 ? $executor->execute($actor, $batchId, $plan)
                 : $executor->preflight($actor, $batchId, $plan);

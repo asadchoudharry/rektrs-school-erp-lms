@@ -245,7 +245,7 @@ function sisAcademicStructureApprovedBatch(array $runtime, array $plan): string
         'validation_report_checksum' => $reportChecksum,
         'requested_by_hash' => $requesterHash,
         'approved_by_hash' => $approverHash,
-        'approval_evidence_checksum' => hash('sha256', 'batch-approval'),
+        'approval_evidence_checksum' => $plan['plan_checksum'],
         'approved_at' => now(),
         'created_at' => now(),
     ]);
@@ -392,6 +392,16 @@ it('rejects plan checksum drift and target-context drift before durable effects'
     expect(fn () => app(ExecuteSisAcademicStructureImport::class)
         ->execute($actor, $batchId, $tampered))
         ->toThrow(ValidationException::class, 'checksum does not match');
+
+    $recomputedTamper = $plan;
+    $recomputedTamper['academic_program']['name'] = 'Recomputed Tampered Program';
+    $recomputedTamper['plan_checksum'] = sisAcademicStructureChecksum(
+        array_diff_key($recomputedTamper, ['plan_checksum' => true]),
+    );
+
+    expect(fn () => app(ExecuteSisAcademicStructureImport::class)
+        ->execute($actor, $batchId, $recomputedTamper))
+        ->toThrow(ValidationException::class, 'independently approved plan checksum');
 
     $foreign = $plan;
     $foreign['target_context']['tenant_id'] = (string) Str::uuid7();

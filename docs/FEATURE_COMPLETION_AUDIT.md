@@ -103,6 +103,15 @@ SIS and academic boundaries:
 - connected attendance submission, correction decisions, timetable/substitution
   actions, marks/lock/approval/publication and report queues.
 
+Governed SIS migration execution additionally has a non-PII academic-structure
+target-write stage. It is dry-run first, requires an approved zero-blocker
+Import Center batch, binds execution to the persisted independent approval
+checksum for the exact compiled plan, validates tenant/institution/campus
+hierarchy, serializes current-session creation per campus, records stable
+replay-safe target checkpoints and fails preflight on dependent legacy-link
+conflicts. Student/guardian PII import and approved-data reconciliation remain
+separate acceptance gates.
+
 Admissions and finance boundaries:
 
 - fee-plan publication exact replay is bound to the independently authorized

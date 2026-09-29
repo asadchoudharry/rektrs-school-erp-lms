@@ -116,7 +116,7 @@ final class ExecuteSisAcademicStructureImport
                     $plan['academic_sections'],
                 ),
             ]);
-            $targetChecksum = $this->checksum($receipt);
+            $targetChecksum = $this->checksum($this->checkpointReceipt($receipt));
             $checkpointChecksum = hash(
                 'sha256',
                 implode('|', [
@@ -237,6 +237,22 @@ final class ExecuteSisAcademicStructureImport
             ]);
         }
 
+        $institutionExists = DB::table('institutions')
+            ->where('id', $this->tenantContext->institutionId())
+            ->where('tenant_id', $this->tenantContext->tenantId())
+            ->exists();
+        $campusExists = DB::table('campuses')
+            ->where('id', $this->tenantContext->campusId())
+            ->where('tenant_id', $this->tenantContext->tenantId())
+            ->where('institution_id', $this->tenantContext->institutionId())
+            ->exists();
+
+        if (! $institutionExists || ! $campusExists) {
+            throw ValidationException::withMessages([
+                'target_context' => 'SIS import target tenant/institution/campus hierarchy is invalid.',
+            ]);
+        }
+
         $totalPlannedRows =
             count($plan['sessions']) +
             count($plan['classes']) +
@@ -306,9 +322,10 @@ final class ExecuteSisAcademicStructureImport
             || ! hash_equals((string) $batch->source_fingerprint, $plan['source_sha256'])
             || ! hash_equals((string) $batch->source_checksum, $plan['projection_checksum'])
             || ! hash_equals((string) $batch->mapping_checksum, $plan['mapping_checksum'])
+            || ! hash_equals((string) $approval->approval_evidence_checksum, $plan['plan_checksum'])
             || (int) $batch->source_row_count !== $totalPlannedRows) {
             throw ValidationException::withMessages([
-                'batch' => 'Governed SIS import batch is not approved or does not match the source, projection, mapping and plan controls.',
+                'batch' => 'Governed SIS import batch is not approved or does not match the source, projection, mapping, independently approved plan checksum and control totals.',
             ]);
         }
 
@@ -382,6 +399,12 @@ final class ExecuteSisAcademicStructureImport
         $classes = [];
         foreach ($plan['classes'] as $row) {
             if ($program['target_id'] === null) {
+                $this->assertUnlinkedDependentCreate(
+                    $batchId,
+                    'classes',
+                    $row['source_ref'],
+                    'academic_class',
+                );
                 $classes[] = [
                     'source_ref' => $row['source_ref'],
                     'mode' => 'create',
@@ -430,6 +453,12 @@ final class ExecuteSisAcademicStructureImport
                 ]);
             }
             if ($class['target_id'] === null) {
+                $this->assertUnlinkedDependentCreate(
+                    $batchId,
+                    'class_sections',
+                    $row['source_ref'],
+                    'academic_section',
+                );
                 $sections[] = [
                     'source_ref' => $row['source_ref'],
                     'mode' => 'create',
@@ -598,6 +627,13 @@ final class ExecuteSisAcademicStructureImport
      */
     private function materializeSessions(string $batchId, array $plan): array
     {
+        foreach ($plan['sessions'] as $row) {
+            if (($row['target']['is_current'] ?? false) === true) {
+                $this->advisoryLockCurrentSession();
+                break;
+            }
+        }
+
         $results = [];
         foreach ($plan['sessions'] as $row) {
             $spec = $row['target'];
@@ -877,6 +913,33 @@ final class ExecuteSisAcademicStructureImport
         }
     }
 
+    private function assertUnlinkedDependentCreate(
+        string $batchId,
+        string $sourceTable,
+        string $sourceId,
+        string $targetType,
+    ): void {
+        $link = DB::table('legacy_record_links')
+            ->where('source_system', 'smart_school_7_2')
+            ->where('source_table', $sourceTable)
+            ->where('source_id', $sourceId)
+            ->first();
+
+        if ($link === null) {
+            return;
+        }
+
+        if ($link->migration_batch_id !== $batchId || $link->target_type !== $targetType) {
+            throw ValidationException::withMessages([
+                'legacy_link' => "Legacy source {$sourceTable}:{$sourceId} is already owned by another migration effect.",
+            ]);
+        }
+
+        throw ValidationException::withMessages([
+            'legacy_link' => "Legacy source {$sourceTable}:{$sourceId} is already linked but its approved dependency is not materialized.",
+        ]);
+    }
+
     private function advisoryLock(string $batchId): void
     {
         if (DB::getDriverName() === 'pgsql') {
@@ -885,6 +948,59 @@ final class ExecuteSisAcademicStructureImport
                 ['sis-academic-structure:'.$this->tenantContext->tenantId().':'.$batchId],
             );
         }
+    }
+
+    private function advisoryLockCurrentSession(): void
+    {
+        if (DB::getDriverName() === 'pgsql') {
+            DB::select(
+                'SELECT pg_advisory_xact_lock(hashtextextended(?, 0))',
+                [
+                    'sis-academic-current-session:'
+                    .$this->tenantContext->tenantId().':'
+                    .$this->tenantContext->campusId(),
+                ],
+            );
+        }
+    }
+
+    /**
+     * Normalize durable target identity for checkpoint evidence.
+     *
+     * Execution mode is intentionally excluded: create/adopt becomes replay on
+     * an exact retry, while the committed target identity must remain stable.
+     *
+     * @param array<string, mixed> $receipt
+     * @return array<string, mixed>
+     */
+    private function checkpointReceipt(array $receipt): array
+    {
+        return [
+            'program' => [
+                'target_id' => $receipt['program']['target_id'],
+            ],
+            'sessions' => array_map(
+                fn (array $row): array => [
+                    'source_ref' => $row['source_ref'],
+                    'target_id' => $row['target_id'],
+                ],
+                $receipt['sessions'],
+            ),
+            'classes' => array_map(
+                fn (array $row): array => [
+                    'source_ref' => $row['source_ref'],
+                    'target_id' => $row['target_id'],
+                ],
+                $receipt['classes'],
+            ),
+            'academic_sections' => array_map(
+                fn (array $row): array => [
+                    'source_ref' => $row['source_ref'],
+                    'target_id' => $row['target_id'],
+                ],
+                $receipt['academic_sections'],
+            ),
+        ];
     }
 
     private function checksum(mixed $value): string

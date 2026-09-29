@@ -22,6 +22,11 @@ test("SIS academic structure executor is dry-run first, governed and checkpointe
   assert.match(action, /source_fingerprint.*source_sha256/s);
   assert.match(action, /source_checksum.*projection_checksum/s);
   assert.match(action, /mapping_checksum/);
+  assert.match(action, /approval_evidence_checksum.*plan_checksum/s);
+  assert.match(action, /checkpointReceipt/);
+  assert.match(action, /sis-academic-current-session/);
+  assert.match(action, /assertUnlinkedDependentCreate/);
+  assert.match(action, /target tenant\/institution\/campus hierarchy is invalid/);
   assert.match(action, /does not match the active tenant\/institution\/campus/);
   assert.match(action, /will not silently replace it/);
 
@@ -30,5 +35,6 @@ test("SIS academic structure executor is dry-run first, governed and checkpointe
   assert.match(command, /--expected-plan-checksum/);
   assert.match(command, /Dry-run only/);
   assert.match(command, /PostgresTenantScope/);
+  assert.match(command, /target tenant\/institution\/campus hierarchy is invalid/);
   assert.match(bootstrap, /MigrateSisAcademicStructure::class/);
 });
