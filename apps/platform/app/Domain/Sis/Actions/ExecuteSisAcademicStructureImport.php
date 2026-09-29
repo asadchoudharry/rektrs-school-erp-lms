@@ -352,6 +352,8 @@ final class ExecuteSisAcademicStructureImport
             ],
         );
 
+        $this->assertCurrentSessionAvailability($plan['sessions']);
+
         $sessions = array_map(
             fn (array $row): array => $this->inspectTarget(
                 batchId: $batchId,
@@ -377,30 +379,119 @@ final class ExecuteSisAcademicStructureImport
             $plan['sessions'],
         );
 
-        $classModes = [];
+        $classes = [];
         foreach ($plan['classes'] as $row) {
-            $classModes[] = [
-                'source_ref' => $row['source_ref'],
-                'mode' => 'dependent-on-program',
+            if ($program['target_id'] === null) {
+                $classes[] = [
+                    'source_ref' => $row['source_ref'],
+                    'mode' => 'create',
+                    'target_id' => null,
+                    'target_code' => $row['target']['code'],
+                ];
+                continue;
+            }
+
+            $classes[] = [
                 'target_code' => $row['target']['code'],
+                ...$this->inspectTarget(
+                    batchId: $batchId,
+                    sourceTable: 'classes',
+                    sourceId: $row['source_ref'],
+                    targetType: 'academic_class',
+                    targetTable: 'academic_classes',
+                    targetWhere: [
+                        'academic_program_id' => $program['target_id'],
+                        'code' => $row['target']['code'],
+                    ],
+                    expected: [
+                        'academic_program_id' => $program['target_id'],
+                        'code' => $row['target']['code'],
+                        'name' => $row['target']['name'],
+                        'sequence' => $row['target']['sequence'],
+                        'status' => $row['target']['status'],
+                    ],
+                ),
             ];
         }
 
-        $sectionModes = [];
+        $classesBySource = collect($classes)->keyBy('source_ref');
+        $sections = [];
         foreach ($plan['academic_sections'] as $row) {
-            $sectionModes[] = [
-                'source_ref' => $row['source_ref'],
-                'mode' => 'dependent-on-class',
+            $class = $classesBySource->get($row['source_class_ref']);
+            if ($class === null) {
+                throw ValidationException::withMessages([
+                    'academic_section' => 'Academic section references an unresolved source class.',
+                ]);
+            }
+            if (($class['target_code'] ?? null) !== $row['target_class_code']) {
+                throw ValidationException::withMessages([
+                    'academic_section' => 'Academic section target class code drifted from the approved class mapping.',
+                ]);
+            }
+            if ($class['target_id'] === null) {
+                $sections[] = [
+                    'source_ref' => $row['source_ref'],
+                    'mode' => 'create',
+                    'target_id' => null,
+                    'target_key' => $row['target_class_code'].':'.$row['target']['code'],
+                ];
+                continue;
+            }
+
+            $sections[] = [
                 'target_key' => $row['target_class_code'].':'.$row['target']['code'],
+                ...$this->inspectTarget(
+                    batchId: $batchId,
+                    sourceTable: 'class_sections',
+                    sourceId: $row['source_ref'],
+                    targetType: 'academic_section',
+                    targetTable: 'academic_sections',
+                    targetWhere: [
+                        'campus_id' => $this->tenantContext->campusId(),
+                        'academic_class_id' => $class['target_id'],
+                        'code' => $row['target']['code'],
+                    ],
+                    expected: [
+                        'campus_id' => $this->tenantContext->campusId(),
+                        'academic_class_id' => $class['target_id'],
+                        'code' => $row['target']['code'],
+                        'name' => $row['target']['name'],
+                        'capacity' => $row['target']['capacity'],
+                        'status' => $row['target']['status'],
+                    ],
+                ),
             ];
         }
 
         return [
             'program' => $program,
             'sessions' => $sessions,
-            'classes' => $classModes,
-            'academic_sections' => $sectionModes,
+            'classes' => $classes,
+            'academic_sections' => $sections,
         ];
+    }
+
+    /** @param list<array<string, mixed>> $sessions */
+    private function assertCurrentSessionAvailability(array $sessions): void
+    {
+        foreach ($sessions as $row) {
+            $spec = $row['target'];
+            if (($spec['is_current'] ?? false) !== true) {
+                continue;
+            }
+
+            $otherCurrent = DB::table('academic_sessions')
+                ->where('campus_id', $this->tenantContext->campusId())
+                ->where('is_current', true)
+                ->where('code', '!=', $spec['code'])
+                ->first();
+
+            if ($otherCurrent !== null) {
+                throw ValidationException::withMessages([
+                    'academic_session' => 'Target campus already has a different current session; migration will not silently replace it.',
+                ]);
+            }
+        }
     }
 
     /**
