@@ -40,6 +40,26 @@ node tools/data-reconciliation/reconcile_sis.mjs \
 
 Generated projections and reports are local evidence. Do not commit them.
 
+## Review-ready mapping draft
+
+The privacy-safe projection retains only the non-personal academic labels needed
+to prepare mappings: session, class and section labels. Session start/end dates
+are source-derived with the same `sessionYearDetails(session, start_month)`
+semantics used by Smart School.
+
+Generate a review draft before filling target-specific decisions:
+
+```bash
+node tools/legacy-migration/build_sis_mapping_draft.mjs \
+  artifacts/legacy-migration/sis-pseudonymous.json \
+  artifacts/legacy-migration/sis-mapping-draft.json
+```
+
+The draft intentionally leaves tenant/institution/campus UUIDs, academic program
+identity, class codes/progression and class-section codes/capacities incomplete.
+Those are target business decisions, not facts the migration tool may infer.
+Source-derived session dates are prefilled but still require institution review.
+
 ## Deterministic structural import plan
 
 Before any privileged target write, compile the pseudonymous projection against
