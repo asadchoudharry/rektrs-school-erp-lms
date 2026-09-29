@@ -842,10 +842,7 @@ final class ExecuteSisAcademicStructureImport
         return ['target_id' => $target->id, 'mode' => $mode];
     }
 
-    /**
-     * @param object|null $target
-     * @param array<string, scalar|null> $expected
-     */
+    /** @param array<string, scalar|null> $expected */
     private function assertExactTarget(
         ?object $target,
         array $expected,
