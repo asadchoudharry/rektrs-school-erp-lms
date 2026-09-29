@@ -163,8 +163,8 @@ function sisAcademicStructurePlan(array $runtime): array
 }
 
 /**
- * @param array<string, mixed> $runtime
- * @param array<string, mixed> $plan
+ * @param  array<string, mixed>  $runtime
+ * @param  array<string, mixed>  $plan
  */
 function sisAcademicStructureApprovedBatch(array $runtime, array $plan): string
 {

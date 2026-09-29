@@ -955,7 +955,6 @@ final class ExecuteSisAcademicStructureImport
         }
     }
 
-
     /**
      * Normalize durable target identity for checkpoint evidence.
      *
