@@ -3,6 +3,7 @@
 namespace App\Domain\Sis\Actions;
 
 use App\Contracts\Tenancy\TenantContext;
+use App\Domain\Academics\Support\CurrentAcademicSessionLock;
 use App\Domain\Imports\GovernedImportOperations;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -15,6 +16,7 @@ final class ExecuteSisAcademicStructureImport
     public function __construct(
         private readonly TenantContext $tenantContext,
         private readonly GovernedImportOperations $imports,
+        private readonly CurrentAcademicSessionLock $currentSessionLock,
     ) {}
 
     /**
@@ -629,7 +631,10 @@ final class ExecuteSisAcademicStructureImport
     {
         foreach ($plan['sessions'] as $row) {
             if (($row['target']['is_current'] ?? false) === true) {
-                $this->advisoryLockCurrentSession();
+                $this->currentSessionLock->acquire(
+                    $this->tenantContext->tenantId(),
+                    $this->tenantContext->campusId(),
+                );
                 break;
             }
         }
@@ -950,19 +955,6 @@ final class ExecuteSisAcademicStructureImport
         }
     }
 
-    private function advisoryLockCurrentSession(): void
-    {
-        if (DB::getDriverName() === 'pgsql') {
-            DB::select(
-                'SELECT pg_advisory_xact_lock(hashtextextended(?, 0))',
-                [
-                    'sis-academic-current-session:'
-                    .$this->tenantContext->tenantId().':'
-                    .$this->tenantContext->campusId(),
-                ],
-            );
-        }
-    }
 
     /**
      * Normalize durable target identity for checkpoint evidence.

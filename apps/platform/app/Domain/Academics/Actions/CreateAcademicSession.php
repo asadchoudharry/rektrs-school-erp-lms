@@ -4,6 +4,7 @@ namespace App\Domain\Academics\Actions;
 
 use App\Contracts\Tenancy\TenantContext;
 use App\Domain\Academics\Models\AcademicSession;
+use App\Domain\Academics\Support\CurrentAcademicSessionLock;
 use App\Domain\ControlPlane\Models\AuditEvent;
 use App\Domain\ControlPlane\Models\Campus;
 use App\Models\User;
@@ -13,6 +14,10 @@ use Illuminate\Validation\ValidationException;
 
 final class CreateAcademicSession
 {
+    public function __construct(
+        private readonly CurrentAcademicSessionLock $currentSessionLock,
+    ) {}
+
     /**
      * @param array{
      *   code:string,
@@ -52,6 +57,8 @@ final class CreateAcademicSession
                 ->firstOrFail();
 
             if ($input['is_current']) {
+                $this->currentSessionLock->acquire($context->tenantId(), $campusId);
+
                 AcademicSession::query()
                     ->where('campus_id', $campusId)
                     ->where('is_current', true)
