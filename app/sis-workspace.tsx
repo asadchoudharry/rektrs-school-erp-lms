@@ -1085,7 +1085,7 @@ function LifecycleMigration() {
       </section>
       <section className="panel sis-rehearsal-result">
         <span><Database size={20} /></span>
-        <div><small>DETERMINISTIC SAMPLE REHEARSAL</small><strong>9 checks executed · 3 blockers routed to review</strong><p>Synthetic fixture proved duplicate student numbers and orphan enrollment links are blocked instead of silently merged.</p></div>
+        <div><small>DETERMINISTIC SAMPLE REHEARSAL</small><strong>11 checks executed · 3 blockers routed to review</strong><p>Synthetic fixture proved duplicate student numbers and orphan enrollment links are blocked while class-section relations follow the real Smart School join table.</p></div>
         <SisStatus tone="blue">Tool verified</SisStatus>
       </section>
       <article className="panel sis-migration-ledger">
