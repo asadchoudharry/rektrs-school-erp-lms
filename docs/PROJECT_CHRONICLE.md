@@ -12,8 +12,10 @@ The structured source of truth is `docs/project-memory.json`; use
 - Web mobile control and release governance now reuse the same authenticated
   School session and discovered tenant/institution/campus context; the duplicate
   manual UUID/credential connection flows were removed from those workspaces.
-- Checkpoint 66 live Dokploy evidence passed before this checkpoint: the public
-  release marker matched, Laravel `/up` responded and the frontend was reachable.
+- Checkpoint 67 live Dokploy evidence passed after merge on commit
+  `5a5e1e5258a885f7bc07b858d68a1eb6faaa22ad`: the public release marker matched,
+  Laravel `/up` responded and the frontend was reachable. Retained workflow run
+  `36448841594` is the current live-staging evidence.
 - Source completion still does not authorize production. Approved institution
   data, real providers/devices, authenticated role UAT, security/performance/
   accessibility, backup/restore and the separately approved production cutover
