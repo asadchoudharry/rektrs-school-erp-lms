@@ -4,14 +4,14 @@
     "name": "School ERP + LMS",
     "site_slug": "school-erp-lms",
     "live_url": "https://school-erp-lms.jawad-khan-3250.chatgpt.site",
-    "latest_verified_checkpoint": 67,
+    "latest_verified_checkpoint": 68,
     "production_posture": "NO-GO"
   },
   "staging_bundle": {
     "domain": "staging.rektrs.com",
-    "source_checkpoint": 67,
+    "source_checkpoint": 68,
     "bundle_revision": 4,
-    "status": "checkpoint_67_live_smoke_passed_external_acceptance_pending",
+    "status": "checkpoint_67_live_smoke_passed_checkpoint_68_pending_staging_evidence",
     "entrypoint": "INSTALL-DOKPLOY.md",
     "repository": "asadchoudharry/rektrs-school-erp-lms",
     "stable_branch": "main",
@@ -31,8 +31,8 @@
       "limitation": "Repository and staging reachability evidence do not replace approved institution data, provider/device conformance, authenticated role UAT, security/performance/accessibility acceptance, backup/restore or production cutover evidence."
     },
     "live_smoke": {
-      "checkpoint": 67,
-      "status": "passed_checkpoint_67",
+      "checkpoint": 68,
+      "status": "checkpoint_67_passed_checkpoint_68_pending_staging_run",
       "workflow": ".github/workflows/staging-live-smoke.yml",
       "marker_path": "/.well-known/rektrs-release.json",
       "evidence_retention_days": 90,
@@ -86,7 +86,7 @@
         "runtime_qa": "repository_gate_passed_external_acceptance_pending",
         "approved_data": "external_pending"
       },
-      "next": "Compile and approve the checksum-bound structural SIS import plan for the authorized source fingerprint, then execute the still-pending privileged PII-bearing importer and reconcile approved institution data on PostgreSQL.",
+      "next": "After checkpoint 68 reaches Dokploy staging, execute the approved non-PII academic-structure plan on PostgreSQL, then build and run the separately privileged student/household/guardian/enrollment PII importer with chunking, encrypted contact storage, hashed lookup keys, rollback receipts and exact reconciliation against approved institution data.",
       "paths": [
         "app/sis-workspace.tsx",
         "app/sis-runtime.ts",
@@ -95,7 +95,9 @@
         "tests/sis-operational-vertical.test.mjs",
         "docs/FEATURE_COMPLETION_AUDIT.md",
         "tools/legacy-migration/project_sis_rehearsal.mjs",
-        "tools/legacy-migration/compile_sis_import_plan.mjs"
+        "tools/legacy-migration/compile_sis_import_plan.mjs",
+        "apps/platform/app/Domain/Sis/Actions/ExecuteSisAcademicStructureImport.php",
+        "apps/platform/app/Console/Commands/MigrateSisAcademicStructure.php"
       ]
     },
     {
@@ -391,6 +393,10 @@
     {
       "version": 67,
       "outcome": "Canonical school routes now render shared-session connected operations, student-care and intelligence workspaces; mobile and release governance reuse the same authenticated school context; production acceptance remains externally gated."
+    },
+    {
+      "version": 68,
+      "outcome": "Governed SIS academic-structure target execution binds the exact independently approved plan, preserves replay-stable checkpoint identity, validates target hierarchy and shares current-session serialization with normal academic writes; approved-data and privileged PII migration remain pending."
     }
   ]
 }

@@ -90,6 +90,6 @@ test("connected decisions use governed APIs and reload server truth", () => {
 test("delivery truth and compact memory mark intelligence as source-connected", () => {
   assert.match(delivery, /Analytics, AI & extensions[\s\S]*readApi: "Implemented"[\s\S]*connectedUi: "Partial"/);
   assert.match(delivery, /Seven role-scoped intelligence reads/);
-  assert.match(memory, /"latest_verified_checkpoint": 67/);
+  assert.match(memory, /"latest_verified_checkpoint": 68/);
   assert.match(memory, /"id": "analytics_extensions"[\s\S]*"read_api": "source_complete_vertical"[\s\S]*"connected_ui": "source_connected"/);
 });

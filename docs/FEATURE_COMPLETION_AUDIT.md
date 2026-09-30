@@ -103,6 +103,15 @@ SIS and academic boundaries:
 - connected attendance submission, correction decisions, timetable/substitution
   actions, marks/lock/approval/publication and report queues.
 
+Governed SIS migration execution additionally has a non-PII academic-structure
+target-write stage. It is dry-run first, requires an approved zero-blocker
+Import Center batch, binds execution to the persisted independent approval
+checksum for the exact compiled plan, validates tenant/institution/campus
+hierarchy, serializes current-session creation per campus, records stable
+replay-safe target checkpoints and fails preflight on dependent legacy-link
+conflicts. Student/guardian PII import and approved-data reconciliation remain
+separate acceptance gates.
+
 Admissions and finance boundaries:
 
 - fee-plan publication exact replay is bound to the independently authorized
@@ -178,6 +187,15 @@ the staging smoke workflow matched that marker and then passed Laravel `/up`
 and frontend reachability on merged `staging`. Checkpoint 67 independently
 repeated that evidence after its merge; the smoke run still does not replace
 approved-data, provider/device, role-UAT, backup/restore or production-cutover acceptance.
+
+Checkpoint-68 candidate hardens the first governed Smart School target-write stage:
+the non-PII academic structure is bound to the persisted independent approval
+checksum for the exact compiled plan, target identity is replay-stable, target
+tenant/institution/campus hierarchy is validated, and current-session creation
+shares the same campus-scoped serialization boundary as normal academic writes.
+Repository runtime and Dokploy staging evidence for checkpoint 68 remain pending
+until their gates pass; approved student/guardian PII import remains a separate
+external-data-gated stage.
 
 Repository runtime success proves the code can execute against the canonical
 Laravel/PostgreSQL/Valkey acceptance harness. It does not establish approved

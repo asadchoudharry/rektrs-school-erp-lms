@@ -1,8 +1,9 @@
 # Phase 3 Smart School to Laravel SIS map
 
-Status: lifecycle, privacy-safe SQL projection, reconciliation and deterministic
-structural import-plan adaptation implemented; privileged Laravel/PostgreSQL
-target writes and production-data reconciliation remain acceptance gates.
+Status: lifecycle, privacy-safe SQL projection, reconciliation, deterministic
+structural import planning and governed non-PII academic-structure target
+execution implemented; privileged student/guardian PII writes and complete
+production-data reconciliation remain acceptance gates.
 
 | Smart School 7.2 evidence | New bounded model | Migration rule |
 | --- | --- | --- |
@@ -43,6 +44,10 @@ target writes and production-data reconciliation remain acceptance gates.
   tenant/institution/campus, session dates, program, class progression,
   class-section mappings and deliberate handling of unused source sections
   before any privileged write executor may run.
+- A dry-run-first academic-structure executor that binds the exact approved
+  plan to a zero-blocker governed Import Center batch, adopts existing rows only
+  on exact approved-field equality, writes tenant-scoped legacy links and commits
+  Import Center chunk 1 atomically with program/session/class/section effects.
 - Typed TypeScript and Flutter/Dart contract snapshots.
 
 ## Required acceptance evidence
@@ -54,9 +59,11 @@ target writes and production-data reconciliation remain acceptance gates.
 3. Add invitation/MFA integration tests for non-platform tenant users.
 4. Run the privacy-safe SQL projection and deterministic structural-plan
    compiler against the approved source fingerprint and approved target mapping.
-5. Execute the still-pending privileged PII-bearing importer only after the
-   plan is approved, then reconcile sessions, classes, sections, students,
-   guardians and enrollments.
-6. Resolve duplicates and orphans through review queues, never silent merges.
-7. Execute the generated TypeScript and Dart clients against the accepted API
+5. Preflight and execute governed academic-structure chunk 1 against
+   PostgreSQL, then execute the still-pending privileged PII-bearing student /
+   household / guardian / enrollment importer only after the exact plan is
+   approved.
+6. Reconcile sessions, classes, sections, students, guardians and enrollments.
+7. Resolve duplicates and orphans through review queues, never silent merges.
+8. Execute the generated TypeScript and Dart clients against the accepted API
    and complete Flutter device/offline integration.

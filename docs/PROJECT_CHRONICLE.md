@@ -151,6 +151,25 @@ The structured source of truth is `docs/project-memory.json`; use
 - Runtime acceptance, approved legacy-data reconciliation, providers/devices,
   security/performance, restore drill and authenticated UAT remain pending.
 
+## 29 September 2026 — governed SIS academic-structure execution boundary
+
+- Added the dry-run-first Smart School academic-structure executor for program,
+  session, class and class-section targets while keeping student/guardian PII
+  outside this stage.
+- Execution is bound to the exact persisted independent batch-approval evidence:
+  the approval evidence checksum must equal the compiled plan checksum. A
+  self-consistent but edited plan therefore fails closed.
+- Exact replay now hashes stable target identity rather than transient
+  create/adopt/replay labels, so the same committed effects reproduce the same
+  checkpoint checksum.
+- Target tenant → institution → campus hierarchy is validated before execution,
+  current-session creation is serialized with a campus-scoped PostgreSQL
+  advisory lock, and dependent class/section preflight detects legacy-link
+  conflicts before writes.
+- Production acceptance remains gated by approved-data execution and
+  reconciliation, authenticated role UAT, provider/device evidence,
+  security/performance/accessibility, backup/restore and production cutover.
+
 ## Product baseline
 
 - Rebuild Smart School 7.2 as a configurable, multi-institution ERP + LMS while
@@ -202,6 +221,7 @@ The structured source of truth is `docs/project-memory.json`; use
 | 65 | LMS course publication exact replay bound to the locked ordered content graph |
 | 66 | Deterministic staging release marker and retained live Dokploy smoke evidence |
 | 67 | Canonical shared-session operations/care/intelligence routes plus shared mobile/release session |
+| 68 | Governed SIS academic-structure execution with independently approved plan binding, replay-stable receipts, target-hierarchy validation and shared current-session serialization |
 
 ## Current program
 

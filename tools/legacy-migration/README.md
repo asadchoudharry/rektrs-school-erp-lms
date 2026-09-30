@@ -86,6 +86,48 @@ names, guardian contacts and other direct identifiers may enter only the later
 privileged migration executor, where they must be encrypted/hashed under the
 target tenant controls and reconciled against this plan.
 
+## Governed academic-structure execution
+
+The first target-write stage imports only the non-PII academic structure:
+academic program, sessions, classes and class-sections. It is dry-run first and
+reuses the approved Import Center batch rather than creating a parallel migration
+authority.
+
+Preflight:
+
+```bash
+php artisan sis:migrate-academic-structure \
+  /secure/path/sis-import-plan.json \
+  <approved-import-batch-uuid> \
+  <platform-import-worker-uuid>
+```
+
+The command prints the exact approved plan checksum. Commit only that same plan:
+
+```bash
+php artisan sis:migrate-academic-structure \
+  /secure/path/sis-import-plan.json \
+  <approved-import-batch-uuid> \
+  <platform-import-worker-uuid> \
+  --execute \
+  --expected-plan-checksum=<checksum-from-preflight>
+```
+
+Execution requires the approved SIS template, zero-blocker validation, independent
+batch approval, exact source/projection/mapping checksums and matching
+tenant/institution/campus context. For this SIS academic-structure stage, the
+persisted batch approval `approval_evidence_checksum` must equal the compiled
+`plan_checksum`; the CLI preflight checksum alone is not approval authority.
+A recomputed or edited plan therefore fails even when its internal checksum is
+self-consistent. Existing target rows are adopted only when
+every approved field matches exactly; conflicts fail closed. Every migrated or
+adopted target receives a `legacy_record_links` receipt bound to the governed
+batch. Structure writes and Import Center chunk 1 commit in one database
+transaction, so a checkpoint failure rolls the target writes back.
+
+Student, household, guardian and enrollment PII are deliberately not written by
+this stage.
+
 ## Production migration contract
 
 The eventual MySQL/CodeIgniter to PostgreSQL migration remains idempotent and
