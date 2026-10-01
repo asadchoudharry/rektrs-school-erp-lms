@@ -8,6 +8,18 @@ abstract final class SchoolTokens {
   static const danger = 0xFFD65B6F;
   static const info = 0xFF4B76D1;
 
+  static const surfaceCanvas = 0xFFF7F8FC;
+  static const surfacePanel = 0xFFFFFFFF;
+  static const surfaceSubtle = 0xFFF1F3F8;
+  static const surfaceInverse = 0xFF171827;
+  static const textPrimary = 0xFF171827;
+  static const textSecondary = 0xFF545B70;
+  static const textMuted = 0xFF7A8195;
+  static const textInverse = 0xFFFFFFFF;
+  static const borderDefault = 0xFFE2E5EC;
+  static const borderStrong = 0xFFC9CFDC;
+  static const focusRing = 0xFF7057E8;
+
   static const space4 = 4.0;
   static const space8 = 8.0;
   static const space12 = 12.0;
