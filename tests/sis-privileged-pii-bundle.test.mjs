@@ -458,7 +458,7 @@ test("rejects withdrawn students without a closed prior enrollment", () => {
 
   assert.throws(
     () => sealSisPiiBundle(plan, payload, PSEUDONYMIZATION_KEY),
-    /withdrawn but has no closed prior enrollment/,
+    /historical enrollment .* without ended_on/,
   );
 });
 
@@ -501,7 +501,7 @@ test("rejects graduated students without a closed prior enrollment", () => {
 
   assert.throws(
     () => sealSisPiiBundle(plan, payload, PSEUDONYMIZATION_KEY),
-    /graduated but has no closed prior enrollment/,
+    /historical enrollment .* without ended_on/,
   );
 });
 
