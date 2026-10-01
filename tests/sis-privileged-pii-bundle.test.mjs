@@ -175,3 +175,46 @@ test("rejects a self-consistent PII payload bound to a different plan checksum",
     /not bound to the approved plan checksum/,
   );
 });
+
+
+test("rejects cross-household guardian links and impossible calendar dates", () => {
+  const plan = approvedPlan();
+  const crossed = privilegedPayload(plan);
+  crossed.households.push({
+    source_ref: "household-ref-2",
+    display_name: "Other Family",
+    primary_language: "en",
+    status: "active",
+  });
+  crossed.guardians[0].household_source_ref = "household-ref-2";
+  assert.throws(
+    () => sealSisPiiBundle(plan, crossed),
+    /crosses household boundaries/,
+  );
+
+  const badDate = privilegedPayload(plan);
+  badDate.students[0].date_of_birth = "2015-02-31";
+  assert.throws(
+    () => sealSisPiiBundle(plan, badDate),
+    /real calendar date/,
+  );
+});
+
+test("rejects ambiguous guardian contact ownership", () => {
+  const plan = approvedPlan();
+  const payload = privilegedPayload(plan);
+  payload.guardians.push({
+    source_ref: "guardian-ref-2",
+    household_source_ref: "household-ref-1",
+    given_name: "Second",
+    family_name: "Guardian",
+    email: "guardian@example.test",
+    phone: "+92 301 0000000",
+    status: "active",
+  });
+
+  assert.throws(
+    () => sealSisPiiBundle(plan, payload),
+    /contact evidence maps to multiple guardian records/,
+  );
+});
