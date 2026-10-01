@@ -145,3 +145,46 @@ it('binds institution tokens to one active membership and denies a foreign tenan
         ->postJson('/api/v1/identity/mfa/enrollments', ['method' => 'totp'])
         ->assertForbidden();
 });
+
+it('discovers only the institution contexts owned by valid school credentials', function (): void {
+    $context = runtimeTenantContext('school-context-discovery');
+    $password = 'Violet!School-5729';
+    $context['actor']->forceFill(['password' => $password])->save();
+
+    DB::table('academic_sessions')->insert([
+        'id' => (string) Str::uuid7(),
+        'tenant_id' => $context['tenant_id'],
+        'institution_id' => $context['institution_id'],
+        'campus_id' => $context['campus_id'],
+        'code' => '2026-27',
+        'name' => 'Academic Year 2026-27',
+        'starts_on' => '2026-08-01',
+        'ends_on' => '2027-06-30',
+        'status' => 'active',
+        'is_current' => true,
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+
+    app(PostgresTenantScope::class)->clear();
+    app(\App\Contracts\Tenancy\TenantContext::class)->clear();
+
+    $this->postJson('/api/v1/auth/school-contexts', [
+        'email' => $context['actor']->email,
+        'password' => $password,
+    ])
+        ->assertOk()
+        ->assertJsonCount(1, 'data.attributes.contexts')
+        ->assertJsonPath('data.attributes.contexts.0.tenant.id', $context['tenant_id'])
+        ->assertJsonPath('data.attributes.contexts.0.tenant.currency', 'PKR')
+        ->assertJsonPath('data.attributes.contexts.0.membership.role_key', 'institution_admin')
+        ->assertJsonPath('data.attributes.contexts.0.institutions.0.id', $context['institution_id'])
+        ->assertJsonPath('data.attributes.contexts.0.institutions.0.campuses.0.id', $context['campus_id'])
+        ->assertJsonPath('data.attributes.contexts.0.institutions.0.campuses.0.academic_sessions.0.is_current', true);
+
+    $this->postJson('/api/v1/auth/school-contexts', [
+        'email' => $context['actor']->email,
+        'password' => 'wrong-password',
+    ])->assertUnprocessable()->assertJsonValidationErrorFor('email');
+});
+
