@@ -151,8 +151,10 @@ swaps from attaching one learner's PII to another learner's enrollment. It also
 requires exact student and enrollment source-reference coverage, binds the
 raw-source fingerprint and approved plan checksum, normalizes contact evidence,
 derives deterministic lookup/identity hashes, requires exactly one primary
-guardian per student, rejects unlinked household/guardian PII and copies target
-session/section identity only from the approved non-PII plan.
+guardian per student, rejects unlinked household/guardian PII, requires active
+enrollments to remain open-ended, constrains enrollment lifecycle dates to the
+approved academic-session window, and copies target session/section identity
+only from the approved non-PII plan.
 
 The output is classified `restricted-production-pii`, contains direct
 identifiers and is atomically replaced from a mode-`0600` temporary file so
