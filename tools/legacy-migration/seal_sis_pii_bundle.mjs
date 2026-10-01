@@ -1,0 +1,306 @@
+import { createHash } from "node:crypto";
+import { readFile, writeFile } from "node:fs/promises";
+import { pathToFileURL } from "node:url";
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+const HASH_PATTERN = /^[a-f0-9]{64}$/;
+
+function canonicalJson(value) {
+  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(",")}]`;
+  if (value !== null && typeof value === "object") {
+    return `{${Object.entries(value)
+      .sort(([left], [right]) => left.localeCompare(right))
+      .map(([key, child]) => `${JSON.stringify(key)}:${canonicalJson(child)}`)
+      .join(",")}}`;
+  }
+  return JSON.stringify(value);
+}
+
+function sha256(value) {
+  const input = typeof value === "string" ? value : canonicalJson(value);
+  return createHash("sha256").update(input).digest("hex");
+}
+
+function nonEmpty(value, field, max = 180) {
+  if (typeof value !== "string" || value.trim() === "" || value.trim().length > max) {
+    throw new Error(`${field} must be a non-empty string no longer than ${max} characters`);
+  }
+  return value.trim();
+}
+
+function nullableString(value, field, max) {
+  if (value === null || value === undefined || value === "") return null;
+  return nonEmpty(value, field, max);
+}
+
+function validDate(value, field, nullable = false) {
+  if (nullable && (value === null || value === undefined || value === "")) return null;
+  if (typeof value !== "string" || !DATE_PATTERN.test(value) || Number.isNaN(Date.parse(value + "T00:00:00Z"))) {
+    throw new Error(`${field} must be an ISO date`);
+  }
+  return value;
+}
+
+function normalizeEmail(value, field) {
+  const email = nullableString(value, field, 254);
+  if (email === null) return null;
+  const normalized = email.toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized)) throw new Error(`${field} must be a valid email`);
+  return normalized;
+}
+
+function normalizePhone(value, field) {
+  const phone = nullableString(value, field, 40);
+  if (phone === null) return null;
+  const normalized = phone.replace(/[^\d+]/g, "");
+  if (normalized.length < 6 || normalized.length > 24) throw new Error(`${field} must be a usable phone number`);
+  return normalized;
+}
+
+function array(value, field) {
+  if (!Array.isArray(value)) throw new Error(`${field} must be an array`);
+  return value;
+}
+
+function mapUnique(rows, field, label) {
+  const result = new Map();
+  for (const row of rows) {
+    const key = nonEmpty(row?.[field], `${label}.${field}`, 128);
+    if (result.has(key)) throw new Error(`${label} contains duplicate ${field}: ${key}`);
+    result.set(key, row);
+  }
+  return result;
+}
+
+function exactCoverage(expected, actual, label) {
+  const expectedSet = new Set(expected);
+  const actualSet = new Set(actual);
+  const missing = [...expectedSet].filter((key) => !actualSet.has(key));
+  const extra = [...actualSet].filter((key) => !expectedSet.has(key));
+  if (missing.length || extra.length) {
+    throw new Error(`${label} coverage mismatch; missing=${missing.length}, extra=${extra.length}`);
+  }
+}
+
+function validatePlan(plan) {
+  if (plan?.plan_version !== "sis-import-plan-v1" || plan?.source_system !== "smart_school_7_2") {
+    throw new Error("A Smart School SIS import plan v1 is required");
+  }
+  for (const field of ["source_sha256", "projection_checksum", "mapping_checksum", "plan_checksum"]) {
+    if (!HASH_PATTERN.test(String(plan?.[field] ?? ""))) throw new Error(`plan.${field} must be a SHA-256 checksum`);
+  }
+  const core = { ...plan };
+  delete core.plan_checksum;
+  if (sha256(core) !== plan.plan_checksum) throw new Error("plan_checksum does not match canonical plan content");
+  if (plan.contains_direct_identifiers !== false || plan.requires_privileged_pii_execution !== true) {
+    throw new Error("The approved structural plan must remain privacy-safe and explicitly require privileged PII execution");
+  }
+  const context = plan.target_context ?? {};
+  for (const field of ["tenant_id", "institution_id", "campus_id"]) {
+    if (!UUID_PATTERN.test(String(context[field] ?? ""))) throw new Error(`plan.target_context.${field} must be a UUID`);
+  }
+  array(plan.students, "plan.students");
+  array(plan.enrollments, "plan.enrollments");
+}
+
+function normalizeHouseholds(payload) {
+  const rows = array(payload.households, "payload.households").map((row, index) => ({
+    source_ref: nonEmpty(row?.source_ref, `households[${index}].source_ref`, 128),
+    display_name: nonEmpty(row?.display_name, `households[${index}].display_name`, 180),
+    primary_language: nullableString(row?.primary_language, `households[${index}].primary_language`, 12),
+    status: nonEmpty(row?.status ?? "active", `households[${index}].status`, 24),
+  }));
+  mapUnique(rows, "source_ref", "households");
+  return rows.sort((a, b) => a.source_ref.localeCompare(b.source_ref));
+}
+
+function normalizeGuardians(payload, householdRefs) {
+  const rows = array(payload.guardians, "payload.guardians").map((row, index) => {
+    const email = normalizeEmail(row?.email, `guardians[${index}].email`);
+    const phone = normalizePhone(row?.phone, `guardians[${index}].phone`);
+    if (email === null && phone === null) throw new Error(`guardians[${index}] requires email or phone evidence`);
+    const householdRef = nonEmpty(row?.household_source_ref, `guardians[${index}].household_source_ref`, 128);
+    if (!householdRefs.has(householdRef)) throw new Error(`guardians[${index}] references an unknown household`);
+    return {
+      source_ref: nonEmpty(row?.source_ref, `guardians[${index}].source_ref`, 128),
+      household_source_ref: householdRef,
+      given_name: nonEmpty(row?.given_name, `guardians[${index}].given_name`, 100),
+      family_name: nullableString(row?.family_name, `guardians[${index}].family_name`, 100),
+      email,
+      email_hash: email === null ? null : sha256(email),
+      phone,
+      phone_hash: phone === null ? null : sha256(phone),
+      status: nonEmpty(row?.status ?? "active", `guardians[${index}].status`, 24),
+    };
+  });
+  mapUnique(rows, "source_ref", "guardians");
+  return rows.sort((a, b) => a.source_ref.localeCompare(b.source_ref));
+}
+
+function normalizeStudents(payload, plan, householdRefs) {
+  const expected = plan.students.map((row) => String(row.source_ref));
+  const rows = array(payload.students, "payload.students").map((row, index) => {
+    const sourceRef = nonEmpty(row?.source_ref, `students[${index}].source_ref`, 128);
+    const householdRef = nonEmpty(row?.household_source_ref, `students[${index}].household_source_ref`, 128);
+    if (!householdRefs.has(householdRef)) throw new Error(`students[${index}] references an unknown household`);
+    const givenName = nonEmpty(row?.given_name, `students[${index}].given_name`, 100);
+    const middleName = nullableString(row?.middle_name, `students[${index}].middle_name`, 100);
+    const familyName = nullableString(row?.family_name, `students[${index}].family_name`, 100);
+    const dateOfBirth = validDate(row?.date_of_birth, `students[${index}].date_of_birth`, true);
+    const admittedOn = validDate(row?.admitted_on, `students[${index}].admitted_on`);
+    const email = normalizeEmail(row?.email, `students[${index}].email`);
+    const phone = normalizePhone(row?.phone, `students[${index}].phone`);
+    const normalizedName = [givenName, middleName, familyName]
+      .filter(Boolean).join(" ").trim().replace(/\s+/g, " ").toLowerCase();
+    const identityMaterial = [plan.target_context.tenant_id, plan.target_context.institution_id, normalizedName, dateOfBirth ?? ""].join("|");
+    return {
+      source_ref: sourceRef,
+      household_source_ref: householdRef,
+      student_number: nonEmpty(row?.student_number, `students[${index}].student_number`, 80),
+      given_name: givenName,
+      middle_name: middleName,
+      family_name: familyName,
+      date_of_birth: dateOfBirth,
+      gender: nullableString(row?.gender, `students[${index}].gender`, 40),
+      email,
+      email_hash: email === null ? null : sha256(email),
+      phone,
+      phone_hash: phone === null ? null : sha256(phone),
+      student_identity_hash: sha256(identityMaterial),
+      admitted_on: admittedOn,
+      status: nonEmpty(row?.status ?? "active", `students[${index}].status`, 24),
+    };
+  });
+  const bySource = mapUnique(rows, "source_ref", "students");
+  exactCoverage(expected, [...bySource.keys()], "Student");
+  const studentNumbers = new Set();
+  const identityHashes = new Set();
+  for (const row of rows) {
+    if (studentNumbers.has(row.student_number)) throw new Error(`student_number must be unique: ${row.student_number}`);
+    if (identityHashes.has(row.student_identity_hash)) throw new Error("student identity collision requires reconciliation");
+    studentNumbers.add(row.student_number);
+    identityHashes.add(row.student_identity_hash);
+  }
+  return rows.sort((a, b) => a.source_ref.localeCompare(b.source_ref));
+}
+
+function normalizeLinks(payload, studentRefs, guardianRefs) {
+  const rows = array(payload.student_guardians, "payload.student_guardians").map((row, index) => {
+    const student = nonEmpty(row?.student_source_ref, `student_guardians[${index}].student_source_ref`, 128);
+    const guardian = nonEmpty(row?.guardian_source_ref, `student_guardians[${index}].guardian_source_ref`, 128);
+    if (!studentRefs.has(student) || !guardianRefs.has(guardian)) {
+      throw new Error(`student_guardians[${index}] references an unknown student or guardian`);
+    }
+    return {
+      student_source_ref: student,
+      guardian_source_ref: guardian,
+      relationship: nonEmpty(row?.relationship, `student_guardians[${index}].relationship`, 60),
+      is_primary: row?.is_primary === true,
+      has_financial_responsibility: row?.has_financial_responsibility !== false,
+      can_pick_up: row?.can_pick_up !== false,
+    };
+  });
+  const seen = new Set();
+  const primaryCounts = new Map();
+  for (const row of rows) {
+    const key = row.student_source_ref + ":" + row.guardian_source_ref;
+    if (seen.has(key)) throw new Error("student_guardians contains a duplicate student/guardian pair");
+    seen.add(key);
+    if (row.is_primary) primaryCounts.set(row.student_source_ref, (primaryCounts.get(row.student_source_ref) ?? 0) + 1);
+  }
+  for (const student of studentRefs) {
+    if ((primaryCounts.get(student) ?? 0) !== 1) throw new Error(`Student ${student} must have exactly one primary guardian`);
+  }
+  return rows.sort((a, b) =>
+    a.student_source_ref.localeCompare(b.student_source_ref) ||
+    a.guardian_source_ref.localeCompare(b.guardian_source_ref)
+  );
+}
+
+function normalizeEnrollments(payload, plan, studentRefs) {
+  const approved = mapUnique(plan.enrollments, "source_ref", "plan.enrollments");
+  const rows = array(payload.enrollments, "payload.enrollments").map((row, index) => {
+    const sourceRef = nonEmpty(row?.source_ref, `enrollments[${index}].source_ref`, 128);
+    const approvedRow = approved.get(sourceRef);
+    if (!approvedRow) throw new Error(`Enrollment ${sourceRef} is not present in the approved plan`);
+    const studentRef = nonEmpty(row?.student_source_ref, `enrollments[${index}].student_source_ref`, 128);
+    if (!studentRefs.has(studentRef) || studentRef !== String(approvedRow.student_source_ref)) {
+      throw new Error(`Enrollment ${sourceRef} student reference drifted from the approved plan`);
+    }
+    const status = nonEmpty(row?.status ?? approvedRow.status, `enrollments[${index}].status`, 24);
+    if (status !== approvedRow.status) throw new Error(`Enrollment ${sourceRef} status drifted from the approved plan`);
+    return {
+      source_ref: sourceRef,
+      student_source_ref: studentRef,
+      target_session_code: approvedRow.target_session_code,
+      target_section_key: approvedRow.target_section_key,
+      roll_number: nullableString(row?.roll_number, `enrollments[${index}].roll_number`, 60),
+      status,
+      started_on: validDate(row?.started_on, `enrollments[${index}].started_on`),
+      ended_on: validDate(row?.ended_on, `enrollments[${index}].ended_on`, true),
+    };
+  });
+  const bySource = mapUnique(rows, "source_ref", "enrollments");
+  exactCoverage([...approved.keys()], [...bySource.keys()], "Enrollment");
+  return rows.sort((a, b) => a.source_ref.localeCompare(b.source_ref));
+}
+
+export function sealSisPiiBundle(plan, payload) {
+  validatePlan(plan);
+  if (payload?.schema_version !== 1 || payload?.source_system !== "smart_school_7_2") {
+    throw new Error("Privileged SIS PII payload schema_version 1 for smart_school_7_2 is required");
+  }
+  if (payload.source_sha256 !== plan.source_sha256) throw new Error("PII payload source fingerprint does not match the approved plan");
+  if (payload.plan_checksum !== plan.plan_checksum) throw new Error("PII payload is not bound to the approved plan checksum");
+
+  const households = normalizeHouseholds(payload);
+  const householdRefs = new Set(households.map((row) => row.source_ref));
+  const guardians = normalizeGuardians(payload, householdRefs);
+  const students = normalizeStudents(payload, plan, householdRefs);
+  const studentRefs = new Set(students.map((row) => row.source_ref));
+  const guardianRefs = new Set(guardians.map((row) => row.source_ref));
+  const studentGuardians = normalizeLinks(payload, studentRefs, guardianRefs);
+  const enrollments = normalizeEnrollments(payload, plan, studentRefs);
+
+  const core = {
+    bundle_version: "sis-pii-bundle-v1",
+    source_system: "smart_school_7_2",
+    source_sha256: plan.source_sha256,
+    projection_checksum: plan.projection_checksum,
+    mapping_checksum: plan.mapping_checksum,
+    plan_checksum: plan.plan_checksum,
+    target_context: plan.target_context,
+    contains_direct_identifiers: true,
+    handling_classification: "restricted-production-pii",
+    households,
+    guardians,
+    students,
+    student_guardians: studentGuardians,
+    enrollments,
+    control_totals: {
+      households: households.length,
+      guardians: guardians.length,
+      students: students.length,
+      student_guardian_links: studentGuardians.length,
+      enrollments: enrollments.length,
+    },
+  };
+
+  return { ...core, bundle_checksum: sha256(core) };
+}
+
+async function main() {
+  const [planPath, payloadPath, outputPath] = process.argv.slice(2);
+  if (!planPath || !payloadPath || !outputPath) {
+    throw new Error("Usage: node tools/legacy-migration/seal_sis_pii_bundle.mjs <approved-plan.json> <secure-pii-payload.json> <sealed-bundle.json>");
+  }
+  const plan = JSON.parse(await readFile(planPath, "utf8"));
+  const payload = JSON.parse(await readFile(payloadPath, "utf8"));
+  const bundle = sealSisPiiBundle(plan, payload);
+  await writeFile(outputPath, JSON.stringify(bundle, null, 2) + "\n", { encoding: "utf8", mode: 0o600 });
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  await main();
+}
