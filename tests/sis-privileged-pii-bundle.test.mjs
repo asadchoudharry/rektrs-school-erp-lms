@@ -520,3 +520,34 @@ test("accepts a graduated student with closed prior enrollment history", () => {
   assert.equal(bundle.enrollments[0].ended_on, "2027-03-31");
 });
 
+test("rejects active students without an approved active enrollment", () => {
+  const plan = approvedPlan();
+  plan.enrollments[0].status = "historical";
+  refreshPlanChecksum(plan);
+
+  const payload = privilegedPayload(plan);
+  payload.enrollments[0].status = "historical";
+  payload.enrollments[0].ended_on = "2026-05-01";
+
+  assert.throws(
+    () => sealSisPiiBundle(plan, payload, PSEUDONYMIZATION_KEY),
+    /is active but has no approved active enrollment/,
+  );
+});
+
+test("rejects any historical enrollment without an end date", () => {
+  const plan = approvedPlan();
+  plan.enrollments[0].status = "historical";
+  refreshPlanChecksum(plan);
+
+  const payload = privilegedPayload(plan);
+  payload.students[0].status = "inactive";
+  payload.enrollments[0].status = "historical";
+  payload.enrollments[0].ended_on = null;
+
+  assert.throws(
+    () => sealSisPiiBundle(plan, payload, PSEUDONYMIZATION_KEY),
+    /historical enrollment .* without ended_on/,
+  );
+});
+
