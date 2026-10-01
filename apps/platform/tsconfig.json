@@ -10,7 +10,19 @@
     "resolveJsonModule": true,
     "strict": true,
     "target": "ES2022",
-    "types": ["vite/client"]
+    "types": [
+      "vite/client"
+    ],
+    "baseUrl": ".",
+    "paths": {
+      "@contracts/*": [
+        "../../packages/api-contracts/generated/typescript/*"
+      ]
+    }
   },
-  "include": ["resources/js/**/*.ts", "resources/js/**/*.tsx", "vite.config.ts"]
+  "include": [
+    "resources/js/**/*.ts",
+    "resources/js/**/*.tsx",
+    "vite.config.ts"
+  ]
 }
