@@ -1,5 +1,5 @@
-import { createHash } from "node:crypto";
-import { readFile, writeFile } from "node:fs/promises";
+import { createHash, createHmac, randomUUID } from "node:crypto";
+import { chmod, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -20,6 +20,19 @@ function canonicalJson(value) {
 function sha256(value) {
   const input = typeof value === "string" ? value : canonicalJson(value);
   return createHash("sha256").update(input).digest("hex");
+}
+
+function requirePseudonymizationKey(key) {
+  if (typeof key !== "string" || key.length < 32) {
+    throw new Error("SMART_SCHOOL_PSEUDONYMIZATION_KEY must be at least 32 characters");
+  }
+  return key;
+}
+
+function pseudonym(key, namespace, value) {
+  return createHmac("sha256", key)
+    .update(namespace + "\u0000" + String(value))
+    .digest("hex");
 }
 
 function nonEmpty(value, field, max = 180) {
@@ -64,6 +77,17 @@ function normalizePhone(value, field) {
 
 function array(value, field) {
   if (!Array.isArray(value)) throw new Error(`${field} must be an array`);
+  return value;
+}
+
+function hashEquals(left, right) {
+  return typeof left === "string" && typeof right === "string" &&
+    left.length === right.length && left === right;
+}
+
+function optionalBoolean(value, field, fallback) {
+  if (value === undefined) return fallback;
+  if (typeof value !== "boolean") throw new Error(`${field} must be a boolean when provided`);
   return value;
 }
 
@@ -153,7 +177,7 @@ function normalizeGuardians(payload, householdRefs) {
   return rows.sort((a, b) => a.source_ref.localeCompare(b.source_ref));
 }
 
-function normalizeStudents(payload, plan, householdRefs) {
+function normalizeStudents(payload, plan, householdRefs, pseudonymizationKey) {
   const expected = plan.students.map((row) => String(row.source_ref));
   const rows = array(payload.students, "payload.students").map((row, index) => {
     const sourceRef = nonEmpty(row?.source_ref, `students[${index}].source_ref`, 128);
@@ -171,6 +195,15 @@ function normalizeStudents(payload, plan, householdRefs) {
     const phone = normalizePhone(row?.phone, `students[${index}].phone`);
     const normalizedName = [givenName, middleName, familyName]
       .filter(Boolean).join(" ").trim().replace(/\s+/g, " ").toLowerCase();
+    const approvedStudent = plan.students.find((candidate) => String(candidate.source_ref) === sourceRef);
+    const projectedStudentNumberHash = approvedStudent?.student_number_hash;
+    if (
+      typeof projectedStudentNumberHash !== "string" ||
+      !HASH_PATTERN.test(projectedStudentNumberHash) ||
+      !hashEquals(projectedStudentNumberHash, pseudonym(pseudonymizationKey, "student-number", row?.student_number))
+    ) {
+      throw new Error(`Student ${sourceRef} direct identity does not match its approved pseudonymous student-number binding`);
+    }
     const identityMaterial = [plan.target_context.tenant_id, plan.target_context.institution_id, normalizedName, dateOfBirth ?? ""].join("|");
     return {
       source_ref: sourceRef,
@@ -219,9 +252,13 @@ function normalizeLinks(payload, studentsByRef, guardiansByRef) {
       student_source_ref: student,
       guardian_source_ref: guardian,
       relationship: nonEmpty(row?.relationship, `student_guardians[${index}].relationship`, 60),
-      is_primary: row?.is_primary === true,
-      has_financial_responsibility: row?.has_financial_responsibility !== false,
-      can_pick_up: row?.can_pick_up !== false,
+      is_primary: optionalBoolean(row?.is_primary, `student_guardians[${index}].is_primary`, false),
+      has_financial_responsibility: optionalBoolean(
+        row?.has_financial_responsibility,
+        `student_guardians[${index}].has_financial_responsibility`,
+        true,
+      ),
+      can_pick_up: optionalBoolean(row?.can_pick_up, `student_guardians[${index}].can_pick_up`, true),
     };
   });
   const seen = new Set();
@@ -253,7 +290,7 @@ function normalizeEnrollments(payload, plan, studentRefs) {
     }
     const status = nonEmpty(row?.status ?? approvedRow.status, `enrollments[${index}].status`, 24);
     if (status !== approvedRow.status) throw new Error(`Enrollment ${sourceRef} status drifted from the approved plan`);
-    return {
+    const normalized = {
       source_ref: sourceRef,
       student_source_ref: studentRef,
       target_session_code: approvedRow.target_session_code,
@@ -263,14 +300,19 @@ function normalizeEnrollments(payload, plan, studentRefs) {
       started_on: validDate(row?.started_on, `enrollments[${index}].started_on`),
       ended_on: validDate(row?.ended_on, `enrollments[${index}].ended_on`, true),
     };
+    if (normalized.ended_on !== null && normalized.ended_on < normalized.started_on) {
+      throw new Error(`enrollments[${index}].ended_on cannot be earlier than started_on`);
+    }
+    return normalized;
   });
   const bySource = mapUnique(rows, "source_ref", "enrollments");
   exactCoverage([...approved.keys()], [...bySource.keys()], "Enrollment");
   return rows.sort((a, b) => a.source_ref.localeCompare(b.source_ref));
 }
 
-export function sealSisPiiBundle(plan, payload) {
+export function sealSisPiiBundle(plan, payload, pseudonymizationKey) {
   validatePlan(plan);
+  const key = requirePseudonymizationKey(pseudonymizationKey);
   if (payload?.schema_version !== 1 || payload?.source_system !== "smart_school_7_2") {
     throw new Error("Privileged SIS PII payload schema_version 1 for smart_school_7_2 is required");
   }
@@ -280,10 +322,22 @@ export function sealSisPiiBundle(plan, payload) {
   const households = normalizeHouseholds(payload);
   const householdRefs = new Set(households.map((row) => row.source_ref));
   const guardians = normalizeGuardians(payload, householdRefs);
-  const students = normalizeStudents(payload, plan, householdRefs);
+  const students = normalizeStudents(payload, plan, householdRefs, key);
   const studentsByRef = new Map(students.map((row) => [row.source_ref, row]));
   const guardiansByRef = new Map(guardians.map((row) => [row.source_ref, row]));
   const studentGuardians = normalizeLinks(payload, studentsByRef, guardiansByRef);
+  const linkedGuardianRefs = new Set(studentGuardians.map((row) => row.guardian_source_ref));
+  for (const guardian of guardians) {
+    if (!linkedGuardianRefs.has(guardian.source_ref)) {
+      throw new Error(`Guardian ${guardian.source_ref} is not linked to any approved student`);
+    }
+  }
+  const usedHouseholdRefs = new Set(students.map((row) => row.household_source_ref));
+  for (const household of households) {
+    if (!usedHouseholdRefs.has(household.source_ref)) {
+      throw new Error(`Household ${household.source_ref} is not linked to any approved student`);
+    }
+  }
   const enrollments = normalizeEnrollments(payload, plan, new Set(studentsByRef.keys()));
 
   const core = {
@@ -320,8 +374,20 @@ async function main() {
   }
   const plan = JSON.parse(await readFile(planPath, "utf8"));
   const payload = JSON.parse(await readFile(payloadPath, "utf8"));
-  const bundle = sealSisPiiBundle(plan, payload);
-  await writeFile(outputPath, JSON.stringify(bundle, null, 2) + "\n", { encoding: "utf8", mode: 0o600 });
+  const bundle = sealSisPiiBundle(plan, payload, process.env.SMART_SCHOOL_PSEUDONYMIZATION_KEY);
+  const temporaryPath = outputPath + "." + randomUUID() + ".tmp";
+  try {
+    await writeFile(temporaryPath, JSON.stringify(bundle, null, 2) + "\n", {
+      encoding: "utf8",
+      mode: 0o600,
+      flag: "wx",
+    });
+    await chmod(temporaryPath, 0o600);
+    await rename(temporaryPath, outputPath);
+    await chmod(outputPath, 0o600);
+  } finally {
+    await rm(temporaryPath, { force: true });
+  }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
