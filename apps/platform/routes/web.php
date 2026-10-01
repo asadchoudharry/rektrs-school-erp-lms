@@ -7,6 +7,9 @@ use Inertia\Inertia;
 Route::get('/', fn () => Inertia::render('platform-status'))
     ->name('platform.status');
 
+Route::get('/school', fn () => Inertia::render('school-workspace'))
+    ->name('school.workspace');
+
 Route::middleware(['auth', 'throttle:platform-mfa'])
     ->prefix('platform/mfa-challenge')
     ->group(function (): void {
