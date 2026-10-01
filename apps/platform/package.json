@@ -2,8 +2,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "vite build",
-    "dev": "vite",
+    "build": "node scripts/generate-design-tokens.mjs && vite build",
+    "dev": "node scripts/generate-design-tokens.mjs && vite",
     "types:check": "tsc --noEmit"
   },
   "dependencies": {
