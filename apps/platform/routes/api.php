@@ -74,6 +74,10 @@ use App\Http\Controllers\Api\V1\Wellbeing\WellbeingCenterController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1/auth')->group(function (): void {
+    Route::post('school-contexts', [AccessTokenController::class, 'schoolContexts'])
+        ->middleware('throttle:auth-token')
+        ->name('api.v1.auth.school-contexts');
+
     Route::post('tokens', [AccessTokenController::class, 'store'])
         ->middleware('throttle:auth-token')
         ->name('api.v1.auth.tokens.store');
