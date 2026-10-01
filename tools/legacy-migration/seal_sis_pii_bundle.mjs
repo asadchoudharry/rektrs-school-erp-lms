@@ -36,8 +36,12 @@ function nullableString(value, field, max) {
 
 function validDate(value, field, nullable = false) {
   if (nullable && (value === null || value === undefined || value === "")) return null;
-  if (typeof value !== "string" || !DATE_PATTERN.test(value) || Number.isNaN(Date.parse(value + "T00:00:00Z"))) {
+  if (typeof value !== "string" || !DATE_PATTERN.test(value)) {
     throw new Error(`${field} must be an ISO date`);
+  }
+  const parsed = new Date(value + "T00:00:00Z");
+  if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== value) {
+    throw new Error(`${field} must be a real calendar date`);
   }
   return value;
 }
@@ -135,6 +139,17 @@ function normalizeGuardians(payload, householdRefs) {
     };
   });
   mapUnique(rows, "source_ref", "guardians");
+  const contactOwners = new Map();
+  for (const row of rows) {
+    for (const [kind, hash] of [["email", row.email_hash], ["phone", row.phone_hash]]) {
+      if (hash === null) continue;
+      const key = kind + ":" + hash;
+      if (contactOwners.has(key)) {
+        throw new Error("Guardian contact evidence maps to multiple guardian records and requires reconciliation");
+      }
+      contactOwners.set(key, row.source_ref);
+    }
+  }
   return rows.sort((a, b) => a.source_ref.localeCompare(b.source_ref));
 }
 
@@ -149,6 +164,9 @@ function normalizeStudents(payload, plan, householdRefs) {
     const familyName = nullableString(row?.family_name, `students[${index}].family_name`, 100);
     const dateOfBirth = validDate(row?.date_of_birth, `students[${index}].date_of_birth`, true);
     const admittedOn = validDate(row?.admitted_on, `students[${index}].admitted_on`);
+    if (dateOfBirth !== null && admittedOn <= dateOfBirth) {
+      throw new Error(`students[${index}].admitted_on must be after date_of_birth`);
+    }
     const email = normalizeEmail(row?.email, `students[${index}].email`);
     const phone = normalizePhone(row?.phone, `students[${index}].phone`);
     const normalizedName = [givenName, middleName, familyName]
@@ -185,12 +203,17 @@ function normalizeStudents(payload, plan, householdRefs) {
   return rows.sort((a, b) => a.source_ref.localeCompare(b.source_ref));
 }
 
-function normalizeLinks(payload, studentRefs, guardianRefs) {
+function normalizeLinks(payload, studentsByRef, guardiansByRef) {
   const rows = array(payload.student_guardians, "payload.student_guardians").map((row, index) => {
     const student = nonEmpty(row?.student_source_ref, `student_guardians[${index}].student_source_ref`, 128);
     const guardian = nonEmpty(row?.guardian_source_ref, `student_guardians[${index}].guardian_source_ref`, 128);
-    if (!studentRefs.has(student) || !guardianRefs.has(guardian)) {
+    const studentRow = studentsByRef.get(student);
+    const guardianRow = guardiansByRef.get(guardian);
+    if (!studentRow || !guardianRow) {
       throw new Error(`student_guardians[${index}] references an unknown student or guardian`);
+    }
+    if (studentRow.household_source_ref !== guardianRow.household_source_ref) {
+      throw new Error(`student_guardians[${index}] crosses household boundaries`);
     }
     return {
       student_source_ref: student,
@@ -209,7 +232,7 @@ function normalizeLinks(payload, studentRefs, guardianRefs) {
     seen.add(key);
     if (row.is_primary) primaryCounts.set(row.student_source_ref, (primaryCounts.get(row.student_source_ref) ?? 0) + 1);
   }
-  for (const student of studentRefs) {
+  for (const student of studentsByRef.keys()) {
     if ((primaryCounts.get(student) ?? 0) !== 1) throw new Error(`Student ${student} must have exactly one primary guardian`);
   }
   return rows.sort((a, b) =>
@@ -258,10 +281,10 @@ export function sealSisPiiBundle(plan, payload) {
   const householdRefs = new Set(households.map((row) => row.source_ref));
   const guardians = normalizeGuardians(payload, householdRefs);
   const students = normalizeStudents(payload, plan, householdRefs);
-  const studentRefs = new Set(students.map((row) => row.source_ref));
-  const guardianRefs = new Set(guardians.map((row) => row.source_ref));
-  const studentGuardians = normalizeLinks(payload, studentRefs, guardianRefs);
-  const enrollments = normalizeEnrollments(payload, plan, studentRefs);
+  const studentsByRef = new Map(students.map((row) => [row.source_ref, row]));
+  const guardiansByRef = new Map(guardians.map((row) => [row.source_ref, row]));
+  const studentGuardians = normalizeLinks(payload, studentsByRef, guardiansByRef);
+  const enrollments = normalizeEnrollments(payload, plan, new Set(studentsByRef.keys()));
 
   const core = {
     bundle_version: "sis-pii-bundle-v1",
