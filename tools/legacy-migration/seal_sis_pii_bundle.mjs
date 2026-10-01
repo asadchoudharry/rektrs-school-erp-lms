@@ -415,8 +415,13 @@ export function sealSisPiiBundle(plan, payload, pseudonymizationKey) {
   );
   for (const student of students) {
     const studentEnrollments = enrollments.filter((row) => row.student_source_ref === student.source_ref);
-    if (activeEnrollmentStudentRefs.has(student.source_ref) && student.status !== "active") {
+    const hasActiveEnrollment = activeEnrollmentStudentRefs.has(student.source_ref);
+
+    if (hasActiveEnrollment && student.status !== "active") {
       throw new Error(`Student ${student.source_ref} must be active while an approved active enrollment exists`);
+    }
+    if (student.status === "active" && !hasActiveEnrollment) {
+      throw new Error(`Student ${student.source_ref} is active but has no approved active enrollment`);
     }
 
     const earliestEnrollmentStart = studentEnrollments
@@ -424,6 +429,15 @@ export function sealSisPiiBundle(plan, payload, pseudonymizationKey) {
       .sort()[0] ?? null;
     if (earliestEnrollmentStart !== null && student.admitted_on > earliestEnrollmentStart) {
       throw new Error(`Student ${student.source_ref} admitted_on cannot be later than the earliest enrollment start`);
+    }
+
+    const unclosedHistorical = studentEnrollments.find((row) =>
+      row.status !== "active" && row.ended_on === null
+    );
+    if (unclosedHistorical) {
+      throw new Error(
+        `Student ${student.source_ref} has historical enrollment ${unclosedHistorical.source_ref} without ended_on`,
+      );
     }
 
     if (student.status === "withdrawn" || student.status === "graduated") {
