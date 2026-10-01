@@ -179,7 +179,15 @@ function normalizeGuardians(payload, householdRefs) {
 
 function normalizeStudents(payload, plan, householdRefs, pseudonymizationKey) {
   const expected = plan.students.map((row) => String(row.source_ref));
-  const rows = array(payload.students, "payload.students").map((row, index) => {
+  const inputRows = array(payload.students, "payload.students");
+  const inputRefs = inputRows.map((row, index) =>
+    nonEmpty(row?.source_ref, `students[${index}].source_ref`, 128)
+  );
+  if (new Set(inputRefs).size !== inputRefs.length) {
+    throw new Error("students contains duplicate source_ref");
+  }
+  exactCoverage(expected, inputRefs, "Student");
+  const rows = inputRows.map((row, index) => {
     const sourceRef = nonEmpty(row?.source_ref, `students[${index}].source_ref`, 128);
     const householdRef = nonEmpty(row?.household_source_ref, `students[${index}].household_source_ref`, 128);
     if (!householdRefs.has(householdRef)) throw new Error(`students[${index}] references an unknown household`);
