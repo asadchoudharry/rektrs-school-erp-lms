@@ -48,6 +48,15 @@ function nullableString(value, field, max) {
   return nonEmpty(value, field, max);
 }
 
+function localTodayIso() {
+  const now = new Date();
+  return [
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, "0"),
+    String(now.getDate()).padStart(2, "0"),
+  ].join("-");
+}
+
 function validDate(value, field, nullable = false) {
   if (nullable && (value === null || value === undefined || value === "")) return null;
   if (typeof value !== "string" || !DATE_PATTERN.test(value)) {
@@ -198,6 +207,9 @@ function normalizeStudents(payload, plan, householdRefs, pseudonymizationKey) {
     const familyName = nullableString(row?.family_name, `students[${index}].family_name`, 100);
     const dateOfBirth = validDate(row?.date_of_birth, `students[${index}].date_of_birth`, true);
     const admittedOn = validDate(row?.admitted_on, `students[${index}].admitted_on`);
+    if (dateOfBirth !== null && dateOfBirth >= localTodayIso()) {
+      throw new Error(`students[${index}].date_of_birth must be before today`);
+    }
     const status = nonEmpty(row?.status ?? "active", `students[${index}].status`, 24);
     if (!SUPPORTED_STUDENT_STATUSES.has(status)) {
       throw new Error(`students[${index}].status must be one of active, withdrawn, graduated, inactive`);
@@ -404,6 +416,16 @@ export function sealSisPiiBundle(plan, payload, pseudonymizationKey) {
   for (const student of students) {
     if (activeEnrollmentStudentRefs.has(student.source_ref) && student.status !== "active") {
       throw new Error(`Student ${student.source_ref} must be active while an approved active enrollment exists`);
+    }
+    if (student.status === "withdrawn") {
+      const hasClosedPriorEnrollment = enrollments.some((row) =>
+        row.student_source_ref === student.source_ref &&
+        row.status !== "active" &&
+        row.ended_on !== null
+      );
+      if (!hasClosedPriorEnrollment) {
+        throw new Error(`Student ${student.source_ref} is withdrawn but has no closed prior enrollment`);
+      }
     }
   }
 
