@@ -9,7 +9,7 @@
   },
   "staging_bundle": {
     "domain": "staging.rektrs.com",
-    "source_checkpoint": 68,
+    "source_checkpoint": 69,
     "bundle_revision": 4,
     "status": "checkpoint_67_live_smoke_passed_checkpoint_68_pending_staging_evidence_checkpoint_69_repository_only",
     "entrypoint": "INSTALL-DOKPLOY.md",
