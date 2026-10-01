@@ -128,6 +128,7 @@ function validatePlan(plan) {
   for (const field of ["tenant_id", "institution_id", "campus_id"]) {
     if (!UUID_PATTERN.test(String(context[field] ?? ""))) throw new Error(`plan.target_context.${field} must be a UUID`);
   }
+  array(plan.sessions, "plan.sessions");
   array(plan.students, "plan.students");
   array(plan.enrollments, "plan.enrollments");
 }
@@ -288,6 +289,16 @@ function normalizeLinks(payload, studentsByRef, guardiansByRef) {
 
 function normalizeEnrollments(payload, plan, studentRefs) {
   const approved = mapUnique(plan.enrollments, "source_ref", "plan.enrollments");
+  const sessionsByCode = new Map(
+    plan.sessions.map((row, index) => {
+      const target = row?.target;
+      const code = nonEmpty(target?.code, `plan.sessions[${index}].target.code`, 80);
+      const startsOn = validDate(target?.starts_on, `plan.sessions[${index}].target.starts_on`);
+      const endsOn = validDate(target?.ends_on, `plan.sessions[${index}].target.ends_on`);
+      if (endsOn < startsOn) throw new Error(`plan.sessions[${index}] has an invalid date range`);
+      return [code, { starts_on: startsOn, ends_on: endsOn }];
+    }),
+  );
   const rows = array(payload.enrollments, "payload.enrollments").map((row, index) => {
     const sourceRef = nonEmpty(row?.source_ref, `enrollments[${index}].source_ref`, 128);
     const approvedRow = approved.get(sourceRef);
@@ -298,6 +309,8 @@ function normalizeEnrollments(payload, plan, studentRefs) {
     }
     const status = nonEmpty(row?.status ?? approvedRow.status, `enrollments[${index}].status`, 24);
     if (status !== approvedRow.status) throw new Error(`Enrollment ${sourceRef} status drifted from the approved plan`);
+    const session = sessionsByCode.get(approvedRow.target_session_code);
+    if (!session) throw new Error(`Enrollment ${sourceRef} references an approved session code that is missing from the plan`);
     const normalized = {
       source_ref: sourceRef,
       student_source_ref: studentRef,
@@ -310,6 +323,18 @@ function normalizeEnrollments(payload, plan, studentRefs) {
     };
     if (normalized.ended_on !== null && normalized.ended_on < normalized.started_on) {
       throw new Error(`enrollments[${index}].ended_on cannot be earlier than started_on`);
+    }
+    if (status === "active" && normalized.ended_on !== null) {
+      throw new Error(`enrollments[${index}].ended_on must be null for an active enrollment`);
+    }
+    if (normalized.started_on < session.starts_on || normalized.started_on > session.ends_on) {
+      throw new Error(`enrollments[${index}].started_on must fall within the approved academic session`);
+    }
+    if (
+      normalized.ended_on !== null &&
+      (normalized.ended_on < session.starts_on || normalized.ended_on > session.ends_on)
+    ) {
+      throw new Error(`enrollments[${index}].ended_on must fall within the approved academic session`);
     }
     return normalized;
   });
