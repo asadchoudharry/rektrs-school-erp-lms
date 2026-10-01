@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
+import { createHash, createHmac } from "node:crypto";
 import test from "node:test";
 
 import { sealSisPiiBundle } from "../tools/legacy-migration/seal_sis_pii_bundle.mjs";
+
+const PSEUDONYMIZATION_KEY = "test-pseudonymization-key-0123456789abcdef";
 
 function canonicalJson(value) {
   if (Array.isArray(value)) return `[${value.map(canonicalJson).join(",")}]`;
@@ -17,6 +19,12 @@ function canonicalJson(value) {
 
 function checksum(value) {
   return createHash("sha256").update(canonicalJson(value)).digest("hex");
+}
+
+function pseudonym(namespace, value) {
+  return createHmac("sha256", PSEUDONYMIZATION_KEY)
+    .update(namespace + "\u0000" + String(value))
+    .digest("hex");
 }
 
 function approvedPlan() {
@@ -37,7 +45,7 @@ function approvedPlan() {
     classes: [],
     academic_sections: [],
     ignored_source_sections: [],
-    students: [{ source_ref: "student-ref-1", student_number_hash: "pseudonymous-student" }],
+    students: [{ source_ref: "student-ref-1", student_number_hash: pseudonym("student-number", "LEGACY-001") }],
     enrollments: [{
       source_ref: "enrollment-ref-1",
       student_source_ref: "student-ref-1",
@@ -123,7 +131,7 @@ function privilegedPayload(plan) {
 
 test("seals a direct-identifier bundle against the exact approved privacy-safe plan", () => {
   const plan = approvedPlan();
-  const bundle = sealSisPiiBundle(plan, privilegedPayload(plan));
+  const bundle = sealSisPiiBundle(plan, privilegedPayload(plan), PSEUDONYMIZATION_KEY);
 
   assert.equal(bundle.bundle_version, "sis-pii-bundle-v1");
   assert.equal(bundle.contains_direct_identifiers, true);
@@ -143,7 +151,7 @@ test("rejects student coverage drift from the approved plan", () => {
   payload.students[0].source_ref = "unexpected-student";
 
   assert.throws(
-    () => sealSisPiiBundle(plan, payload),
+    () => sealSisPiiBundle(plan, payload, PSEUDONYMIZATION_KEY),
     /Student coverage mismatch/,
   );
 });
@@ -153,14 +161,14 @@ test("rejects enrollment mapping drift and requires one primary guardian", () =>
   const drifted = privilegedPayload(plan);
   drifted.enrollments[0].student_source_ref = "other-student";
   assert.throws(
-    () => sealSisPiiBundle(plan, drifted),
+    () => sealSisPiiBundle(plan, drifted, PSEUDONYMIZATION_KEY),
     /student reference drifted/,
   );
 
   const noPrimary = privilegedPayload(plan);
   noPrimary.student_guardians[0].is_primary = false;
   assert.throws(
-    () => sealSisPiiBundle(plan, noPrimary),
+    () => sealSisPiiBundle(plan, noPrimary, PSEUDONYMIZATION_KEY),
     /exactly one primary guardian/,
   );
 });
@@ -171,7 +179,7 @@ test("rejects a self-consistent PII payload bound to a different plan checksum",
   payload.plan_checksum = "d".repeat(64);
 
   assert.throws(
-    () => sealSisPiiBundle(plan, payload),
+    () => sealSisPiiBundle(plan, payload, PSEUDONYMIZATION_KEY),
     /not bound to the approved plan checksum/,
   );
 });
@@ -188,14 +196,14 @@ test("rejects cross-household guardian links and impossible calendar dates", () 
   });
   crossed.guardians[0].household_source_ref = "household-ref-2";
   assert.throws(
-    () => sealSisPiiBundle(plan, crossed),
+    () => sealSisPiiBundle(plan, crossed, PSEUDONYMIZATION_KEY),
     /crosses household boundaries/,
   );
 
   const badDate = privilegedPayload(plan);
   badDate.students[0].date_of_birth = "2015-02-31";
   assert.throws(
-    () => sealSisPiiBundle(plan, badDate),
+    () => sealSisPiiBundle(plan, badDate, PSEUDONYMIZATION_KEY),
     /real calendar date/,
   );
 });
@@ -214,7 +222,71 @@ test("rejects ambiguous guardian contact ownership", () => {
   });
 
   assert.throws(
-    () => sealSisPiiBundle(plan, payload),
+    () => sealSisPiiBundle(plan, payload, PSEUDONYMIZATION_KEY),
     /contact evidence maps to multiple guardian records/,
+  );
+});
+
+
+test("rejects student PII that is assigned to the wrong approved pseudonymous identity", () => {
+  const plan = approvedPlan();
+  const payload = privilegedPayload(plan);
+  payload.students[0].student_number = "LEGACY-999";
+
+  assert.throws(
+    () => sealSisPiiBundle(plan, payload, PSEUDONYMIZATION_KEY),
+    /does not match its approved pseudonymous student-number binding/,
+  );
+});
+
+test("rejects non-boolean guardian permissions instead of coercing them to true", () => {
+  const plan = approvedPlan();
+  const payload = privilegedPayload(plan);
+  payload.student_guardians[0].can_pick_up = 0;
+
+  assert.throws(
+    () => sealSisPiiBundle(plan, payload, PSEUDONYMIZATION_KEY),
+    /can_pick_up must be a boolean when provided/,
+  );
+});
+
+test("rejects unlinked guardian and household PII", () => {
+  const plan = approvedPlan();
+  const extraGuardian = privilegedPayload(plan);
+  extraGuardian.guardians.push({
+    source_ref: "guardian-ref-extra",
+    household_source_ref: "household-ref-1",
+    given_name: "Unlinked",
+    family_name: "Guardian",
+    email: "unlinked@example.test",
+    phone: null,
+    status: "active",
+  });
+  assert.throws(
+    () => sealSisPiiBundle(plan, extraGuardian, PSEUDONYMIZATION_KEY),
+    /is not linked to any approved student/,
+  );
+
+  const extraHousehold = privilegedPayload(plan);
+  extraHousehold.households.push({
+    source_ref: "household-ref-extra",
+    display_name: "Unlinked Family",
+    primary_language: "en",
+    status: "active",
+  });
+  assert.throws(
+    () => sealSisPiiBundle(plan, extraHousehold, PSEUDONYMIZATION_KEY),
+    /is not linked to any approved student/,
+  );
+});
+
+test("rejects an enrollment that ends before it starts", () => {
+  const plan = approvedPlan();
+  const payload = privilegedPayload(plan);
+  payload.enrollments[0].ended_on = "2026-03-31";
+
+  assert.throws(
+    () => sealSisPiiBundle(plan, payload, PSEUDONYMIZATION_KEY),
+    /ended_on cannot be earlier than started_on/,
   );
 });
