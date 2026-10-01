@@ -4,14 +4,14 @@
     "name": "School ERP + LMS",
     "site_slug": "school-erp-lms",
     "live_url": "https://school-erp-lms.jawad-khan-3250.chatgpt.site",
-    "latest_verified_checkpoint": 68,
+    "latest_verified_checkpoint": 69,
     "production_posture": "NO-GO"
   },
   "staging_bundle": {
     "domain": "staging.rektrs.com",
     "source_checkpoint": 68,
     "bundle_revision": 4,
-    "status": "checkpoint_67_live_smoke_passed_checkpoint_68_pending_staging_evidence",
+    "status": "checkpoint_67_live_smoke_passed_checkpoint_68_pending_staging_evidence_checkpoint_69_repository_only",
     "entrypoint": "INSTALL-DOKPLOY.md",
     "repository": "asadchoudharry/rektrs-school-erp-lms",
     "stable_branch": "main",
@@ -25,14 +25,14 @@
       "next": "Checkpoint 67 reached Dokploy staging and passed the retained live-smoke gate. Continue with approved-data reconciliation, backup/restore, provider/device, security/performance/accessibility and authenticated UAT before any production cutover."
     },
     "last_repository_gate": {
-      "date": "2026-09-28",
-      "result": "checkpoint_67_source_quality_and_live_smoke_passed_runtime_scope_unchanged",
-      "evidence": "Source Quality passed on checkpoint 67, repository Laravel/PostgreSQL/Valkey runtime gates remained green for the accepted runtime-hardening slices, and Dokploy staging live smoke passed for checkpoint 67. The checkpoint-67 merge did not touch Platform Runtime trigger paths, so no new platform-runtime run was required for that head.",
-      "limitation": "Repository and staging reachability evidence do not replace approved institution data, provider/device conformance, authenticated role UAT, security/performance/accessibility acceptance, backup/restore or production cutover evidence."
+      "date": "2026-10-01",
+      "result": "checkpoint_69_source_quality_passed_repository_only",
+      "evidence": "Source Quality and Dokploy compose validation passed for checkpoint 69 privileged SIS PII bundle sealing. This checkpoint adds a fail-closed restricted-PII packaging boundary only; it does not execute target PII writes and does not establish new live-staging evidence.",
+      "limitation": "Checkpoint 68/69 live staging evidence, approved institution-data execution, privileged PII database execution, reconciliation, provider/device conformance, authenticated role UAT, security/performance/accessibility, backup/restore and production cutover remain pending."
     },
     "live_smoke": {
       "checkpoint": 68,
-      "status": "checkpoint_67_passed_checkpoint_68_pending_staging_run",
+      "status": "checkpoint_67_passed_checkpoint_68_and_69_pending_staging_run",
       "workflow": ".github/workflows/staging-live-smoke.yml",
       "marker_path": "/.well-known/rektrs-release.json",
       "evidence_retention_days": 90,
@@ -86,7 +86,7 @@
         "runtime_qa": "repository_gate_passed_external_acceptance_pending",
         "approved_data": "external_pending"
       },
-      "next": "After checkpoint 68 reaches Dokploy staging, execute the approved non-PII academic-structure plan on PostgreSQL, then build and run the separately privileged student/household/guardian/enrollment PII importer with chunking, encrypted contact storage, hashed lookup keys, rollback receipts and exact reconciliation against approved institution data.",
+      "next": "After checkpoint 68/69 reach Dokploy staging, execute the approved non-PII academic-structure plan, then implement and run the separately privileged database executor consuming the sealed SIS PII bundle with atomic chunking, encrypted contacts, legacy links, rollback-safe ownership evidence and exact reconciliation.",
       "paths": [
         "app/sis-workspace.tsx",
         "app/sis-runtime.ts",
@@ -97,7 +97,9 @@
         "tools/legacy-migration/project_sis_rehearsal.mjs",
         "tools/legacy-migration/compile_sis_import_plan.mjs",
         "apps/platform/app/Domain/Sis/Actions/ExecuteSisAcademicStructureImport.php",
-        "apps/platform/app/Console/Commands/MigrateSisAcademicStructure.php"
+        "apps/platform/app/Console/Commands/MigrateSisAcademicStructure.php",
+        "tools/legacy-migration/seal_sis_pii_bundle.mjs",
+        "tests/sis-privileged-pii-bundle.test.mjs"
       ]
     },
     {
@@ -397,6 +399,10 @@
     {
       "version": 68,
       "outcome": "Governed SIS academic-structure target execution binds the exact independently approved plan, preserves replay-stable checkpoint identity, validates target hierarchy and shares current-session serialization with normal academic writes; approved-data and privileged PII migration remain pending."
+    },
+    {
+      "version": 69,
+      "outcome": "Privileged SIS PII bundle sealing binds restricted direct-identifier input to the exact approved structural plan and raw-source fingerprint, validates exact student/enrollment coverage and household/guardian identity controls, and keeps target PII writes as a separately governed pending stage."
     }
   ]
 }
