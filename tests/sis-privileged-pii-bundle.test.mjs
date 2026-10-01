@@ -477,3 +477,46 @@ test("accepts a withdrawn student when the prior enrollment is closed", () => {
   assert.equal(bundle.enrollments[0].ended_on, "2026-05-01");
 });
 
+test("rejects enrollments that start before student admission", () => {
+  const plan = approvedPlan();
+  const payload = privilegedPayload(plan);
+  payload.students[0].admitted_on = "2026-04-02";
+  payload.enrollments[0].started_on = "2026-04-01";
+
+  assert.throws(
+    () => sealSisPiiBundle(plan, payload, PSEUDONYMIZATION_KEY),
+    /admitted_on cannot be later than the earliest enrollment start/,
+  );
+});
+
+test("rejects graduated students without a closed prior enrollment", () => {
+  const plan = approvedPlan();
+  plan.enrollments[0].status = "historical";
+  refreshPlanChecksum(plan);
+
+  const payload = privilegedPayload(plan);
+  payload.students[0].status = "graduated";
+  payload.enrollments[0].status = "historical";
+  payload.enrollments[0].ended_on = null;
+
+  assert.throws(
+    () => sealSisPiiBundle(plan, payload, PSEUDONYMIZATION_KEY),
+    /graduated but has no closed prior enrollment/,
+  );
+});
+
+test("accepts a graduated student with closed prior enrollment history", () => {
+  const plan = approvedPlan();
+  plan.enrollments[0].status = "historical";
+  refreshPlanChecksum(plan);
+
+  const payload = privilegedPayload(plan);
+  payload.students[0].status = "graduated";
+  payload.enrollments[0].status = "historical";
+  payload.enrollments[0].ended_on = "2027-03-31";
+
+  const bundle = sealSisPiiBundle(plan, payload, PSEUDONYMIZATION_KEY);
+  assert.equal(bundle.students[0].status, "graduated");
+  assert.equal(bundle.enrollments[0].ended_on, "2027-03-31");
+});
+
