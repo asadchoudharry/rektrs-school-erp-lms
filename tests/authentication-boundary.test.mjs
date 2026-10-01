@@ -88,10 +88,13 @@ test("platform browser sessions require a fresh second factor", () => {
 });
 
 test("contracts and executable attacks cover issuance, revocation and cross-tenant denial", () => {
-  for (const path of ["/api/v1/auth/tokens", "/api/v1/auth/token", "/api/v1/auth/me"]) {
+  for (const path of ["/api/v1/auth/school-contexts", "/api/v1/auth/tokens", "/api/v1/auth/token", "/api/v1/auth/me"]) {
     assert.ok(openapi.includes(path), path);
     assert.ok(typescript.includes(path), path);
   }
+  assert.match(routes, /school-contexts[\s\S]*schoolContexts/);
+  assert.match(featureTests, /discovers only the institution contexts/);
+  assert.match(featureTests, /tenant\.currency', 'PKR'/);
   assert.match(featureTests, /already been bootstrapped/);
   assert.match(featureTests, /mfa_code' => '000000'/);
   assert.match(featureTests, /replay-attempt[\s\S]*assertUnprocessable/);
