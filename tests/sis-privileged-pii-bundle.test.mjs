@@ -41,7 +41,17 @@ function approvedPlan() {
       campus_id: "33333333-3333-4333-8333-333333333333",
     },
     academic_program: { code: "SCHOOL", name: "School", kind: "school", status: "active" },
-    sessions: [],
+    sessions: [{
+      source_ref: "session-ref-1",
+      target: {
+        code: "2026-27",
+        name: "2026-27",
+        starts_on: "2026-04-01",
+        ends_on: "2027-03-31",
+        status: "active",
+        is_current: true,
+      },
+    }],
     classes: [],
     academic_sections: [],
     ignored_source_sections: [],
@@ -57,8 +67,8 @@ function approvedPlan() {
       status: "active",
     }],
     control_totals: {
-      source_sessions: 0,
-      planned_sessions: 0,
+      source_sessions: 1,
+      planned_sessions: 1,
       source_classes: 0,
       planned_classes: 0,
       source_class_sections: 0,
@@ -288,5 +298,28 @@ test("rejects an enrollment that ends before it starts", () => {
   assert.throws(
     () => sealSisPiiBundle(plan, payload, PSEUDONYMIZATION_KEY),
     /ended_on cannot be earlier than started_on/,
+  );
+});
+
+
+test("rejects ended dates on active enrollments", () => {
+  const plan = approvedPlan();
+  const payload = privilegedPayload(plan);
+  payload.enrollments[0].ended_on = "2026-05-01";
+
+  assert.throws(
+    () => sealSisPiiBundle(plan, payload, PSEUDONYMIZATION_KEY),
+    /must be null for an active enrollment/,
+  );
+});
+
+test("rejects enrollment start dates outside the approved academic session", () => {
+  const plan = approvedPlan();
+  const payload = privilegedPayload(plan);
+  payload.enrollments[0].started_on = "2026-03-31";
+
+  assert.throws(
+    () => sealSisPiiBundle(plan, payload, PSEUDONYMIZATION_KEY),
+    /started_on must fall within the approved academic session/,
   );
 });
