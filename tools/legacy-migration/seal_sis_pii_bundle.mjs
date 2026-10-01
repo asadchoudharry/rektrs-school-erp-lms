@@ -414,17 +414,27 @@ export function sealSisPiiBundle(plan, payload, pseudonymizationKey) {
     enrollments.filter((row) => row.status === "active").map((row) => row.student_source_ref),
   );
   for (const student of students) {
+    const studentEnrollments = enrollments.filter((row) => row.student_source_ref === student.source_ref);
     if (activeEnrollmentStudentRefs.has(student.source_ref) && student.status !== "active") {
       throw new Error(`Student ${student.source_ref} must be active while an approved active enrollment exists`);
     }
-    if (student.status === "withdrawn") {
-      const hasClosedPriorEnrollment = enrollments.some((row) =>
-        row.student_source_ref === student.source_ref &&
+
+    const earliestEnrollmentStart = studentEnrollments
+      .map((row) => row.started_on)
+      .sort()[0] ?? null;
+    if (earliestEnrollmentStart !== null && student.admitted_on > earliestEnrollmentStart) {
+      throw new Error(`Student ${student.source_ref} admitted_on cannot be later than the earliest enrollment start`);
+    }
+
+    if (student.status === "withdrawn" || student.status === "graduated") {
+      const hasClosedPriorEnrollment = studentEnrollments.some((row) =>
         row.status !== "active" &&
         row.ended_on !== null
       );
       if (!hasClosedPriorEnrollment) {
-        throw new Error(`Student ${student.source_ref} is withdrawn but has no closed prior enrollment`);
+        throw new Error(
+          `Student ${student.source_ref} is ${student.status} but has no closed prior enrollment`,
+        );
       }
     }
   }
