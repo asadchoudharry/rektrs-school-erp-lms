@@ -128,6 +128,35 @@ transaction, so a checkpoint failure rolls the target writes back.
 Student, household, guardian and enrollment PII are deliberately not written by
 this stage.
 
+## Privileged PII bundle sealing
+
+The next migration boundary accepts direct identifiers only from a secure,
+operator-controlled payload outside Git. Before any student/household/guardian
+write executor may run, seal that payload against the exact approved structural
+plan:
+
+```bash
+node tools/legacy-migration/seal_sis_pii_bundle.mjs \
+  /secure/path/sis-import-plan.json \
+  /secure/path/sis-pii-payload.json \
+  /secure/path/sis-pii-bundle.json
+```
+
+The privileged payload schema is explicit: households, guardians, students,
+student/guardian relationships and enrollments. The sealer requires exact
+student and enrollment source-reference coverage against the approved plan,
+binds the raw-source fingerprint and approved plan checksum, normalizes contact
+evidence, derives deterministic lookup/identity hashes, requires exactly one
+primary guardian per student and copies target session/section identity only
+from the approved non-PII plan.
+
+The output is classified `restricted-production-pii`, contains direct
+identifiers and is written with mode `0600`. It is migration input only:
+never commit it, attach it to tickets, paste it into chat, or retain it in CI
+artifacts. Sealing validates and binds the PII package; it does **not** authorize
+or execute target writes. The privileged database executor remains a separate
+maker-checker-controlled stage.
+
 ## Production migration contract
 
 The eventual MySQL/CodeIgniter to PostgreSQL migration remains idempotent and
