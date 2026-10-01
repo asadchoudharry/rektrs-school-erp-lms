@@ -434,3 +434,46 @@ test("rejects duplicate active roll numbers in the same session and section", ()
   );
 });
 
+test("rejects future student birth dates", () => {
+  const plan = approvedPlan();
+  const payload = privilegedPayload(plan);
+  payload.students[0].date_of_birth = "2999-01-01";
+  payload.students[0].admitted_on = "2999-02-01";
+
+  assert.throws(
+    () => sealSisPiiBundle(plan, payload, PSEUDONYMIZATION_KEY),
+    /date_of_birth must be before today/,
+  );
+});
+
+test("rejects withdrawn students without a closed prior enrollment", () => {
+  const plan = approvedPlan();
+  plan.enrollments[0].status = "historical";
+  refreshPlanChecksum(plan);
+
+  const payload = privilegedPayload(plan);
+  payload.students[0].status = "withdrawn";
+  payload.enrollments[0].status = "historical";
+  payload.enrollments[0].ended_on = null;
+
+  assert.throws(
+    () => sealSisPiiBundle(plan, payload, PSEUDONYMIZATION_KEY),
+    /withdrawn but has no closed prior enrollment/,
+  );
+});
+
+test("accepts a withdrawn student when the prior enrollment is closed", () => {
+  const plan = approvedPlan();
+  plan.enrollments[0].status = "historical";
+  refreshPlanChecksum(plan);
+
+  const payload = privilegedPayload(plan);
+  payload.students[0].status = "withdrawn";
+  payload.enrollments[0].status = "historical";
+  payload.enrollments[0].ended_on = "2026-05-01";
+
+  const bundle = sealSisPiiBundle(plan, payload, PSEUDONYMIZATION_KEY);
+  assert.equal(bundle.students[0].status, "withdrawn");
+  assert.equal(bundle.enrollments[0].ended_on, "2026-05-01");
+});
+
