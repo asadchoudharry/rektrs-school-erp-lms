@@ -1,2 +1,121 @@
+@import "./generated-tokens.css";
 @import "tailwindcss";
 
+@theme inline {
+  --color-brand-50: var(--rektrs-color-brand-50);
+  --color-brand-100: var(--rektrs-color-brand-100);
+  --color-brand-500: var(--rektrs-color-brand-500);
+  --color-brand-600: var(--rektrs-color-brand-600);
+  --color-brand-700: var(--rektrs-color-brand-700);
+
+  --color-surface-canvas: var(--rektrs-color-surface-canvas);
+  --color-surface-panel: var(--rektrs-color-surface-panel);
+  --color-surface-subtle: var(--rektrs-color-surface-subtle);
+  --color-surface-elevated: var(--rektrs-color-surface-elevated);
+  --color-surface-inverse: var(--rektrs-color-surface-inverse);
+
+  --color-text-primary: var(--rektrs-color-text-primary);
+  --color-text-secondary: var(--rektrs-color-text-secondary);
+  --color-text-muted: var(--rektrs-color-text-muted);
+  --color-text-inverse: var(--rektrs-color-text-inverse);
+
+  --color-border-default: var(--rektrs-color-border-default);
+  --color-border-strong: var(--rektrs-color-border-strong);
+}
+
+:root {
+  color-scheme: light;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+html {
+  min-width: 320px;
+  background: var(--rektrs-color-surface-canvas);
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--rektrs-color-surface-canvas);
+  color: var(--rektrs-color-text-primary);
+  font-family:
+    Inter,
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button,
+select {
+  touch-action: manipulation;
+}
+
+:focus-visible {
+  outline: 2px solid var(--rektrs-color-focus-ring);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--rektrs-color-brand-100);
+  color: var(--rektrs-color-text-primary);
+}
+
+.rektrs-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--rektrs-density-comfortable);
+  border: 1px solid var(--rektrs-color-border-default);
+  border-radius: var(--rektrs-radius-sm);
+  background: var(--rektrs-color-surface-panel);
+  color: var(--rektrs-color-text-primary);
+  padding: 0 12px;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  transition:
+    border-color var(--rektrs-motion-fast) ease,
+    box-shadow var(--rektrs-motion-fast) ease,
+    background-color var(--rektrs-motion-fast) ease;
+}
+
+.rektrs-input::placeholder {
+  color: var(--rektrs-color-text-muted);
+}
+
+.rektrs-input:hover {
+  border-color: var(--rektrs-color-border-strong);
+}
+
+.rektrs-input:focus {
+  border-color: var(--rektrs-color-brand-500);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--rektrs-color-brand-500) 16%, transparent);
+  outline: none;
+}
+
+.rektrs-input:disabled {
+  cursor: not-allowed;
+  background: var(--rektrs-color-surface-subtle);
+  color: var(--rektrs-color-text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
