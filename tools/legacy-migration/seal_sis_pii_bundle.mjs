@@ -5,6 +5,7 @@ import { pathToFileURL } from "node:url";
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const HASH_PATTERN = /^[a-f0-9]{64}$/;
+const SUPPORTED_STUDENT_STATUSES = new Set(["active", "withdrawn", "graduated", "inactive"]);
 
 function canonicalJson(value) {
   if (Array.isArray(value)) return `[${value.map(canonicalJson).join(",")}]`;
@@ -197,6 +198,10 @@ function normalizeStudents(payload, plan, householdRefs, pseudonymizationKey) {
     const familyName = nullableString(row?.family_name, `students[${index}].family_name`, 100);
     const dateOfBirth = validDate(row?.date_of_birth, `students[${index}].date_of_birth`, true);
     const admittedOn = validDate(row?.admitted_on, `students[${index}].admitted_on`);
+    const status = nonEmpty(row?.status ?? "active", `students[${index}].status`, 24);
+    if (!SUPPORTED_STUDENT_STATUSES.has(status)) {
+      throw new Error(`students[${index}].status must be one of active, withdrawn, graduated, inactive`);
+    }
     if (dateOfBirth !== null && admittedOn <= dateOfBirth) {
       throw new Error(`students[${index}].admitted_on must be after date_of_birth`);
     }
@@ -229,7 +234,7 @@ function normalizeStudents(payload, plan, householdRefs, pseudonymizationKey) {
       phone_hash: phone === null ? null : sha256(phone),
       student_identity_hash: sha256(identityMaterial),
       admitted_on: admittedOn,
-      status: nonEmpty(row?.status ?? "active", `students[${index}].status`, 24),
+      status,
     };
   });
   const bySource = mapUnique(rows, "source_ref", "students");
@@ -340,6 +345,27 @@ function normalizeEnrollments(payload, plan, studentRefs) {
   });
   const bySource = mapUnique(rows, "source_ref", "enrollments");
   exactCoverage([...approved.keys()], [...bySource.keys()], "Enrollment");
+
+  const activeStudentSessions = new Set();
+  const activeRollNumbers = new Set();
+  for (const row of rows) {
+    if (row.status !== "active" || row.ended_on !== null) continue;
+
+    const studentSessionKey = `${row.student_source_ref}\u0000${row.target_session_code}`;
+    if (activeStudentSessions.has(studentSessionKey)) {
+      throw new Error("Active enrollment student/session collision requires reconciliation");
+    }
+    activeStudentSessions.add(studentSessionKey);
+
+    if (row.roll_number !== null) {
+      const rollKey = `${row.target_session_code}\u0000${row.target_section_key}\u0000${row.roll_number}`;
+      if (activeRollNumbers.has(rollKey)) {
+        throw new Error("Active enrollment roll-number collision requires reconciliation");
+      }
+      activeRollNumbers.add(rollKey);
+    }
+  }
+
   return rows.sort((a, b) => a.source_ref.localeCompare(b.source_ref));
 }
 
@@ -372,6 +398,14 @@ export function sealSisPiiBundle(plan, payload, pseudonymizationKey) {
     }
   }
   const enrollments = normalizeEnrollments(payload, plan, new Set(studentsByRef.keys()));
+  const activeEnrollmentStudentRefs = new Set(
+    enrollments.filter((row) => row.status === "active").map((row) => row.student_source_ref),
+  );
+  for (const student of students) {
+    if (activeEnrollmentStudentRefs.has(student.source_ref) && student.status !== "active") {
+      throw new Error(`Student ${student.source_ref} must be active while an approved active enrollment exists`);
+    }
+  }
 
   const core = {
     bundle_version: "sis-pii-bundle-v1",
