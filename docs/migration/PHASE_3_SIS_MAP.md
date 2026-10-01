@@ -2,8 +2,7 @@
 
 Status: lifecycle, privacy-safe SQL projection, reconciliation, deterministic
 structural import planning and governed non-PII academic-structure target
-execution implemented; privileged student/guardian PII writes and complete
-production-data reconciliation remain acceptance gates.
+execution and restricted PII bundle sealing implemented; privileged student/household/guardian/enrollment database writes and complete production-data reconciliation remain acceptance gates.
 
 | Smart School 7.2 evidence | New bounded model | Migration rule |
 | --- | --- | --- |
@@ -48,6 +47,11 @@ production-data reconciliation remain acceptance gates.
   plan to a zero-blocker governed Import Center batch, adopts existing rows only
   on exact approved-field equality, writes tenant-scoped legacy links and commits
   Import Center chunk 1 atomically with program/session/class/section effects.
+- A restricted PII bundle sealer that accepts direct identifiers only outside Git,
+  verifies exact plan/source binding and student/enrollment coverage, normalizes
+  contact evidence, derives deterministic lookup/learner hashes, rejects ambiguous
+  guardian/household relationships and emits mode-0600 operator-controlled input
+  for the still-separate privileged PostgreSQL executor.
 - Typed TypeScript and Flutter/Dart contract snapshots.
 
 ## Required acceptance evidence
@@ -60,9 +64,9 @@ production-data reconciliation remain acceptance gates.
 4. Run the privacy-safe SQL projection and deterministic structural-plan
    compiler against the approved source fingerprint and approved target mapping.
 5. Preflight and execute governed academic-structure chunk 1 against
-   PostgreSQL, then execute the still-pending privileged PII-bearing student /
-   household / guardian / enrollment importer only after the exact plan is
-   approved.
+   PostgreSQL, seal the approved direct-identifier package against that exact plan,
+   then execute the still-pending privileged PII-bearing student / household /
+   guardian / enrollment database importer under the governed batch.
 6. Reconcile sessions, classes, sections, students, guardians and enrollments.
 7. Resolve duplicates and orphans through review queues, never silent merges.
 8. Execute the generated TypeScript and Dart clients against the accepted API
