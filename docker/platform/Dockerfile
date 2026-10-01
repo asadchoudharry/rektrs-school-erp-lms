@@ -1,11 +1,14 @@
 # syntax=docker/dockerfile:1.7@sha256:a57df69d0ea827fb7266491f2813635de6f17269be881f696fbfdf2d83dda33e
 
 FROM node:24.14.0-bookworm-slim@sha256:d8e448a56fc63242f70026718378bd4b00f8c82e78d20eefb199224a4d8e33d8 AS assets
-WORKDIR /build
+WORKDIR /build/apps/platform
 COPY apps/platform/package.json apps/platform/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY apps/platform/resources ./resources
+COPY apps/platform/scripts ./scripts
 COPY apps/platform/tsconfig.json apps/platform/vite.config.ts ./
+COPY packages/api-contracts/generated/typescript /build/packages/api-contracts/generated/typescript
+COPY packages/design-tokens /build/packages/design-tokens
 RUN npm run build
 
 FROM composer:2.10.2@sha256:5946476338742b200bb9ff88f8be56275ddae4b3949c72305cb0dbf10cfcb760 AS composer
@@ -47,7 +50,7 @@ RUN composer install \
 FROM php-base AS development
 COPY apps/platform ./
 COPY --from=dependencies /app/vendor ./vendor
-COPY --from=assets /build/public/build ./public/build
+COPY --from=assets /build/apps/platform/public/build ./public/build
 RUN test -f .env || cp .env.example .env
 RUN composer dump-autoload --optimize \
     && php artisan package:discover --ansi
@@ -57,7 +60,7 @@ FROM php-base AS production
 ENV APP_ENV=production
 COPY apps/platform ./
 COPY docker/platform/Caddyfile /etc/caddy/Caddyfile
-COPY --from=assets /build/public/build ./public/build
+COPY --from=assets /build/apps/platform/public/build ./public/build
 RUN composer install \
     --no-dev \
     --no-interaction \
