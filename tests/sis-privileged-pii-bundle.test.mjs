@@ -85,6 +85,13 @@ function approvedPlan() {
   return { ...core, plan_checksum: checksum(core) };
 }
 
+function refreshPlanChecksum(plan) {
+  const core = { ...plan };
+  delete core.plan_checksum;
+  plan.plan_checksum = checksum(core);
+  return plan;
+}
+
 function privilegedPayload(plan) {
   return {
     schema_version: 1,
@@ -323,3 +330,107 @@ test("rejects enrollment start dates outside the approved academic session", () 
     /started_on must fall within the approved academic session/,
   );
 });
+
+test("rejects unsupported student lifecycle statuses", () => {
+  const plan = approvedPlan();
+  const payload = privilegedPayload(plan);
+  payload.students[0].status = "suspended";
+
+  assert.throws(
+    () => sealSisPiiBundle(plan, payload, PSEUDONYMIZATION_KEY),
+    /status must be one of active, withdrawn, graduated, inactive/,
+  );
+});
+
+test("rejects a non-active student when the approved plan contains an active enrollment", () => {
+  const plan = approvedPlan();
+  const payload = privilegedPayload(plan);
+  payload.students[0].status = "withdrawn";
+
+  assert.throws(
+    () => sealSisPiiBundle(plan, payload, PSEUDONYMIZATION_KEY),
+    /must be active while an approved active enrollment exists/,
+  );
+});
+
+test("rejects two active enrollments for the same student and academic session", () => {
+  const plan = approvedPlan();
+  plan.enrollments.push({
+    ...plan.enrollments[0],
+    source_ref: "enrollment-ref-2",
+  });
+  plan.control_totals.source_enrollments = 2;
+  plan.control_totals.planned_enrollments = 2;
+  refreshPlanChecksum(plan);
+
+  const payload = privilegedPayload(plan);
+  payload.enrollments.push({
+    source_ref: "enrollment-ref-2",
+    student_source_ref: "student-ref-1",
+    roll_number: "18",
+    status: "active",
+    started_on: "2026-04-01",
+    ended_on: null,
+  });
+
+  assert.throws(
+    () => sealSisPiiBundle(plan, payload, PSEUDONYMIZATION_KEY),
+    /student\/session collision requires reconciliation/,
+  );
+});
+
+test("rejects duplicate active roll numbers in the same session and section", () => {
+  const plan = approvedPlan();
+  plan.students.push({
+    source_ref: "student-ref-2",
+    student_number_hash: pseudonym("student-number", "LEGACY-002"),
+  });
+  plan.enrollments.push({
+    ...plan.enrollments[0],
+    source_ref: "enrollment-ref-2",
+    student_source_ref: "student-ref-2",
+  });
+  plan.control_totals.source_students = 2;
+  plan.control_totals.planned_students = 2;
+  plan.control_totals.source_enrollments = 2;
+  plan.control_totals.planned_enrollments = 2;
+  refreshPlanChecksum(plan);
+
+  const payload = privilegedPayload(plan);
+  payload.students.push({
+    source_ref: "student-ref-2",
+    household_source_ref: "household-ref-1",
+    student_number: "LEGACY-002",
+    given_name: "Second",
+    middle_name: null,
+    family_name: "Learner",
+    date_of_birth: "2015-06-20",
+    gender: "male",
+    email: "second.learner@example.test",
+    phone: null,
+    admitted_on: "2026-04-01",
+    status: "active",
+  });
+  payload.student_guardians.push({
+    student_source_ref: "student-ref-2",
+    guardian_source_ref: "guardian-ref-1",
+    relationship: "guardian",
+    is_primary: true,
+    has_financial_responsibility: true,
+    can_pick_up: true,
+  });
+  payload.enrollments.push({
+    source_ref: "enrollment-ref-2",
+    student_source_ref: "student-ref-2",
+    roll_number: "17",
+    status: "active",
+    started_on: "2026-04-01",
+    ended_on: null,
+  });
+
+  assert.throws(
+    () => sealSisPiiBundle(plan, payload, PSEUDONYMIZATION_KEY),
+    /roll-number collision requires reconciliation/,
+  );
+});
+
