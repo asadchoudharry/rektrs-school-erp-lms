@@ -95,8 +95,13 @@ test("delivery truth separates source-connected progress from operational accept
   assert.match(workspace, /9 \/ 9/);
   assert.match(workspace, /0 \/ 9/);
   assert.match(memory, /"latest_verified_checkpoint": 71/);
-  assert.match(memory, /"id": "migration_release"[\s\S]*"read_api": "source_complete_vertical"[\s\S]*"connected_ui": "source_connected"/);
+  const registry = JSON.parse(memory);
+  const setup = registry.modules.find((module) => module.id === "migration_release");
+  assert.equal(registry.project.data_strategy.mode, "fresh_saas");
+  assert.equal(registry.project.data_strategy.legacy_student_import, "disabled");
+  assert.equal(registry.project.data_strategy.legacy_related_data_import, "disabled");
+  assert.equal(setup.layers.read_api, "existing_platform_reads_fresh_owner_integration_pending");
+  assert.equal(setup.layers.connected_ui, "source_rehearsal_owner_api_connection_pending");
   assert.match(audit, /all nine indexed verticals have source-connected runtime adapters/);
   assert.match(audit, /zero modules have passed/);
 });
-
