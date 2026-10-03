@@ -28,8 +28,9 @@ At this checkpoint:
   provider, approved-data, browser/device or role-UAT acceptance;
 - checkpoint 71 fresh SaaS setup passed the canonical runtime gate (121 tests,
   883 assertions) and initially passed live Dokploy smoke; the later recheck
-  37154100698 timed out and captured HTTP 504 for `/up` and frontend. Current
-  staging reachability is blocked and needs recovery; earlier passes are historical;
+  37154100698 timed out and captured HTTP 504 for `/up` and frontend. Subsequent
+  live smoke 37155671408 passed marker, `/up` and frontend checks; reachability
+  recovered, while the upstream root cause remains unverified;
 - checkpoint 67 makes the richer operations, student-care and intelligence
   workspaces canonical on their school routes while mobile and release
   governance reuse the same authenticated School session;

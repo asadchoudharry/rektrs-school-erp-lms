@@ -1,6 +1,6 @@
 # Phase 2 institution onboarding and provisioning acceptance
 
-Status: **Fresh SaaS setup runtime passed; current staging gateway blocked; role/browser acceptance pending**
+Status: **Fresh SaaS setup runtime and latest live smoke passed; role/browser acceptance pending**
 
 Date: 4 October 2026
 
@@ -44,16 +44,16 @@ Seven new runtime scenarios cover activation without import, empty startup,
 legacy exclusion, system-managed evidence, exact setup keys, readiness drift and
 unauthorized identity. Provisioning replay remains covered by its API tests.
 
-Post-merge Source Quality 37154100729 passed. The latest live smoke 37154100698
+Post-merge Source Quality 37154100729 passed. Live recheck 37154100698
 timed out; its marker requests received zero bytes and retained capture returned
-HTTP 504 for both `/up` and frontend (artifact 11285496328). Earlier live passes
-are historical, not proof of current reachability. Restore the Dokploy upstream
-and rerun live smoke before authenticated owner acceptance. The latest commit
-only corrected a source-test assertion; deployment/runtime files were unchanged.
+HTTP 504 for both `/up` and frontend (artifact 11285496328). Subsequent follow-up
+99fc96a4d541ab8bb4a535b710c89568f99caeb2 passed Source Quality 37155671428 and
+live smoke 37155671408: the marker matched on attempt 3 and `/up` plus frontend
+were healthy (artifact 11285906532). Reachability is recovered; the VPS upstream
+root cause remains unverified. No runtime/deployment configuration changed.
 
 ## Runtime gates still required
 
-- Recover current Dokploy staging gateway/upstream reachability and pass live smoke.
 - Execute authenticated owner/platform onboarding with cross-tenant, replay,
   concurrency, conflict and out-of-order role/browser journeys.
 - Create a new synthetic family/student/enrollment through native workflows;

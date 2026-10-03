@@ -1,5 +1,11 @@
 # Project chronicle and decision index
 
+## 4 October 2026 — checkpoint 71 staging reachability recovered
+
+- Follow-up commit `99fc96a4d541ab8bb4a535b710c89568f99caeb2` passed Source Quality 37155671428 and live smoke 37155671408. The checkpoint-71 marker matched on attempt 3, followed by successful Laravel `/up` and frontend checks; retained artifact 11285906532 preserves the passing result.
+- The previous 504/timeout attempt remains historical evidence. No runtime or deployment configuration was changed to recover reachability, and the upstream root cause has not been established from VPS logs.
+- Fresh SaaS runtime evidence remains 121 tests and 883 assertions. Authenticated owner UI and native new-school role acceptance are next; no legacy data or physical database reset is required. Production remains **NO-GO**.
+
 ## 4 October 2026 — checkpoint 71 post-merge staging outage
 
 - Source Quality 37154100729 passed on `b7d55a34843be213e25e8f04798a750a7f5f9269` after correcting an obsolete assertion that treated fresh owner onboarding as connected. The authenticated owner UI remains pending.

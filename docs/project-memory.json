@@ -18,7 +18,7 @@
     "domain": "staging.rektrs.com",
     "source_checkpoint": 71,
     "bundle_revision": 4,
-    "status": "checkpoint_71_repository_runtime_passed_live_recheck_blocked_external_acceptance_pending",
+    "status": "checkpoint_71_repository_runtime_and_live_smoke_passed_external_acceptance_pending",
     "entrypoint": "INSTALL-DOKPLOY.md",
     "repository": "asadchoudharry/rektrs-school-erp-lms",
     "stable_branch": "main",
@@ -26,33 +26,39 @@
     "compose_file": "compose.dokploy.yaml",
     "last_runtime_attempt": {
       "date": "2026-10-04",
-      "result": "checkpoint_71_live_recheck_blocked",
-      "evidence": "Post-merge live smoke 37154100698 on b7d55a34843be213e25e8f04798a750a7f5f9269 timed out: marker requests received zero bytes within ten seconds; /up and frontend capture both returned HTTP 504. The job was cancelled at its timeout. Retained artifact 11285496328 records the failed probe. Earlier checkpoint-71 live smoke 37153460033 passed and is historical evidence only.",
-      "limitation": "Current staging health is not verified. The last change only corrected one source-test assertion; no deployment configuration or application runtime changed. Dokploy/VPS upstream logs are required to diagnose the gateway failure. No physical database reset or authenticated owner/role acceptance is claimed.",
-      "next": "Restore Dokploy staging reachability, rerun live smoke, then connect authenticated fresh school-owner onboarding and accept native new school records. Legacy student/related-data import is excluded."
+      "result": "checkpoint_71_live_smoke_recovered",
+      "evidence": "Follow-up commit 99fc96a4d541ab8bb4a535b710c89568f99caeb2 passed Source Quality 37155671428 and live smoke 37155671408. The checkpoint-71 marker matched on attempt 3; Laravel /up and frontend responded successfully. Retained artifact 11285906532 records the pass. Previous timeout/HTTP 504 run 37154100698 remains historical failure evidence.",
+      "limitation": "Reachability is verified at this probe, but the VPS upstream root cause remains unverified. No runtime/deployment configuration changed. Marker/health does not prove physical database reset, live DB-role inventory, authenticated owner/UAT, provider/device or restore acceptance.",
+      "next": "Connect authenticated fresh school-owner onboarding and accept native new school records. Legacy student/related-data import is excluded."
     },
     "last_repository_gate": {
       "date": "2026-10-04",
       "result": "checkpoint_71_fresh_saas_setup_runtime_passed",
-      "evidence": "PR #52 final head 925fd9913c2f2404170d14c821e7c1e3fda11af7 passed Source Quality 37153142243 and canonical Platform Runtime 37153142174 (121 tests, 883 assertions; verified PR merge-checkout b6efa311ed5417fe42f7a34692cc1891911de45e). Merged commit 60bfa163548b8bd5e4245d618d1bc8e13ac40641 passed Source Quality 37153460056 and live Dokploy smoke 37153460033. Merged canonical Platform Runtime 37153460064 passed (121 tests, 883 assertions); its evidence verifier bound the artifact to commit 60bfa163548b8bd5e4245d618d1bc8e13ac40641.",
+      "evidence": "PR #52 final head 925fd9913c2f2404170d14c821e7c1e3fda11af7 passed Source Quality 37153142243 and canonical Platform Runtime 37153142174 (121 tests, 883 assertions; verified PR merge-checkout b6efa311ed5417fe42f7a34692cc1891911de45e). Merged commit 60bfa163548b8bd5e4245d618d1bc8e13ac40641 passed Source Quality 37153460056 and live Dokploy smoke 37153460033. Merged canonical Platform Runtime 37153460064 passed (121 tests, 883 assertions); its evidence verifier bound the artifact to commit 60bfa163548b8bd5e4245d618d1bc8e13ac40641. Post-merge Source Quality 37155671428 on 99fc96a4d541ab8bb4a535b710c89568f99caeb2 also passed; live smoke 37155671408 verified recovered staging reachability.",
       "limitation": "No real legacy data imported or database reset. Authenticated owner/role UI, native newly created data acceptance, providers/devices, security/performance/accessibility, restore and production cutover remain pending."
     },
     "live_smoke": {
       "checkpoint": 71,
-      "status": "blocked",
+      "status": "passed",
       "workflow": ".github/workflows/staging-live-smoke.yml",
       "marker_path": "/.well-known/rektrs-release.json",
       "evidence_retention_days": 90,
       "last_passed_checkpoint": 71,
-      "last_passed_run_id": 37153460033,
-      "last_passed_commit": "60bfa163548b8bd5e4245d618d1bc8e13ac40641",
-      "last_attempt_run_id": 37154100698,
-      "last_attempt_commit": "b7d55a34843be213e25e8f04798a750a7f5f9269",
-      "last_attempt_result": "cancelled_after_probe_timeout_and_http_504",
-      "last_attempt_artifact_id": 11285496328,
+      "last_passed_run_id": 37155671408,
+      "last_passed_commit": "99fc96a4d541ab8bb4a535b710c89568f99caeb2",
+      "last_attempt_run_id": 37155671408,
+      "last_attempt_commit": "99fc96a4d541ab8bb4a535b710c89568f99caeb2",
+      "last_attempt_result": "passed_after_previous_gateway_timeout",
+      "last_attempt_artifact_id": 11285906532,
       "post_shared_session_run_id": 36447002551,
       "post_shared_session_commit": "9f116b2a530c65d61836ce72350c2c638019463c",
-      "limitation": "The last passed checkpoint is historical. The latest recheck timed out and captured HTTP 504 for /up and frontend; current reachability needs recovery and a passing recheck. A marker/health pass does not prove physical database reset, provider/device, authenticated role UAT, restore or production cutover."
+      "limitation": "Latest live smoke passed marker, /up and frontend after the prior timeout/504. The VPS upstream root cause remains unverified. This does not prove physical database reset, provider/device, authenticated role UAT, restore or production cutover.",
+      "previous_failed_attempt": {
+        "run_id": 37154100698,
+        "commit": "b7d55a34843be213e25e8f04798a750a7f5f9269",
+        "artifact_id": 11285496328,
+        "result": "cancelled_after_probe_timeout_and_http_504"
+      }
     }
   },
   "truth_model": {
