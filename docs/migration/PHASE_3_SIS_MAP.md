@@ -73,3 +73,5 @@ execution and restricted PII bundle sealing and separately approved privileged s
 8. Execute the generated TypeScript and Dart clients against the accepted API
    and complete Flutter device/offline integration.
 
+
+- Checkpoint 71 adds `sis:reconcile-pii`: actual committed target/relationship/ownership/chunk verification before governed completion, with safe completed-batch replay. Source is implemented; canonical runtime and live staging evidence remain pending for this checkpoint. Institution-data and restore/UAT acceptance remain external.

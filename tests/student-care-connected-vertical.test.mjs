@@ -104,7 +104,7 @@ test("connected actions use governed command endpoints and refresh server truth"
 test("delivery truth and compact memory mark student care as source-connected", () => {
   assert.match(delivery, /Family, safety & wellbeing[\s\S]*readApi: "Implemented"[\s\S]*connectedUi: "Partial"/);
   assert.match(delivery, /Seven role-scoped student-care reads/);
-  assert.match(memory, /"latest_verified_checkpoint": 70/);
+  assert.match(memory, /"latest_verified_checkpoint": 71/);
   assert.match(memory, /"id": "family_safety_wellbeing"[\s\S]*"read_api": "source_complete_vertical"[\s\S]*"connected_ui": "source_connected"/);
 });
 

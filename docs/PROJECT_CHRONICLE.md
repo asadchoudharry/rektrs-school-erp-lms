@@ -1,5 +1,11 @@
 # Project chronicle and decision index
 
+## 4 October 2026 — checkpoint 71 exact SIS target reconciliation
+
+- Added `sis:reconcile-pii`, a private dry-run-first command for an authorized reconciliation operator. Recording requires both exact approved checksums. The action verifies actual encrypted targets, relationship coverage, table-scoped ownership, structure lineage and every committed chunk before deriving count/checksum-only evidence.
+- Governed completion reuses the existing Import Center ledger. Completed-batch execution retries verify exact targets without writing fresh chunks; receipt retries recheck the live graph before replaying the receipt. Extra relationships, missing chunks/targets and changed ownership fail closed.
+- Source is implemented; checkpoint 71 canonical runtime and live Dokploy evidence are pending. Checkpoint 70 passed both. Approved institution import, isolated restore/rollback and authenticated role UAT remain pending; production remains **NO-GO**.
+
 ## 3 October 2026 — checkpoint 70 separately approved SIS PII execution
 
 - Merged checkpoint 69 at `ad76418f021f4a29243b30d2d01b973694518cb1`; merged Source Quality run 37144803702 and live Dokploy smoke run 37144803720 passed. Checkpoint 69 passed before the next migration slice was merged.

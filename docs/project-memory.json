@@ -4,14 +4,14 @@
     "name": "School ERP + LMS",
     "site_slug": "school-erp-lms",
     "live_url": "https://staging.rektrs.com",
-    "latest_verified_checkpoint": 70,
+    "latest_verified_checkpoint": 71,
     "production_posture": "NO-GO"
   },
   "staging_bundle": {
     "domain": "staging.rektrs.com",
-    "source_checkpoint": 70,
+    "source_checkpoint": 71,
     "bundle_revision": 4,
-    "status": "checkpoint_70_repository_runtime_and_live_smoke_passed_external_acceptance_pending",
+    "status": "checkpoint_71_target_reconciliation_source_implemented_runtime_and_live_pending",
     "entrypoint": "INSTALL-DOKPLOY.md",
     "repository": "asadchoudharry/rektrs-school-erp-lms",
     "stable_branch": "main",
@@ -31,8 +31,8 @@
       "limitation": "No real school PII has been executed. Approved-data import/reconciliation, restore/rollback evidence, authenticated UAT, provider/device, security/performance/accessibility and production cutover remain pending."
     },
     "live_smoke": {
-      "checkpoint": 70,
-      "status": "passed",
+      "checkpoint": 71,
+      "status": "pending",
       "workflow": ".github/workflows/staging-live-smoke.yml",
       "marker_path": "/.well-known/rektrs-release.json",
       "evidence_retention_days": 90,
@@ -41,7 +41,7 @@
       "last_passed_commit": "3d54cd02297daa8e48e144c838430be1c5e02420",
       "post_shared_session_run_id": 36447002551,
       "post_shared_session_commit": "9f116b2a530c65d61836ce72350c2c638019463c",
-      "limitation": "A matching public checkpoint marker plus /up and frontend reachability proves the checkpoint reached live staging; it does not replace approved-data, provider/device, authenticated role UAT, backup/restore or production-cutover evidence."
+      "limitation": "Checkpoint 70 is the last passed live marker/health. Checkpoint 71 requires canonical runtime and live Dokploy smoke; approved-data, authenticated UAT, provider/device, restore and cutover remain pending."
     }
   },
   "truth_model": {
@@ -86,7 +86,7 @@
         "runtime_qa": "repository_gate_passed_external_acceptance_pending",
         "approved_data": "external_pending"
       },
-      "next": "Checkpoint 70 canonical PostgreSQL/Valkey runtime and Dokploy live smoke passed. Execute approved structure and separately approved sealed-PII batches on controlled staging after isolated restore proof; reconcile exact target counts, links and authenticated role journeys before production.",
+      "next": "Checkpoint 71 adds dry-run-first exact target reconciliation and governed completion receipts with completed-batch replay. Run canonical runtime and Dokploy smoke, then controlled approved-data import/reconciliation after isolated restore proof; authenticated role UAT remains external.",
       "paths": [
         "app/sis-workspace.tsx",
         "app/sis-runtime.ts",
@@ -102,7 +102,8 @@
         "tests/sis-privileged-pii-bundle.test.mjs",
         "apps/platform/app/Domain/Sis/Actions/ExecuteSisPiiImport.php",
         "apps/platform/app/Console/Commands/MigrateSisPii.php",
-        "apps/platform/tests/Feature/SisPiiImportIntegrityTest.php"
+        "apps/platform/tests/Feature/SisPiiImportIntegrityTest.php",
+        "apps/platform/app/Console/Commands/ReconcileSisPii.php"
       ]
     },
     {
@@ -292,7 +293,7 @@
         "runtime_qa": "external_pending",
         "approved_data": "external_pending"
       },
-      "next": "Checkpoint 69 Dokploy smoke passed. Verify checkpoint 70 source/runtime and staging, then approved-data import/reconciliation, restore, authenticated role UAT and remaining external gates.",
+      "next": "Checkpoint 71 adds dry-run-first exact target reconciliation and governed completion receipts with completed-batch replay. Run canonical runtime and Dokploy smoke, then controlled approved-data import/reconciliation after isolated restore proof; authenticated role UAT remains external.",
       "paths": [
         "scripts/runtime-acceptance.sh",
         "scripts/verify-runtime-evidence.sh",
@@ -410,6 +411,10 @@
     {
       "version": 70,
       "outcome": "Separately approved restricted SIS PII PostgreSQL executor passed canonical runtime (114 tests, 841 assertions) and live Dokploy smoke; stable approval identities, encrypted contacts, atomic chunks, owned links and exact replay are implemented. Approved-data reconciliation, restore and role acceptance remain pending."
+    },
+    {
+      "version": 71,
+      "outcome": "Exact committed PII target reconciliation and governed completion receipts implemented; completed-batch replay rechecks actual targets without fresh chunk writes. Canonical runtime and live staging pending. No real institution data imported."
     }
   ]
 }

@@ -223,3 +223,5 @@ isolated write contracts:
 9. execute the integrated provider, data, security, performance, backup/restore,
    UAT and cutover gates.
 
+
+Checkpoint 71 adds exact committed PII target reconciliation with a private dry-run-first command, derived live count controls, governed completion receipts and safe completed-batch replay. Source is implemented; its canonical runtime/live checks are pending. Checkpoint 70 repository runtime and live smoke remain the last verified evidence. Real institution import, restore/rollback and role UAT are still pending.

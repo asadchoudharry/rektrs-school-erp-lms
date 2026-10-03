@@ -215,3 +215,15 @@ Only counts/checksums are printed. Exception details are suppressed because
 database messages can disclose identifiers; use the safe correlation ID.
 Source/runtime tests use synthetic learners. Actual institution-data execution,
 target reconciliation, restore and authenticated role UAT remain separate gates.
+
+### Exact committed target reconciliation
+
+After the separately approved PII import, an MFA-ready operator with `platform.imports.reconcile` can privately verify the approved bundle against committed targets:
+
+```bash
+php artisan sis:reconcile-pii /secure/plan.json /secure/bundle.json STRUCTURE_BATCH PII_BATCH RECONCILIATION_OPERATOR
+```
+
+Dry-run writes no receipt. Add `--record --expected-plan-checksum=PLAN_SHA --expected-bundle-checksum=BUNDLE_SHA` to record derived evidence in the existing governed reconciliation ledger and mark the PII batch completed. The operator does not need target-write permission; the PII approver remains excluded from target execution. Scope and approval binding, decrypted-contact equality, all five distinct-target counts, owned legacy links, structure lineage, exact learner relationship coverage and committed chunk checksums must pass first. Outputs and persisted reports contain counts/IDs/checksums only.
+
+Every receipt replay rechecks current targets. Completed-batch import retries also verify the existing graph without writing new rows/chunks. Missing chunks, extra relationships, changed contacts or unverifiable ownership fail closed. The structural batch is not completed by this receipt: its source row controls include later-stage plan rows. The verified target checkpoint identifies committed import effects; it does not prove backup restoration or destructive rollback. Approved institution-data execution, isolated restore/rollback proof and role UAT remain separate gates.

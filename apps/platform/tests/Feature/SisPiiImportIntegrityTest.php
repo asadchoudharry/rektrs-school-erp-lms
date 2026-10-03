@@ -9,6 +9,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 uses(RefreshDatabase::class);
@@ -123,6 +124,140 @@ function sisPiiExecute(array $fixture, bool $execute = true): array
         ? $action->execute($fixture['actor'], $fixture['structureBatch'], $fixture['batch'], $fixture['plan'], $fixture['bundle'])
         : $action->preflight($fixture['actor'], $fixture['structureBatch'], $fixture['batch'], $fixture['plan'], $fixture['bundle']);
 }
+
+function sisPiiReconcile(array $fixture, bool $record = false): array
+{
+    return app(ExecuteSisPiiImport::class)->reconcile(
+        $fixture['approver'], $fixture['structureBatch'], $fixture['batch'], $fixture['plan'], $fixture['bundle'], $record,
+    );
+}
+
+it('verifies live PII targets before recording completion and preserves completed-batch replay', function (): void {
+    $f = sisPiiFixture('pii-target-reconciliation');
+    $imported = sisPiiExecute($f);
+    $receipts = DB::table('tenant_import_audit_receipts')->count();
+    $dry = sisPiiReconcile($f);
+    expect($dry['recorded'])->toBeFalse()->and($dry['source_row_count'])->toBe(10)
+        ->and($dry['target_row_count'])->toBe(10)->and($dry['checkpoint_checksum'])->toBe($imported['checkpoint_checksum'])
+        ->and(DB::table('tenant_import_reconciliation_runs')->count())->toBe(0)
+        ->and(DB::table('tenant_import_audit_receipts')->count())->toBe($receipts)
+        ->and(DB::table('tenant_import_batches')->where('id', $f['batch'])->value('status'))->toBe('running');
+    $record = sisPiiReconcile($f, true);
+    expect($record['recorded'])->toBeTrue()->and($record['report_checksum'])->toBe($dry['report_checksum'])
+        ->and(DB::table('tenant_import_batches')->where('id', $f['batch'])->value('status'))->toBe('completed')
+        ->and(DB::table('tenant_import_reconciliation_runs')->value('status'))->toBe('passed');
+    $receipts = DB::table('tenant_import_audit_receipts')->count();
+    expect(sisPiiExecute($f)['replayed'])->toBeTrue();
+    $replay = sisPiiReconcile($f, true);
+    expect($replay['reconciliation_replayed'])->toBeTrue()->and($replay['reconciliation_id'])->toBe($record['reconciliation_id'])
+        ->and(DB::table('tenant_import_reconciliation_runs')->count())->toBe(1)
+        ->and(DB::table('tenant_import_audit_receipts')->count())->toBe($receipts)
+        ->and(DB::table('students')->count())->toBe(2);
+    expect(json_encode([$record, DB::table('tenant_import_reconciliation_runs')->get()]))
+        ->not->toContain('Synthetic')->not->toContain('@example.test');
+});
+
+it('rejects reconciliation before import and rejects a completed batch without committed targets', function (): void {
+    $f = sisPiiFixture('pii-reconciliation-uncommitted');
+    expect(fn () => sisPiiReconcile($f, true))->toThrow(ValidationException::class);
+    DB::table('tenant_import_batches')->where('id', $f['batch'])->update(['status' => 'completed']);
+    expect(fn () => sisPiiExecute($f))->toThrow(ValidationException::class);
+    expect(fn () => sisPiiReconcile($f))->toThrow(ValidationException::class);
+    expect(DB::table('students')->count())->toBe(0)->and(DB::table('tenant_import_reconciliation_runs')->count())->toBe(0);
+});
+
+it('authorizes reconciliation independently from privileged target execution', function (): void {
+    $f = sisPiiFixture('pii-reconciliation-roles');
+    sisPiiExecute($f);
+    expect(fn () => app(ExecuteSisPiiImport::class)->reconcile($f['actor'], $f['structureBatch'], $f['batch'], $f['plan'], $f['bundle'], true))
+        ->toThrow(AuthorizationException::class);
+    $f['approver']->forceFill(['platform_role' => 'platform_migration_admin'])->save();
+    expect(sisPiiReconcile($f)['ready'])->toBeTrue();
+    expect(fn () => app(ExecuteSisPiiImport::class)->execute($f['approver'], $f['structureBatch'], $f['batch'], $f['plan'], $f['bundle']))
+        ->toThrow(AuthorizationException::class);
+    $f['approver']->forceFill(['platform_mfa_verified_at' => null])->save();
+    expect(fn () => sisPiiReconcile($f))->toThrow(AuthorizationException::class);
+});
+
+it('rechecks actual targets even when the reconciliation receipt already exists', function (): void {
+    $f = sisPiiFixture('pii-reconciliation-receipt-drift');
+    sisPiiExecute($f);
+    sisPiiReconcile($f, true);
+    $receipts = DB::table('tenant_import_audit_receipts')->count();
+    DB::table('guardians')->update(['phone_ciphertext' => Crypt::encryptString('changed-synthetic-phone')]);
+    expect(fn () => sisPiiReconcile($f, true))->toThrow(ValidationException::class);
+    expect(fn () => sisPiiExecute($f))->toThrow(ValidationException::class);
+    expect(DB::table('tenant_import_reconciliation_runs')->count())->toBe(1)
+        ->and(DB::table('tenant_import_audit_receipts')->count())->toBe($receipts);
+});
+
+it('rejects incomplete chunk evidence before recording a reconciliation receipt', function (): void {
+    $f = sisPiiFixture('pii-reconciliation-missing-chunk');
+    sisPiiExecute($f);
+    DB::table('tenant_import_chunks')->where('batch_id', $f['batch'])->where('ordinal', 4)->delete();
+    expect(fn () => sisPiiReconcile($f, true))->toThrow(ValidationException::class);
+    expect(DB::table('tenant_import_reconciliation_runs')->count())->toBe(0)
+        ->and(DB::table('tenant_import_batches')->where('id', $f['batch'])->value('status'))->toBe('running');
+});
+
+it('rejects relationship additions outside the sealed coverage', function (): void {
+    $f = sisPiiFixture('pii-reconciliation-extra-relationship');
+    sisPiiExecute($f);
+    $student = DB::table('students')->first();
+    $guardian = DB::table('guardians')->where('id', '!=', DB::table('student_guardians')->where('student_id', $student->id)->value('guardian_id'))->first();
+    DB::table('student_guardians')->insert([
+        'id' => (string) Str::uuid7(), 'tenant_id' => $f['runtime']['tenant_id'],
+        'student_id' => $student->id, 'guardian_id' => $guardian->id, 'relationship' => 'synthetic-extra',
+        'is_primary' => false, 'has_financial_responsibility' => false, 'can_pick_up' => false,
+        'created_at' => now(), 'updated_at' => now(),
+    ]);
+    expect(fn () => sisPiiReconcile($f, true))->toThrow(ValidationException::class);
+    expect(DB::table('tenant_import_reconciliation_runs')->count())->toBe(0);
+});
+
+it('rejects changed ownership lineage and foreign-tenant target reconciliation', function (): void {
+    $f = sisPiiFixture('pii-reconciliation-lineage');
+    sisPiiExecute($f);
+    $link = DB::table('legacy_record_links')->where('migration_batch_id', $f['batch'])->first();
+    $metadata = json_decode($link->metadata, true, flags: JSON_THROW_ON_ERROR);
+    $metadata['structure_batch_id'] = (string) Str::uuid7();
+    DB::table('legacy_record_links')->where('id', $link->id)->update(['metadata' => json_encode($metadata, JSON_THROW_ON_ERROR)]);
+    expect(fn () => sisPiiReconcile($f, true))->toThrow(ValidationException::class);
+    activateTestTenantContext(runtimeTenantContext('pii-reconciliation-other-tenant'));
+    expect(fn () => sisPiiReconcile($f, true))->toThrow(ValidationException::class);
+    expect(DB::table('tenant_import_reconciliation_runs')->count())->toBe(0);
+});
+
+it('runs private target reconciliation dry-run first and requires both checksums to record', function (): void {
+    $f = sisPiiFixture('pii-reconciliation-command');
+    sisPiiExecute($f);
+    $planPath = tempnam(sys_get_temp_dir(), 'sis-plan-');
+    $bundlePath = tempnam(sys_get_temp_dir(), 'sis-bundle-');
+    file_put_contents($planPath, json_encode($f['plan'], JSON_THROW_ON_ERROR));
+    file_put_contents($bundlePath, json_encode($f['bundle'], JSON_THROW_ON_ERROR));
+    chmod($bundlePath, 0600);
+    $args = ['plan' => $planPath, 'bundle' => $bundlePath, 'structure_batch' => $f['structureBatch'], 'batch' => $f['batch'], 'actor' => $f['approver']->getKey()];
+    try {
+        $this->artisan('sis:reconcile-pii', $args)->expectsOutputToContain('no receipt was written')->assertExitCode(0);
+        activateTestTenantContext($f['runtime']);
+        expect(DB::table('tenant_import_reconciliation_runs')->count())->toBe(0);
+        $this->artisan('sis:reconcile-pii', [...$args, '--record' => true])->assertExitCode(2);
+        $this->artisan('sis:reconcile-pii', [...$args, '--record' => true,
+            '--expected-plan-checksum' => $f['plan']['plan_checksum'], '--expected-bundle-checksum' => str_repeat('0', 64),
+        ])->assertExitCode(2);
+        $this->artisan('sis:reconcile-pii', [...$args, '--record' => true,
+            '--expected-plan-checksum' => $f['plan']['plan_checksum'], '--expected-bundle-checksum' => $f['bundle']['bundle_checksum'],
+        ])->expectsOutputToContain('reconciliation recorded')->assertExitCode(0);
+        activateTestTenantContext($f['runtime']);
+        expect(DB::table('tenant_import_reconciliation_runs')->count())->toBe(1);
+        chmod($bundlePath, 0644);
+        clearstatcache(true, $bundlePath);
+        $this->artisan('sis:reconcile-pii', $args)->assertExitCode(2);
+    } finally {
+        unlink($planPath);
+        unlink($bundlePath);
+    }
+});
 
 it('preflights without writing and commits encrypted, separately approved PII with stable exact replay', function (): void {
     $f = sisPiiFixture('pii-exact-replay');

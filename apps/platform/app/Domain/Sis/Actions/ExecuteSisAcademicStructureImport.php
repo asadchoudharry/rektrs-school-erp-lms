@@ -50,6 +50,21 @@ final class ExecuteSisAcademicStructureImport
      * @param  array<string, mixed>  $plan
      * @return array<string, mixed>
      */
+    public function inspectForReconciliation(User $actor, string $batchId, array $plan): array
+    {
+        Gate::forUser($actor)->authorize('platform.imports.reconcile');
+
+        return [
+            ...$this->validatePlanAndBatch($batchId, $plan),
+            'actions' => $this->inspectTargets($batchId, $plan),
+            'ready' => true,
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $plan
+     * @return array<string, mixed>
+     */
     public function execute(User $actor, string $batchId, array $plan): array
     {
         Gate::forUser($actor)->authorize('platform.imports.execute');

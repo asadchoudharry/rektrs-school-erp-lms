@@ -45,11 +45,59 @@ final class ExecuteSisPiiImport
     }
 
     /**
+     * Verify actual committed targets before recording any governed completion receipt.
+     *
      * @param  array<string, mixed>  $plan
      * @param  array<string, mixed>  $bundle
      * @return array<string, mixed>
      */
-    private function run(User $actor, string $structureBatchId, string $batchId, array $plan, array $bundle, bool $execute): array
+    public function reconcile(User $actor, string $structureBatchId, string $batchId, array $plan, array $bundle, bool $record = false): array
+    {
+        Gate::forUser($actor)->authorize('platform.imports.reconcile');
+
+        return DB::transaction(function () use ($actor, $structureBatchId, $batchId, $plan, $bundle, $record): array {
+            $verified = $this->run($actor, $structureBatchId, $batchId, $plan, $bundle, false, reconcile: true);
+            if (! $verified['replayed'] || $verified['checkpoint_checksum'] === null) {
+                $this->reject('Reconciliation requires the complete committed PII target graph.');
+            }
+            $report = [
+                'report_version' => 'sis-pii-target-reconciliation-v1',
+                'tenant_id' => $this->context->tenantId(), 'institution_id' => $this->context->institutionId(),
+                'campus_id' => $this->context->campusId(), 'batch_id' => $batchId, 'structure_batch_id' => $structureBatchId,
+                'bundle_checksum' => $bundle['bundle_checksum'], 'plan_checksum' => $plan['plan_checksum'],
+                'source_row_count' => $verified['row_count'], 'target_row_count' => $verified['row_count'],
+                'rejected_row_count' => 0, 'control_totals' => $verified['control_totals'],
+                'chunk_count' => $verified['chunk_count'], 'checkpoint_checksum' => $verified['checkpoint_checksum'],
+                'relationship_checksum' => $verified['relationship_checksum'],
+                'controls' => ['households', 'guardians', 'students', 'student_guardian_links', 'enrollments',
+                    'owned_links', 'committed_chunks', 'relationship_coverage', 'approval_and_scope'],
+            ];
+            $report['report_checksum'] = $this->checksum($report);
+            $receipt = $record ? $this->imports->reconcile($actor, $batchId, [
+                'run_key' => 'sis-pii-targets:'.$batchId.':'.$bundle['bundle_checksum'],
+                'source_row_count' => $report['source_row_count'], 'target_row_count' => $report['target_row_count'],
+                'rejected_row_count' => 0, 'control_count' => count($report['controls']),
+                'passed_control_count' => count($report['controls']), 'blocking_item_count' => 0,
+                'relationship_checksum' => $report['relationship_checksum'], 'money_control_checksum' => null,
+                'report_checksum' => $report['report_checksum'],
+                'rollback_checkpoint_checksum' => $report['checkpoint_checksum'], 'reconciled_at' => now()->toISOString(),
+            ]) : null;
+            if ($receipt !== null && $receipt['data']->status !== 'passed') {
+                $this->reject('The governed reconciliation receipt did not pass.');
+            }
+
+            return [...$report, 'ready' => true, 'recorded' => $record,
+                'reconciliation_id' => $receipt['data']->id ?? null,
+                'reconciliation_replayed' => $receipt['replayed'] ?? false];
+        }, attempts: 3);
+    }
+
+    /**
+     * @param  array<string, mixed>  $plan
+     * @param  array<string, mixed>  $bundle
+     * @return array<string, mixed>
+     */
+    private function run(User $actor, string $structureBatchId, string $batchId, array $plan, array $bundle, bool $execute, bool $reconcile = false): array
     {
         if (DB::getDriverName() !== 'pgsql' || ! Str::isUuid($batchId) || $batchId === $structureBatchId) {
             $this->reject('A distinct independently approved PostgreSQL PII import batch is required.');
@@ -60,7 +108,9 @@ final class ExecuteSisPiiImport
             DB::table('tenant_import_batches')->where('tenant_id', $this->context->tenantId())
                 ->where('id', $id)->lockForUpdate()->first();
         }
-        $structure = $this->structure->preflight($actor, $structureBatchId, $plan);
+        $structure = $reconcile
+            ? $this->structure->inspectForReconciliation($actor, $structureBatchId, $plan)
+            : $this->structure->preflight($actor, $structureBatchId, $plan);
         $structureChunk = DB::table('tenant_import_chunks')->where('tenant_id', $this->context->tenantId())
             ->where('batch_id', $structureBatchId)->where('ordinal', 1)->first();
         if ($structureChunk === null || $structureChunk->status !== 'committed'
@@ -83,9 +133,11 @@ final class ExecuteSisPiiImport
                 ->whereIn('id', array_column($targets, 'target_id'))->orderBy('id')->lockForUpdate()->get();
         }
         // Revalidate after acquiring hierarchy locks, closing the preflight-to-write race.
-        $structure = $this->structure->preflight($actor, $structureBatchId, $plan);
+        $structure = $reconcile
+            ? $this->structure->inspectForReconciliation($actor, $structureBatchId, $plan)
+            : $this->structure->preflight($actor, $structureBatchId, $plan);
         $this->validateBundle($plan, $bundle);
-        $batch = $this->approvedBatch($actor, $batchId, $bundle);
+        $batch = $this->approvedBatch($actor, $batchId, $bundle, requireExecutorSeparation: ! $reconcile);
         $rows = $this->program($structure, $plan, $bundle, $batchId);
 
         $existingChunks = DB::table('tenant_import_chunks')->where('tenant_id', $this->context->tenantId())
@@ -96,6 +148,12 @@ final class ExecuteSisPiiImport
         if (($replayed && ($linkedCount !== count($rows) || $existingChunks->count() !== $chunkCount))
             || (! $replayed && $linkedCount !== 0)) {
             $this->reject('PII import ownership and checkpoints are incomplete; reconciliation is required.');
+        }
+        if (($batch->status === 'completed' || $reconcile) && ! $replayed) {
+            $this->reject('Completed-batch replay and reconciliation require all committed PII chunks.');
+        }
+        if ($replayed) {
+            $this->assertExactGraph($rows, $batchId, $structureBatchId);
         }
 
         $receipts = [];
@@ -142,7 +200,7 @@ final class ExecuteSisPiiImport
                     $this->reject('Persisted PII chunk evidence conflicts with the approved bundle and live targets.');
                 }
             }
-            if ($execute) {
+            if ($execute && ! $replayed) {
                 $this->imports->recordChunk($actor, $batchId, [
                     'chunk_key' => 'sis-pii:'.$batchId.':'.$bundle['bundle_checksum'].':'.($index + 1),
                     'ordinal' => $index + 1, 'source_row_count' => count($chunkRows),
@@ -162,7 +220,43 @@ final class ExecuteSisPiiImport
             // Fresh dry-runs have no durable target IDs and must not claim a target checkpoint.
             'checkpoint_checksum' => $execute || $replayed ? $this->checksum($receipts) : null,
             'control_totals' => $bundle['control_totals'],
+            'relationship_checksum' => $replayed ? $this->checksum(array_map(
+                fn (array $row): array => ['type' => $row['type'], 'source_ref' => $row['source_ref'],
+                    'target_id' => $row['id'], 'row_checksum' => $row['checksum']],
+                array_values(array_filter($rows, fn (array $row): bool => in_array($row['table'], ['student_guardians', 'enrollments'], true))),
+            )) : null,
         ];
+    }
+
+    /** @param  list<array<string, mixed>>  $rows */
+    private function assertExactGraph(array $rows, string $batchId, string $structureBatchId): void
+    {
+        $links = DB::table('legacy_record_links')->where('tenant_id', $this->context->tenantId())
+            ->where('migration_batch_id', $batchId)->lockForUpdate()->get();
+        if ($links->count() !== count($rows)) {
+            $this->reject('PII batch owns unexpected or missing legacy links.');
+        }
+        foreach ($links as $link) {
+            $metadata = json_decode($link->metadata, true, flags: JSON_THROW_ON_ERROR);
+            if (($metadata['structure_batch_id'] ?? null) !== $structureBatchId) {
+                $this->reject('PII ownership is not bound to the committed structure batch.');
+            }
+        }
+        foreach (['households', 'guardians', 'students', 'student_guardians', 'enrollments'] as $table) {
+            $ids = array_column(array_filter($rows, fn (array $row): bool => $row['table'] === $table), 'id');
+            $actual = DB::table($table)->where('tenant_id', $this->context->tenantId())->whereIn('id', $ids)->count();
+            if ($actual !== count($ids)) {
+                $this->reject('PII source rows do not have distinct, existing targets for every collection.');
+            }
+        }
+        $students = array_column(array_filter($rows, fn (array $row): bool => $row['table'] === 'students'), 'id');
+        foreach (['student_guardians', 'enrollments'] as $table) {
+            $expected = count(array_filter($rows, fn (array $row): bool => $row['table'] === $table));
+            $actual = DB::table($table)->where('tenant_id', $this->context->tenantId())->whereIn('student_id', $students)->count();
+            if ($actual !== $expected) {
+                $this->reject('Imported learner relationships differ from the sealed bundle coverage.');
+            }
+        }
     }
 
     /**
@@ -353,7 +447,7 @@ final class ExecuteSisPiiImport
     }
 
     /** @param  array<string, mixed>  $bundle */
-    private function approvedBatch(User $actor, string $batchId, array $bundle): \stdClass
+    private function approvedBatch(User $actor, string $batchId, array $bundle, bool $requireExecutorSeparation = true): \stdClass
     {
         $batch = DB::table('tenant_import_batches')->where('tenant_id', $this->context->tenantId())->where('id', $batchId)->first();
         if ($batch === null) {
@@ -372,13 +466,13 @@ final class ExecuteSisPiiImport
             || $approval->requested_by_hash !== $batch->requested_by_hash
             || $batch->requested_actor_hash === null || $approval->requested_actor_hash !== $batch->requested_actor_hash
             || $approval->approved_actor_hash === null || $approval->requested_actor_hash === $approval->approved_actor_hash
-            || $approval->approved_actor_hash === $actorHash
+            || ($requireExecutorSeparation && $approval->approved_actor_hash === $actorHash)
             || $approval->validation_report_checksum !== $validation->report_checksum
             || $approval->approval_evidence_checksum !== $bundle['bundle_checksum']
             || $batch->source_system !== 'smart_school_7_2' || $batch->source_fingerprint !== hash('sha256', 'sis-pii-bundle-v1|'.$bundle['source_sha256'].'|'.$bundle['bundle_checksum'])
             || $batch->source_checksum !== $bundle['bundle_checksum'] || $batch->mapping_checksum !== $bundle['plan_checksum']
             || (int) $batch->source_row_count !== array_sum($bundle['control_totals'])
-            || ! in_array($batch->status, ['approved', 'running'], true)
+            || ! in_array($batch->status, ['approved', 'running', 'completed'], true)
             || (int) $batch->chunk_size < 1 || (int) $batch->chunk_size > 1000) {
             $this->reject('PII batch requires independent approval of this exact bundle, validation, scope and row controls.');
         }
@@ -500,7 +594,10 @@ final class ExecuteSisPiiImport
         if ($link !== null) {
             $metadata = json_decode($link->metadata, true, flags: JSON_THROW_ON_ERROR);
             if ($link->migration_batch_id !== $batchId || $link->target_type !== $type
+                || ($metadata['stage'] ?? null) !== 'sis_pii'
                 || ($metadata['bundle_checksum'] ?? null) !== $bundle['bundle_checksum']
+                || ($metadata['plan_checksum'] ?? null) !== $bundle['plan_checksum']
+                || ($metadata['source_sha256'] ?? null) !== $bundle['source_sha256']
                 || ($metadata['row_checksum'] ?? null) !== $checksum || ($metadata['created_by_migration'] ?? null) !== true) {
                 $this->reject('Legacy PII identity is owned by a different or unverifiable migration effect.');
             }
