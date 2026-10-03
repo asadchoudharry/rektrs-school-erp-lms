@@ -4,6 +4,7 @@ namespace App\Domain\Sis\Actions;
 
 use App\Contracts\Tenancy\TenantContext;
 use App\Domain\Imports\GovernedImportOperations;
+use App\Domain\Onboarding\Support\FreshSchoolDatabase;
 use App\Models\User;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
@@ -51,6 +52,7 @@ final class ExecuteSisPiiImport
      */
     private function run(User $actor, string $structureBatchId, string $batchId, array $plan, array $bundle, bool $execute): array
     {
+        FreshSchoolDatabase::rejectLegacyImport($this->context->tenantId());
         if (DB::getDriverName() !== 'pgsql' || ! Str::isUuid($batchId) || $batchId === $structureBatchId) {
             $this->reject('A distinct independently approved PostgreSQL PII import batch is required.');
         }

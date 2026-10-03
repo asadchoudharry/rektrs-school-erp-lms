@@ -3,6 +3,7 @@
 namespace App\Domain\Imports;
 
 use App\Contracts\Tenancy\TenantContext;
+use App\Domain\Onboarding\Support\FreshSchoolDatabase;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -95,6 +96,9 @@ final class GovernedImportOperations
 
         return DB::transaction(function () use ($actor, $input): array {
             $tenantId = $this->tenantContext->tenantId();
+            if ($input['source_system'] === 'smart_school_7_2') {
+                FreshSchoolDatabase::rejectLegacyImport($tenantId);
+            }
             $template = DB::table('tenant_import_templates')
                 ->where('id', $input['template_id'])
                 ->where('status', 'approved')

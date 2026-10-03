@@ -4,14 +4,21 @@
     "name": "School ERP + LMS",
     "site_slug": "school-erp-lms",
     "live_url": "https://staging.rektrs.com",
-    "latest_verified_checkpoint": 70,
-    "production_posture": "NO-GO"
+    "latest_verified_checkpoint": 71,
+    "production_posture": "NO-GO",
+    "data_strategy": {
+      "mode": "fresh_saas",
+      "legacy_student_import": "disabled",
+      "legacy_related_data_import": "disabled",
+      "source_files_use": "Feature/schema reference only; never populate new tenants from legacy rows.",
+      "acceptance_data": "New synthetic QA fixtures and newly entered school data; no legacy-data migration prerequisite."
+    }
   },
   "staging_bundle": {
     "domain": "staging.rektrs.com",
-    "source_checkpoint": 70,
+    "source_checkpoint": 71,
     "bundle_revision": 4,
-    "status": "checkpoint_70_repository_runtime_and_live_smoke_passed_external_acceptance_pending",
+    "status": "checkpoint_71_fresh_school_setup_source_implemented_runtime_and_live_pending",
     "entrypoint": "INSTALL-DOKPLOY.md",
     "repository": "asadchoudharry/rektrs-school-erp-lms",
     "stable_branch": "main",
@@ -31,8 +38,8 @@
       "limitation": "No real school PII has been executed. Approved-data import/reconciliation, restore/rollback evidence, authenticated UAT, provider/device, security/performance/accessibility and production cutover remain pending."
     },
     "live_smoke": {
-      "checkpoint": 70,
-      "status": "passed",
+      "checkpoint": 71,
+      "status": "pending",
       "workflow": ".github/workflows/staging-live-smoke.yml",
       "marker_path": "/.well-known/rektrs-release.json",
       "evidence_retention_days": 90,
@@ -54,19 +61,19 @@
       "approved_data"
     ],
     "operational_modules_accepted": 0,
-    "rule": "A module is operational only when every layer is accepted; source tests are never a substitute for runtime or approved-data evidence."
+    "rule": "Operational acceptance requires all six layers, using fresh tenant setup and newly created data. Legacy student or related-data import is not required and is disabled for new schools."
   },
   "non_negotiable_decisions": [
+    "Build a completely fresh SaaS application. Never import legacy students or related records; supplied databases are feature/schema reference only.",
     "Use complete vertical slices: database, writes, reads, connected roles, runtime evidence and reconciled data.",
     "Preserve exact-replay, tenant/institution scope, forced RLS, maker-checker and immutable audit boundaries.",
     "Treat hosted sample rows as rehearsal data until an authenticated Laravel runtime is connected.",
-    "Keep Docker/PostgreSQL/Valkey, real providers/devices, approved institution data, authenticated UAT and VPS cutover as external gates.",
-    "Do not add a second Smart School folder convention or replace the existing architecture without an explicit migration decision.",
+    "Keep Docker/PostgreSQL/Valkey, real providers/devices, newly created school data, authenticated UAT and VPS cutover as external gates.",
     "Use the supplied dashboard references as role-specific UX direction, not as evidence of feature completion."
   ],
   "external_gates": [
     "Docker-capable Laravel/PostgreSQL/Valkey execution",
-    "Approved sanitized Smart School or institution data",
+    "Fresh tenant setup and newly created data acceptance",
     "Real provider and device credentials/fixtures",
     "Flutter device, signing and store acceptance",
     "Security, performance and accessibility acceptance",
@@ -77,16 +84,16 @@
     {
       "id": "sis",
       "title": "SIS and lifecycle",
-      "priority": 1,
+      "priority": 2,
       "layers": {
         "database": "source_complete",
         "write_api": "source_complete",
         "read_api": "source_complete_vertical",
         "connected_ui": "source_connected",
         "runtime_qa": "repository_gate_passed_external_acceptance_pending",
-        "approved_data": "external_pending"
+        "approved_data": "fresh_data_acceptance_pending"
       },
-      "next": "Checkpoint 70 canonical PostgreSQL/Valkey runtime and Dokploy live smoke passed. Execute approved structure and separately approved sealed-PII batches on controlled staging after isolated restore proof; reconcile exact target counts, links and authenticated role journeys before production.",
+      "next": "Implement and accept native new student/family enrollment under fresh tenant onboarding. Legacy student and related records are excluded; existing migration tooling is optional historical source, not the active backlog.",
       "paths": [
         "app/sis-workspace.tsx",
         "app/sis-runtime.ts",
@@ -103,7 +110,8 @@
         "apps/platform/app/Domain/Sis/Actions/ExecuteSisPiiImport.php",
         "apps/platform/app/Console/Commands/MigrateSisPii.php",
         "apps/platform/tests/Feature/SisPiiImportIntegrityTest.php"
-      ]
+      ],
+      "active": false
     },
     {
       "id": "academics",
@@ -115,9 +123,9 @@
         "read_api": "source_complete_vertical",
         "connected_ui": "source_connected",
         "runtime_qa": "repository_gate_passed_external_acceptance_pending",
-        "approved_data": "external_pending"
+        "approved_data": "fresh_data_acceptance_pending"
       },
-      "next": "Execute the role-scoped academic vertical on an approved Laravel/PostgreSQL/Valkey runtime and reconcile approved institution data.",
+      "next": "Execute the role-scoped academic vertical on an approved Laravel/PostgreSQL/Valkey runtime and reconcile newly created school data.",
       "paths": [
         "app/academic-operations-workspace.tsx",
         "apps/platform/app/Domain/AcademicOperations",
@@ -129,7 +137,8 @@
         "tests/academic-operations-connected-vertical.test.mjs",
         "tests/academic-operations-slice.test.mjs",
         "docs/PHASE_4_ACCEPTANCE.md"
-      ]
+      ],
+      "active": false
     },
     {
       "id": "admissions_finance",
@@ -141,9 +150,9 @@
         "read_api": "source_complete_vertical",
         "connected_ui": "source_connected_partial",
         "runtime_qa": "repository_gate_passed_external_acceptance_pending",
-        "approved_data": "external_pending"
+        "approved_data": "fresh_data_acceptance_pending"
       },
-      "next": "Reconcile approved family/fee data, execute authenticated finance-role journeys and complete remaining assignment/load/provider acceptance.",
+      "next": "Reconcile new family/fee fixtures, execute authenticated finance-role journeys and complete remaining assignment/load/provider acceptance.",
       "paths": [
         "app/admissions-finance-workspace.tsx",
         "app/admissions-finance-runtime.ts",
@@ -152,7 +161,8 @@
         "apps/mobile/lib/api/generated/admissions_finance_api.dart",
         "tests/admissions-finance-connected-vertical.test.mjs",
         "docs/PHASE_5_ACCEPTANCE.md"
-      ]
+      ],
+      "active": false
     },
     {
       "id": "lms_communications",
@@ -164,9 +174,9 @@
         "read_api": "source_complete_vertical",
         "connected_ui": "source_connected",
         "runtime_qa": "repository_gate_passed_external_acceptance_pending",
-        "approved_data": "external_pending"
+        "approved_data": "fresh_data_acceptance_pending"
       },
-      "next": "Reconcile approved institution data, bind official LMS/live/communication/object-storage providers and execute authenticated admin/teacher/student/guardian browser acceptance.",
+      "next": "Reconcile newly created school data, bind official LMS/live/communication/object-storage providers and execute authenticated admin/teacher/student/guardian browser acceptance.",
       "paths": [
         "app/school-lms-communications-workspace.tsx",
         "app/school-lms-communications-runtime.ts",
@@ -180,7 +190,8 @@
         "tests/school-lms-communications-shared-session.test.mjs",
         "docs/PHASE_6_ACCEPTANCE.md",
         "docs/SHARED_SESSION_LMS_COMMUNICATIONS_ACCEPTANCE.md"
-      ]
+      ],
+      "active": false
     },
     {
       "id": "operations",
@@ -192,9 +203,9 @@
         "read_api": "source_complete_vertical",
         "connected_ui": "source_connected",
         "runtime_qa": "repository_gate_passed_external_acceptance_pending",
-        "approved_data": "external_pending"
+        "approved_data": "fresh_data_acceptance_pending"
       },
-      "next": "Execute authenticated operations-role browser acceptance on approved data; complete evidence-heavy forms and bind approved devices, bank/export workers and provider fixtures.",
+      "next": "Execute authenticated operations-role browser acceptance on newly created data; complete evidence-heavy forms and bind approved devices, bank/export workers and provider fixtures.",
       "paths": [
         "app/operations-workspace.tsx",
         "app/operations-runtime.ts",
@@ -203,7 +214,8 @@
         "packages/api-contracts/generated/typescript/operations-client.ts",
         "apps/mobile/lib/api/generated/operations_api.dart",
         "tests/operational-modules-completion.test.mjs"
-      ]
+      ],
+      "active": false
     },
     {
       "id": "family_safety_wellbeing",
@@ -216,9 +228,9 @@
         "read_api": "source_complete_vertical",
         "connected_ui": "source_connected",
         "runtime_qa": "repository_gate_passed_external_acceptance_pending",
-        "approved_data": "external_pending"
+        "approved_data": "fresh_data_acceptance_pending"
       },
-      "next": "Execute authenticated student-care role acceptance on approved data and complete evidence-heavy consent, accountability, clinic and disclosure forms.",
+      "next": "Execute authenticated student-care role acceptance on newly created data and complete evidence-heavy consent, accountability, clinic and disclosure forms.",
       "paths": [
         "app/student-care-workspace.tsx",
         "app/student-care-runtime.ts",
@@ -240,9 +252,9 @@
         "read_api": "source_complete_vertical",
         "connected_ui": "source_connected",
         "runtime_qa": "external_pending",
-        "approved_data": "external_pending"
+        "approved_data": "fresh_data_acceptance_pending"
       },
-      "next": "Execute authenticated intelligence-role acceptance on approved data and bind approved BI/retrieval, OpenAI, proof and extension-sandbox providers.",
+      "next": "Execute authenticated intelligence-role acceptance on newly created data and bind approved BI/retrieval, OpenAI, proof and extension-sandbox providers.",
       "paths": [
         "app/analytics-ai-workspace.tsx",
         "app/analytics-ai-runtime.ts",
@@ -266,7 +278,7 @@
         "read_api": "source_complete_vertical",
         "connected_ui": "source_connected_partial",
         "runtime_qa": "device_external_pending",
-        "approved_data": "external_pending"
+        "approved_data": "fresh_data_acceptance_pending"
       },
       "next": "Execute connected Android/iOS journeys and bind encrypted local DB, attestation, FCM/APNs, media scanning, signing, store and approved-data evidence.",
       "paths": [
@@ -281,8 +293,8 @@
     },
     {
       "id": "migration_release",
-      "title": "Migration, release and cutover",
-      "priority": 9,
+      "title": "Fresh SaaS setup and release",
+      "priority": 1,
       "active": true,
       "layers": {
         "database": "source_complete",
@@ -290,19 +302,16 @@
         "read_api": "source_complete_vertical",
         "connected_ui": "source_connected",
         "runtime_qa": "external_pending",
-        "approved_data": "external_pending"
+        "approved_data": "fresh_data_acceptance_pending"
       },
-      "next": "Checkpoint 69 Dokploy smoke passed. Verify checkpoint 70 source/runtime and staging, then approved-data import/reconciliation, restore, authenticated role UAT and remaining external gates.",
+      "next": "Verify checkpoint 71 fresh school provisioning/activation in canonical runtime and Dokploy staging. Then connect authenticated school-owner onboarding and test native creation of new school data; no legacy import or reconciliation prerequisite.",
       "paths": [
-        "scripts/runtime-acceptance.sh",
-        "scripts/verify-runtime-evidence.sh",
-        "app/release-workspace.tsx",
-        "app/release-runtime.ts",
-        "apps/platform/app/Http/Controllers/Api/V1/Release/ReleaseReadinessQueryController.php",
-        "packages/api-contracts/generated/typescript/release-readiness-client.ts",
-        "tests/release-connected-vertical.test.mjs",
-        "docs/DEPLOYMENT.md",
-        "docs/OPERATIONS_RUNBOOK.md"
+        "app/saas-admin-workspace.tsx",
+        "apps/platform/app/Domain/ControlPlane/Actions/ProvisionTenant.php",
+        "apps/platform/app/Domain/Onboarding",
+        "apps/platform/tests/Feature/FreshSchoolOnboardingTest.php",
+        "docs/PHASE_2_TENANT_ONBOARDING_ACCEPTANCE.md",
+        "docs/FRESH_SAAS_SETUP.md"
       ]
     }
   ],
@@ -410,6 +419,10 @@
     {
       "version": 70,
       "outcome": "Separately approved restricted SIS PII PostgreSQL executor passed canonical runtime (114 tests, 841 assertions) and live Dokploy smoke; stable approval identities, encrypted contacts, atomic chunks, owned links and exact replay are implemented. Approved-data reconciliation, restore and role acceptance remain pending."
+    },
+    {
+      "version": 71,
+      "outcome": "Fresh SaaS requirement: new schools provision empty learner/family/enrollment data, with system-generated fresh database evidence and no legacy import prerequisite. Legacy imports are blocked for fresh tenants. Source implemented; canonical runtime/live pending. No old institution data imported."
     }
   ]
 }

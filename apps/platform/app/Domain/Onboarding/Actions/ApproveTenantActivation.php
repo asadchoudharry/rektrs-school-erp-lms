@@ -5,6 +5,7 @@ namespace App\Domain\Onboarding\Actions;
 use App\Contracts\Tenancy\TenantContext;
 use App\Domain\ControlPlane\Models\AuditEvent;
 use App\Domain\Onboarding\Support\OnboardingEvidence;
+use App\Domain\Onboarding\Support\OnboardingReadiness;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -20,6 +21,7 @@ final class ApproveTenantActivation
 
         return DB::transaction(function () use ($actor, $requestId, $evidenceChecksum): object {
             $tenantId = $this->tenantContext->tenantId();
+            $run = DB::table('tenant_onboarding_runs')->where('tenant_id', $tenantId)->lockForUpdate()->firstOrFail();
             $request = DB::table('tenant_activation_requests')
                 ->where('tenant_id', $tenantId)
                 ->where('id', $requestId)
@@ -40,6 +42,10 @@ final class ApproveTenantActivation
                     'approval' => 'Only a pending activation request can be approved.',
                 ]);
             }
+            if ($request->tenant_onboarding_run_id !== $run->id) {
+                throw ValidationException::withMessages(['approval' => 'Activation request belongs to another setup run.']);
+            }
+            OnboardingReadiness::assertReady($run);
 
             DB::table('tenant_activation_requests')->where('id', $request->id)->update([
                 'status' => 'approved',

@@ -60,7 +60,9 @@ For persistent-state changes:
 - require backup/restore strategy before destructive production migration.
 
 
-## Smart School legacy migration invariants
+## Optional Smart School legacy migration invariants
+
+The active app is fresh SaaS. Do not import old students or related data, and do not use this section as a release prerequisite. These invariants apply only to a separately explicit future migration request.
 
 These rules are verified from the authorized Smart School source/schema and must
 be preserved by future migration work:
@@ -89,3 +91,4 @@ be preserved by future migration work:
 - Preserve `legacy_record_links` identity semantics and bind every privileged
   migration effect to the approved tenant, institution, campus, source
   fingerprint, mapping checksum and governed import batch.
+

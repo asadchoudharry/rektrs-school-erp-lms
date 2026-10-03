@@ -7,6 +7,10 @@ description: Principal engineering workflow for the private `asadchoudharry/rekt
 
 Operate as the principal engineer for this repository. Preserve its evidence-gated architecture and do not treat source breadth, passing unit tests, a hosted preview, or a container start as production acceptance.
 
+## Fresh SaaS data policy
+
+Build a new SaaS app with empty learner/family/enrollment records for every new school. Use supplied legacy files only to understand features and schema. Do not make legacy import/reconciliation a prerequisite. Follow `docs/FRESH_SAAS_SETUP.md`; retain historical migration code as inactive tooling and do not run it for fresh tenants.
+
 ## Start every material task from project truth
 
 1. Read `AGENTS.md`.
@@ -26,7 +30,7 @@ A module is operational only when all six layers are accepted:
 3. Authorized, filtered, paginated, minimum-disclosure read API.
 4. Role-based connected UI with loading, empty, validation, conflict and failure states.
 5. Executable Laravel/PostgreSQL/Valkey plus browser/device acceptance.
-6. Approved Smart School or institution-data reconciliation.
+6. Fresh tenant setup and newly created school-data acceptance; legacy student/related-data import is excluded.
 
 Do not call a module complete, production-ready, deployed, or accepted when only a subset is proven.
 
@@ -126,3 +130,4 @@ Review the actual diff for:
 - regression coverage and truth-document consistency.
 
 Merge only when the applicable required gates are green. Keep external gates explicit rather than converting confidence into evidence.
+

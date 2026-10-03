@@ -322,35 +322,20 @@ const onboardingSteps = [
   ["Organization", "Tenant, institution and first campus"],
   ["Region & locale", "Data region, currency, language and timezone"],
   ["Commercial contract", "Published plan and entitlement checksum"],
+  ["Fresh database", "Empty students, families and enrollments; legacy imports disabled"],
   ["Owner identity", "Hashed invitation, verified account and MFA"],
   ["Academic setup", "Session, programs, classes and section template"],
-  ["Import rehearsal", "Mapped rows, exact controls and separate review"],
   ["Launch readiness", "Zero blockers and operational ownership"],
 ] as const;
 
 function InstitutionOnboardingCommandCenter({ onStage }: { onStage: (message: string) => void }) {
-  const [onboardingProgress, setOnboardingProgress] = useState(3);
-  const [importState, setImportState] = useState<"Template ready" | "Rehearsal passed" | "Approved">("Template ready");
+  const [onboardingProgress, setOnboardingProgress] = useState(4);
   const [activationState, setActivationState] = useState<"Building evidence" | "Pending approval" | "Activated">("Building evidence");
 
   const advanceStep = () => {
-    if (onboardingProgress === 5 && importState !== "Approved") {
-      onStage("Import rehearsal must pass exact row controls and separate review before its setup step can be locked.");
-      return;
-    }
     const next = Math.min(7, onboardingProgress + 1);
     setOnboardingProgress(next);
     onStage(`${onboardingSteps[next - 1][0]} evidence locked to its checksum; completed steps cannot be silently replaced.`);
-  };
-
-  const advanceImport = () => {
-    const next = importState === "Template ready" ? "Rehearsal passed" : "Approved";
-    setImportState(next);
-    onStage(
-      next === "Rehearsal passed"
-        ? "Smart School 7.2 import rehearsal matched 248 source and target rows with zero blockers."
-        : "A separate reviewer approved the versioned mapping and checksum-locked rehearsal.",
-    );
   };
 
   const advanceActivation = () => {
@@ -370,13 +355,13 @@ function InstitutionOnboardingCommandCenter({ onStage }: { onStage: (message: st
   return (
     <article className="panel onboarding-command-center">
       <div className="panel-heading">
-        <div><h2>Institution setup command center</h2><p>Fail-closed provisioning · Smart School migration · independently approved activation</p></div>
+        <div><h2>Institution setup command center</h2><p>Fresh SaaS school · empty learner database · independently approved activation</p></div>
         <AdminStatus tone={activationState === "Activated" ? "active" : "onboarding"}>{activationState}</AdminStatus>
       </div>
 
       <div className="onboarding-summary-strip">
         <span><Rocket size={17} /><small>Seven-step activation contract</small><strong>{onboardingProgress}/7 locked</strong></span>
-        <span><Database size={17} /><small>Import evidence</small><strong>{importState}</strong></span>
+        <span><Database size={17} /><small>Data setup</small><strong>Fresh start</strong></span>
         <span><ShieldCheck size={17} /><small>Blocking items</small><strong>0 open</strong></span>
         <span><Workflow size={17} /><small>Approval boundary</small><strong>Maker-checker</strong></span>
       </div>
@@ -404,15 +389,15 @@ function InstitutionOnboardingCommandCenter({ onStage }: { onStage: (message: st
 
         <section className="onboarding-side-stack">
           <div className="onboarding-evidence-card">
-            <div className="panel-heading"><div><h2>Import template & rehearsal</h2><p>Multi-domain Smart School 7.2 mapping</p></div><PackageCheck size={18} /></div>
+            <div className="panel-heading"><div><h2>Fresh database setup</h2><p>New school data only</p></div><PackageCheck size={18} /></div>
             <div className="onboarding-import-route">
-              <span><small>Template</small><strong>SS72-ONB-v1</strong><em>Version locked</em></span>
+              <span><small>School database</small><strong>Fresh start</strong><em>No legacy records</em></span>
               <ArrowRight size={16} />
-              <span><small>Control totals</small><strong>248 = 248</strong><em>0 blockers</em></span>
+              <span><small>Students &amp; families</small><strong>Empty at setup</strong><em>Checked during provisioning</em></span>
             </div>
-            <div className="onboarding-domain-tags"><span>Sessions</span><span>Classes</span><span>Students</span><span>Fees</span><span>Roles</span></div>
-            <button className="panel-action" disabled={importState === "Approved"} onClick={advanceImport}>
-              {importState === "Template ready" ? "Run sanitized rehearsal" : importState === "Rehearsal passed" ? "Approve as separate reviewer" : "Import plan approved"}
+            <div className="onboarding-domain-tags"><span>New owner</span><span>Academic setup</span><span>New admissions</span><span>Roles</span></div>
+            <button className="panel-action" onClick={() => onStage("New schools start with empty student, household, guardian and enrollment records. Legacy imports are disabled. Add new school records through admissions and enrollment after activation.")}>
+              Review fresh setup rules
               <ArrowRight size={15} />
             </button>
           </div>
@@ -428,7 +413,7 @@ function InstitutionOnboardingCommandCenter({ onStage }: { onStage: (message: st
             </div>
             <div className="billing-evidence-note warning">
               <AlertTriangle size={16} />
-              <span><strong>Source evidence only — runtime activation pending</strong><small>PostgreSQL RLS, verified providers, approved production data and authenticated approvals still gate live activation.</small></span>
+              <span><strong>Source evidence only — runtime activation pending</strong><small>PostgreSQL RLS, fresh tenant setup, authenticated approvals and role acceptance still gate live activation.</small></span>
             </div>
             <button className="panel-action" disabled={activationState === "Activated"} onClick={advanceActivation}>
               {activationState === "Building evidence" ? "Request activation" : activationState === "Pending approval" ? "Approve as separate actor" : "Tenant activated"}
@@ -1613,3 +1598,4 @@ export default function SaasAdminWorkspace({ onQuickAdd }: { onQuickAdd: () => v
     </>
   );
 }
+

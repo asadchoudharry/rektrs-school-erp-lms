@@ -78,10 +78,11 @@ Before production cutover read `docs/runbooks/CUTOVER_AND_ROLLBACK.md`. Immediat
 
 Do not collapse these into repository or staging status:
 
-- approved institution/Smart School data reconciliation;
+- fresh tenant setup and newly created school-data acceptance (legacy import is excluded);
 - official provider/device conformance;
 - authenticated browser/device role UAT;
 - security, performance and accessibility acceptance;
 - backup/restore and disaster-recovery proof;
 - Flutter signing/store acceptance;
 - separately approved production cutover.
+

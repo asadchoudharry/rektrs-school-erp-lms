@@ -9,6 +9,8 @@ use App\Domain\ControlPlane\Models\Institution;
 use App\Domain\ControlPlane\Models\Plan;
 use App\Domain\ControlPlane\Models\Subscription;
 use App\Domain\ControlPlane\Models\Tenant;
+use App\Domain\Onboarding\Support\FreshSchoolDatabase;
+use App\Domain\Onboarding\Support\OnboardingEvidence;
 use App\Domain\Onboarding\Support\OnboardingSteps;
 use App\Models\User;
 use App\Support\Tenancy\PostgresTenantScope;
@@ -134,14 +136,16 @@ final class ProvisionTenant
                     'timezone' => $input['timezone'],
                 ], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES));
                 $onboardingRunId = (string) Str::uuid7();
+                $freshEvidence = FreshSchoolDatabase::evidence($tenant->getKey());
 
                 DB::table('tenant_onboarding_runs')->insert([
                     'id' => $onboardingRunId,
                     'tenant_id' => $tenant->getKey(),
                     'onboarding_key' => 'tenant-'.$tenant->getKey(),
                     'status' => 'in_progress',
-                    'required_steps' => json_encode(OnboardingSteps::REQUIRED, JSON_THROW_ON_ERROR),
-                    'completed_step_count' => 3,
+                    'data_setup_mode' => 'fresh_start',
+                    'required_steps' => json_encode(OnboardingSteps::FRESH_START, JSON_THROW_ON_ERROR),
+                    'completed_step_count' => 4,
                     'blocking_item_count' => 0,
                     'configuration_checksum' => $configurationChecksum,
                     'requested_by_hash' => $actorHash,
@@ -153,6 +157,7 @@ final class ProvisionTenant
                     'organization' => ['legal_name' => $input['legal_name'], 'institution_name' => $input['institution_name']],
                     'region_locale' => ['data_region' => $input['data_region'], 'locale' => $input['locale'], 'timezone' => $input['timezone']],
                     'commercial_contract' => ['plan_code' => $plan->code, 'currency' => $input['currency']],
+                    'fresh_database' => $freshEvidence,
                 ] as $stepKey => $evidence) {
                     DB::table('tenant_onboarding_steps')->insert([
                         'id' => (string) Str::uuid7(),
@@ -160,8 +165,10 @@ final class ProvisionTenant
                         'tenant_onboarding_run_id' => $onboardingRunId,
                         'step_key' => $stepKey,
                         'status' => 'completed',
-                        'evidence_checksum' => hash('sha256', json_encode($evidence, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES)),
-                        'evidence_summary' => json_encode(['source' => 'provisioning_contract'], JSON_THROW_ON_ERROR),
+                        'evidence_checksum' => $stepKey === 'fresh_database'
+                            ? OnboardingEvidence::checksum($evidence)
+                            : hash('sha256', json_encode($evidence, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES)),
+                        'evidence_summary' => json_encode(['source' => 'provisioning_contract', 'data_setup_mode' => 'fresh_start'], JSON_THROW_ON_ERROR),
                         'completed_by_hash' => $actorHash,
                         'completed_at' => now(),
                         'created_at' => now(),
@@ -179,7 +186,8 @@ final class ProvisionTenant
                         'plan_code' => $plan->code,
                         'institution_id' => $institution->getKey(),
                         'onboarding_run_id' => $onboardingRunId,
-                        'completed_step_count' => 3,
+                        'completed_step_count' => 4,
+                        'data_setup_mode' => 'fresh_start',
                     ],
                     'metadata' => [
                         'owner_invitation_email_hash' => hash('sha256', Str::lower($input['owner_email'])),

@@ -18,7 +18,7 @@ A module is operationally complete only when all six layers are accepted:
 3. authorized, filtered, paginated, minimum-disclosure read API;
 4. role-based connected UI with loading, empty, validation, conflict and error states;
 5. executable Laravel/PostgreSQL/Valkey plus browser/device acceptance; and
-6. approved Smart School or institution-data reconciliation.
+6. fresh tenant setup and newly created school-data acceptance. Legacy student and related-data imports are excluded.
 
 Never use test count, schema breadth, contracts, generated clients, rehearsal
 screens or hosted deployment alone as a completion claim. Keep external runtime
@@ -33,4 +33,5 @@ gates explicit and fail closed.
   relevant acceptance docs and tests in the same checkpoint as behavior changes.
 - Run targeted tests first, then the complete source/build/artifact gate.
 - The main agent is the sole source editor unless the user explicitly requests delegation.
+
 

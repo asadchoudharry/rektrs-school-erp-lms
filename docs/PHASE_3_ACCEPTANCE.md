@@ -22,3 +22,4 @@ actions, requests, resources, routes, contracts, generated client snapshots and
 test specifications exist.
 It is not “complete” until the executable and reconciliation columns pass.
 
+**Fresh SaaS scope (4 October 2026):** Historical student/related-data migration is excluded from the current app. This register records optional source tooling, not an active release prerequisite. Accept native new enrollment/lifecycle with fresh tenant and newly created fixtures instead. No old institution data has been imported.
