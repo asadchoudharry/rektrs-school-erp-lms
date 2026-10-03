@@ -2,6 +2,7 @@
 
 use App\Console\Commands\BootstrapPlatformOwner;
 use App\Console\Commands\MigrateSisAcademicStructure;
+use App\Console\Commands\MigrateSisPii;
 use App\Console\Commands\VerifyRuntimeWorker;
 use App\Http\Middleware\RequireInvitationAccess;
 use App\Http\Middleware\RequirePlatformOperator;
@@ -23,6 +24,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withCommands([
         BootstrapPlatformOwner::class,
         MigrateSisAcademicStructure::class,
+        MigrateSisPii::class,
         VerifyRuntimeWorker::class,
     ])
     ->withMiddleware(function (Middleware $middleware): void {

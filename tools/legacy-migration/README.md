@@ -171,3 +171,47 @@ source-read-only. Required execution modes are dry-run, tenant/branch subset,
 full, resume/checkpoint, verify and rollback preparation. Legacy identities are
 preserved through the migration ledger, while raw direct identifiers are
 handled only inside the approved encrypted migration boundary.
+
+## Privileged target execution
+
+`sis:migrate-pii` consumes the sealed bundle only after the structure batch is
+committed. Approval records must contain immutable requester/approver identity hashes; legacy records without these require fresh staging and approval. Stage a **separate** governed SIS batch through the existing import
+workflow with:
+
+- `source_system`: `smart_school_7_2`;
+- `source_fingerprint`: SHA-256 of `sis-pii-bundle-v1|<source_sha256>|<bundle_checksum>` (a distinct artifact identity from the structural batch);
+- `source_checksum`: exact sealed `bundle_checksum`;
+- `mapping_checksum`: approved structural `plan_checksum`;
+- `source_row_count`: sum of the five bundle control totals;
+- `chunk_size`: 1–1000.
+
+Require zero-blocker validation with exact counts and the approved template's
+schema signature. An independent approver binds `approval_evidence_checksum`
+to the bundle checksum and `validation_report_checksum` to its validation.
+The executor must differ from the PII approver. Structure approval alone cannot
+authorize direct identifiers.
+
+Keep the plan/bundle outside Git. The bundle must be a regular, non-symlink
+private file (mode 0600, at most 20 MiB) in operator-controlled storage. Preflight:
+
+```bash
+php artisan sis:migrate-pii /secure/plan.json /secure/bundle.json STRUCTURE_BATCH PII_BATCH IMPORT_OPERATOR
+```
+
+Add `--execute --expected-plan-checksum=PLAN_SHA --expected-bundle-checksum=BUNDLE_SHA`
+only for the exact separately approved batch, after isolated backup/restore
+proof and controlled staging authorization. No public upload endpoint is added.
+
+The complete batch is one transaction with bounded, monotonic checkpoint chunks;
+late failure rolls back every PII target, link, chunk and audit effect. Contacts
+are encrypted at rest. Replay verifies actual targets and private ownership
+metadata, preserves target IDs/checkpoints, and rejects missing/drifted data.
+Initial imports create owned targets; existing unlinked learners/guardian
+contacts require reconciliation rather than automatic adoption. Ownership
+metadata retains target IDs, row/bundle hashes and the structure batch for
+recovery review; no destructive rollback command is introduced by this stage.
+
+Only counts/checksums are printed. Exception details are suppressed because
+database messages can disclose identifiers; use the safe correlation ID.
+Source/runtime tests use synthetic learners. Actual institution-data execution,
+target reconciliation, restore and authenticated role UAT remain separate gates.

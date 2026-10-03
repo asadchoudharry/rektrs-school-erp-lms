@@ -1,5 +1,13 @@
 # Project chronicle and decision index
 
+## 3 October 2026 — checkpoint 70 separately approved SIS PII execution
+
+- Merged checkpoint 69 at `ad76418f021f4a29243b30d2d01b973694518cb1`; merged Source Quality run 37144803702 and live Dokploy smoke run 37144803720 passed. Checkpoint 69 is now the latest verified live release.
+- Added a dry-run-first operator command and PostgreSQL action requiring committed structure plus a distinct independently approved exact PII bundle batch. Contacts are encrypted, chunks bounded, ownership private, and the whole batch transactional.
+- PII artifact fingerprints are distinct from the structural batch so the governed workflow can stage both. Maker/checker and executor separation use immutable tenant/user hashes; legacy requests without identity evidence fail closed. Source references support the compiler/sealer maximum of 128 characters.
+- Exact replay checks actual targets/links/checkpoints; conflicting learner/guardian identities fail closed. Added synthetic PostgreSQL specifications for authorization, approvals, encryption, atomic rollback, replay/drift, isolation and command guards.
+- Candidate source/runtime checks are required before merge. No real institution PII was imported; controlled import, reconciliation, isolated restore/rollback and role UAT remain pending. Production remains **NO-GO**.
+
 ## 1 October 2026 — checkpoint 69 privileged SIS PII sealing boundary
 
 - Added a restricted-data sealing gate for the later Smart School student, household, guardian and enrollment migration stage without committing or executing production PII.

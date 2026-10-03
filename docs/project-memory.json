@@ -4,14 +4,14 @@
     "name": "School ERP + LMS",
     "site_slug": "school-erp-lms",
     "live_url": "https://school-erp-lms.jawad-khan-3250.chatgpt.site",
-    "latest_verified_checkpoint": 69,
+    "latest_verified_checkpoint": 70,
     "production_posture": "NO-GO"
   },
   "staging_bundle": {
     "domain": "staging.rektrs.com",
-    "source_checkpoint": 69,
+    "source_checkpoint": 70,
     "bundle_revision": 4,
-    "status": "checkpoint_67_live_smoke_passed_checkpoint_68_pending_staging_evidence_checkpoint_69_repository_only",
+    "status": "checkpoint_69_live_smoke_passed_checkpoint_70_source_candidate_runtime_pending",
     "entrypoint": "INSTALL-DOKPLOY.md",
     "repository": "asadchoudharry/rektrs-school-erp-lms",
     "stable_branch": "main",
@@ -25,20 +25,20 @@
       "next": "Checkpoint 67 reached Dokploy staging and passed the retained live-smoke gate. Continue with approved-data reconciliation, backup/restore, provider/device, security/performance/accessibility and authenticated UAT before any production cutover."
     },
     "last_repository_gate": {
-      "date": "2026-10-01",
-      "result": "checkpoint_69_source_quality_passed_repository_only",
-      "evidence": "Source Quality and Dokploy compose validation passed for checkpoint 69 privileged SIS PII bundle sealing. This checkpoint adds a fail-closed restricted-PII packaging boundary only; it does not execute target PII writes and does not establish new live-staging evidence.",
-      "limitation": "Checkpoint 68/69 live staging evidence, approved institution-data execution, privileged PII database execution, reconciliation, provider/device conformance, authenticated role UAT, security/performance/accessibility, backup/restore and production cutover remain pending."
+      "date": "2026-10-03",
+      "result": "checkpoint_70_privileged_pii_executor_candidate_gates_pending",
+      "evidence": "Checkpoint 69 merged at ad76418f021f4a29243b30d2d01b973694518cb1. Source Quality 37144803702 and live Dokploy smoke 37144803720 passed. Checkpoint 70 adds the separately approved PII PostgreSQL executor and dry-run-first command; its exact-head source and canonical runtime gates must pass before merge.",
+      "limitation": "No real school PII has been executed. Approved-data import/reconciliation, restore/rollback evidence, authenticated UAT, provider/device, security/performance/accessibility and production cutover remain pending."
     },
     "live_smoke": {
-      "checkpoint": 68,
-      "status": "checkpoint_67_passed_checkpoint_68_and_69_pending_staging_run",
+      "checkpoint": 70,
+      "status": "checkpoint_69_passed_checkpoint_70_pending",
       "workflow": ".github/workflows/staging-live-smoke.yml",
       "marker_path": "/.well-known/rektrs-release.json",
       "evidence_retention_days": 90,
-      "last_passed_checkpoint": 67,
-      "last_passed_run_id": 36448841594,
-      "last_passed_commit": "5a5e1e5258a885f7bc07b858d68a1eb6faaa22ad",
+      "last_passed_checkpoint": 69,
+      "last_passed_run_id": 37144803720,
+      "last_passed_commit": "ad76418f021f4a29243b30d2d01b973694518cb1",
       "post_shared_session_run_id": 36447002551,
       "post_shared_session_commit": "9f116b2a530c65d61836ce72350c2c638019463c",
       "limitation": "A matching public checkpoint marker plus /up and frontend reachability proves the checkpoint reached live staging; it does not replace approved-data, provider/device, authenticated role UAT, backup/restore or production-cutover evidence."
@@ -86,7 +86,7 @@
         "runtime_qa": "repository_gate_passed_external_acceptance_pending",
         "approved_data": "external_pending"
       },
-      "next": "After checkpoint 68/69 reach Dokploy staging, execute the approved non-PII academic-structure plan, then implement and run the separately privileged database executor consuming the sealed SIS PII bundle with atomic chunking, encrypted contacts, legacy links, rollback-safe ownership evidence and exact reconciliation.",
+      "next": "Verify checkpoint 70 canonical PostgreSQL/Valkey acceptance and Dokploy staging, then execute approved structure and separately approved sealed-PII batches on controlled staging after restore proof; reconcile exact target counts, links and role journeys before production.",
       "paths": [
         "app/sis-workspace.tsx",
         "app/sis-runtime.ts",
@@ -99,7 +99,10 @@
         "apps/platform/app/Domain/Sis/Actions/ExecuteSisAcademicStructureImport.php",
         "apps/platform/app/Console/Commands/MigrateSisAcademicStructure.php",
         "tools/legacy-migration/seal_sis_pii_bundle.mjs",
-        "tests/sis-privileged-pii-bundle.test.mjs"
+        "tests/sis-privileged-pii-bundle.test.mjs",
+        "apps/platform/app/Domain/Sis/Actions/ExecuteSisPiiImport.php",
+        "apps/platform/app/Console/Commands/MigrateSisPii.php",
+        "apps/platform/tests/Feature/SisPiiImportIntegrityTest.php"
       ]
     },
     {
@@ -289,7 +292,7 @@
         "runtime_qa": "external_pending",
         "approved_data": "external_pending"
       },
-      "next": "Checkpoint-67 Dokploy smoke evidence is captured. Execute approved-data reconciliation, backup/restore, provider/device, security/performance/accessibility and authenticated UAT before any production cutover.",
+      "next": "Checkpoint 69 Dokploy smoke passed. Verify checkpoint 70 source/runtime and staging, then approved-data import/reconciliation, restore, authenticated role UAT and remaining external gates.",
       "paths": [
         "scripts/runtime-acceptance.sh",
         "scripts/verify-runtime-evidence.sh",
@@ -403,6 +406,10 @@
     {
       "version": 69,
       "outcome": "Privileged SIS PII bundle sealing binds restricted direct-identifier input to the exact approved structural plan and raw-source fingerprint, validates exact student/enrollment coverage and household/guardian identity controls, and keeps target PII writes as a separately governed pending stage."
+    },
+    {
+      "version": 70,
+      "outcome": "Separately approved restricted SIS PII PostgreSQL execution with dry-run operator entry, encrypted contacts, atomic bounded chunks, owned legacy links and exact live-target replay; candidate runtime/approved-data acceptance remains pending."
     }
   ]
 }

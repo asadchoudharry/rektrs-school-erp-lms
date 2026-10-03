@@ -109,7 +109,7 @@ Import Center batch, binds execution to the persisted independent approval
 checksum for the exact compiled plan, validates tenant/institution/campus
 hierarchy, serializes current-session creation per campus, records stable
 replay-safe target checkpoints and fails preflight on dependent legacy-link
-conflicts. A restricted PII bundle sealer now binds student/household/guardian/enrollment direct-identifier input to the exact approved structural plan and source fingerprint before any database write. The privileged PostgreSQL PII executor, approved-data execution and exact reconciliation remain separate acceptance gates.
+conflicts. A restricted PII bundle sealer now binds student/household/guardian/enrollment direct-identifier input to the exact approved structural plan and source fingerprint before any database write. A separately approved privileged PostgreSQL PII executor and dry-run command are now source implemented, with encryption, atomic bounded chunks, ownership links and exact target replay. Its canonical runtime gate, approved-data execution, restore and exact reconciliation remain acceptance gates.
 
 Admissions and finance boundaries:
 
@@ -222,3 +222,4 @@ isolated write contracts:
 8. complete Flutter domain journeys; and
 9. execute the integrated provider, data, security, performance, backup/restore,
    UAT and cutover gates.
+

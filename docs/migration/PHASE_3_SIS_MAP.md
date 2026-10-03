@@ -2,7 +2,7 @@
 
 Status: lifecycle, privacy-safe SQL projection, reconciliation, deterministic
 structural import planning and governed non-PII academic-structure target
-execution and restricted PII bundle sealing implemented; privileged student/household/guardian/enrollment database writes and complete production-data reconciliation remain acceptance gates.
+execution and restricted PII bundle sealing and separately approved privileged student/household/guardian/enrollment database executor source implemented; canonical runtime, approved-data execution and complete target reconciliation remain acceptance gates.
 
 | Smart School 7.2 evidence | New bounded model | Migration rule |
 | --- | --- | --- |
@@ -51,7 +51,7 @@ execution and restricted PII bundle sealing implemented; privileged student/hous
   verifies exact plan/source binding and student/enrollment coverage, normalizes
   contact evidence, derives deterministic lookup/learner hashes, rejects ambiguous
   guardian/household relationships and emits mode-0600 operator-controlled input
-  for the still-separate privileged PostgreSQL executor.
+  for the separately approved privileged PostgreSQL executor.
 - Typed TypeScript and Flutter/Dart contract snapshots.
 
 ## Required acceptance evidence
@@ -65,9 +65,10 @@ execution and restricted PII bundle sealing implemented; privileged student/hous
    compiler against the approved source fingerprint and approved target mapping.
 5. Preflight and execute governed academic-structure chunk 1 against
    PostgreSQL, seal the approved direct-identifier package against that exact plan,
-   then execute the still-pending privileged PII-bearing student / household /
+   then execute the separately approved privileged PII-bearing student / household /
    guardian / enrollment database importer under the governed batch.
 6. Reconcile sessions, classes, sections, students, guardians and enrollments.
 7. Resolve duplicates and orphans through review queues, never silent merges.
 8. Execute the generated TypeScript and Dart clients against the accepted API
    and complete Flutter device/offline integration.
+
