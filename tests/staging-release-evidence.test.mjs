@@ -38,10 +38,11 @@ test("staging smoke waits for the current checkpoint and preserves evidence", ()
 });
 
 test("project truth and deployment docs distinguish live smoke from production acceptance", () => {
-  assert.match(memory, /"latest_verified_checkpoint": 69/);
-  assert.match(memory, /"source_checkpoint": 69/);
+  assert.match(memory, /"latest_verified_checkpoint": 70/);
+  assert.match(memory, /"source_checkpoint": 70/);
   assert.match(memory, /"live_smoke"/);
   assert.match(installDokploy, /rektrs-release\.json/);
   assert.match(deployment, /Staging live evidence/);
   assert.ok(deployment.replace(/\s+/g, " ").includes("does not prove approved data, provider/device conformance, authenticated role UAT or production readiness"));
 });
+
