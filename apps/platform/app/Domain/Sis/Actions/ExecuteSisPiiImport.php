@@ -77,6 +77,13 @@ final class ExecuteSisPiiImport
                 }
             }
         }
+        foreach (['program' => 'academic_programs', 'sessions' => 'academic_sessions', 'classes' => 'academic_classes', 'academic_sections' => 'academic_sections'] as $key => $table) {
+            $targets = $key === 'program' ? [$structure['actions'][$key]] : $structure['actions'][$key];
+            DB::table($table)->where('tenant_id', $this->context->tenantId())
+                ->whereIn('id', array_column($targets, 'target_id'))->orderBy('id')->lockForUpdate()->get();
+        }
+        // Revalidate after acquiring hierarchy locks, closing the preflight-to-write race.
+        $structure = $this->structure->preflight($actor, $structureBatchId, $plan);
         $this->validateBundle($plan, $bundle);
         $batch = $this->approvedBatch($actor, $batchId, $bundle);
         $rows = $this->program($structure, $plan, $bundle, $batchId);
@@ -184,16 +191,16 @@ final class ExecuteSisPiiImport
             'households' => 'required|array|min:1|max:50000', 'guardians' => 'required|array|min:1|max:50000',
             'students' => 'required|array|min:1|max:50000', 'student_guardians' => 'required|array|min:1|max:100000',
             'enrollments' => 'required|array|min:1|max:100000',
-            'households.*.source_ref' => 'required|string|max:120|distinct:strict',
+            'households.*.source_ref' => 'required|string|max:128|distinct:strict',
             'households.*.display_name' => 'required|string|max:180',
             'households.*.primary_language' => 'present|nullable|string|max:12',
             'households.*.status' => 'required|string|max:24',
-            'guardians.*.source_ref' => 'required|string|max:120|distinct:strict',
-            'guardians.*.household_source_ref' => 'required|string|max:120',
+            'guardians.*.source_ref' => 'required|string|max:128|distinct:strict',
+            'guardians.*.household_source_ref' => 'required|string|max:128',
             'guardians.*.given_name' => 'required|string|max:100', 'guardians.*.family_name' => 'present|nullable|string|max:100',
             'guardians.*.status' => 'required|string|max:24',
-            'students.*.source_ref' => 'required|string|max:120|distinct:strict',
-            'students.*.household_source_ref' => 'required|string|max:120',
+            'students.*.source_ref' => 'required|string|max:128|distinct:strict',
+            'students.*.household_source_ref' => 'required|string|max:128',
             'students.*.student_number' => 'required|string|max:80|distinct:strict',
             'students.*.given_name' => 'required|string|max:100', 'students.*.middle_name' => 'present|nullable|string|max:100',
             'students.*.family_name' => 'present|nullable|string|max:100',
@@ -202,11 +209,11 @@ final class ExecuteSisPiiImport
             'students.*.admitted_on' => 'required|date_format:Y-m-d',
             'students.*.status' => 'required|in:active,inactive,withdrawn,graduated',
             'students.*.student_identity_hash' => 'required|string|regex:/^[a-f0-9]{64}$/|distinct:strict',
-            'student_guardians.*.student_source_ref' => 'required|string|max:120',
-            'student_guardians.*.guardian_source_ref' => 'required|string|max:120',
+            'student_guardians.*.student_source_ref' => 'required|string|max:128',
+            'student_guardians.*.guardian_source_ref' => 'required|string|max:128',
             'student_guardians.*.relationship' => 'required|string|max:60',
-            'enrollments.*.source_ref' => 'required|string|max:120|distinct:strict',
-            'enrollments.*.student_source_ref' => 'required|string|max:120',
+            'enrollments.*.source_ref' => 'required|string|max:128|distinct:strict',
+            'enrollments.*.student_source_ref' => 'required|string|max:128',
             'enrollments.*.status' => 'required|in:active,historical',
             'enrollments.*.roll_number' => 'present|nullable|string|max:60',
             'enrollments.*.started_on' => 'required|date_format:Y-m-d', 'enrollments.*.ended_on' => 'present|nullable|date_format:Y-m-d',
@@ -255,6 +262,9 @@ final class ExecuteSisPiiImport
         foreach ($bundle['students'] as $student) {
             if (($primaries[$student['source_ref']] ?? 0) !== 1 || ! in_array($student['household_source_ref'], $householdRefs, true)) {
                 $this->reject('Every covered learner requires one primary guardian and an approved household.');
+            }
+            if ($student['date_of_birth'] !== null && $student['admitted_on'] <= $student['date_of_birth']) {
+                $this->reject('Student admission must follow birth.');
             }
             $name = mb_strtolower((string) preg_replace('/\s+/u', ' ', trim(implode(' ', array_filter([
                 $student['given_name'], $student['middle_name'], $student['family_name'],
@@ -344,7 +354,7 @@ final class ExecuteSisPiiImport
         $template = DB::table('tenant_import_templates')->where('tenant_id', $this->context->tenantId())->where('id', $batch->template_id)->first();
         $validation = DB::table('tenant_import_validation_runs')->where('tenant_id', $this->context->tenantId())->where('batch_id', $batchId)->latest('validated_at')->first();
         $approval = DB::table('tenant_import_batch_approvals')->where('tenant_id', $this->context->tenantId())->where('batch_id', $batchId)->first();
-        $actorHash = hash('sha256', implode('|', [$this->context->tenantId(), (string) $actor->getKey(), (string) $actor->email_verified_at?->getTimestamp()]));
+        $actorHash = $this->imports->stableActorHash($actor);
         if ($template === null || $template->domain !== 'sis' || $template->status !== 'approved'
             || $validation === null || $validation->status !== 'passed' || (int) $validation->blocking_item_count !== 0
             || (int) $validation->invalid_row_count !== 0 || (int) $validation->duplicate_row_count !== 0
@@ -352,10 +362,12 @@ final class ExecuteSisPiiImport
             || $validation->schema_signature !== $template->schema_signature
             || $approval === null || $approval->requested_by_hash === $approval->approved_by_hash
             || $approval->requested_by_hash !== $batch->requested_by_hash
-            || $approval->approved_by_hash === $actorHash
+            || $batch->requested_actor_hash === null || $approval->requested_actor_hash !== $batch->requested_actor_hash
+            || $approval->approved_actor_hash === null || $approval->requested_actor_hash === $approval->approved_actor_hash
+            || $approval->approved_actor_hash === $actorHash
             || $approval->validation_report_checksum !== $validation->report_checksum
             || $approval->approval_evidence_checksum !== $bundle['bundle_checksum']
-            || $batch->source_system !== 'smart_school_7_2' || $batch->source_fingerprint !== $bundle['source_sha256']
+            || $batch->source_system !== 'smart_school_7_2' || $batch->source_fingerprint !== hash('sha256', 'sis-pii-bundle-v1|'.$bundle['source_sha256'].'|'.$bundle['bundle_checksum'])
             || $batch->source_checksum !== $bundle['bundle_checksum'] || $batch->mapping_checksum !== $bundle['plan_checksum']
             || (int) $batch->source_row_count !== array_sum($bundle['control_totals'])
             || ! in_array($batch->status, ['approved', 'running'], true)
@@ -383,10 +395,6 @@ final class ExecuteSisPiiImport
         }
         foreach ($plan['academic_sections'] as $row) {
             $sections[$row['target_class_code'].':'.$row['target']['code']] = $sectionTargets->get($row['source_ref'])['target_id'];
-        }
-        // Pin referenced structure rows throughout execution/preflight.
-        foreach (['academic_sessions' => $sessions, 'academic_sections' => $sections] as $table => $ids) {
-            DB::table($table)->where('tenant_id', $this->context->tenantId())->whereIn('id', array_values($ids))->orderBy('id')->lockForUpdate()->get();
         }
         $locks = [];
         foreach ($bundle['guardians'] as $row) {
@@ -515,7 +523,12 @@ final class ExecuteSisPiiImport
         } elseif ($table === 'students') {
             if (DB::table($table)->where('tenant_id', $this->context->tenantId())->where(function ($query) use ($data): void {
                 $query->where('student_number', $data['student_number'])
-                    ->orWhere('student_identity_hash', $data['student_identity_hash']);
+                    ->orWhere('student_identity_hash', $data['student_identity_hash'])
+                    ->orWhere(function ($legacy) use ($data): void {
+                        $name = mb_strtolower(trim(implode(' ', array_filter([$data['given_name'], $data['middle_name'], $data['family_name']], fn ($value): bool => $value !== null && $value !== ''))));
+                        $legacy->where('institution_id', $data['institution_id'])->where('date_of_birth', $data['date_of_birth'])
+                            ->whereRaw("LOWER(TRIM(CONCAT_WS(' ', given_name, middle_name, family_name))) = ?", [$name]);
+                    });
             })->exists()) {
                 $this->reject('Existing learner identity requires explicit reconciliation; automatic adoption is disabled.');
             }

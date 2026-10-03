@@ -1,8 +1,11 @@
 <?php
 
+use App\Domain\Imports\GovernedImportOperations;
 use App\Domain\Sis\Actions\ExecuteSisAcademicStructureImport;
 use App\Domain\Sis\Actions\ExecuteSisPiiImport;
+use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
@@ -52,7 +55,7 @@ function sisPiiBundle(array $runtime, array $plan): array
     return $bundle;
 }
 
-function sisPiiFixture(string $label): array
+function sisPiiFixture(string $label, bool $longReferences = false): array
 {
     $runtime = runtimeTenantContext($label);
     clearDefaultAcademicStructure($runtime);
@@ -61,14 +64,51 @@ function sisPiiFixture(string $label): array
     $structureBatch = sisAcademicStructureApprovedBatch($runtime, $plan);
     app(ExecuteSisAcademicStructureImport::class)->execute($actor, $structureBatch, $plan);
     $bundle = sisPiiBundle($runtime, $plan);
-    $batch = sisAcademicStructureApprovedBatch($runtime, $plan);
-    DB::table('tenant_import_batches')->where('id', $batch)->update([
+    if ($longReferences) {
+        foreach ($bundle['households'] as &$row) {
+            $row['source_ref'] = str_repeat($row['source_ref'], 2);
+        }
+        unset($row);
+        foreach ($bundle['guardians'] as &$row) {
+            $row['source_ref'] = str_repeat($row['source_ref'], 2);
+            $row['household_source_ref'] = str_repeat($row['household_source_ref'], 2);
+        }
+        unset($row);
+        foreach ($bundle['students'] as &$row) {
+            $row['household_source_ref'] = str_repeat($row['household_source_ref'], 2);
+        }
+        unset($row);
+        foreach ($bundle['student_guardians'] as &$row) {
+            $row['guardian_source_ref'] = str_repeat($row['guardian_source_ref'], 2);
+        }
+        unset($row);
+        unset($bundle['bundle_checksum']);
+        $bundle['bundle_checksum'] = sisAcademicStructureChecksum($bundle);
+    }
+    $operations = app(GovernedImportOperations::class);
+    $actor->forceFill(['platform_role' => 'platform_migration_admin'])->save();
+    $templateId = DB::table('tenant_import_batches')->where('id', $structureBatch)->value('template_id');
+    $template = DB::table('tenant_import_templates')->where('id', $templateId)->first();
+    $created = $operations->createBatch($actor, [
+        'template_id' => $templateId, 'batch_key' => 'pii-'.$label, 'source_system' => 'smart_school_7_2',
+        'source_fingerprint' => hash('sha256', 'sis-pii-bundle-v1|'.$bundle['source_sha256'].'|'.$bundle['bundle_checksum']),
         'source_checksum' => $bundle['bundle_checksum'], 'mapping_checksum' => $plan['plan_checksum'], 'source_row_count' => 10, 'chunk_size' => 3,
     ]);
-    DB::table('tenant_import_validation_runs')->where('batch_id', $batch)->update(['valid_row_count' => 10]);
-    DB::table('tenant_import_batch_approvals')->where('batch_id', $batch)->update(['approval_evidence_checksum' => $bundle['bundle_checksum']]);
+    $batch = $created['data']->id;
+    $reportChecksum = hash('sha256', 'pii-validation-'.$label);
+    $operations->recordValidation($actor, $batch, [
+        'validation_key' => 'pii-validation-'.$label, 'valid_row_count' => 10, 'invalid_row_count' => 0,
+        'duplicate_row_count' => 0, 'orphan_row_count' => 0, 'blocking_item_count' => 0,
+        'schema_signature' => $template->schema_signature, 'report_checksum' => $reportChecksum,
+        'error_artifact_checksum' => null, 'validated_at' => now(),
+    ]);
+    $approver = User::factory()->create(['platform_role' => 'platform_super_admin', 'email_verified_at' => now()]);
+    $operations->approveBatch($approver, $batch, [
+        'validation_report_checksum' => $reportChecksum, 'approval_evidence_checksum' => $bundle['bundle_checksum'],
+    ]);
+    $actor->forceFill(['platform_role' => 'platform_import_worker'])->save();
 
-    return compact('runtime', 'actor', 'plan', 'structureBatch', 'bundle', 'batch');
+    return compact('runtime', 'actor', 'approver', 'plan', 'structureBatch', 'bundle', 'batch');
 }
 
 function sisPiiExecute(array $fixture, bool $execute = true): array
@@ -122,12 +162,14 @@ it('rejects an unauthorized actor at both preflight and execution', function ():
 
 it('rejects self approval, approver execution and validation drift', function (): void {
     $f = sisPiiFixture('pii-independent-approval');
-    $actorHash = hash('sha256', implode('|', [$f['runtime']['tenant_id'], (string) $f['actor']->getKey(), (string) $f['actor']->email_verified_at->getTimestamp()]));
-    DB::table('tenant_import_batch_approvals')->where('batch_id', $f['batch'])->update(['approved_by_hash' => $actorHash]);
+    $operations = app(GovernedImportOperations::class);
+    $actorHash = $operations->stableActorHash($f['actor']);
+    $original = DB::table('tenant_import_batch_approvals')->where('batch_id', $f['batch'])->first();
+    DB::table('tenant_import_batch_approvals')->where('batch_id', $f['batch'])->update(['approved_actor_hash' => $actorHash]);
     expect(fn () => sisPiiExecute($f))->toThrow(ValidationException::class);
-    DB::table('tenant_import_batch_approvals')->where('batch_id', $f['batch'])->update(['approved_by_hash' => hash('sha256', 'migration-requester')]);
+    DB::table('tenant_import_batch_approvals')->where('batch_id', $f['batch'])->update(['approved_actor_hash' => $original->approved_actor_hash, 'requested_actor_hash' => $original->approved_actor_hash]);
     expect(fn () => sisPiiExecute($f))->toThrow(ValidationException::class);
-    DB::table('tenant_import_batch_approvals')->where('batch_id', $f['batch'])->update(['approved_by_hash' => hash('sha256', 'migration-approver')]);
+    DB::table('tenant_import_batch_approvals')->where('batch_id', $f['batch'])->update(['requested_actor_hash' => $original->requested_actor_hash]);
     DB::table('tenant_import_validation_runs')->where('batch_id', $f['batch'])->update(['blocking_item_count' => 1]);
     expect(fn () => sisPiiExecute($f))->toThrow(ValidationException::class);
 });
@@ -147,7 +189,7 @@ it('rolls back every PII row, link, audit and chunk if a late insert fails', fun
     DB::statement("CREATE FUNCTION sis_test_reject_enrollment() RETURNS trigger LANGUAGE plpgsql AS 'BEGIN RAISE EXCEPTION ''synthetic late failure''; END;'");
     DB::statement('CREATE TRIGGER sis_test_reject_enrollment BEFORE INSERT ON enrollments FOR EACH ROW EXECUTE FUNCTION sis_test_reject_enrollment()');
     try {
-        expect(fn () => sisPiiExecute($f))->toThrow(\Illuminate\Database\QueryException::class);
+        expect(fn () => sisPiiExecute($f))->toThrow(QueryException::class);
         expect(DB::table('households')->count())->toBe(0)->and(DB::table('guardians')->count())->toBe(0)
             ->and(DB::table('students')->count())->toBe(0)->and(DB::table('student_guardians')->count())->toBe(0)
             ->and(DB::table('tenant_import_chunks')->where('batch_id', $f['batch'])->count())->toBe(0)
@@ -189,4 +231,32 @@ it('runs the operator command dry-run first with private output and both checksu
         unlink($planPath);
         unlink($bundlePath);
     }
+});
+
+it('keeps the approver excluded after email reverification or verification removal', function (): void {
+    $f = sisPiiFixture('pii-stable-approver');
+    $f['actor'] = $f['approver'];
+    $f['actor']->forceFill(['email' => 'reverified-approver@example.test', 'email_verified_at' => now()->addHour()])->save();
+    expect(fn () => sisPiiExecute($f))->toThrow(ValidationException::class);
+    $f['actor']->forceFill(['email_verified_at' => null])->save();
+    expect(fn () => sisPiiExecute($f, false))->toThrow(ValidationException::class);
+    expect(DB::table('students')->count())->toBe(0);
+});
+
+it('requires stable identity evidence for legacy batch approval and PII execution', function (): void {
+    $f = sisPiiFixture('pii-legacy-identity');
+    DB::table('tenant_import_batches')->where('id', $f['batch'])->update(['requested_actor_hash' => null, 'status' => 'validated']);
+    DB::table('tenant_import_batch_approvals')->where('batch_id', $f['batch'])->delete();
+    $validation = DB::table('tenant_import_validation_runs')->where('batch_id', $f['batch'])->first();
+    expect(fn () => app(GovernedImportOperations::class)->approveBatch($f['approver'], $f['batch'], [
+        'validation_report_checksum' => $validation->report_checksum, 'approval_evidence_checksum' => $f['bundle']['bundle_checksum'],
+    ]))->toThrow(ValidationException::class);
+    expect(fn () => sisPiiExecute($f))->toThrow(ValidationException::class);
+});
+
+it('executes approved source references up to the compiler and sealer maximum', function (): void {
+    $f = sisPiiFixture('pii-long-source-reference', true);
+    expect(sisPiiExecute($f)['row_count'])->toBe(10);
+    expect(DB::table('legacy_record_links')->where('migration_batch_id', $f['batch'])->whereRaw('char_length(source_id) = 128')->count())->toBe(4);
+    expect(sisPiiExecute($f)['replayed'])->toBeTrue();
 });

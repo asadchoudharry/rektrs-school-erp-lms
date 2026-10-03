@@ -175,11 +175,11 @@ handled only inside the approved encrypted migration boundary.
 ## Privileged target execution
 
 `sis:migrate-pii` consumes the sealed bundle only after the structure batch is
-committed. Stage a **separate** governed SIS batch through the existing import
+committed. Approval records must contain immutable requester/approver identity hashes; legacy records without these require fresh staging and approval. Stage a **separate** governed SIS batch through the existing import
 workflow with:
 
 - `source_system`: `smart_school_7_2`;
-- `source_fingerprint`: raw `source_sha256`;
+- `source_fingerprint`: SHA-256 of `sis-pii-bundle-v1|<source_sha256>|<bundle_checksum>` (a distinct artifact identity from the structural batch);
 - `source_checksum`: exact sealed `bundle_checksum`;
 - `mapping_checksum`: approved structural `plan_checksum`;
 - `source_row_count`: sum of the five bundle control totals;
