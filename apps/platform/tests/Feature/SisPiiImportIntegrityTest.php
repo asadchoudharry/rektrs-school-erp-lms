@@ -104,7 +104,8 @@ function sisPiiFixture(string $label, bool $longReferences = false): array
     ]);
     $approver = User::query()->create([
         'name' => 'Synthetic Migration Approver', 'email' => hash('sha256', $label).'@example.test',
-        'password' => 'not-used-in-test', 'platform_role' => 'platform_super_admin', 'email_verified_at' => now(),
+        'password' => 'not-used-in-test', 'platform_role' => 'platform_super_admin', 'status' => 'active',
+        'email_verified_at' => now(), 'platform_mfa_verified_at' => now(),
     ]);
     $operations->approveBatch($approver, $batch, [
         'validation_report_checksum' => $reportChecksum, 'approval_evidence_checksum' => $bundle['bundle_checksum'],
@@ -250,7 +251,7 @@ it('keeps the approver excluded after email reverification or verification remov
     $f['actor']->forceFill(['email' => 'reverified-approver@example.test', 'email_verified_at' => now()->addHour()])->save();
     expect(fn () => sisPiiExecute($f))->toThrow(ValidationException::class);
     $f['actor']->forceFill(['email_verified_at' => null])->save();
-    expect(fn () => sisPiiExecute($f, false))->toThrow(ValidationException::class);
+    expect(fn () => sisPiiExecute($f, false))->toThrow(AuthorizationException::class);
     expect(DB::table('students')->count())->toBe(0);
 });
 
