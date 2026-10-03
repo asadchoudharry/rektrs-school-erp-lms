@@ -73,3 +73,4 @@ execution and restricted PII bundle sealing and separately approved privileged s
 8. Execute the generated TypeScript and Dart clients against the accepted API
    and complete Flutter device/offline integration.
 
+**Fresh SaaS scope:** Legacy SQL is a feature/schema reference only. Old student/family/enrollment data is excluded; migration/reconciliation is not the active backlog. New school onboarding and native new records own acceptance.

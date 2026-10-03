@@ -14,7 +14,7 @@ Do not use old chat checkpoints as a stronger source than current `staging`.
 
 ## Product and architecture
 
-The project is a production rebuild/migration of authorized Smart School 7.2 into a multi-tenant School ERP + LMS.
+The project is a fresh multi-tenant School ERP + LMS SaaS. Smart School references inform feature/schema parity only. New tenants begin with no students, households, guardians or enrollments, and legacy records must not be imported. Fresh-data acceptance replaces legacy migration acceptance.
 
 Verified architectural shape:
 
@@ -65,3 +65,4 @@ Use exact evidence language:
 - **staging deployed**: live Dokploy origin and deployed commit were directly verified;
 - **accepted**: the relevant six-layer acceptance requirements passed;
 - **production ready**: only after the explicitly required provider/device, security/performance/accessibility, backup/restore, approved-data and authenticated UAT/cutover gates are satisfied.
+

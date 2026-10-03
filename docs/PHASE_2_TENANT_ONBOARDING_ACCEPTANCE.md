@@ -54,3 +54,7 @@ Date: 29 July 2026
 
 This source-completion checkpoint must not be presented as a live production
 tenant activation, provider, PostgreSQL or production-data acceptance.
+
+## Fresh school setup (checkpoint 71)
+
+New provisioning always uses `fresh_start`: organization, region/locale, commercial contract and verified empty database evidence are locked atomically. Owner identity, academic setup and launch readiness finish seven steps. Fresh activation needs no import plan; exact step keys, zero blockers, current empty-data evidence and an independent approver are checked at request and approval. Fresh tenants reject legacy plans/batches/SIS executors. Existing historical runs retain their original import-aware contract. Canonical runtime/live gates for checkpoint 71 are pending; authenticated owner onboarding remains unaccepted.

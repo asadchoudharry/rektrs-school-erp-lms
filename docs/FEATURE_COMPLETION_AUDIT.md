@@ -1,6 +1,6 @@
 # Functional completion audit
 
-Audit date: 3 October 2026.
+Audit date: 4 October 2026.
 
 ## Executive truth
 
@@ -45,7 +45,7 @@ A feature is complete only when all six layers exist and pass:
 4. role-based frontend connected to those APIs, including loading, empty,
    validation, conflict and failure states;
 5. executable Laravel/PostgreSQL/Valkey and browser/device acceptance; and
-6. approved Smart School or institution data reconciliation.
+6. fresh tenant setup and newly created school-data acceptance; no legacy student/related-data import.
 
 Source code, a schema, a test fixture or an interactive rehearsal does not by
 itself satisfy this definition.
@@ -223,3 +223,4 @@ isolated write contracts:
 9. execute the integrated provider, data, security, performance, backup/restore,
    UAT and cutover gates.
 
+Checkpoint 71 changes the active product to fresh SaaS setup. New schools receive verified empty learner/family/enrollment records and activate without legacy import plans. Legacy imports are blocked for fresh tenants. Source is implemented; canonical runtime/live evidence is pending. Historical migration acceptance sections are reference only and are not prerequisites for this fresh app.

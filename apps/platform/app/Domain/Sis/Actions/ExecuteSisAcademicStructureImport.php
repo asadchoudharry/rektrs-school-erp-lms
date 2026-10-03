@@ -5,6 +5,7 @@ namespace App\Domain\Sis\Actions;
 use App\Contracts\Tenancy\TenantContext;
 use App\Domain\Academics\Support\CurrentAcademicSessionLock;
 use App\Domain\Imports\GovernedImportOperations;
+use App\Domain\Onboarding\Support\FreshSchoolDatabase;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -192,6 +193,7 @@ final class ExecuteSisAcademicStructureImport
         array $plan,
         bool $lock = false,
     ): array {
+        FreshSchoolDatabase::rejectLegacyImport($this->tenantContext->tenantId());
         if (! Str::isUuid($batchId)) {
             throw ValidationException::withMessages([
                 'batch' => 'A valid governed import batch UUID is required.',

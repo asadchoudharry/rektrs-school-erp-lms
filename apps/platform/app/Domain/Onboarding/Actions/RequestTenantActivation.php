@@ -5,7 +5,7 @@ namespace App\Domain\Onboarding\Actions;
 use App\Contracts\Tenancy\TenantContext;
 use App\Domain\ControlPlane\Models\AuditEvent;
 use App\Domain\Onboarding\Support\OnboardingEvidence;
-use App\Domain\Onboarding\Support\OnboardingSteps;
+use App\Domain\Onboarding\Support\OnboardingReadiness;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -27,6 +27,9 @@ final class RequestTenantActivation
                 ->where('tenant_id', $tenantId)
                 ->lockForUpdate()
                 ->firstOrFail();
+            if ($run->status !== 'activated') {
+                OnboardingReadiness::assertReady($run);
+            }
             $existing = DB::table('tenant_activation_requests')
                 ->where('tenant_id', $tenantId)
                 ->where('request_key', $input['request_key'])
@@ -43,23 +46,9 @@ final class RequestTenantActivation
                 return ['request' => $existing, 'replayed' => true];
             }
 
-            $completedSteps = DB::table('tenant_onboarding_steps')
-                ->where('tenant_onboarding_run_id', $run->id)
-                ->where('status', 'completed')
-                ->distinct()
-                ->count('step_key');
-            $approvedImport = DB::table('tenant_import_plans')
-                ->where('tenant_onboarding_run_id', $run->id)
-                ->where('status', 'approved')
-                ->exists();
-
-            if (
-                $completedSteps !== count(OnboardingSteps::REQUIRED)
-                || (int) $run->blocking_item_count !== 0
-                || ! $approvedImport
-            ) {
+            if ($run->status === 'activated') {
                 throw ValidationException::withMessages([
-                    'activation' => 'All seven steps, an approved import plan and zero blockers are required.',
+                    'activation' => 'An activated school cannot create another activation request.',
                 ]);
             }
 
