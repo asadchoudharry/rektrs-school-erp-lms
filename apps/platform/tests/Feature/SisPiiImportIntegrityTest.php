@@ -260,3 +260,32 @@ it('executes approved source references up to the compiler and sealer maximum', 
     expect(DB::table('legacy_record_links')->where('migration_batch_id', $f['batch'])->whereRaw('char_length(source_id) = 128')->count())->toBe(4);
     expect(sisPiiExecute($f)['replayed'])->toBeTrue();
 });
+
+it('keeps a requester excluded from approval after email reverification', function (): void {
+    $f = sisPiiFixture('pii-stable-requester');
+    $operations = app(GovernedImportOperations::class);
+    $f['actor']->forceFill(['platform_role' => 'platform_super_admin'])->save();
+    $schema = hash('sha256', 'stable-requester-schema');
+    $template = $operations->stageTemplate($f['actor'], [
+        'template_key' => 'stable-requester-template', 'version' => 1, 'domain' => 'sis',
+        'required_columns' => ['source_ref'], 'foreign_key_rules' => [], 'schema_signature' => $schema,
+    ]);
+    $approvedTemplateId = DB::table('tenant_import_batches')->where('id', $f['batch'])->value('template_id');
+    $batch = $operations->createBatch($f['actor'], [
+        'template_id' => $approvedTemplateId, 'batch_key' => 'stable-requester-batch', 'source_system' => 'smart_school_7_2',
+        'source_fingerprint' => hash('sha256', 'stable-requester-artifact'), 'source_checksum' => $f['bundle']['bundle_checksum'],
+        'mapping_checksum' => $f['plan']['plan_checksum'], 'source_row_count' => 10, 'chunk_size' => 3,
+    ]);
+    $validation = DB::table('tenant_import_validation_runs')->where('batch_id', $f['batch'])->first();
+    $operations->recordValidation($f['actor'], $batch['data']->id, [
+        'validation_key' => 'stable-requester-validation', 'valid_row_count' => 10, 'invalid_row_count' => 0,
+        'duplicate_row_count' => 0, 'orphan_row_count' => 0, 'blocking_item_count' => 0,
+        'schema_signature' => $validation->schema_signature, 'report_checksum' => $validation->report_checksum,
+        'error_artifact_checksum' => null, 'validated_at' => now(),
+    ]);
+    $f['actor']->forceFill(['email' => 'reverified-requester@example.test', 'email_verified_at' => now()->addHour()])->save();
+    expect(fn () => $operations->approveTemplate($f['actor'], $template['data']->id, hash('sha256', 'approval')))->toThrow(ValidationException::class);
+    expect(fn () => $operations->approveBatch($f['actor'], $batch['data']->id, [
+        'validation_report_checksum' => $validation->report_checksum, 'approval_evidence_checksum' => $f['bundle']['bundle_checksum'],
+    ]))->toThrow(ValidationException::class);
+});

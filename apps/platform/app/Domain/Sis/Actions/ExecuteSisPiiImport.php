@@ -234,15 +234,15 @@ final class ExecuteSisPiiImport
                 $this->reject('PII coverage does not exactly match the approved plan.');
             }
         }
-        $studentMap = collect($bundle['students'])->keyBy('source_ref');
-        $guardianMap = collect($bundle['guardians'])->keyBy('source_ref');
+        $studentMap = $this->indexBy($bundle['students'], 'source_ref');
+        $guardianMap = $this->indexBy($bundle['guardians'], 'source_ref');
         $householdRefs = array_column($bundle['households'], 'source_ref');
         $linkedGuardians = [];
         $primaries = [];
         $pairs = [];
         foreach ($bundle['student_guardians'] as $row) {
-            $student = $studentMap->get($row['student_source_ref']);
-            $guardian = $guardianMap->get($row['guardian_source_ref']);
+            $student = ($studentMap[$row['student_source_ref']] ?? null);
+            $guardian = ($guardianMap[$row['guardian_source_ref']] ?? null);
             if ($student === null || $guardian === null || $student['household_source_ref'] !== $guardian['household_source_ref']) {
                 $this->reject('Student/guardian relationship is unresolved or crosses household scope.');
             }
@@ -311,19 +311,19 @@ final class ExecuteSisPiiImport
                 }
             }
         }
-        $approvedEnrollments = collect($plan['enrollments'])->keyBy('source_ref');
-        $sessions = collect($plan['sessions'])->keyBy('target.code');
+        $approvedEnrollments = $this->indexBy($plan['enrollments'], 'source_ref');
+        $sessions = $this->indexBy($plan['sessions'], 'target.code');
         $activeKeys = [];
         $rollKeys = [];
         foreach ($bundle['enrollments'] as $row) {
-            $approved = $approvedEnrollments->get($row['source_ref']);
+            $approved = ($approvedEnrollments[$row['source_ref']] ?? null);
             foreach (['student_source_ref', 'target_session_code', 'target_section_key', 'status'] as $field) {
                 if (($row[$field] ?? null) !== ($approved[$field] ?? null)) {
                     $this->reject('Enrollment mapping drifted from the independently approved plan.');
                 }
             }
-            $session = $sessions->get($row['target_session_code']);
-            if ($session === null || $studentMap->get($row['student_source_ref']) === null
+            $session = ($sessions[$row['target_session_code']] ?? null);
+            if ($session === null || ($studentMap[$row['student_source_ref']] ?? null) === null
                 || $row['started_on'] < $session['target']['starts_on'] || $row['started_on'] > $session['target']['ends_on']
                 || ($row['status'] === 'active' && $row['ended_on'] !== null)
                 || ($row['status'] === 'historical' && $row['ended_on'] === null)
@@ -388,13 +388,13 @@ final class ExecuteSisPiiImport
     {
         $sessions = [];
         $sections = [];
-        $sessionTargets = collect($structure['actions']['sessions'])->keyBy('source_ref');
-        $sectionTargets = collect($structure['actions']['academic_sections'])->keyBy('source_ref');
+        $sessionTargets = $this->indexBy($structure['actions']['sessions'], 'source_ref');
+        $sectionTargets = $this->indexBy($structure['actions']['academic_sections'], 'source_ref');
         foreach ($plan['sessions'] as $row) {
-            $sessions[$row['target']['code']] = $sessionTargets->get($row['source_ref'])['target_id'];
+            $sessions[$row['target']['code']] = $sessionTargets[$row['source_ref']]['target_id'];
         }
         foreach ($plan['academic_sections'] as $row) {
-            $sections[$row['target_class_code'].':'.$row['target']['code']] = $sectionTargets->get($row['source_ref'])['target_id'];
+            $sections[$row['target_class_code'].':'.$row['target']['code']] = $sectionTargets[$row['source_ref']]['target_id'];
         }
         $locks = [];
         foreach ($bundle['guardians'] as $row) {
@@ -488,7 +488,7 @@ final class ExecuteSisPiiImport
         $link = DB::table('legacy_record_links')->where('tenant_id', $this->context->tenantId())
             ->where('source_system', 'smart_school_7_2')->where('source_table', $sourceTable)->where('source_id', $sourceRef)->lockForUpdate()->first();
         $checksum = $this->checksum($data);
-        $targetId = $link?->target_id ?? (string) Str::uuid7();
+        $targetId = $link->target_id ?? (string) Str::uuid7();
         if ($link !== null) {
             $metadata = json_decode($link->metadata, true, flags: JSON_THROW_ON_ERROR);
             if ($link->migration_batch_id !== $batchId || $link->target_type !== $type
@@ -546,6 +546,20 @@ final class ExecuteSisPiiImport
 
         return ['table' => $table, 'type' => $type, 'source_table' => $sourceTable, 'source_ref' => $sourceRef,
             'id' => $targetId, 'data' => $data, 'checksum' => $checksum, 'linked' => $link !== null];
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $rows
+     * @return array<string, array<string, mixed>>
+     */
+    private function indexBy(array $rows, string $key): array
+    {
+        $indexed = [];
+        foreach ($rows as $row) {
+            $indexed[(string) data_get($row, $key)] = $row;
+        }
+
+        return $indexed;
     }
 
     private function checksum(mixed $value): string
