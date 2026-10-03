@@ -136,6 +136,7 @@ credentials, Firebase files or real school data.
 
 The repository contains the current checkpoint source and Dokploy deployment
 contract. A successful container start begins runtime acceptance; it does not
-make the platform production-ready. Approved data reconciliation,
+make the platform production-ready. Fresh tenant and newly created school-data acceptance,
 provider/device verification, security/performance/accessibility testing,
 backup/restore proof and authenticated role UAT remain mandatory.
+

@@ -109,7 +109,7 @@ Import Center batch, binds execution to the persisted independent approval
 checksum for the exact compiled plan, validates tenant/institution/campus
 hierarchy, serializes current-session creation per campus, records stable
 replay-safe target checkpoints and fails preflight on dependent legacy-link
-conflicts. A restricted PII bundle sealer now binds student/household/guardian/enrollment direct-identifier input to the exact approved structural plan and source fingerprint before any database write. A separately approved privileged PostgreSQL PII executor and dry-run command passed canonical Laravel/PostgreSQL/Valkey runtime (114 tests, 841 assertions), with encryption, atomic bounded chunks, ownership links and exact target replay. Checkpoint 70 live Dokploy smoke passed. Approved-data execution, restore, exact reconciliation and authenticated role UAT remain acceptance gates.
+conflicts. A restricted PII bundle sealer now binds student/household/guardian/enrollment direct-identifier input to the exact approved structural plan and source fingerprint before any database write. A separately approved privileged PostgreSQL PII executor and dry-run command passed canonical Laravel/PostgreSQL/Valkey runtime (114 tests, 841 assertions), with encryption, atomic bounded chunks, ownership links and exact target replay. Checkpoint 70 live Dokploy smoke passed. That migration tooling is now historical reference. Fresh tenant/new-record acceptance, restore and authenticated role UAT remain gates.
 
 Admissions and finance boundaries:
 
@@ -194,7 +194,7 @@ tenant/institution/campus hierarchy is validated, and current-session creation
 shares the same campus-scoped serialization boundary as normal academic writes.
 Checkpoint 70 carries that structural executor plus the separately approved PII
 executor through the canonical runtime and retained Dokploy marker/health smoke.
-Approved institution-data execution and reconciliation remain a separate gate.
+Legacy institution-data import is excluded from the fresh app; fresh tenant/new-record acceptance remains a separate gate.
 
 Repository runtime success proves the code can execute against the canonical
 Laravel/PostgreSQL/Valkey acceptance harness. It does not establish approved
@@ -206,15 +206,15 @@ journeys or production readiness.
 Continue module by module in complete vertical slices, not by adding more
 isolated write contracts:
 
-1. execute and reconcile the complete connected SIS vertical on approved
-   institution data and authenticated role journeys;
+1. connect authenticated fresh school-owner onboarding, then accept native new
+   SIS records and role journeys;
 2. execute and reconcile the connected academic teacher/admin vertical;
-3. execute and reconcile admissions/finance against approved family/fee data
+3. execute and reconcile admissions/finance against new family/fee fixtures
    and complete institution role acceptance;
-4. reconcile LMS/communications against approved data and bind official live,
+4. reconcile LMS/communications against newly created data and bind official live,
    channel, interoperability and tenant-object-storage providers with browser
    role acceptance;
-5. execute the canonical shared-session HR/operations workspace against approved
+5. execute the canonical shared-session HR/operations workspace against newly created
    data, complete its evidence-heavy workflows and bind approved devices/providers;
 6. execute and reconcile the canonical family, safety and wellbeing workspace,
    completing its evidence-heavy consent, accountability, clinic and disclosure forms;
