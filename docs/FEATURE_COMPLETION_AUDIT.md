@@ -1,6 +1,6 @@
 # Functional completion audit
 
-Audit date: 28 September 2026.
+Audit date: 3 October 2026.
 
 ## Executive truth
 
@@ -26,7 +26,7 @@ At this checkpoint:
   finance-receipt, operations, LMS submission/certificate and wellbeing
   hardening tranche; this is still not a substitute for Dokploy staging,
   provider, approved-data, browser/device or role-UAT acceptance;
-- checkpoint 67 reached Dokploy staging and passed the retained live-smoke
+- checkpoint 70 reached Dokploy staging and passed the retained live-smoke
   gate: the public release marker matched, Laravel `/up` responded and the
   frontend was reachable;
 - checkpoint 67 makes the richer operations, student-care and intelligence
@@ -63,7 +63,7 @@ itself satisfy this definition.
 | Family, safety and wellbeing | Implemented source | Implemented source | Seven role-scoped minimum-disclosure reads implemented | Canonical shared-session connected workspace | Repository gate passed for wellbeing hardening; broader role/data acceptance pending | Required |
 | Analytics, AI and extensions | Implemented source | Implemented source | Seven staff-only aggregate/governance/extension reads implemented | Canonical shared-session connected workspace | Provider/data/role acceptance pending | Required |
 | Flutter mobile | Implemented source | Implemented source | Seven user-owned and role-scoped reads implemented | Partial connected source adapter | Device runtime required | Required |
-| Migration and release | Implemented source | Implemented source | Seven staff-only minimum-disclosure reads implemented | Shared-session connected source workspace | Repository runtime established; checkpoint-67 live staging smoke passed; external acceptance pending | Required |
+| Migration and release | Implemented source | Implemented source | Seven staff-only minimum-disclosure reads implemented | Shared-session connected source workspace | Repository runtime established; checkpoint-70 live staging smoke passed; external acceptance pending | Required |
 
 ## Current functional slice
 
@@ -109,7 +109,7 @@ Import Center batch, binds execution to the persisted independent approval
 checksum for the exact compiled plan, validates tenant/institution/campus
 hierarchy, serializes current-session creation per campus, records stable
 replay-safe target checkpoints and fails preflight on dependent legacy-link
-conflicts. A restricted PII bundle sealer now binds student/household/guardian/enrollment direct-identifier input to the exact approved structural plan and source fingerprint before any database write. A separately approved privileged PostgreSQL PII executor and dry-run command are now source implemented, with encryption, atomic bounded chunks, ownership links and exact target replay. Its canonical runtime gate, approved-data execution, restore and exact reconciliation remain acceptance gates.
+conflicts. A restricted PII bundle sealer now binds student/household/guardian/enrollment direct-identifier input to the exact approved structural plan and source fingerprint before any database write. A separately approved privileged PostgreSQL PII executor and dry-run command passed canonical Laravel/PostgreSQL/Valkey runtime (114 tests, 841 assertions), with encryption, atomic bounded chunks, ownership links and exact target replay. Checkpoint 70 live Dokploy smoke passed. Approved-data execution, restore, exact reconciliation and authenticated role UAT remain acceptance gates.
 
 Admissions and finance boundaries:
 
@@ -187,14 +187,14 @@ and frontend reachability on merged `staging`. Checkpoint 67 independently
 repeated that evidence after its merge; the smoke run still does not replace
 approved-data, provider/device, role-UAT, backup/restore or production-cutover acceptance.
 
-Checkpoint-68 candidate hardens the first governed Smart School target-write stage:
+Checkpoint-68 hardens the first governed Smart School target-write stage:
 the non-PII academic structure is bound to the persisted independent approval
 checksum for the exact compiled plan, target identity is replay-stable, target
 tenant/institution/campus hierarchy is validated, and current-session creation
 shares the same campus-scoped serialization boundary as normal academic writes.
-Repository runtime and Dokploy staging evidence for checkpoint 68 remain pending
-until their gates pass; approved student/guardian PII import remains a separate
-external-data-gated stage.
+Checkpoint 70 carries that structural executor plus the separately approved PII
+executor through the canonical runtime and retained Dokploy marker/health smoke.
+Approved institution-data execution and reconciliation remain a separate gate.
 
 Repository runtime success proves the code can execute against the canonical
 Laravel/PostgreSQL/Valkey acceptance harness. It does not establish approved

@@ -1,6 +1,6 @@
 # Phase 3 acceptance register
 
-Last updated: 1 August 2026.
+Last updated: 3 October 2026. Checkpoint 70 canonical runtime and live Dokploy marker/health smoke passed; capability-specific external gates below remain separate.
 
 | Capability | Source | Interactive product | Executable acceptance |
 | --- | --- | --- | --- |
@@ -12,7 +12,7 @@ Last updated: 1 August 2026.
 | Annual promotion | Shared durable exact-command receipt; absent-key and student advisory serialization; explicit current-enrollment ID/version precondition; institution/campus/session/section/date/roll locks; atomic close/new enrollment/event/audit | Connected command form selects a different valid session and reloads server state | PostgreSQL feature specification committed; pending real replay-drift, stale-tab, duplicate-roll and concurrent-different-key execution |
 | Transfer, withdrawal, graduation, re-admission | Same exact-command receipt and serialization boundary; meaningful target enforcement; withdrawn-only re-admission; terminal graduation; immutable enrollment/event/audit history | Connected command forms execute all four transitions and expose exact version preconditions | PostgreSQL feature specification committed; pending real RLS, cross-campus, same-student concurrency and rollback execution |
 | Student and guardian portal identity | Forced-RLS one-user/one-principal link, exact replay, tenant membership and institution/student/guardian scope checks, immutable audit | Signed-in role view returns only the linked learner or guardian-authorized learners | Pending PostgreSQL/Pest/RLS and authenticated student/guardian session execution |
-| Legacy ID mapping | Complete schema/strategy plus privacy-safe SQL projection, deterministic target mapping-plan compiler, governed academic-structure executor and restricted PII bundle sealer | Reconciliation ledger; source/projection/mapping/plan/bundle checksums; atomic structure chunk 1; fail-closed direct-identifier package validation | Privileged PostgreSQL executor source implemented with independent bundle approval, encryption, atomic chunks and live-target replay; canonical runtime and approved full import/reconciliation still pending |
+| Legacy ID mapping | Complete schema/strategy plus privacy-safe SQL projection, deterministic target mapping-plan compiler, governed academic-structure executor and restricted PII bundle sealer | Reconciliation ledger; source/projection/mapping/plan/bundle checksums; atomic structure chunk 1; fail-closed direct-identifier package validation | Privileged PostgreSQL executor passed canonical runtime with independent stable-actor approval, encryption, atomic chunks, rollback/isolation and exact replay; checkpoint 70 live smoke passed; approved full import/reconciliation and restore remain pending |
 | Deterministic reconciliation and review queues | Real-schema-aware tool/schema/API with class-section joins and table-scoped legacy identities | Sample run: 11 checks, 3 blockers routed to review | Pending approved production-shaped rehearsal |
 | TypeScript and Flutter/Dart API clients | Source complete | Contract readiness visible | Pending live API and device tests |
 | Production reconciliation | Rules and executable tool complete | Blockers visible | Approved sanitized database required |

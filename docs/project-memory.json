@@ -3,7 +3,7 @@
   "project": {
     "name": "School ERP + LMS",
     "site_slug": "school-erp-lms",
-    "live_url": "https://school-erp-lms.jawad-khan-3250.chatgpt.site",
+    "live_url": "https://staging.rektrs.com",
     "latest_verified_checkpoint": 70,
     "production_posture": "NO-GO"
   },
@@ -11,34 +11,34 @@
     "domain": "staging.rektrs.com",
     "source_checkpoint": 70,
     "bundle_revision": 4,
-    "status": "checkpoint_69_live_smoke_passed_checkpoint_70_source_candidate_runtime_pending",
+    "status": "checkpoint_70_repository_runtime_and_live_smoke_passed_external_acceptance_pending",
     "entrypoint": "INSTALL-DOKPLOY.md",
     "repository": "asadchoudharry/rektrs-school-erp-lms",
     "stable_branch": "main",
     "deployment_branch": "staging",
     "compose_file": "compose.dokploy.yaml",
     "last_runtime_attempt": {
-      "date": "2026-08-12",
-      "result": "migration_loader_blocked",
-      "cause": "PHP 8.4 treats a global non-compound RuntimeException import as ineffective and Laravel promoted the warning to an exception",
-      "remediation": "Removed all six ineffective migration imports, used fully qualified RuntimeException references and added a repository-wide migration compatibility regression test",
-      "next": "Checkpoint 67 reached Dokploy staging and passed the retained live-smoke gate. Continue with approved-data reconciliation, backup/restore, provider/device, security/performance/accessibility and authenticated UAT before any production cutover."
+      "date": "2026-10-03",
+      "result": "checkpoint_70_live_smoke_passed",
+      "evidence": "Live Dokploy smoke 37149418195 on staging commit 3d54cd02297daa8e48e144c838430be1c5e02420 matched checkpoint 70 and passed Laravel /up plus frontend reachability.",
+      "limitation": "Public marker and health evidence does not establish live database-role, provider/device, approved-data, authenticated role-UAT or restore acceptance.",
+      "next": "Execute approved structure and independently approved sealed-PII batches only after isolated restore proof; reconcile actual targets and role journeys before production."
     },
     "last_repository_gate": {
       "date": "2026-10-03",
-      "result": "checkpoint_70_privileged_pii_executor_candidate_gates_pending",
-      "evidence": "Checkpoint 69 merged at ad76418f021f4a29243b30d2d01b973694518cb1. Source Quality 37144803702 and live Dokploy smoke 37144803720 passed. Checkpoint 70 adds the separately approved PII PostgreSQL executor and dry-run-first command; its exact-head source and canonical runtime gates must pass before merge.",
+      "result": "checkpoint_70_privileged_pii_executor_runtime_passed",
+      "evidence": "PR #50 head 640c1a24434fe3f40b7bfa54e36d4173ba249d82 passed Source Quality 37148951809 and canonical Platform Runtime 37148951820 (114 tests, 841 assertions; verified PR merge-checkout artifact commit b57d1cdeb2957600ea25d8c23c2832cb4ddd24be). It merged at 3d54cd02297daa8e48e144c838430be1c5e02420; merged Source Quality 37149418188, canonical Platform Runtime 37149418204 and live Dokploy smoke 37149418195 passed. PII import approval uses stable tenant/user identity; both chunk-key checks use governed tenant hashing.",
       "limitation": "No real school PII has been executed. Approved-data import/reconciliation, restore/rollback evidence, authenticated UAT, provider/device, security/performance/accessibility and production cutover remain pending."
     },
     "live_smoke": {
       "checkpoint": 70,
-      "status": "checkpoint_69_passed_checkpoint_70_pending",
+      "status": "passed",
       "workflow": ".github/workflows/staging-live-smoke.yml",
       "marker_path": "/.well-known/rektrs-release.json",
       "evidence_retention_days": 90,
-      "last_passed_checkpoint": 69,
-      "last_passed_run_id": 37144803720,
-      "last_passed_commit": "ad76418f021f4a29243b30d2d01b973694518cb1",
+      "last_passed_checkpoint": 70,
+      "last_passed_run_id": 37149418195,
+      "last_passed_commit": "3d54cd02297daa8e48e144c838430be1c5e02420",
       "post_shared_session_run_id": 36447002551,
       "post_shared_session_commit": "9f116b2a530c65d61836ce72350c2c638019463c",
       "limitation": "A matching public checkpoint marker plus /up and frontend reachability proves the checkpoint reached live staging; it does not replace approved-data, provider/device, authenticated role UAT, backup/restore or production-cutover evidence."
@@ -86,7 +86,7 @@
         "runtime_qa": "repository_gate_passed_external_acceptance_pending",
         "approved_data": "external_pending"
       },
-      "next": "Verify checkpoint 70 canonical PostgreSQL/Valkey acceptance and Dokploy staging, then execute approved structure and separately approved sealed-PII batches on controlled staging after restore proof; reconcile exact target counts, links and role journeys before production.",
+      "next": "Checkpoint 70 canonical PostgreSQL/Valkey runtime and Dokploy live smoke passed. Execute approved structure and separately approved sealed-PII batches on controlled staging after isolated restore proof; reconcile exact target counts, links and authenticated role journeys before production.",
       "paths": [
         "app/sis-workspace.tsx",
         "app/sis-runtime.ts",
@@ -409,7 +409,7 @@
     },
     {
       "version": 70,
-      "outcome": "Separately approved restricted SIS PII PostgreSQL execution with dry-run operator entry, encrypted contacts, atomic bounded chunks, owned legacy links and exact live-target replay; candidate runtime/approved-data acceptance remains pending."
+      "outcome": "Separately approved restricted SIS PII PostgreSQL executor passed canonical runtime (114 tests, 841 assertions) and live Dokploy smoke; stable approval identities, encrypted contacts, atomic chunks, owned links and exact replay are implemented. Approved-data reconciliation, restore and role acceptance remain pending."
     }
   ]
 }

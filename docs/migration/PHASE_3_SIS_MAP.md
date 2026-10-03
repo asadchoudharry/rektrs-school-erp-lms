@@ -52,6 +52,7 @@ execution and restricted PII bundle sealing and separately approved privileged s
   contact evidence, derives deterministic lookup/learner hashes, rejects ambiguous
   guardian/household relationships and emits mode-0600 operator-controlled input
   for the separately approved privileged PostgreSQL executor.
+- A separately approved PostgreSQL PII executor and private operator command, with immutable approver/requester identity, encrypted contacts, atomic bounded chunks, tenant-hashed checkpoints and exact live-target replay. Checkpoint 70 canonical runtime passed (114 tests, 841 assertions), and retained Dokploy marker/health smoke passed. Actual institution-data reconciliation and restore remain pending.
 - Typed TypeScript and Flutter/Dart contract snapshots.
 
 ## Required acceptance evidence
