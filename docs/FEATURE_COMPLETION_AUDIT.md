@@ -223,4 +223,4 @@ isolated write contracts:
 9. execute the integrated provider, data, security, performance, backup/restore,
    UAT and cutover gates.
 
-Checkpoint 71 changes the active product to fresh SaaS setup. New schools receive verified empty learner/family/enrollment records and activate without legacy import plans. Legacy imports are blocked for fresh tenants. Source is implemented; canonical runtime/live evidence is pending. Historical migration acceptance sections are reference only and are not prerequisites for this fresh app.
+Checkpoint 71 changes the active product to fresh SaaS setup. New schools receive verified empty learner/family/enrollment records and activate without legacy import plans. Legacy imports are blocked for fresh tenants. Canonical runtime passed (121 tests, 883 assertions), PR #52 merged, and checkpoint 71 live Dokploy smoke passed. Historical migration acceptance sections are reference only and are not prerequisites for this fresh app.

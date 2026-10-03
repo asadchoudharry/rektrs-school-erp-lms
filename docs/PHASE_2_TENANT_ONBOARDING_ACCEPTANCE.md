@@ -33,15 +33,19 @@ Date: 4 October 2026
 
 The initial checkpoint-71 implementation passed Source Quality 37152704611 and
 canonical Platform Runtime 37152704676 (121 tests, 883 assertions; verified PR
-merge-checkout artifact 91c8a58c6f7718068a016d7bb164981faf1a1f78). Final-head and
-live Dokploy evidence are recorded separately in project-memory after passing.
+merge-checkout artifact 91c8a58c6f7718068a016d7bb164981faf1a1f78). Final head 925fd9913c2f2404170d14c821e7c1e3fda11af7 passed Source Quality
+37153142243 and canonical Runtime 37153142174 (121 tests, 883 assertions;
+artifact b6efa311ed5417fe42f7a34692cc1891911de45e). Merged commit
+60bfa163548b8bd5e4245d618d1bc8e13ac40641 passed Source Quality 37153460056
+and live Dokploy smoke 37153460033; merged canonical Runtime 37153460064
+also passed (121 tests, 883 assertions), with verified artifact commit
+60bfa163548b8bd5e4245d618d1bc8e13ac40641.
 Seven new runtime scenarios cover activation without import, empty startup,
 legacy exclusion, system-managed evidence, exact setup keys, readiness drift and
 unauthorized identity. Provisioning replay remains covered by its API tests.
 
 ## Runtime gates still required
 
-- Verify final-head canonical runtime and live Dokploy marker/health.
 - Execute authenticated owner/platform onboarding with cross-tenant, replay,
   concurrency, conflict and out-of-order role/browser journeys.
 - Create a new synthetic family/student/enrollment through native workflows;

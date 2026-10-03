@@ -18,37 +18,37 @@
     "domain": "staging.rektrs.com",
     "source_checkpoint": 71,
     "bundle_revision": 4,
-    "status": "checkpoint_71_fresh_school_setup_source_implemented_runtime_and_live_pending",
+    "status": "checkpoint_71_repository_runtime_and_live_smoke_passed_external_acceptance_pending",
     "entrypoint": "INSTALL-DOKPLOY.md",
     "repository": "asadchoudharry/rektrs-school-erp-lms",
     "stable_branch": "main",
     "deployment_branch": "staging",
     "compose_file": "compose.dokploy.yaml",
     "last_runtime_attempt": {
-      "date": "2026-10-03",
-      "result": "checkpoint_70_live_smoke_passed",
-      "evidence": "Live Dokploy smoke 37149418195 on staging commit 3d54cd02297daa8e48e144c838430be1c5e02420 matched checkpoint 70 and passed Laravel /up plus frontend reachability.",
-      "limitation": "Public marker and health evidence does not establish live database-role, provider/device, approved-data, authenticated role-UAT or restore acceptance.",
-      "next": "Execute approved structure and independently approved sealed-PII batches only after isolated restore proof; reconcile actual targets and role journeys before production."
+      "date": "2026-10-04",
+      "result": "checkpoint_71_live_smoke_passed",
+      "evidence": "Live Dokploy smoke 37153460033 on merged commit 60bfa163548b8bd5e4245d618d1bc8e13ac40641 matched checkpoint 71 on attempt 4 and passed Laravel /up plus frontend reachability.",
+      "limitation": "Public marker/health proves checkpoint delivery, not physical database reset, live DB-role inventory, authenticated owner/UAT, provider/device or restore acceptance.",
+      "next": "Connect authenticated fresh school-owner onboarding and accept native new school records. Legacy student/related-data import is excluded."
     },
     "last_repository_gate": {
-      "date": "2026-10-03",
-      "result": "checkpoint_70_privileged_pii_executor_runtime_passed",
-      "evidence": "PR #50 head 640c1a24434fe3f40b7bfa54e36d4173ba249d82 passed Source Quality 37148951809 and canonical Platform Runtime 37148951820 (114 tests, 841 assertions; verified PR merge-checkout artifact commit b57d1cdeb2957600ea25d8c23c2832cb4ddd24be). It merged at 3d54cd02297daa8e48e144c838430be1c5e02420; merged Source Quality 37149418188, canonical Platform Runtime 37149418204 and live Dokploy smoke 37149418195 passed. PII import approval uses stable tenant/user identity; both chunk-key checks use governed tenant hashing.",
-      "limitation": "No real school PII has been executed. Approved-data import/reconciliation, restore/rollback evidence, authenticated UAT, provider/device, security/performance/accessibility and production cutover remain pending."
+      "date": "2026-10-04",
+      "result": "checkpoint_71_fresh_saas_setup_runtime_passed",
+      "evidence": "PR #52 final head 925fd9913c2f2404170d14c821e7c1e3fda11af7 passed Source Quality 37153142243 and canonical Platform Runtime 37153142174 (121 tests, 883 assertions; verified PR merge-checkout b6efa311ed5417fe42f7a34692cc1891911de45e). Merged commit 60bfa163548b8bd5e4245d618d1bc8e13ac40641 passed Source Quality 37153460056 and live Dokploy smoke 37153460033. Merged canonical Platform Runtime 37153460064 passed (121 tests, 883 assertions); its evidence verifier bound the artifact to commit 60bfa163548b8bd5e4245d618d1bc8e13ac40641.",
+      "limitation": "No real legacy data imported or database reset. Authenticated owner/role UI, native newly created data acceptance, providers/devices, security/performance/accessibility, restore and production cutover remain pending."
     },
     "live_smoke": {
       "checkpoint": 71,
-      "status": "pending",
+      "status": "passed",
       "workflow": ".github/workflows/staging-live-smoke.yml",
       "marker_path": "/.well-known/rektrs-release.json",
       "evidence_retention_days": 90,
-      "last_passed_checkpoint": 70,
-      "last_passed_run_id": 37149418195,
-      "last_passed_commit": "3d54cd02297daa8e48e144c838430be1c5e02420",
+      "last_passed_checkpoint": 71,
+      "last_passed_run_id": 37153460033,
+      "last_passed_commit": "60bfa163548b8bd5e4245d618d1bc8e13ac40641",
       "post_shared_session_run_id": 36447002551,
       "post_shared_session_commit": "9f116b2a530c65d61836ce72350c2c638019463c",
-      "limitation": "A matching public checkpoint marker plus /up and frontend reachability proves the checkpoint reached live staging; it does not replace approved-data, provider/device, authenticated role UAT, backup/restore or production-cutover evidence."
+      "limitation": "Matching checkpoint 71 plus /up and frontend proves live delivery; it does not prove a physical database reset, approved provider/device, authenticated role UAT, restore or production cutover."
     }
   },
   "truth_model": {
@@ -299,12 +299,12 @@
       "layers": {
         "database": "source_complete",
         "write_api": "source_complete",
-        "read_api": "source_complete_vertical",
-        "connected_ui": "source_connected",
-        "runtime_qa": "external_pending",
+        "read_api": "existing_platform_reads_fresh_owner_integration_pending",
+        "connected_ui": "source_rehearsal_owner_api_connection_pending",
+        "runtime_qa": "repository_gate_passed_external_acceptance_pending",
         "approved_data": "fresh_data_acceptance_pending"
       },
-      "next": "Verify checkpoint 71 fresh school provisioning/activation in canonical runtime and Dokploy staging. Then connect authenticated school-owner onboarding and test native creation of new school data; no legacy import or reconciliation prerequisite.",
+      "next": "Checkpoint 71 repository runtime and live Dokploy smoke passed. Connect persisted fresh-school setup to authenticated owner/platform APIs, then accept native new student/family/enrollment records and role journeys. No legacy data import prerequisite.",
       "paths": [
         "app/saas-admin-workspace.tsx",
         "apps/platform/app/Domain/ControlPlane/Actions/ProvisionTenant.php",
@@ -422,7 +422,7 @@
     },
     {
       "version": 71,
-      "outcome": "Fresh SaaS requirement: new schools provision empty learner/family/enrollment data, with system-generated fresh database evidence and no legacy import prerequisite. Legacy imports are blocked for fresh tenants. Source implemented; canonical runtime/live pending. No old institution data imported."
+      "outcome": "Fresh school provisioning/activation without old student or related records passed canonical runtime (121 tests, 883 assertions) and live Dokploy smoke. Legacy imports are blocked for new schools. No real legacy data imported or database reset. Authenticated owner/new-record acceptance remains pending."
     }
   ]
 }

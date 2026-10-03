@@ -1,5 +1,8 @@
 # Phase 3 Smart School to Laravel SIS map
 
+**Fresh SaaS scope:** Legacy SQL is a feature/schema reference only. Old student/family/enrollment data is excluded; migration/reconciliation is not the active backlog. New school onboarding and native new records own acceptance.
+
+
 Status: lifecycle, privacy-safe SQL projection, reconciliation, deterministic
 structural import planning and governed non-PII academic-structure target
 execution and restricted PII bundle sealing and separately approved privileged student/household/guardian/enrollment database executor source implemented; canonical runtime, approved-data execution and complete target reconciliation remain acceptance gates.
@@ -73,4 +76,3 @@ execution and restricted PII bundle sealing and separately approved privileged s
 8. Execute the generated TypeScript and Dart clients against the accepted API
    and complete Flutter device/offline integration.
 
-**Fresh SaaS scope:** Legacy SQL is a feature/schema reference only. Old student/family/enrollment data is excluded; migration/reconciliation is not the active backlog. New school onboarding and native new records own acceptance.

@@ -5,7 +5,7 @@
 - User requirement supersedes the migration backlog: build a fresh SaaS app; never import old students or related data. No real institution PII was imported. Closed PR #51 without merging its target-reconciliation implementation.
 - New school provisioning records `fresh_start`, verifies empty learner/family/enrollment/import records and locks system-generated database evidence. Owner identity, academic setup and launch readiness complete the seven-step setup without a legacy import plan. Activation revalidates exact step keys, empty data and independent approval.
 - Fresh tenants reject legacy onboarding plans, Smart School import batches and both privileged SIS migration executors. Existing historical onboarding contracts are preserved. The SaaS setup preview reflects fresh data instead of import rehearsal.
-- Checkpoint 71 source is implemented; canonical runtime and live Dokploy smoke remain pending. Fresh owner onboarding, native new-record role UAT, providers/devices, security/performance/accessibility, restore and production cutover remain external. Production remains **NO-GO**.
+- PR #52 merged at `60bfa163548b8bd5e4245d618d1bc8e13ac40641`. Final-head Source Quality 37153142243 and canonical Platform Runtime 37153142174 passed (121 tests, 883 assertions; artifact checkout b6efa311ed5417fe42f7a34692cc1891911de45e). Merged Source Quality 37153460056, canonical Platform Runtime 37153460064 (121 tests, 883 assertions) and live Dokploy smoke 37153460033 passed. Fresh owner onboarding, native new-record role UAT, providers/devices, security/performance/accessibility, restore and production cutover remain external. Production remains **NO-GO**.
 
 ## 3 October 2026 — checkpoint 70 separately approved SIS PII execution
 
