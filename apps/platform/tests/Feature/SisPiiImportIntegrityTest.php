@@ -102,7 +102,10 @@ function sisPiiFixture(string $label, bool $longReferences = false): array
         'schema_signature' => $template->schema_signature, 'report_checksum' => $reportChecksum,
         'error_artifact_checksum' => null, 'validated_at' => now(),
     ]);
-    $approver = User::factory()->create(['platform_role' => 'platform_super_admin', 'email_verified_at' => now()]);
+    $approver = User::query()->create([
+        'name' => 'Synthetic Migration Approver', 'email' => hash('sha256', $label).'@example.test',
+        'password' => 'not-used-in-test', 'platform_role' => 'platform_super_admin', 'email_verified_at' => now(),
+    ]);
     $operations->approveBatch($approver, $batch, [
         'validation_report_checksum' => $reportChecksum, 'approval_evidence_checksum' => $bundle['bundle_checksum'],
     ]);
@@ -123,6 +126,8 @@ function sisPiiExecute(array $fixture, bool $execute = true): array
 it('preflights without writing and commits encrypted, separately approved PII with stable exact replay', function (): void {
     $f = sisPiiFixture('pii-exact-replay');
     $before = DB::table('audit_events')->count();
+    // Canonical object checksums make JSON member order immaterial.
+    $f['bundle']['target_context'] = array_reverse($f['bundle']['target_context'], true);
     $preflight = sisPiiExecute($f, false);
     expect($preflight['ready'])->toBeTrue()->and($preflight['checkpoint_checksum'])->toBeNull()
         ->and(DB::table('students')->count())->toBe(0)->and(DB::table('households')->count())->toBe(0)
@@ -224,6 +229,12 @@ it('runs the operator command dry-run first with private output and both checksu
         activateTestTenantContext($f['runtime']);
         expect(DB::table('students')->count())->toBe(0);
         $this->artisan('sis:migrate-pii', [...$args, '--execute' => true])->assertExitCode(2);
+        $this->artisan('sis:migrate-pii', [...$args, '--execute' => true,
+            '--expected-plan-checksum' => $f['plan']['plan_checksum'],
+            '--expected-bundle-checksum' => $f['bundle']['bundle_checksum'],
+        ])->expectsOutputToContain('SIS PII batch committed')->assertExitCode(0);
+        activateTestTenantContext($f['runtime']);
+        expect(DB::table('students')->count())->toBe(2);
         chmod($bundlePath, 0644);
         clearstatcache(true, $bundlePath);
         $this->artisan('sis:migrate-pii', $args)->assertExitCode(2);

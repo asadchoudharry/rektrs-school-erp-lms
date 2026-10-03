@@ -181,10 +181,14 @@ final class ExecuteSisPiiImport
             || ! hash_equals($bundle['bundle_checksum'], $this->checksum($core))) {
             $this->reject('A checksum-valid restricted SIS PII bundle is required.');
         }
-        foreach (['source_sha256', 'projection_checksum', 'mapping_checksum', 'plan_checksum', 'target_context'] as $field) {
+        foreach (['source_sha256', 'projection_checksum', 'mapping_checksum', 'plan_checksum'] as $field) {
             if (($bundle[$field] ?? null) !== ($plan[$field] ?? null)) {
                 $this->reject('PII bundle is not bound to the independently approved structural plan and scope.');
             }
+        }
+
+        if ($this->checksum($bundle['target_context'] ?? null) !== $this->checksum($plan['target_context'] ?? null)) {
+            $this->reject('PII target context differs from the independently approved plan.');
         }
 
         Validator::make($bundle, [
@@ -259,6 +263,10 @@ final class ExecuteSisPiiImport
             $linkedGuardians[] = $row['guardian_source_ref'];
             $primaries[$row['student_source_ref']] = ($primaries[$row['student_source_ref']] ?? 0) + (int) $row['is_primary'];
         }
+        $enrollmentsByStudent = [];
+        foreach ($bundle['enrollments'] as $row) {
+            $enrollmentsByStudent[$row['student_source_ref']][] = $row;
+        }
         foreach ($bundle['students'] as $student) {
             if (($primaries[$student['source_ref']] ?? 0) !== 1 || ! in_array($student['household_source_ref'], $householdRefs, true)) {
                 $this->reject('Every covered learner requires one primary guardian and an approved household.');
@@ -273,7 +281,7 @@ final class ExecuteSisPiiImport
             if ($identity !== $student['student_identity_hash']) {
                 $this->reject('Student identity evidence is inconsistent.');
             }
-            $enrollments = array_values(array_filter($bundle['enrollments'], fn (array $row): bool => $row['student_source_ref'] === $student['source_ref']));
+            $enrollments = $enrollmentsByStudent[$student['source_ref']] ?? [];
             $active = count(array_filter($enrollments, fn (array $row): bool => $row['status'] === 'active')) > 0;
             if (($student['status'] === 'active') !== $active || (in_array($student['status'], ['withdrawn', 'graduated'], true) && $enrollments === [])) {
                 $this->reject('Student lifecycle and approved enrollment history conflict.');
