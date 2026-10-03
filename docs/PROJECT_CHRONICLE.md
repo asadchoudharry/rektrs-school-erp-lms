@@ -1,5 +1,13 @@
 # Project chronicle and decision index
 
+## 1 October 2026 — checkpoint 69 privileged SIS PII sealing boundary
+
+- Added a restricted-data sealing gate for the later Smart School student, household, guardian and enrollment migration stage without committing or executing production PII.
+- The sealed bundle is bound to the exact approved structural plan, raw-source fingerprint, target tenant/institution/campus and canonical checksum; student/enrollment coverage drift fails closed.
+- Contact values are normalized for the target encrypted fields, lookup hashes and learner identity hashes are derived deterministically, cross-household guardian links and ambiguous contact ownership are rejected, and output is written with mode `0600` for operator-controlled use only.
+- Source Quality and Dokploy compose validation passed for this repository checkpoint. Checkpoint 67 remains the latest passed live-staging smoke; checkpoints 68 and 69 still require staging evidence.
+- The privileged PostgreSQL PII executor, approved-data execution, reconciliation and rollback proof remain the next SIS migration gates. Production remains **NO-GO**.
+
 This file is the compact human-readable memory of the School ERP + LMS rebuild.
 The structured source of truth is `docs/project-memory.json`; use
 `node scripts/project-context.mjs` to retrieve only the active module context.

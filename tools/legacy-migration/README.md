@@ -128,6 +128,42 @@ transaction, so a checkpoint failure rolls the target writes back.
 Student, household, guardian and enrollment PII are deliberately not written by
 this stage.
 
+## Privileged PII bundle sealing
+
+The next migration boundary accepts direct identifiers only from a secure,
+operator-controlled payload outside Git. Before any student/household/guardian
+write executor may run, seal that payload against the exact approved structural
+plan:
+
+```bash
+SMART_SCHOOL_PSEUDONYMIZATION_KEY="<same-secret-used-for-projection>" \
+node tools/legacy-migration/seal_sis_pii_bundle.mjs \
+  /secure/path/sis-import-plan.json \
+  /secure/path/sis-pii-payload.json \
+  /secure/path/sis-pii-bundle.json
+```
+
+The privileged payload schema is explicit: households, guardians, students,
+student/guardian relationships and enrollments. The sealer requires the same
+secret that created the privacy-safe projection and verifies every direct
+student number against its approved HMAC pseudonym, preventing source-reference
+swaps from attaching one learner's PII to another learner's enrollment. It also
+requires exact student and enrollment source-reference coverage, binds the
+raw-source fingerprint and approved plan checksum, normalizes contact evidence,
+derives deterministic lookup/identity hashes, requires exactly one primary
+guardian per student, rejects unlinked household/guardian PII, requires active
+enrollments to remain open-ended, constrains enrollment lifecycle dates to the
+approved academic-session window, and copies target session/section identity
+only from the approved non-PII plan.
+
+The output is classified `restricted-production-pii`, contains direct
+identifiers and is atomically replaced from a mode-`0600` temporary file so
+an existing permissive destination cannot retain broader permissions. It is migration input only:
+never commit it, attach it to tickets, paste it into chat, or retain it in CI
+artifacts. Sealing validates and binds the PII package; it does **not** authorize
+or execute target writes. The privileged database executor remains a separate
+maker-checker-controlled stage.
+
 ## Production migration contract
 
 The eventual MySQL/CodeIgniter to PostgreSQL migration remains idempotent and

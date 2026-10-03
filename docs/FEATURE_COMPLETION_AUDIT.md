@@ -109,8 +109,7 @@ Import Center batch, binds execution to the persisted independent approval
 checksum for the exact compiled plan, validates tenant/institution/campus
 hierarchy, serializes current-session creation per campus, records stable
 replay-safe target checkpoints and fails preflight on dependent legacy-link
-conflicts. Student/guardian PII import and approved-data reconciliation remain
-separate acceptance gates.
+conflicts. A restricted PII bundle sealer now binds student/household/guardian/enrollment direct-identifier input to the exact approved structural plan and source fingerprint before any database write. The privileged PostgreSQL PII executor, approved-data execution and exact reconciliation remain separate acceptance gates.
 
 Admissions and finance boundaries:
 
