@@ -64,7 +64,7 @@ final class ExecuteSisPiiImport
         $structureChunk = DB::table('tenant_import_chunks')->where('tenant_id', $this->context->tenantId())
             ->where('batch_id', $structureBatchId)->where('ordinal', 1)->first();
         if ($structureChunk === null || $structureChunk->status !== 'committed'
-            || $structureChunk->chunk_key_hash !== hash('sha256', 'sis-academic-structure:'.$plan['plan_checksum'])) {
+            || $structureChunk->chunk_key_hash !== hash('sha256', $this->context->tenantId().'|sis-academic-structure:'.$plan['plan_checksum'])) {
             $this->reject('The academic structure checkpoint must already be committed.');
         }
         foreach ($structure['actions'] as $rows) {
@@ -133,7 +133,7 @@ final class ExecuteSisPiiImport
             $checkpoint = hash('sha256', implode('|', [$batchId, $bundle['bundle_checksum'], (string) ($index + 1), $sourceChecksum, $targetChecksum]));
             if ($replayed) {
                 $prior = $existingChunks[$index];
-                if ($prior->chunk_key_hash !== hash('sha256', 'sis-pii:'.$batchId.':'.$bundle['bundle_checksum'].':'.($index + 1))
+                if ($prior->chunk_key_hash !== hash('sha256', $this->context->tenantId().'|sis-pii:'.$batchId.':'.$bundle['bundle_checksum'].':'.($index + 1))
                     || (int) $prior->ordinal !== $index + 1 || $prior->status !== 'committed'
                     || (int) $prior->source_row_count !== count($chunkRows)
                     || (int) $prior->target_row_count !== count($chunkRows) || (int) $prior->rejected_row_count !== 0
