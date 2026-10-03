@@ -1,5 +1,12 @@
 # Project chronicle and decision index
 
+## 4 October 2026 — checkpoint 71 post-merge staging outage
+
+- Source Quality 37154100729 passed on `b7d55a34843be213e25e8f04798a750a7f5f9269` after correcting an obsolete assertion that treated fresh owner onboarding as connected. The authenticated owner UI remains pending.
+- Live smoke 37154100698 timed out while marker requests received no bytes. Its retained capture returned HTTP 504 for both Laravel `/up` and frontend; artifact 11285496328 preserves the failed result. Current staging is blocked, despite earlier checkpoint-71 passes.
+- The difference from the immediately preceding live-passed commit is one source-test assertion. Runtime and Dokploy configuration did not change. VPS/Dokploy upstream logs are required before attributing or fixing the gateway failure; do not reset any database to address it.
+- Fresh SaaS scope and the passed 121-test/883-assertion runtime evidence remain valid. Restore staging reachability and rerun live smoke before owner/role acceptance. Production remains **NO-GO**.
+
 ## 4 October 2026 — checkpoint 71 fresh SaaS school setup
 
 - User requirement supersedes the migration backlog: build a fresh SaaS app; never import old students or related data. No real institution PII was imported. Closed PR #51 without merging its target-reconciliation implementation.

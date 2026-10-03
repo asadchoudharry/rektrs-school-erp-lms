@@ -26,9 +26,10 @@ At this checkpoint:
   finance-receipt, operations, LMS submission/certificate and wellbeing
   hardening tranche; this is still not a substitute for Dokploy staging,
   provider, approved-data, browser/device or role-UAT acceptance;
-- checkpoint 70 reached Dokploy staging and passed the retained live-smoke
-  gate: the public release marker matched, Laravel `/up` responded and the
-  frontend was reachable;
+- checkpoint 71 fresh SaaS setup passed the canonical runtime gate (121 tests,
+  883 assertions) and initially passed live Dokploy smoke; the later recheck
+  37154100698 timed out and captured HTTP 504 for `/up` and frontend. Current
+  staging reachability is blocked and needs recovery; earlier passes are historical;
 - checkpoint 67 makes the richer operations, student-care and intelligence
   workspaces canonical on their school routes while mobile and release
   governance reuse the same authenticated School session;
