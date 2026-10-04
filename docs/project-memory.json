@@ -18,7 +18,7 @@
     "domain": "staging.rektrs.com",
     "source_checkpoint": 72,
     "bundle_revision": 4,
-    "status": "checkpoint_72_repository_gate_passed_merged_runtime_and_live_smoke_pending",
+    "status": "checkpoint_72_repository_runtime_and_live_smoke_passed_external_acceptance_pending",
     "entrypoint": "INSTALL-DOKPLOY.md",
     "repository": "asadchoudharry/rektrs-school-erp-lms",
     "stable_branch": "main",
@@ -26,33 +26,33 @@
     "compose_file": "compose.dokploy.yaml",
     "last_runtime_attempt": {
       "date": "2026-10-04",
-      "result": "checkpoint_71_live_smoke_recovered",
-      "evidence": "Follow-up commit 99fc96a4d541ab8bb4a535b710c89568f99caeb2 passed Source Quality 37155671428 and live smoke 37155671408. The checkpoint-71 marker matched on attempt 3; Laravel /up and frontend responded successfully. Retained artifact 11285906532 records the pass. Previous timeout/HTTP 504 run 37154100698 remains historical failure evidence.",
-      "limitation": "Reachability is verified at this probe, but the VPS upstream root cause remains unverified. No runtime/deployment configuration changed. Marker/health does not prove physical database reset, live DB-role inventory, authenticated owner/UAT, provider/device or restore acceptance.",
-      "next": "Connect authenticated fresh school-owner onboarding and accept native new school records. Legacy student/related-data import is excluded."
+      "result": "checkpoint_72_live_smoke_passed",
+      "evidence": "Checkpoint-72 marker on staging commit 7be44e4ed4a8ca731c607b62dd5f665111ec123c matched on attempt 1 in live smoke 37185157637. Laravel /up and frontend checks passed; retained artifact 11297116118. Source Quality 37185157645 passed build, lint, compose and all 553 source tests.",
+      "limitation": "Marker/health does not prove owner accounts, authenticated browser/role UAT, native newly entered school-data acceptance, providers/devices, restore, physical database reset or production cutover. The historical checkpoint-71 upstream timeout root cause remains unverified.",
+      "next": "Implement and accept owner accounts/invitations, native academic setup and new student/family/enrollment journeys. Legacy import remains disabled."
     },
     "last_repository_gate": {
       "date": "2026-10-04",
-      "result": "checkpoint_72_connected_fresh_setup_pr_runtime_passed",
-      "evidence": "PR #53 final head e732109e4de32c96246b5a2379a71e0f656c2531 passed Source Quality 37184680040 (553 tests, verified frontend build) and canonical Platform Runtime 37184680042 (126 tests, 972 assertions). Runtime evidence was bound to PR merge checkout 353bd7667e907751e81a60f80be30e9212ba0a0b. Squash merge f7f899f31e20bd84524e149b0159a1052b2dd46d is on staging; merged runtime and checkpoint-72 live smoke remain pending.",
+      "result": "checkpoint_72_connected_fresh_setup_merged_runtime_passed",
+      "evidence": "PR #53 final head e732109e4de32c96246b5a2379a71e0f656c2531 passed Source Quality 37184680040 (553 tests and frontend build) and canonical Platform Runtime 37184680042 (126 tests, 972 assertions), with verified merge checkout 353bd7667e907751e81a60f80be30e9212ba0a0b. Squash merge f7f899f31e20bd84524e149b0159a1052b2dd46d passed Source Quality 37184944106 and canonical Runtime 37184944125 (126 tests, 972 assertions; verified exact merged commit, artifact 11296118566). Checkpoint-72 commit 7be44e4ed4a8ca731c607b62dd5f665111ec123c passed Source Quality 37185157645 (553 tests) and live smoke 37185157637 (artifact 11297116118).",
       "limitation": "Owner account creation, academic configuration forms, authenticated browser/role and native new-data acceptance, providers/devices, restore and production cutover remain pending. No old learner/family data imported or database reset."
     },
     "live_smoke": {
       "checkpoint": 72,
-      "status": "awaiting_checkpoint_72_live_evidence",
+      "status": "passed",
       "workflow": ".github/workflows/staging-live-smoke.yml",
       "marker_path": "/.well-known/rektrs-release.json",
       "evidence_retention_days": 90,
-      "last_passed_checkpoint": 71,
-      "last_passed_run_id": 37155671408,
-      "last_passed_commit": "99fc96a4d541ab8bb4a535b710c89568f99caeb2",
-      "last_attempt_run_id": 37155671408,
-      "last_attempt_commit": "99fc96a4d541ab8bb4a535b710c89568f99caeb2",
-      "last_attempt_result": "passed_after_previous_gateway_timeout",
-      "last_attempt_artifact_id": 11285906532,
+      "last_passed_checkpoint": 72,
+      "last_passed_run_id": 37185157637,
+      "last_passed_commit": "7be44e4ed4a8ca731c607b62dd5f665111ec123c",
+      "last_attempt_run_id": 37185157637,
+      "last_attempt_commit": "7be44e4ed4a8ca731c607b62dd5f665111ec123c",
+      "last_attempt_result": "passed",
+      "last_attempt_artifact_id": 11297116118,
       "post_shared_session_run_id": 36447002551,
       "post_shared_session_commit": "9f116b2a530c65d61836ce72350c2c638019463c",
-      "limitation": "Checkpoint-72 live marker/health not yet verified. The checkpoint-71 historical pass does not prove the new UI delivery or authenticated owner/browser/new-data acceptance.",
+      "limitation": "Checkpoint-72 marker, Laravel /up and frontend passed. This does not prove owner/role browser, native new-data, provider/device, restore or production acceptance. No physical database reset was performed.",
       "previous_failed_attempt": {
         "run_id": 37154100698,
         "commit": "b7d55a34843be213e25e8f04798a750a7f5f9269",
@@ -314,7 +314,7 @@
         "runtime_qa": "repository_gate_passed_external_acceptance_pending",
         "approved_data": "fresh_data_acceptance_pending"
       },
-      "next": "Connected platform fresh setup merged in PR #53 after canonical runtime (126 tests, 972 assertions). Verify merged runtime and checkpoint-72 live delivery; then implement/accept owner accounts, native academic setup and new student/family/enrollment journeys. Legacy imports remain disabled.",
+      "next": "Checkpoint 72 connected platform fresh setup passed merged canonical runtime (126 tests, 972 assertions), full source/build (553 tests) and live Dokploy marker/health. Implement and accept owner accounts/invitations, native academic setup and new student/family/enrollment journeys. No legacy data import prerequisite.",
       "paths": [
         "app/saas-admin-workspace.tsx",
         "apps/platform/app/Domain/ControlPlane/Actions/ProvisionTenant.php",
@@ -446,7 +446,7 @@
     },
     {
       "version": 72,
-      "outcome": "Authenticated global platform fresh-school setup and independent activation passed PR source/build (553 tests) and canonical runtime (126 tests, 972 assertions), then merged in PR #53. Merged runtime/live marker 72 pending. Owner/browser and native new-data acceptance remain pending."
+      "outcome": "Authenticated global platform fresh-school setup and independent activation merged in PR #53, passed exact merged canonical runtime (126 tests, 972 assertions), full source/build (553 tests) and checkpoint-72 live marker/health. Owner accounts, authenticated browser/role and native new-data acceptance remain pending."
     }
   ]
 }

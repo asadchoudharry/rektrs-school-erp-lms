@@ -96,12 +96,19 @@ journey, permissions and MFA, cross-school requests with spoofed headers,
 readiness drift, tenant identities and immutable system-managed evidence.
 TypeScript transport tests verify stable retries, encoded scope and bounded error
 messages. Canonical PR runtime/build passed (126 tests, 972 assertions; 553 source tests).
-Merged runtime and checkpoint-72 live smoke are pending; authenticated browser/owner and native new-data acceptance remain
+Merged runtime and checkpoint-72 live smoke passed; authenticated browser/owner and native new-data acceptance remain
 separate requirements. The SaaS preview now links to the authenticated console
 and cannot simulate an activation locally.
 
 PR #53 merged as `f7f899f31e20bd84524e149b0159a1052b2dd46d` after final-head
 Source Quality 37184680040 and Platform Runtime 37184680042. The runtime evidence
 verifier bound the pass to PR merge checkout
-`353bd7667e907751e81a60f80be30e9212ba0a0b`. Checkpoint-72 live marker/health and
-merged canonical runtime still require their own evidence.
+`353bd7667e907751e81a60f80be30e9212ba0a0b`. Merged canonical Platform Runtime 37184944125 passed 126 tests and 972 assertions,
+with the evidence verifier bound to `f7f899f31e20bd84524e149b0159a1052b2dd46d`
+and retained artifact 11296118566. Source Quality 37185157645 passed frontend
+build, lint, Dokploy compose and all 553 source tests on
+`7be44e4ed4a8ca731c607b62dd5f665111ec123c`. Live smoke 37185157637 matched
+checkpoint 72 on attempt 1 and passed Laravel `/up` and frontend checks; artifact
+11297116118 retains that evidence. Owner accounts, authenticated browser/role,
+native new-data, providers/devices, restore and production acceptance remain
+pending. No legacy data was imported and no existing database was reset.

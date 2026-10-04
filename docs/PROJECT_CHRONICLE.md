@@ -1,5 +1,15 @@
 # Project chronicle and decision index
 
+## 4 October 2026 — checkpoint 72 connected fresh setup delivered
+
+- PR #53 connects persisted setup evidence, readiness, activation requests and
+  independent approvals through the existing MFA platform console. Normal
+  tenant/support policy is unchanged; legacy imports are disabled for fresh schools.
+- Exact merged canonical runtime passed 126 tests/972 assertions; full source and
+  frontend build passed 553 tests. Checkpoint-72 Dokploy marker/health passed.
+- New owner accounts, academic records and authenticated native new-data role
+  acceptance remain next. Zero modules accepted; production remains **NO-GO**.
+
 ## 4 October 2026 — checkpoint 71 staging reachability recovered
 
 - Follow-up commit `99fc96a4d541ab8bb4a535b710c89568f99caeb2` passed Source Quality 37155671428 and live smoke 37155671408. The checkpoint-71 marker matched on attempt 3, followed by successful Laravel `/up` and frontend checks; retained artifact 11285906532 preserves the passing result.
@@ -280,7 +290,7 @@ Onboarding schools use dedicated global scoped setup endpoints; ordinary active
 tenant/support policy remains unchanged. Safe receipts and refreshed server state
 replace local preview activation. Five PostgreSQL HTTP scenarios and transport
 tests are added; canonical PR runtime passed (126 tests, 972 assertions),
-with Source Quality/build passed (553 tests). Merged runtime/live smoke are pending. Production remains
+with Source Quality/build passed (553 tests). Merged runtime/live smoke passed. Production remains
 NO-GO, zero modules accepted; owner/browser and native new-data acceptance follow.
 
 Replacement Smart School 7.2 source ZIP and twelve PNG references are available.
@@ -290,5 +300,12 @@ definitions; no source SQL/data was executed or imported.
 PR #53 merged as `f7f899f31e20bd84524e149b0159a1052b2dd46d` after final-head
 Source Quality 37184680040 and Platform Runtime 37184680042. The runtime evidence
 verifier bound the pass to PR merge checkout
-`353bd7667e907751e81a60f80be30e9212ba0a0b`. Checkpoint-72 live marker/health and
-merged canonical runtime still require their own evidence.
+`353bd7667e907751e81a60f80be30e9212ba0a0b`. Merged canonical Platform Runtime 37184944125 passed 126 tests and 972 assertions,
+with the evidence verifier bound to `f7f899f31e20bd84524e149b0159a1052b2dd46d`
+and retained artifact 11296118566. Source Quality 37185157645 passed frontend
+build, lint, Dokploy compose and all 553 source tests on
+`7be44e4ed4a8ca731c607b62dd5f665111ec123c`. Live smoke 37185157637 matched
+checkpoint 72 on attempt 1 and passed Laravel `/up` and frontend checks; artifact
+11297116118 retains that evidence. Owner accounts, authenticated browser/role,
+native new-data, providers/devices, restore and production acceptance remain
+pending. No legacy data was imported and no existing database was reset.
