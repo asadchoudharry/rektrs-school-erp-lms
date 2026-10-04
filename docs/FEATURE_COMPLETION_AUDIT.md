@@ -56,7 +56,7 @@ itself satisfy this definition.
 
 | Module | Database | Write API | Read API | Connected UI | Runtime QA | Approved data |
 | --- | --- | --- | --- | --- | --- | --- |
-| Platform and tenancy | Implemented source | Implemented source | Partial | Rehearsal | Pending | Required |
+| Platform and tenancy | Implemented source | Implemented source | Global portfolio and persisted fresh-setup reads; wider platform reads partial | Connected platform fresh setup; wider commands partial | Candidate HTTP gate pending; owner/browser acceptance required | Fresh new-data acceptance required |
 | SIS and lifecycle | Implemented source | Implemented source | Student/household/governance/structure/portal reads implemented | Connected source adapter | Repository gate passed; approved-data/role acceptance pending | Required |
 | Academics | Implemented source | Implemented source | Role-scoped overview/attendance/timetable/exam/report reads implemented | Connected source adapter | Repository gate passed; approved-data/role acceptance pending | Required |
 | Admissions and finance | Implemented source | Implemented source | Role-scoped admission/family/ledger/operations reads implemented | Shared-session operational source workspace | Runtime gate passed; role/data acceptance pending | Required |
@@ -208,7 +208,7 @@ journeys or production readiness.
 Continue module by module in complete vertical slices, not by adding more
 isolated write contracts:
 
-1. connect authenticated fresh school-owner onboarding, then accept native new
+1. accept authenticated fresh school-owner accounts and the connected platform setup, then native new
    SIS records and role journeys;
 2. execute and reconcile the connected academic teacher/admin vertical;
 3. execute and reconcile admissions/finance against new family/fee fixtures

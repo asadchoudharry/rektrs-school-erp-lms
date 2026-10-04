@@ -123,7 +123,7 @@ test("Flutter has an injectable connected gateway and platform secure session va
 test("delivery truth counts mobile as source-connected without claiming device acceptance", () => {
   assert.match(delivery, /404 operations · 76 reads/);
   assert.match(delivery, /9 source-connected verticals/);
-  assert.match(audit, /397 Laravel API operations/);
+  assert.match(audit, /404 Laravel API operations/);
   assert.match(audit, /Flutter mobile[\s\S]*Seven user-owned and role-scoped reads implemented[\s\S]*Partial connected source adapter/);
   assert.match(audit, /zero modules have passed/);
 });
