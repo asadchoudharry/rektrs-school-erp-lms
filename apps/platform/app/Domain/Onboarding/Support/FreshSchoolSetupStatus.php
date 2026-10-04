@@ -9,7 +9,11 @@ use Illuminate\Validation\ValidationException;
 
 final class FreshSchoolSetupStatus
 {
-    /** Read only while the selected tenant's PostgreSQL RLS scope is active. */
+    /**
+     * Read only while the selected tenant's PostgreSQL RLS scope is active.
+     *
+     * @return array<string,mixed>|null
+     */
     public static function read(User $actor, object $run): ?array
     {
         if ($run->data_setup_mode !== 'fresh_start') {

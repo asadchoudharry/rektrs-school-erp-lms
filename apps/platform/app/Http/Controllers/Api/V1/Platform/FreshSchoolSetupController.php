@@ -68,6 +68,7 @@ final class FreshSchoolSetupController extends Controller
         });
     }
 
+    /** @return array<string,mixed> */
     private function activationReceipt(object $row): array
     {
         return ['id' => $row->id, 'status' => $row->status,
