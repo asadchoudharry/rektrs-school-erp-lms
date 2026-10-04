@@ -35,7 +35,7 @@ activation. Canonical runtime, live Dokploy smoke, owner/role browser acceptance
 and recovery evidence must be reported separately. Production remains NO-GO
 until its required gates pass.
 
-## Connected platform fresh-school setup (candidate checkpoint 72)
+## Connected platform fresh-school setup (checkpoint 72)
 
 `/platform-admin` reuses the existing MFA-verified global operator session. Select
 an onboarding school to read its persisted seven-step contract and current
@@ -65,7 +65,13 @@ Five new PostgreSQL HTTP scenarios cover the full operator/independent-approval
 journey, permissions and MFA, cross-school requests with spoofed headers,
 readiness drift, tenant identities and immutable system-managed evidence.
 TypeScript transport tests verify stable retries, encoded scope and bounded error
-messages. Canonical repository runtime/build evidence is pending for this
-candidate; authenticated browser/owner and native new-data acceptance remain
+messages. Canonical PR runtime/build passed (126 tests, 972 assertions; 553 source tests).
+Merged runtime and checkpoint-72 live smoke are pending; authenticated browser/owner and native new-data acceptance remain
 separate requirements. The SaaS preview now links to the authenticated console
 and cannot simulate an activation locally.
+
+PR #53 merged as `f7f899f31e20bd84524e149b0159a1052b2dd46d` after final-head
+Source Quality 37184680040 and Platform Runtime 37184680042. The runtime evidence
+verifier bound the pass to PR merge checkout
+`353bd7667e907751e81a60f80be30e9212ba0a0b`. Checkpoint-72 live marker/health and
+merged canonical runtime still require their own evidence.

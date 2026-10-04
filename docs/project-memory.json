@@ -4,7 +4,7 @@
     "name": "School ERP + LMS",
     "site_slug": "school-erp-lms",
     "live_url": "https://staging.rektrs.com",
-    "latest_verified_checkpoint": 71,
+    "latest_verified_checkpoint": 72,
     "production_posture": "NO-GO",
     "data_strategy": {
       "mode": "fresh_saas",
@@ -16,9 +16,9 @@
   },
   "staging_bundle": {
     "domain": "staging.rektrs.com",
-    "source_checkpoint": 71,
+    "source_checkpoint": 72,
     "bundle_revision": 4,
-    "status": "checkpoint_71_repository_runtime_and_live_smoke_passed_external_acceptance_pending",
+    "status": "checkpoint_72_repository_gate_passed_merged_runtime_and_live_smoke_pending",
     "entrypoint": "INSTALL-DOKPLOY.md",
     "repository": "asadchoudharry/rektrs-school-erp-lms",
     "stable_branch": "main",
@@ -33,13 +33,13 @@
     },
     "last_repository_gate": {
       "date": "2026-10-04",
-      "result": "checkpoint_71_fresh_saas_setup_runtime_passed",
-      "evidence": "PR #52 final head 925fd9913c2f2404170d14c821e7c1e3fda11af7 passed Source Quality 37153142243 and canonical Platform Runtime 37153142174 (121 tests, 883 assertions; verified PR merge-checkout b6efa311ed5417fe42f7a34692cc1891911de45e). Merged commit 60bfa163548b8bd5e4245d618d1bc8e13ac40641 passed Source Quality 37153460056 and live Dokploy smoke 37153460033. Merged canonical Platform Runtime 37153460064 passed (121 tests, 883 assertions); its evidence verifier bound the artifact to commit 60bfa163548b8bd5e4245d618d1bc8e13ac40641. Post-merge Source Quality 37155671428 on 99fc96a4d541ab8bb4a535b710c89568f99caeb2 also passed; live smoke 37155671408 verified recovered staging reachability.",
-      "limitation": "No real legacy data imported or database reset. Authenticated owner/role UI, native newly created data acceptance, providers/devices, security/performance/accessibility, restore and production cutover remain pending."
+      "result": "checkpoint_72_connected_fresh_setup_pr_runtime_passed",
+      "evidence": "PR #53 final head e732109e4de32c96246b5a2379a71e0f656c2531 passed Source Quality 37184680040 (553 tests, verified frontend build) and canonical Platform Runtime 37184680042 (126 tests, 972 assertions). Runtime evidence was bound to PR merge checkout 353bd7667e907751e81a60f80be30e9212ba0a0b. Squash merge f7f899f31e20bd84524e149b0159a1052b2dd46d is on staging; merged runtime and checkpoint-72 live smoke remain pending.",
+      "limitation": "Owner account creation, academic configuration forms, authenticated browser/role and native new-data acceptance, providers/devices, restore and production cutover remain pending. No old learner/family data imported or database reset."
     },
     "live_smoke": {
-      "checkpoint": 71,
-      "status": "passed",
+      "checkpoint": 72,
+      "status": "awaiting_checkpoint_72_live_evidence",
       "workflow": ".github/workflows/staging-live-smoke.yml",
       "marker_path": "/.well-known/rektrs-release.json",
       "evidence_retention_days": 90,
@@ -52,7 +52,7 @@
       "last_attempt_artifact_id": 11285906532,
       "post_shared_session_run_id": 36447002551,
       "post_shared_session_commit": "9f116b2a530c65d61836ce72350c2c638019463c",
-      "limitation": "Latest live smoke passed marker, /up and frontend after the prior timeout/504. The VPS upstream root cause remains unverified. This does not prove physical database reset, provider/device, authenticated role UAT, restore or production cutover.",
+      "limitation": "Checkpoint-72 live marker/health not yet verified. The checkpoint-71 historical pass does not prove the new UI delivery or authenticated owner/browser/new-data acceptance.",
       "previous_failed_attempt": {
         "run_id": 37154100698,
         "commit": "b7d55a34843be213e25e8f04798a750a7f5f9269",
@@ -314,7 +314,7 @@
         "runtime_qa": "repository_gate_passed_external_acceptance_pending",
         "approved_data": "fresh_data_acceptance_pending"
       },
-      "next": "Connected platform fresh-school evidence and independent activation are implemented; candidate checkpoint 72 canonical HTTP/build gates pending. Next accept authenticated owner and native new student/family/enrollment journeys. Legacy imports are disabled.",
+      "next": "Connected platform fresh setup merged in PR #53 after canonical runtime (126 tests, 972 assertions). Verify merged runtime and checkpoint-72 live delivery; then implement/accept owner accounts, native academic setup and new student/family/enrollment journeys. Legacy imports remain disabled.",
       "paths": [
         "app/saas-admin-workspace.tsx",
         "apps/platform/app/Domain/ControlPlane/Actions/ProvisionTenant.php",
@@ -446,7 +446,7 @@
     },
     {
       "version": 72,
-      "outcome": "Candidate: authenticated global platform fresh-school setup UI and scoped HTTP actions; canonical runtime/build gates pending. Owner accounts, browser role UAT and native new data acceptance remain pending."
+      "outcome": "Authenticated global platform fresh-school setup and independent activation passed PR source/build (553 tests) and canonical runtime (126 tests, 972 assertions), then merged in PR #53. Merged runtime/live marker 72 pending. Owner/browser and native new-data acceptance remain pending."
     }
   ]
 }

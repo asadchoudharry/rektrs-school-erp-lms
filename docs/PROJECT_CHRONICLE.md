@@ -272,16 +272,23 @@ backup/restore and cutover proof remain mandatory. Continue module by module,
 then perform the separately approved production cutover only after those gates
 pass.
 
-## Candidate checkpoint 72 — connected fresh school setup
+## Checkpoint 72 — connected fresh school setup
 
 Authenticated platform setup now reads the persisted seven-step contract and
 records reviewed evidence, requests activation and supports independent approval.
 Onboarding schools use dedicated global scoped setup endpoints; ordinary active
 tenant/support policy remains unchanged. Safe receipts and refreshed server state
 replace local preview activation. Five PostgreSQL HTTP scenarios and transport
-tests are added; canonical runtime/build gates are pending. Production remains
+tests are added; canonical PR runtime passed (126 tests, 972 assertions),
+with Source Quality/build passed (553 tests). Merged runtime/live smoke are pending. Production remains
 NO-GO, zero modules accepted; owner/browser and native new-data acceptance follow.
 
 Replacement Smart School 7.2 source ZIP and twelve PNG references are available.
 The source-reference manifest records archive fingerprint and 196 installer table
 definitions; no source SQL/data was executed or imported.
+
+PR #53 merged as `f7f899f31e20bd84524e149b0159a1052b2dd46d` after final-head
+Source Quality 37184680040 and Platform Runtime 37184680042. The runtime evidence
+verifier bound the pass to PR merge checkout
+`353bd7667e907751e81a60f80be30e9212ba0a0b`. Checkpoint-72 live marker/health and
+merged canonical runtime still require their own evidence.

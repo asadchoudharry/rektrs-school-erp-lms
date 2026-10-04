@@ -94,7 +94,7 @@ test("delivery truth separates source-connected progress from operational accept
   assert.match(delivery, /9 source-connected verticals/);
   assert.match(workspace, /9 \/ 9/);
   assert.match(workspace, /0 \/ 9/);
-  assert.match(memory, /"latest_verified_checkpoint": 71/);
+  assert.match(memory, /"latest_verified_checkpoint": 72/);
   const registry = JSON.parse(memory);
   const setup = registry.modules.find((module) => module.id === "migration_release");
   assert.equal(registry.project.data_strategy.mode, "fresh_saas");

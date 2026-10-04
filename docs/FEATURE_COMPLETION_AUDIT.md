@@ -56,7 +56,7 @@ itself satisfy this definition.
 
 | Module | Database | Write API | Read API | Connected UI | Runtime QA | Approved data |
 | --- | --- | --- | --- | --- | --- | --- |
-| Platform and tenancy | Implemented source | Implemented source | Global portfolio and persisted fresh-setup reads; wider platform reads partial | Connected platform fresh setup; wider commands partial | Candidate HTTP gate pending; owner/browser acceptance required | Fresh new-data acceptance required |
+| Platform and tenancy | Implemented source | Implemented source | Global portfolio and persisted fresh-setup reads; wider platform reads partial | Connected platform fresh setup; wider commands partial | Repository HTTP gate passed; owner/browser acceptance required | Fresh new-data acceptance required |
 | SIS and lifecycle | Implemented source | Implemented source | Student/household/governance/structure/portal reads implemented | Connected source adapter | Repository gate passed; approved-data/role acceptance pending | Required |
 | Academics | Implemented source | Implemented source | Role-scoped overview/attendance/timetable/exam/report reads implemented | Connected source adapter | Repository gate passed; approved-data/role acceptance pending | Required |
 | Admissions and finance | Implemented source | Implemented source | Role-scoped admission/family/ledger/operations reads implemented | Shared-session operational source workspace | Runtime gate passed; role/data acceptance pending | Required |
@@ -227,10 +227,16 @@ isolated write contracts:
 
 Checkpoint 71 changes the active product to fresh SaaS setup. New schools receive verified empty learner/family/enrollment records and activate without legacy import plans. Legacy imports are blocked for fresh tenants. Canonical runtime passed (121 tests, 883 assertions), PR #52 merged, and checkpoint 71 live Dokploy smoke passed. Historical migration acceptance sections are reference only and are not prerequisites for this fresh app.
 
-Candidate checkpoint 72 adds the authenticated platform fresh-school setup
+Checkpoint 72 adds the authenticated platform fresh-school setup
 connection: persisted readiness/action reads, three authorized scoped commands,
 independent activation approval and safe TypeScript/Dart transport. The source
-preview links to the real console. Canonical HTTP/build evidence is pending;
-owner accounts, browser role UAT and native new-data acceptance remain pending.
+preview links to the real console. Canonical PR HTTP/build passed (126 runtime tests, 972 assertions; 553 source
+tests); merged runtime/live smoke are pending. Owner accounts, browser role UAT and native new-data acceptance remain pending.
 No additional module is operationally accepted. The replacement Smart School
 7.2 archive is schema/feature reference only; no legacy data import took place.
+
+PR #53 merged as `f7f899f31e20bd84524e149b0159a1052b2dd46d` after final-head
+Source Quality 37184680040 and Platform Runtime 37184680042. The runtime evidence
+verifier bound the pass to PR merge checkout
+`353bd7667e907751e81a60f80be30e9212ba0a0b`. Checkpoint-72 live marker/health and
+merged canonical runtime still require their own evidence.
