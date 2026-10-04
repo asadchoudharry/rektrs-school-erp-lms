@@ -97,6 +97,21 @@ it('completes fresh school setup through global platform HTTP routes before tena
         ->assertJsonPath('data.attributes.portfolio.fresh_setup.activated', true)
         ->assertJsonPath('data.attributes.portfolio.fresh_setup.empty_database_verified', null);
     expect(DB::selectOne("select current_setting('app.tenant_id', true) as tenant_scope")->tenant_scope)->toBe('');
+    // Fresh means empty at activation, not an ongoing ban on newly created school records.
+    app(PostgresTenantScope::class)->activate($id);
+    try {
+        DB::table('households')->insert([
+            'id' => (string) Str::uuid7(), 'tenant_id' => $id, 'institution_id' => DB::table('institutions')->value('id'),
+            'household_number' => 'SYNTHETIC-NEW', 'display_name' => 'Synthetic New Family', 'status' => 'active',
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+    } finally {
+        app(PostgresTenantScope::class)->clear();
+    }
+    $this->getJson('/api/v1/platform/tenants/'.$id)->assertOk()
+        ->assertJsonPath('data.attributes.portfolio.fresh_setup.activated', true)
+        ->assertJsonPath('data.attributes.portfolio.fresh_setup.empty_database_verified', null)
+        ->assertJsonCount(0, 'data.attributes.portfolio.fresh_setup.recordable_steps');
     // Fresh setup authority does not grant ordinary tenant access after activation.
     $this->postJson('/api/v1/platform/onboarding/tenants/'.$id.'/steps', [
         'step_key' => 'owner_identity', 'evidence_checksum' => hash('sha256', 'ordinary'), 'completed_at' => now()->toIso8601String(),

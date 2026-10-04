@@ -33,8 +33,8 @@ test("seven intelligence and extension reads stay in route, OpenAPI and web/mobi
   for (const method of ["overview", "analytics", "riskSignals", "aiGovernance", "extensionCatalog", "extensionInstallations", "credentials"]) {
     assert.match(routes, new RegExp(`IntelligenceQueryController::class, '${method}'`));
   }
-  assert.equal((openapi.match(/^    get:/gm) ?? []).length, 72);
-  assert.equal((openapi.match(/^      operationId:/gm) ?? []).length, 397);
+  assert.equal((openapi.match(/^    get:/gm) ?? []).length, 76);
+  assert.equal((openapi.match(/^      operationId:/gm) ?? []).length, 404);
 });
 
 test("institutional intelligence is staff-only, institution/campus scoped and permission gated", () => {
@@ -93,4 +93,5 @@ test("delivery truth and compact memory mark intelligence as source-connected", 
   assert.match(memory, /"latest_verified_checkpoint": 71/);
   assert.match(memory, /"id": "analytics_extensions"[\s\S]*"read_api": "source_complete_vertical"[\s\S]*"connected_ui": "source_connected"/);
 });
+
 

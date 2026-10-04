@@ -26,6 +26,7 @@ export default function FreshSchoolSetup({ tenant, runtime, onRefresh }: {
   const [confirmedApproval, setConfirmedApproval] = useState(false);
   const [busy, setBusy] = useState(false);
   const [requiresRefresh, setRequiresRefresh] = useState(false);
+  const [activationSubmitted, setActivationSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [receipt, setReceipt] = useState<string | null>(null);
   const lock = useRef(false);
@@ -100,6 +101,7 @@ export default function FreshSchoolSetup({ tenant, runtime, onRefresh }: {
     if (!validChecksum(readinessChecksum) || !setup?.can_request_activation) return;
     activationKey.current ??= `fresh-setup-${crypto.randomUUID()}`;
     const requestKey = activationKey.current;
+    setActivationSubmitted(true);
     void submit(() => runtime.requestFreshActivation(tenant.id, requestKey, readinessChecksum.trim()), "Activation request");
   }
 
@@ -124,7 +126,7 @@ export default function FreshSchoolSetup({ tenant, runtime, onRefresh }: {
 
     {setup.can_request_activation && <form onSubmit={requestActivation} className={styles.setupForm}>
       <h4>Request independent activation</h4><fieldset disabled={busy || requiresRefresh} className={styles.formGrid}>
-        <label><span>Reviewed readiness fingerprint (SHA-256)</span><input required pattern="[a-f0-9]{64}" maxLength={64} value={readinessChecksum} readOnly={activationKey.current !== null} onChange={(event) => setReadinessChecksum(event.target.value)} autoComplete="off" /></label>
+        <label><span>Reviewed readiness fingerprint (SHA-256)</span><input required pattern="[a-f0-9]{64}" maxLength={64} value={readinessChecksum} readOnly={activationSubmitted} onChange={(event) => setReadinessChecksum(event.target.value)} autoComplete="off" /></label>
       </fieldset><button className={styles.primaryButton} disabled={busy || requiresRefresh || !validChecksum(readinessChecksum)}>Request activation review</button>
     </form>}
 

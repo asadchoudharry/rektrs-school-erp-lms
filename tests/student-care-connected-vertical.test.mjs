@@ -39,8 +39,8 @@ test("seven family, safety and wellbeing reads stay in route, OpenAPI and web/mo
   for (const route of ["overview", "services", "consents", "readiness", "command-view", "support", "restricted-casework"]) {
     assert.match(routes, new RegExp(`Route::get\\('${route}'`));
   }
-  assert.equal((openapi.match(/^    get:/gm) ?? []).length, 72);
-  assert.equal((openapi.match(/^      operationId:/gm) ?? []).length, 397);
+  assert.equal((openapi.match(/^    get:/gm) ?? []).length, 76);
+  assert.equal((openapi.match(/^      operationId:/gm) ?? []).length, 404);
 });
 
 test("read controller binds portal identity to institution, campus and linked learners", () => {
@@ -107,4 +107,5 @@ test("delivery truth and compact memory mark student care as source-connected", 
   assert.match(memory, /"latest_verified_checkpoint": 71/);
   assert.match(memory, /"id": "family_safety_wellbeing"[\s\S]*"read_api": "source_complete_vertical"[\s\S]*"connected_ui": "source_connected"/);
 });
+
 

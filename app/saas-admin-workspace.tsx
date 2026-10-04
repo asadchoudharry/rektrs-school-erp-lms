@@ -41,6 +41,7 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import {
   auditEvents,
@@ -358,7 +359,7 @@ function InstitutionOnboardingCommandCenter({ onStage }: { onStage: (message: st
               );
             })}
           </div>
-          <a className="panel-action" href="/platform-admin">Open authenticated school setup <ArrowRight size={15} /></a>
+          <Link className="panel-action" href="/platform-admin">Open authenticated school setup <ArrowRight size={15} /></Link>
         </section>
 
         <section className="onboarding-side-stack">
@@ -389,7 +390,7 @@ function InstitutionOnboardingCommandCenter({ onStage }: { onStage: (message: st
               <AlertTriangle size={16} />
               <span><strong>Setup reference — open the authenticated console</strong><small>This preview records no evidence or approvals. Current school readiness and independent approval come from the authenticated server workflow.</small></span>
             </div>
-            <a className="panel-action" href="/platform-admin">Review actual activation <ArrowRight size={15} /></a>
+            <Link className="panel-action" href="/platform-admin">Review actual activation <ArrowRight size={15} /></Link>
           </div>
         </section>
       </div>
