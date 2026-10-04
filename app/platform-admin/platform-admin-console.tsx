@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
   type PlatformOverview,
   type PlatformPlan,
@@ -12,6 +12,7 @@ import {
 } from "../platform-admin-runtime";
 import { defaultRuntimeBaseUrl } from "../runtime-origin";
 import styles from "./platform-admin-console.module.css";
+import FreshSchoolSetup from "./fresh-school-setup";
 
 type ConnectionState = "disconnected" | "connecting" | "connected" | "error";
 type Credentials = { baseUrl: string; email: string; password: string; mfaCode: string };
@@ -34,6 +35,9 @@ export default function PlatformAdminConsole() {
   const [query, setQuery] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
+  const [detailLoading, setDetailLoading] = useState(false);
+  const sessionEpoch = useRef(0);
+  const detailEpoch = useRef(0);
 
   const filteredTenants = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -48,28 +52,32 @@ export default function PlatformAdminConsole() {
   const activeTenantCount = overview?.tenants.by_status.active ?? 0;
   const onboardingTenantCount = (overview?.tenants.by_status.onboarding ?? 0) + (overview?.tenants.by_status.trial ?? 0);
 
-  async function loadPortfolio(connected: ConnectedPlatformAdminRuntime) {
+  async function loadPortfolio(connected: ConnectedPlatformAdminRuntime, epoch = sessionEpoch.current) {
     const [nextOverview, nextTenants, nextPlans] = await Promise.all([
       connected.overview(),
       connected.tenants({ limit: 50 }),
       connected.plans(),
     ]);
+    if (epoch !== sessionEpoch.current) return;
     setOverview(nextOverview);
     setTenants(nextTenants.tenants);
     setPlans(nextPlans);
   }
 
   async function connect() {
+    const epoch = ++sessionEpoch.current;
     setConnection("connecting");
     setError(null);
     setSelectedTenant(null);
     try {
       const connected = await connectPlatformAdminRuntime(credentials);
-      await loadPortfolio(connected);
+      await loadPortfolio(connected, epoch);
+      if (epoch !== sessionEpoch.current) { await connected.disconnect(); return; }
       setRuntime(connected);
       setConnection("connected");
       setCredentials((current) => ({ ...current, password: "", mfaCode: "" }));
     } catch (reason) {
+      if (epoch !== sessionEpoch.current) return;
       setRuntime(null);
       setOverview(null);
       setTenants([]);
@@ -81,30 +89,46 @@ export default function PlatformAdminConsole() {
 
   async function refresh() {
     if (!runtime) return;
+    const epoch = sessionEpoch.current;
+    const detail = ++detailEpoch.current;
     setRefreshing(true);
     setError(null);
     try {
-      await loadPortfolio(runtime);
-      if (selectedTenant) setSelectedTenant(await runtime.tenant(selectedTenant.id));
+      await loadPortfolio(runtime, epoch);
+      if (selectedTenant) {
+        const updated = await runtime.tenant(selectedTenant.id);
+        if (epoch === sessionEpoch.current && detail === detailEpoch.current) setSelectedTenant(updated);
+      }
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Platform refresh failed.");
+      if (epoch === sessionEpoch.current) setError(reason instanceof Error ? reason.message : "Platform refresh failed.");
     } finally {
-      setRefreshing(false);
+      if (epoch === sessionEpoch.current) setRefreshing(false);
     }
   }
 
   async function inspectTenant(tenant: PlatformTenant) {
     if (!runtime) return;
+    const epoch = sessionEpoch.current;
+    const detail = ++detailEpoch.current;
+    setSelectedTenant(null);
+    setDetailLoading(true);
     setError(null);
     try {
-      setSelectedTenant(await runtime.tenant(tenant.id));
+      const updated = await runtime.tenant(tenant.id);
+      if (epoch === sessionEpoch.current && detail === detailEpoch.current) setSelectedTenant(updated);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Tenant detail failed to load.");
+      if (epoch === sessionEpoch.current && detail === detailEpoch.current) setError(reason instanceof Error ? reason.message : "Tenant detail failed to load.");
+    } finally {
+      if (epoch === sessionEpoch.current && detail === detailEpoch.current) setDetailLoading(false);
     }
   }
 
   async function disconnect() {
     const connected = runtime;
+    const epoch = ++sessionEpoch.current;
+    detailEpoch.current++;
+    setDetailLoading(false);
+    setRefreshing(false);
     setRuntime(null);
     setOverview(null);
     setTenants([]);
@@ -115,9 +139,9 @@ export default function PlatformAdminConsole() {
     if (!connected) return;
     try {
       await connected.disconnect();
-      setError(null);
+      if (epoch === sessionEpoch.current) setError(null);
     } catch {
-      setError("The local session was cleared, but the server token could not be confirmed as revoked.");
+      if (epoch === sessionEpoch.current) setError("The local session was cleared, but the server token could not be confirmed as revoked.");
     }
   }
 
@@ -135,7 +159,7 @@ export default function PlatformAdminConsole() {
         </div>
       </header>
 
-      {error && <div className={styles.errorBanner}>{error}</div>}
+      {error && <div role="alert" className={styles.errorBanner}>{error}</div>}
 
       {!runtime && (
         <section className={styles.connectGrid}>
@@ -210,7 +234,10 @@ export default function PlatformAdminConsole() {
             </aside>
           </section>
 
-          {selectedTenant && <TenantDetail tenant={selectedTenant} onClose={() => setSelectedTenant(null)} />}
+          {detailLoading && <p role="status">Loading selected school setup…</p>}
+          {selectedTenant && <TenantDetail key={selectedTenant.id} tenant={selectedTenant} runtime={runtime}
+            onRefresh={(updated) => { detailEpoch.current++; setSelectedTenant((current) => current?.id === updated.id ? updated : current); }}
+            onClose={() => { detailEpoch.current++; setSelectedTenant(null); }} />}
         </>
       )}
     </main>
@@ -227,7 +254,7 @@ function StatusPill({ value }: { value: string }) {
   return <span className={`${styles.pill} ${tone}`}>{value}</span>;
 }
 
-function TenantDetail({ tenant, onClose }: { tenant: PlatformTenant; onClose: () => void }) {
+function TenantDetail({ tenant, runtime, onRefresh, onClose }: { tenant: PlatformTenant; runtime: ConnectedPlatformAdminRuntime; onRefresh: (tenant: PlatformTenant) => void; onClose: () => void }) {
   const portfolio = tenant.portfolio;
   return (
     <section className={styles.detailPanel}>
@@ -244,6 +271,7 @@ function TenantDetail({ tenant, onClose }: { tenant: PlatformTenant; onClose: ()
         <article><h3>Onboarding</h3>{(portfolio?.onboarding_steps ?? []).map((step) => <div className={styles.row} key={step.step_key}><span><strong>{step.step_key}</strong><small>{step.template_version ?? "default template"}</small></span><StatusPill value={step.status} /></div>)}</article>
         <article><h3>Recent audit actions</h3>{(portfolio?.recent_audit_actions ?? []).map((event) => <div className={styles.row} key={event.id}><span><strong>{event.action}</strong><small>{event.aggregate_type} · {formatDate(event.occurred_at)}</small></span></div>)}</article>
       </div>
+      <FreshSchoolSetup tenant={tenant} runtime={runtime} onRefresh={onRefresh} />
     </section>
   );
 }

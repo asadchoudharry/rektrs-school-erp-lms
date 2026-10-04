@@ -1,4 +1,5 @@
 import { AuthenticationClient } from "../packages/api-contracts/generated/typescript/authentication-client";
+import { PlatformFreshSetupClient, type FreshSetupStepRequest, type FreshSetupReceipt } from "../packages/api-contracts/generated/typescript/platform-fresh-setup-client";
 import {
   PlatformAdminClient,
   type PlatformOverview,
@@ -25,6 +26,9 @@ export type ConnectedPlatformAdminRuntime = {
   }>;
   tenant: (tenantId: UUID) => Promise<PlatformTenant>;
   plans: () => Promise<PlatformPlan[]>;
+  recordFreshSetupStep: (tenantId: UUID, input: FreshSetupStepRequest) => Promise<FreshSetupReceipt>;
+  requestFreshActivation: (tenantId: UUID, requestKey: string, readinessChecksum: string) => Promise<FreshSetupReceipt>;
+  approveFreshActivation: (tenantId: UUID, requestId: UUID, evidenceChecksum: string) => Promise<FreshSetupReceipt>;
   disconnect: () => Promise<void>;
 };
 
@@ -56,6 +60,7 @@ export async function connectPlatformAdminRuntime(
 
   let accessToken: string | null = issued.token;
   const client = new PlatformAdminClient(baseUrl, { accessToken: issued.token });
+  const freshSetup = new PlatformFreshSetupClient(baseUrl, issued.token);
 
   const assertConnected = () => {
     if (accessToken === null) {
@@ -91,6 +96,18 @@ export async function connectPlatformAdminRuntime(
       } finally {
         accessToken = null;
       }
+    },
+    recordFreshSetupStep: async (tenantId, input) => {
+      assertConnected();
+      return freshSetup.recordStep(tenantId, input);
+    },
+    requestFreshActivation: async (tenantId, requestKey, checksum) => {
+      assertConnected();
+      return freshSetup.requestActivation(tenantId, requestKey, checksum);
+    },
+    approveFreshActivation: async (tenantId, requestId, checksum) => {
+      assertConnected();
+      return freshSetup.approveActivation(tenantId, requestId, checksum);
     },
   };
 }

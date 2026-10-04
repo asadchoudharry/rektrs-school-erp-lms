@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Api\V1\Platform;
 
 use App\Domain\ControlPlane\Models\Tenant;
+use App\Domain\Onboarding\Support\FreshSchoolSetupStatus;
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use App\Support\Tenancy\PostgresTenantScope;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\JsonResponse;
@@ -107,14 +109,14 @@ final class PlatformQueryController extends Controller
         ]);
     }
 
-    public function tenant(Tenant $tenant): JsonResponse
+    public function tenant(Request $request, Tenant $tenant): JsonResponse
     {
         $row = $this->tenantRoots()
             ->where('tenants.id', $tenant->getKey())
             ->firstOrFail();
 
         $attributes = $this->tenantRoot($row);
-        $attributes['portfolio'] = $this->tenantPortfolio((string) $tenant->getKey(), includeDetails: true);
+        $attributes['portfolio'] = $this->tenantPortfolio((string) $tenant->getKey(), includeDetails: true, actor: $request->user());
 
         return $this->document('platform_tenants', (string) $tenant->getKey(), $attributes);
     }
@@ -195,7 +197,7 @@ final class PlatformQueryController extends Controller
     }
 
     /** @return array<string,mixed> */
-    private function tenantPortfolio(string $tenantId, bool $includeDetails): array
+    private function tenantPortfolio(string $tenantId, bool $includeDetails, ?User $actor = null): array
     {
         if (! Str::isUuid($tenantId)) {
             abort(422, 'A valid tenant identifier is required.');
@@ -218,7 +220,7 @@ final class PlatformQueryController extends Controller
                 ->first();
             $onboarding = DB::table('tenant_onboarding_runs')
                 ->select([
-                    'id', 'status', 'required_steps', 'completed_step_count', 'blocking_item_count',
+                    'id', 'tenant_id', 'data_setup_mode', 'status', 'required_steps', 'completed_step_count', 'blocking_item_count',
                     'activation_requested_at', 'activated_at', 'created_at', 'updated_at',
                 ])
                 ->first();
@@ -237,6 +239,9 @@ final class PlatformQueryController extends Controller
             if (! $includeDetails) {
                 return $portfolio;
             }
+
+            $portfolio['fresh_setup'] = $onboarding === null || $actor === null
+                ? null : FreshSchoolSetupStatus::read($actor, $onboarding);
 
             $portfolio['institutions'] = DB::table('institutions')
                 ->select(['id', 'name', 'status', 'timezone', 'locale', 'created_at', 'updated_at'])
@@ -333,6 +338,7 @@ final class PlatformQueryController extends Controller
     {
         return [
             'id' => (string) $row->id,
+            'data_setup_mode' => (string) $row->data_setup_mode,
             'status' => (string) $row->status,
             'required_steps' => $this->jsonList($row->required_steps),
             'completed_step_count' => (int) $row->completed_step_count,

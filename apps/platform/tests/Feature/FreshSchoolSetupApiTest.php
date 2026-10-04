@@ -1,0 +1,207 @@
+<?php
+
+use App\Contracts\Tenancy\TenantContext;
+use App\Domain\ControlPlane\Actions\ProvisionTenant;
+use App\Domain\ControlPlane\Models\Plan;
+use App\Models\User;
+use App\Support\Tenancy\PostgresTenantScope;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Laravel\Sanctum\Sanctum;
+
+uses(RefreshDatabase::class);
+
+function freshApiOperator(string $label, string $role = 'platform_super_admin'): User
+{
+    return User::query()->create([
+        'name' => 'Synthetic Setup Operator', 'email' => $label.'@example.test', 'password' => 'test-only',
+        'platform_role' => $role, 'status' => 'active', 'email_verified_at' => now(), 'platform_mfa_verified_at' => now(),
+    ]);
+}
+
+function freshApiSchool(string $label): array
+{
+    $actor = freshApiOperator('setup-'.$label);
+    Plan::query()->create(['code' => 'api-'.$label, 'name' => 'Synthetic Fresh Plan',
+        'billing_intervals' => [], 'features' => [], 'limits' => [], 'is_active' => true]);
+    $result = app(ProvisionTenant::class)->handle($actor, [
+        'legal_name' => 'Synthetic Fresh School', 'slug' => 'api-'.$label, 'plan_code' => 'api-'.$label,
+        'data_region' => 'pk-south', 'currency' => 'PKR', 'locale' => 'en-PK', 'timezone' => 'Asia/Karachi',
+        'institution_name' => 'Synthetic Institution', 'campus_name' => 'Main', 'campus_code' => 'MAIN',
+        'owner_email' => 'fresh-owner@example.test',
+    ], 'api-fresh-provision-'.$label);
+    app(PostgresTenantScope::class)->clear();
+    app(TenantContext::class)->clear();
+
+    return ['actor' => $actor, 'tenant' => $result['tenant']];
+}
+
+function freshApiLogin(User $actor): void
+{
+    Sanctum::actingAs($actor, ['platform:operator', 'platform-role:'.$actor->platform_role]);
+}
+
+function freshApiComplete(object $test, string $tenantId): void
+{
+    foreach (['owner_identity', 'academic_setup', 'launch_readiness'] as $step) {
+        $test->postJson('/api/v1/platform/tenants/'.$tenantId.'/fresh-setup/steps', [
+            'step_key' => $step, 'evidence_checksum' => hash('sha256', $tenantId.$step),
+            'evidence_summary' => ['verification_reference' => 'synthetic-reviewed-record'], 'completed_at' => now()->toIso8601String(),
+        ])->assertCreated()->assertJsonPath('data.status', 'completed');
+    }
+}
+
+function freshApiRequest(object $test, string $tenantId): string
+{
+    return $test->postJson('/api/v1/platform/tenants/'.$tenantId.'/fresh-setup/activation-requests', [
+        'request_key' => 'api-activation-'.$tenantId, 'readiness_checksum' => hash('sha256', 'ready-'.$tenantId),
+    ])->assertCreated()->assertJsonPath('data.status', 'pending_approval')->json('data.id');
+}
+
+it('completes fresh school setup through global platform HTTP routes before tenant activation', function (): void {
+    $f = freshApiSchool('positive');
+    $id = $f['tenant']->getKey();
+    freshApiLogin($f['actor']);
+    $this->getJson('/api/v1/platform/tenants/'.$id)->assertOk()
+        ->assertJsonPath('data.attributes.portfolio.onboarding.data_setup_mode', 'fresh_start')
+        ->assertJsonPath('data.attributes.portfolio.fresh_setup.empty_database_verified', true)
+        ->assertJsonPath('data.attributes.portfolio.fresh_setup.can_request_activation', false)
+        ->assertJsonCount(3, 'data.attributes.portfolio.fresh_setup.recordable_steps');
+    $this->postJson('/api/v1/platform/tenants/'.$id.'/fresh-setup/activation-requests', [
+        'request_key' => 'incomplete-activation-'.$id, 'readiness_checksum' => hash('sha256', 'incomplete'),
+    ])->assertUnprocessable();
+    freshApiComplete($this, $id);
+    $this->getJson('/api/v1/platform/tenants/'.$id)->assertOk()
+        ->assertJsonCount(7, 'data.attributes.portfolio.fresh_setup.completed_steps')
+        ->assertJsonPath('data.attributes.portfolio.fresh_setup.can_request_activation', true);
+    $requestId = freshApiRequest($this, $id);
+    $this->postJson('/api/v1/platform/tenants/'.$id.'/fresh-setup/activation-requests', [
+        'request_key' => 'api-activation-'.$id, 'readiness_checksum' => hash('sha256', 'ready-'.$id),
+    ])->assertOk()->assertJsonPath('meta.replayed', true);
+    $this->postJson('/api/v1/platform/tenants/'.$id.'/fresh-setup/activation-requests', [
+        'request_key' => 'different-activation-'.$id, 'readiness_checksum' => hash('sha256', 'ready-'.$id),
+    ])->assertUnprocessable();
+    $this->getJson('/api/v1/platform/tenants/'.$id)->assertOk()
+        ->assertJsonPath('data.attributes.portfolio.fresh_setup.activation_requests.0.can_approve', false);
+    $approval = '/api/v1/platform/tenants/'.$id.'/fresh-setup/activation-requests/'.$requestId.'/approval';
+    $this->postJson($approval, ['approval_evidence_checksum' => hash('sha256', 'approved')])->assertUnprocessable();
+    freshApiLogin(freshApiOperator('positive-checker'));
+    $this->getJson('/api/v1/platform/tenants/'.$id)->assertOk()
+        ->assertJsonPath('data.attributes.portfolio.fresh_setup.activation_requests.0.can_approve', true);
+    $approved = $this->postJson($approval, ['approval_evidence_checksum' => hash('sha256', 'approved')])
+        ->assertOk()->assertJsonPath('data.status', 'approved');
+    expect($approved->getContent())->not->toContain('requested_by_hash')->not->toContain('evidence_checksum');
+    $this->getJson('/api/v1/platform/tenants/'.$id)->assertOk()
+        ->assertJsonPath('data.attributes.status', 'active')
+        ->assertJsonPath('data.attributes.portfolio.fresh_setup.activated', true)
+        ->assertJsonPath('data.attributes.portfolio.fresh_setup.empty_database_verified', null);
+    expect(DB::selectOne("select current_setting('app.tenant_id', true) as tenant_scope")->tenant_scope)->toBe('');
+    // Fresh means empty at activation, not an ongoing ban on newly created school records.
+    app(PostgresTenantScope::class)->activate($id);
+    try {
+        DB::table('households')->insert([
+            'id' => (string) Str::uuid7(), 'tenant_id' => $id, 'institution_id' => DB::table('institutions')->value('id'),
+            'household_number' => 'SYNTHETIC-NEW', 'display_name' => 'Synthetic New Family', 'status' => 'active',
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+    } finally {
+        app(PostgresTenantScope::class)->clear();
+    }
+    $this->getJson('/api/v1/platform/tenants/'.$id)->assertOk()
+        ->assertJsonPath('data.attributes.portfolio.fresh_setup.activated', true)
+        ->assertJsonPath('data.attributes.portfolio.fresh_setup.empty_database_verified', null)
+        ->assertJsonCount(0, 'data.attributes.portfolio.fresh_setup.recordable_steps');
+    // Fresh setup authority does not grant ordinary tenant access after activation.
+    $this->postJson('/api/v1/platform/onboarding/tenants/'.$id.'/steps', [
+        'step_key' => 'owner_identity', 'evidence_checksum' => hash('sha256', 'ordinary'), 'completed_at' => now()->toIso8601String(),
+    ], ['X-Tenant-ID' => $id])->assertForbidden();
+});
+
+it('keeps operator management and independent approval permissions distinct', function (): void {
+    $f = freshApiSchool('roles');
+    $id = $f['tenant']->getKey();
+    $manager = freshApiOperator('setup-manager', 'platform_onboarding_admin');
+    freshApiLogin($manager);
+    freshApiComplete($this, $id);
+    $requestId = freshApiRequest($this, $id);
+    $this->postJson('/api/v1/platform/tenants/'.$id.'/fresh-setup/activation-requests/'.$requestId.'/approval', [
+        'approval_evidence_checksum' => hash('sha256', 'not-permitted'),
+    ])->assertForbidden();
+    freshApiLogin(freshApiOperator('setup-read-only', 'platform_support_admin'));
+    $this->getJson('/api/v1/platform/tenants/'.$id)->assertOk()
+        ->assertJsonPath('data.attributes.portfolio.fresh_setup.can_request_activation', false)
+        ->assertJsonPath('data.attributes.portfolio.fresh_setup.activation_requests.0.can_approve', false);
+    $this->postJson('/api/v1/platform/tenants/'.$id.'/fresh-setup/steps', [
+        'step_key' => 'owner_identity', 'evidence_checksum' => hash('sha256', 'denied'), 'completed_at' => now()->toIso8601String(),
+    ])->assertForbidden();
+    $manager->forceFill(['platform_mfa_verified_at' => null])->save();
+    freshApiLogin($manager);
+    $this->getJson('/api/v1/platform/tenants/'.$id)->assertForbidden();
+});
+
+it('binds activation approval to the route school and clears scope after rejection', function (): void {
+    $a = freshApiSchool('scope-a');
+    $b = freshApiSchool('scope-b');
+    $id = $a['tenant']->getKey();
+    $other = $b['tenant']->getKey();
+    freshApiLogin($a['actor']);
+    freshApiComplete($this, $id);
+    $requestId = freshApiRequest($this, $id);
+    freshApiLogin($b['actor']);
+    $this->postJson('/api/v1/platform/tenants/'.$other.'/fresh-setup/activation-requests/'.$requestId.'/approval', [
+        'approval_evidence_checksum' => hash('sha256', 'wrong-school'),
+    ], ['X-Tenant-ID' => $id])->assertNotFound();
+    $this->getJson('/api/v1/platform/tenants/'.$other)->assertOk()
+        ->assertJsonCount(0, 'data.attributes.portfolio.fresh_setup.activation_requests')
+        ->assertJsonCount(4, 'data.attributes.portfolio.fresh_setup.completed_steps');
+    $this->getJson('/api/v1/platform/tenants/'.$id)->assertOk()
+        ->assertJsonPath('data.attributes.portfolio.fresh_setup.activation_requests.0.status', 'pending_approval');
+    expect(DB::selectOne("select current_setting('app.tenant_id', true) as tenant_scope")->tenant_scope)->toBe('');
+});
+
+it('rechecks empty data and readiness at HTTP approval without trusting cached counts', function (): void {
+    $f = freshApiSchool('drift');
+    $id = $f['tenant']->getKey();
+    freshApiLogin($f['actor']);
+    freshApiComplete($this, $id);
+    $requestId = freshApiRequest($this, $id);
+    $scope = app(PostgresTenantScope::class);
+    $scope->activate($id);
+    try {
+        DB::table('households')->insert([
+            'id' => (string) Str::uuid7(), 'tenant_id' => $id, 'institution_id' => DB::table('institutions')->value('id'),
+            'household_number' => 'SYNTHETIC-DRIFT', 'display_name' => 'Synthetic Drift', 'status' => 'active',
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+    } finally {
+        $scope->clear();
+    }
+    freshApiLogin(freshApiOperator('drift-checker'));
+    $detail = $this->getJson('/api/v1/platform/tenants/'.$id)->assertOk()
+        ->assertJsonPath('data.attributes.portfolio.fresh_setup.empty_database_verified', false)
+        ->assertJsonPath('data.attributes.portfolio.fresh_setup.activation_requests.0.can_approve', false);
+    expect($detail->getContent())->not->toContain('Synthetic Drift')->not->toContain('requested_by_hash')->not->toContain('evidence_checksum');
+    $this->postJson('/api/v1/platform/tenants/'.$id.'/fresh-setup/activation-requests/'.$requestId.'/approval', [
+        'approval_evidence_checksum' => hash('sha256', 'drift'),
+    ])->assertUnprocessable();
+});
+
+it('rejects tenant identities system-managed evidence and historical contracts', function (): void {
+    $f = freshApiSchool('contract');
+    $id = $f['tenant']->getKey();
+    $payload = ['step_key' => 'owner_identity', 'evidence_checksum' => hash('sha256', 'contract'), 'completed_at' => now()->toIso8601String()];
+    $tenantUser = User::query()->create(['name' => 'Synthetic Tenant Identity', 'email' => 'tenant-api@example.test',
+        'password' => 'test-only', 'status' => 'active', 'email_verified_at' => now()]);
+    Sanctum::actingAs($tenantUser, ['tenant:'.$id, 'tenant:access']);
+    $this->postJson('/api/v1/platform/tenants/'.$id.'/fresh-setup/steps', $payload)->assertForbidden();
+    freshApiLogin($f['actor']);
+    foreach (['fresh_database', 'import_rehearsal'] as $key) {
+        $this->postJson('/api/v1/platform/tenants/'.$id.'/fresh-setup/steps', array_replace($payload, ['step_key' => $key]))->assertUnprocessable();
+    }
+    app(PostgresTenantScope::class)->activate($id);
+    DB::table('tenant_onboarding_runs')->where('tenant_id', $id)->update(['data_setup_mode' => 'legacy_import']);
+    app(PostgresTenantScope::class)->clear();
+    $this->postJson('/api/v1/platform/tenants/'.$id.'/fresh-setup/steps', $payload)->assertNotFound();
+    $this->getJson('/api/v1/platform/tenants/'.$id)->assertOk()->assertJsonPath('data.attributes.portfolio.fresh_setup', null);
+});

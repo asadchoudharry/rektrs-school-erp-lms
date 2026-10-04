@@ -3,6 +3,37 @@ info:
   title: School ERP + LMS API
   version: 0.1.0
 paths:
+  /api/v1/platform/overview:
+    get:
+      operationId: readPlatformOverview
+      summary: Read verified platform operator portfolio totals
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Minimum-disclosure platform overview }
+        "403": { description: Verified platform operator required }
+  /api/v1/platform/plans:
+    get:
+      operationId: readPlatformPlans
+      summary: Read the platform plan catalogue
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Platform plans and tenant counts }
+        "403": { description: Verified platform operator required }
+  /api/v1/platform/tenants/{tenant}:
+    get:
+      operationId: readPlatformTenant
+      summary: Read RLS-scoped school setup and actor-specific action availability
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/PlatformTenantPath"
+      responses:
+        "200":
+          description: Minimum-disclosure school detail, including fresh setup when applicable
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PlatformTenantReadDocument" }
+        "403": { description: Verified platform operator required }
+        "404": { description: School not found }
   /api/v1/auth/tokens:
     post:
       operationId: issueAccessToken
@@ -47,6 +78,19 @@ paths:
         "200": { description: Authenticated identity returned }
         "401": { description: Authentication required }
   /api/v1/platform/tenants:
+    get:
+      operationId: listPlatformTenants
+      summary: Read filtered and paginated tenant portfolio summaries
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+        - { name: status, in: query, schema: { type: string } }
+        - { name: plan, in: query, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 50 } }
+      responses:
+        "200": { description: Tenant portfolio page without internal evidence or personal records }
+        "403": { description: Verified platform operator required }
     post:
       operationId: provisionTenant
       summary: Provision a tenant, institution, campus, subscription, and entitlements
@@ -84,6 +128,86 @@ paths:
           description: Platform permission denied
         "422":
           description: Validation failed
+  /api/v1/platform/tenants/{tenant}/fresh-setup/steps:
+    post:
+      operationId: recordFreshSchoolSetupStep
+      summary: Record one reviewed fresh setup step
+      description: Global MFA-verified platform authority; selected fresh school context and forced RLS are initialized server-side. No tenant access or support-session bypass for ordinary school routes.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/PlatformTenantPath"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RecordFreshSchoolSetupStepRequest" }
+      responses:
+        "200":
+          description: Authoritative result or exact replay
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FreshSchoolSetupReceipt" }
+        "201":
+          description: Evidence or activation request recorded
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FreshSchoolSetupReceipt" }
+        "401": { description: Authentication required }
+        "403": { description: Verified platform identity or domain permission denied }
+        "404": { description: School contract or scoped request not found }
+        "422": { description: Invalid evidence, duplicate pending request, readiness drift or self approval }
+  /api/v1/platform/tenants/{tenant}/fresh-setup/activation-requests:
+    post:
+      operationId: requestFreshSchoolActivation
+      summary: Request activation of a verified fresh school
+      description: Global MFA-verified platform authority; selected fresh school context and forced RLS are initialized server-side. No tenant access or support-session bypass for ordinary school routes.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/PlatformTenantPath"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RequestTenantActivationRequest" }
+      responses:
+        "200":
+          description: Authoritative result or exact replay
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FreshSchoolSetupReceipt" }
+        "201":
+          description: Evidence or activation request recorded
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FreshSchoolSetupReceipt" }
+        "401": { description: Authentication required }
+        "403": { description: Verified platform identity or domain permission denied }
+        "404": { description: School contract or scoped request not found }
+        "422": { description: Invalid evidence, duplicate pending request, readiness drift or self approval }
+  /api/v1/platform/tenants/{tenant}/fresh-setup/activation-requests/{activationRequest}/approval:
+    post:
+      operationId: approveFreshSchoolActivation
+      summary: Approve activation through a separate authorized operator
+      description: Global MFA-verified platform authority; selected fresh school context and forced RLS are initialized server-side. No tenant access or support-session bypass for ordinary school routes.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/PlatformTenantPath"
+        - { name: activationRequest, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ApproveTenantActivationRequest" }
+      responses:
+        "200":
+          description: Authoritative result or exact replay
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FreshSchoolSetupReceipt" }
+        "401": { description: Authentication required }
+        "403": { description: Verified platform identity or domain permission denied }
+        "404": { description: School contract or scoped request not found }
+        "422": { description: Invalid evidence, duplicate pending request, readiness drift or self approval }
   /api/v1/platform/onboarding/tenants/{tenant}/steps:
     post:
       operationId: recordTenantOnboardingStep
@@ -7809,6 +7933,11 @@ components:
       type: http
       scheme: bearer
   parameters:
+    PlatformTenantPath:
+      name: tenant
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
     TenantId:
       name: X-Tenant-ID
       in: header
@@ -7893,6 +8022,87 @@ components:
             minProperties: 1
             additionalProperties: true
   schemas:
+    RecordFreshSchoolSetupStepRequest:
+      type: object
+      additionalProperties: false
+      required: [step_key, evidence_checksum, completed_at]
+      properties:
+        step_key: { enum: [owner_identity, academic_setup, launch_readiness] }
+        evidence_checksum: { type: string, pattern: "^[a-f0-9]{64}$" }
+        evidence_summary: { type: object, maxProperties: 12, additionalProperties: true }
+        completed_at: { type: string, format: date-time }
+    FreshSchoolSetupReceipt:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [id, status]
+          properties:
+            id: { type: string, format: uuid }
+            status: { type: string }
+            step_key: { type: string }
+            completed_at: { type: string }
+            requested_at: { type: string }
+            approved_at: { type: [string, "null"] }
+        meta:
+          type: object
+          properties:
+            replayed: { type: boolean }
+    PlatformFreshSchoolSetup:
+      type: object
+      additionalProperties: false
+      required: [required_steps, completed_steps, activated, empty_database_verified, activation_ready, recordable_steps, can_request_activation, activation_requests]
+      properties:
+        required_steps: { type: array, items: { type: string } }
+        completed_steps: { type: array, items: { type: string } }
+        activated: { type: boolean }
+        empty_database_verified: { type: [boolean, "null"] }
+        activation_ready: { type: boolean }
+        recordable_steps:
+          type: array
+          items: { enum: [owner_identity, academic_setup, launch_readiness] }
+        can_request_activation: { type: boolean }
+        activation_requests:
+          type: array
+          maxItems: 5
+          items:
+            type: object
+            additionalProperties: false
+            required: [id, status, requested_at, approved_at, can_approve]
+            properties:
+              id: { type: string, format: uuid }
+              status: { type: string }
+              requested_at: { type: [string, "null"] }
+              approved_at: { type: [string, "null"] }
+              can_approve: { type: boolean }
+    PlatformTenantReadDocument:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [type, id, attributes]
+          properties:
+            type: { const: platform_tenants }
+            id: { type: string, format: uuid }
+            attributes:
+              type: object
+              additionalProperties: true
+              properties:
+                portfolio:
+                  type: object
+                  additionalProperties: true
+                  properties:
+                    onboarding:
+                      type: [object, "null"]
+                      additionalProperties: true
+                      properties:
+                        data_setup_mode: { enum: [fresh_start, legacy_import] }
+                    fresh_setup:
+                      anyOf:
+                        - $ref: "#/components/schemas/PlatformFreshSchoolSetup"
+                        - { type: "null" }
     AcademicOperationsOverviewDocument:
       type: object
       required: [data]
@@ -12535,3 +12745,4 @@ components:
         passed_control_count: { type: integer, const: 19 }
         blocking_item_count: { type: integer, const: 0 }
         verified_at: { type: string, format: date-time }
+

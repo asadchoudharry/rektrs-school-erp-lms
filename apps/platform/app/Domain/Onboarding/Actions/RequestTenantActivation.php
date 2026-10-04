@@ -52,6 +52,13 @@ final class RequestTenantActivation
                 ]);
             }
 
+            if (DB::table('tenant_activation_requests')->where('tenant_id', $tenantId)
+                ->where('tenant_onboarding_run_id', $run->id)->where('status', 'pending_approval')->exists()) {
+                throw ValidationException::withMessages([
+                    'request_key' => 'A pending activation request already exists. Refresh the current school setup.',
+                ]);
+            }
+
             $id = (string) Str::uuid7();
             $actorHash = OnboardingEvidence::actorHash($actor);
             DB::table('tenant_activation_requests')->insert([

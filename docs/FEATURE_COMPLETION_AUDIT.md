@@ -10,7 +10,7 @@ workspaces. It is not yet a production-accepted operational ERP/LMS.
 
 At this checkpoint:
 
-- 397 Laravel API operations are declared, including 72 GET/read operations;
+- 404 Laravel API operations are declared, including 76 GET/read operations;
 - SIS and academics use connected source adapters for their principal role
   journeys under the shared authenticated School context;
 - admissions and finance now run their canonical routes through the shared
@@ -56,7 +56,7 @@ itself satisfy this definition.
 
 | Module | Database | Write API | Read API | Connected UI | Runtime QA | Approved data |
 | --- | --- | --- | --- | --- | --- | --- |
-| Platform and tenancy | Implemented source | Implemented source | Partial | Rehearsal | Pending | Required |
+| Platform and tenancy | Implemented source | Implemented source | Global portfolio and persisted fresh-setup reads; wider platform reads partial | Connected platform fresh setup; wider commands partial | Candidate HTTP gate pending; owner/browser acceptance required | Fresh new-data acceptance required |
 | SIS and lifecycle | Implemented source | Implemented source | Student/household/governance/structure/portal reads implemented | Connected source adapter | Repository gate passed; approved-data/role acceptance pending | Required |
 | Academics | Implemented source | Implemented source | Role-scoped overview/attendance/timetable/exam/report reads implemented | Connected source adapter | Repository gate passed; approved-data/role acceptance pending | Required |
 | Admissions and finance | Implemented source | Implemented source | Role-scoped admission/family/ledger/operations reads implemented | Shared-session operational source workspace | Runtime gate passed; role/data acceptance pending | Required |
@@ -208,7 +208,7 @@ journeys or production readiness.
 Continue module by module in complete vertical slices, not by adding more
 isolated write contracts:
 
-1. connect authenticated fresh school-owner onboarding, then accept native new
+1. accept authenticated fresh school-owner accounts and the connected platform setup, then native new
    SIS records and role journeys;
 2. execute and reconcile the connected academic teacher/admin vertical;
 3. execute and reconcile admissions/finance against new family/fee fixtures
@@ -226,3 +226,11 @@ isolated write contracts:
    UAT and cutover gates.
 
 Checkpoint 71 changes the active product to fresh SaaS setup. New schools receive verified empty learner/family/enrollment records and activate without legacy import plans. Legacy imports are blocked for fresh tenants. Canonical runtime passed (121 tests, 883 assertions), PR #52 merged, and checkpoint 71 live Dokploy smoke passed. Historical migration acceptance sections are reference only and are not prerequisites for this fresh app.
+
+Candidate checkpoint 72 adds the authenticated platform fresh-school setup
+connection: persisted readiness/action reads, three authorized scoped commands,
+independent activation approval and safe TypeScript/Dart transport. The source
+preview links to the real console. Canonical HTTP/build evidence is pending;
+owner accounts, browser role UAT and native new-data acceptance remain pending.
+No additional module is operationally accepted. The replacement Smart School
+7.2 archive is schema/feature reference only; no legacy data import took place.

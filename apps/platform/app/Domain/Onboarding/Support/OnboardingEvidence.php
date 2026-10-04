@@ -17,6 +17,11 @@ final class OnboardingEvidence
 
     public static function actorHash(User $actor): string
     {
-        return hash('sha256', app(TenantContext::class)->tenantId().':'.$actor->getKey());
+        return self::actorHashForTenant($actor, app(TenantContext::class)->tenantId());
+    }
+
+    public static function actorHashForTenant(User $actor, string $tenantId): string
+    {
+        return hash('sha256', $tenantId.':'.$actor->getKey());
     }
 }

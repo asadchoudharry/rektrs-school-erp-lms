@@ -64,3 +64,38 @@ root cause remains unverified. No runtime/deployment configuration changed.
 This source-completion checkpoint must not be presented as a live production
 school activation, physical database reset, provider or authenticated role-UAT
 acceptance. Legacy database import is excluded from the fresh app's acceptance.
+
+## Connected platform fresh-school setup (candidate checkpoint 72)
+
+`/platform-admin` reuses the existing MFA-verified global operator session. Select
+an onboarding school to read its persisted seven-step contract and current
+readiness. The console records reviewed owner identity, academic setup and launch
+readiness evidence, submits a stable-key activation request and lets a separate
+permitted actor approve it. Every successful action reloads server state; an
+unconfirmed action requires refresh before another write. It does not create an
+owner account, enroll MFA or configure academic records automatically.
+
+New scoped routes under `/api/v1/platform/tenants/{tenant}/fresh-setup` provide
+`steps`, `activation-requests` and `activation-requests/{request}/approval`.
+The existing tenant-access resolver permits active schools only and requires a
+support session for ordinary platform access; it therefore cannot bootstrap an
+onboarding school. These global setup endpoints derive tenant scope from the
+route, activate forced PostgreSQL RLS, reuse authorized transactional domain
+actions and clear scope in `finally`. They do not change normal tenant/support
+access. Historical contracts are read only here.
+
+Safe detail exposes required/completed keys, empty-data verification, readiness
+and permitted actions; no evidence fingerprints, actor hashes or personal rows.
+Distinct pending activation requests are blocked under the existing run lock;
+exact same-key retries replay. The requester cannot approve. Before activation,
+reads and approvals recheck actual empty records; after activation newly created
+records are allowed and legacy imports remain blocked.
+
+Five new PostgreSQL HTTP scenarios cover the full operator/independent-approval
+journey, permissions and MFA, cross-school requests with spoofed headers,
+readiness drift, tenant identities and immutable system-managed evidence.
+TypeScript transport tests verify stable retries, encoded scope and bounded error
+messages. Canonical repository runtime/build evidence is pending for this
+candidate; authenticated browser/owner and native new-data acceptance remain
+separate requirements. The SaaS preview now links to the authenticated console
+and cannot simulate an activation locally.

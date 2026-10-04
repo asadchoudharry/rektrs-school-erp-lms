@@ -26,6 +26,7 @@ export type PlatformSubscriptionSummary = {
 
 export type PlatformOnboardingSummary = {
   id: UUID;
+  data_setup_mode: "fresh_start" | "legacy_import";
   status: string;
   required_steps: unknown[];
   completed_step_count: number;
@@ -36,12 +37,30 @@ export type PlatformOnboardingSummary = {
   updated_at: string | null;
 };
 
+export type PlatformFreshSetup = {
+  required_steps: string[];
+  completed_steps: string[];
+  activated: boolean;
+  empty_database_verified: boolean | null;
+  activation_ready: boolean;
+  recordable_steps: Array<"owner_identity" | "academic_setup" | "launch_readiness">;
+  can_request_activation: boolean;
+  activation_requests: Array<{
+    id: UUID;
+    status: string;
+    requested_at: string | null;
+    approved_at: string | null;
+    can_approve: boolean;
+  }>;
+};
+
 export type PlatformTenantPortfolio = {
   institution_count: number;
   campus_count: number;
   entitlements: { enabled: number; total: number };
   subscription: PlatformSubscriptionSummary | null;
   onboarding: PlatformOnboardingSummary | null;
+  fresh_setup?: PlatformFreshSetup | null;
   institutions?: Array<{
     id: UUID;
     name: string;

@@ -271,3 +271,17 @@ object-storage fixtures, authenticated role UAT, security/load/accessibility,
 backup/restore and cutover proof remain mandatory. Continue module by module,
 then perform the separately approved production cutover only after those gates
 pass.
+
+## Candidate checkpoint 72 — connected fresh school setup
+
+Authenticated platform setup now reads the persisted seven-step contract and
+records reviewed evidence, requests activation and supports independent approval.
+Onboarding schools use dedicated global scoped setup endpoints; ordinary active
+tenant/support policy remains unchanged. Safe receipts and refreshed server state
+replace local preview activation. Five PostgreSQL HTTP scenarios and transport
+tests are added; canonical runtime/build gates are pending. Production remains
+NO-GO, zero modules accepted; owner/browser and native new-data acceptance follow.
+
+Replacement Smart School 7.2 source ZIP and twelve PNG references are available.
+The source-reference manifest records archive fingerprint and 196 installer table
+definitions; no source SQL/data was executed or imported.
