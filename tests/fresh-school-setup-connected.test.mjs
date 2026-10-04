@@ -28,6 +28,8 @@ test("the UI derives completion and action availability from persisted state", (
   assert.match(status, /OnboardingReadiness::assertReady\(\$run\)/);
   assert.match(status, /FreshSchoolDatabase::evidence\(\$run->tenant_id\)/);
   assert.match(component, /setup\.required_steps\.map/);
+  assert.match(component, /setup\.recordable_steps\.includes\(step\) \? step : undefined/);
+  assert.match(component, /Choose a pending step/);
   assert.match(component, /setup\.completed_steps\.includes/);
   assert.match(component, /request\.can_approve/);
   assert.match(component, /await runtime\.tenant\(tenant\.id\)/);
