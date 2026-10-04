@@ -51,7 +51,7 @@ function FeatureTruthView() {
     <div className="delivery-stack">
       <section className="delivery-summary-grid delivery-truth-summary">
         <article className="panel delivery-summary-card"><span className="amber"><CircleDot size={20} /></span><small>Operational modules accepted</small><strong>0</strong><p>No domain is production-complete until connected UI, executable runtime and approved data all pass.</p></article>
-        <article className="panel delivery-summary-card"><span className="blue"><Code2 size={20} /></span><small>Laravel API shape</small><strong>397 operations · 72 reads</strong><p>Nine indexed verticals expose role-scoped reads plus governed commands.</p></article>
+        <article className="panel delivery-summary-card"><span className="blue"><Code2 size={20} /></span><small>Laravel API shape</small><strong>404 operations · 76 reads</strong><p>Nine indexed verticals expose role-scoped reads plus governed commands.</p></article>
         <article className="panel delivery-summary-card"><span className="violet"><Layers3 size={20} /></span><small>Hosted interface state</small><strong>9 source-connected verticals</strong><p>All indexed verticals now have fail-closed runtime adapters; operational acceptance still requires real runtime, data and UAT evidence.</p></article>
       </section>
 
@@ -296,3 +296,4 @@ export default function DeliveryWorkspace() {
     </>
   );
 }
+

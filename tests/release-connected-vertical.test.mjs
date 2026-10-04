@@ -39,8 +39,8 @@ test("seven release reads stay aligned across Laravel, OpenAPI, TypeScript and D
   for (const method of ["overview", "migrations", "evidence", "restores", "uat", "candidates", "cutovers"]) {
     assert.match(routes, new RegExp(`ReleaseReadinessQueryController::class, '${method}'`));
   }
-  assert.equal((openapi.match(/^      operationId:/gm) ?? []).length, 397);
-  assert.equal((openapi.match(/^    get:/gm) ?? []).length, 72);
+  assert.equal((openapi.match(/^      operationId:/gm) ?? []).length, 404);
+  assert.equal((openapi.match(/^    get:/gm) ?? []).length, 76);
 });
 
 test("release reads are staff-only, tenant-scoped and permission gated", () => {
@@ -90,7 +90,7 @@ test("connected release governance reuses the memory-only shared school session 
 });
 
 test("delivery truth separates source-connected progress from operational acceptance", () => {
-  assert.match(delivery, /397 operations · 72 reads/);
+  assert.match(delivery, /404 operations · 76 reads/);
   assert.match(delivery, /9 source-connected verticals/);
   assert.match(workspace, /9 \/ 9/);
   assert.match(workspace, /0 \/ 9/);
@@ -100,8 +100,8 @@ test("delivery truth separates source-connected progress from operational accept
   assert.equal(registry.project.data_strategy.mode, "fresh_saas");
   assert.equal(registry.project.data_strategy.legacy_student_import, "disabled");
   assert.equal(registry.project.data_strategy.legacy_related_data_import, "disabled");
-  assert.equal(setup.layers.read_api, "existing_platform_reads_fresh_owner_integration_pending");
-  assert.equal(setup.layers.connected_ui, "source_rehearsal_owner_api_connection_pending");
+  assert.equal(setup.layers.read_api, "source_complete_fresh_platform_setup_owner_acceptance_pending");
+  assert.equal(setup.layers.connected_ui, "source_connected_platform_fresh_setup_owner_acceptance_pending");
   assert.match(audit, /all nine indexed verticals have source-connected runtime adapters/);
   assert.match(audit, /zero modules have passed/);
 });

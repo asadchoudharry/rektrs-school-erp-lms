@@ -329,71 +329,45 @@ const onboardingSteps = [
 ] as const;
 
 function InstitutionOnboardingCommandCenter({ onStage }: { onStage: (message: string) => void }) {
-  const [onboardingProgress, setOnboardingProgress] = useState(4);
-  const [activationState, setActivationState] = useState<"Building evidence" | "Pending approval" | "Activated">("Building evidence");
-
-  const advanceStep = () => {
-    const next = Math.min(7, onboardingProgress + 1);
-    setOnboardingProgress(next);
-    onStage(`${onboardingSteps[next - 1][0]} evidence locked to its checksum; completed steps cannot be silently replaced.`);
-  };
-
-  const advanceActivation = () => {
-    if (onboardingProgress < 7) {
-      onStage("Activation remains blocked until all seven governed setup steps are complete.");
-      return;
-    }
-    const next = activationState === "Building evidence" ? "Pending approval" : "Activated";
-    setActivationState(next);
-    onStage(
-      next === "Pending approval"
-        ? "Activation request staged with the readiness checksum; the requesting actor cannot approve it."
-        : "Separate platform approval recorded; tenant, institution and campus activation is now atomic.",
-    );
-  };
-
   return (
     <article className="panel onboarding-command-center">
       <div className="panel-heading">
         <div><h2>Institution setup command center</h2><p>Fresh SaaS school · empty learner database · independently approved activation</p></div>
-        <AdminStatus tone={activationState === "Activated" ? "active" : "onboarding"}>{activationState}</AdminStatus>
+        <AdminStatus tone="onboarding">Setup reference</AdminStatus>
       </div>
 
       <div className="onboarding-summary-strip">
-        <span><Rocket size={17} /><small>Seven-step activation contract</small><strong>{onboardingProgress}/7 locked</strong></span>
+        <span><Rocket size={17} /><small>Seven-step activation contract</small><strong>7 required steps</strong></span>
         <span><Database size={17} /><small>Data setup</small><strong>Fresh start</strong></span>
-        <span><ShieldCheck size={17} /><small>Blocking items</small><strong>0 open</strong></span>
+        <span><ShieldCheck size={17} /><small>Blocking items</small><strong>Check server</strong></span>
         <span><Workflow size={17} /><small>Approval boundary</small><strong>Maker-checker</strong></span>
       </div>
 
       <div className="onboarding-command-grid">
         <section className="onboarding-step-card">
-          <div className="panel-heading"><div><h2>Seven-step activation contract</h2><p>Every completed step is immutable evidence</p></div><strong>{Math.round((onboardingProgress / 7) * 100)}%</strong></div>
+          <div className="panel-heading"><div><h2>Seven-step activation contract</h2><p>Every completed step is immutable evidence</p></div><strong>Reviewed evidence</strong></div>
           <div className="onboarding-step-list">
             {onboardingSteps.map(([label, detail], index) => {
-              const complete = index < onboardingProgress;
-              const current = index === onboardingProgress;
+              const systemManaged = index < 4;
               return (
-                <div className={complete ? "complete" : current ? "current" : ""} key={label}>
-                  <span>{complete ? <Check size={13} /> : index + 1}</span>
+                <div className="" key={label}>
+                  <span>{index + 1}</span>
                   <p><strong>{label}</strong><small>{detail}</small></p>
-                  <em>{complete ? "Locked" : current ? "Next" : "Waiting"}</em>
+                  <em>{systemManaged ? "At provisioning" : "Operator review"}</em>
                 </div>
               );
             })}
           </div>
-          <button className="panel-action" disabled={onboardingProgress === 7} onClick={advanceStep}>
-            {onboardingProgress === 7 ? "All setup evidence locked" : `Record ${onboardingSteps[onboardingProgress][0]}`} <ArrowRight size={15} />
-          </button>
+          <a className="panel-action" href="/platform-admin">Open authenticated school setup <ArrowRight size={15} /></a>
         </section>
 
         <section className="onboarding-side-stack">
           <div className="onboarding-evidence-card">
             <div className="panel-heading"><div><h2>Fresh database setup</h2><p>New school data only</p></div><PackageCheck size={18} /></div>
             <div className="onboarding-import-route">
-              <span><small>School database</small><strong>Fresh start</strong><em>No legacy records</em></span>
+              <span><small>School database</small><strong>Fresh start</strong><em>Legacy imports disabled</em></span>
               <ArrowRight size={16} />
-              <span><small>Students &amp; families</small><strong>Empty at setup</strong><em>Checked during provisioning</em></span>
+              <span><small>Students &amp; families</small><strong>Empty at setup</strong><em>Verified by the server at setup</em></span>
             </div>
             <div className="onboarding-domain-tags"><span>New owner</span><span>Academic setup</span><span>New admissions</span><span>Roles</span></div>
             <button className="panel-action" onClick={() => onStage("New schools start with empty student, household, guardian and enrollment records. Legacy imports are disabled. Add new school records through admissions and enrollment after activation.")}>
@@ -406,19 +380,16 @@ function InstitutionOnboardingCommandCenter({ onStage }: { onStage: (message: st
             <div className="panel-heading"><div><h2>Maker-checker activation</h2><p>UI state can never activate a tenant</p></div><LockKeyhole size={18} /></div>
             <div className="onboarding-activation-path">
               {["Onboarding", "Readiness request", "Active"].map((label, index) => (
-                <span className={(activationState === "Pending approval" && index < 2) || activationState === "Activated" ? "complete" : index === 0 ? "complete" : ""} key={label}>
+                <span className="" key={label}>
                   <i>{index + 1}</i><small>{label}</small>
                 </span>
               ))}
             </div>
             <div className="billing-evidence-note warning">
               <AlertTriangle size={16} />
-              <span><strong>Source evidence only — runtime activation pending</strong><small>PostgreSQL RLS, fresh tenant setup, authenticated approvals and role acceptance still gate live activation.</small></span>
+              <span><strong>Setup reference — open the authenticated console</strong><small>This preview records no evidence or approvals. Current school readiness and independent approval come from the authenticated server workflow.</small></span>
             </div>
-            <button className="panel-action" disabled={activationState === "Activated"} onClick={advanceActivation}>
-              {activationState === "Building evidence" ? "Request activation" : activationState === "Pending approval" ? "Approve as separate actor" : "Tenant activated"}
-              <ArrowRight size={15} />
-            </button>
+            <a className="panel-action" href="/platform-admin">Review actual activation <ArrowRight size={15} /></a>
           </div>
         </section>
       </div>

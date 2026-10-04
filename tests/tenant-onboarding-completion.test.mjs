@@ -123,18 +123,18 @@ test("Laravel, OpenAPI, TypeScript and Dart expose six onboarding completion ope
   assert.match(provider, /platform\.onboarding\.approve/);
 });
 
-test("SaaS Admin exposes an interactive seven-step institution setup command center", () => {
+test("SaaS Admin directs setup actions to the authenticated platform console", () => {
   for (const label of [
     "Institution setup command center",
     "Seven-step activation contract",
     "Fresh database setup",
     "Maker-checker activation",
-    "Source evidence only — runtime activation pending",
+    "Setup reference — open the authenticated console",
   ]) {
     assert.match(workspace, new RegExp(label.replaceAll("&", "\\&")));
   }
-  assert.match(workspace, /setOnboardingProgress/);
-  assert.match(workspace, /setActivationState/);
+  assert.match(workspace, /href="\/platform-admin"/);
+  assert.doesNotMatch(workspace, /setOnboardingProgress|setActivationState|advanceActivation/);
   assert.match(delivery, /Tenant onboarding and provisioning completion/);
   assert.match(delivery, /Tenant onboarding and provisioning completion[\s\S]*state: "Source complete"/);
 });
@@ -179,3 +179,4 @@ test("acceptance and migration map keep runtime activation explicitly open", asy
   assert.match(migrationMap, /Do not migrate/);
   assert.match(migrationMap, /\*\*not ready for production\*\*/);
 });
+

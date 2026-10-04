@@ -309,19 +309,29 @@
       "layers": {
         "database": "source_complete",
         "write_api": "source_complete",
-        "read_api": "existing_platform_reads_fresh_owner_integration_pending",
-        "connected_ui": "source_rehearsal_owner_api_connection_pending",
+        "read_api": "source_complete_fresh_platform_setup_owner_acceptance_pending",
+        "connected_ui": "source_connected_platform_fresh_setup_owner_acceptance_pending",
         "runtime_qa": "repository_gate_passed_external_acceptance_pending",
         "approved_data": "fresh_data_acceptance_pending"
       },
-      "next": "Checkpoint 71 repository runtime and live Dokploy smoke passed. Connect persisted fresh-school setup to authenticated owner/platform APIs, then accept native new student/family/enrollment records and role journeys. No legacy data import prerequisite.",
+      "next": "Connected platform fresh-school evidence and independent activation are implemented; candidate checkpoint 72 canonical HTTP/build gates pending. Next accept authenticated owner and native new student/family/enrollment journeys. Legacy imports are disabled.",
       "paths": [
         "app/saas-admin-workspace.tsx",
         "apps/platform/app/Domain/ControlPlane/Actions/ProvisionTenant.php",
         "apps/platform/app/Domain/Onboarding",
         "apps/platform/tests/Feature/FreshSchoolOnboardingTest.php",
         "docs/PHASE_2_TENANT_ONBOARDING_ACCEPTANCE.md",
-        "docs/FRESH_SAAS_SETUP.md"
+        "docs/FRESH_SAAS_SETUP.md",
+        "app/platform-admin/fresh-school-setup.tsx",
+        "app/platform-admin/platform-admin-console.tsx",
+        "app/platform-admin-runtime.ts",
+        "apps/platform/app/Http/Controllers/Api/V1/Platform/FreshSchoolSetupController.php",
+        "apps/platform/app/Domain/Onboarding/Support/FreshSchoolSetupStatus.php",
+        "apps/platform/tests/Feature/FreshSchoolSetupApiTest.php",
+        "packages/api-contracts/generated/typescript/platform-fresh-setup-client.ts",
+        "apps/mobile/lib/api/generated/platform_fresh_setup_api.dart",
+        "tests/fresh-school-setup-connected.test.mjs",
+        "docs/references/SMART_SCHOOL_72_SOURCE_REFERENCE.md"
       ]
     }
   ],
@@ -433,6 +443,10 @@
     {
       "version": 71,
       "outcome": "Fresh school provisioning/activation without old student or related records passed canonical runtime (121 tests, 883 assertions) and live Dokploy smoke. Legacy imports are blocked for new schools. No real legacy data imported or database reset. Authenticated owner/new-record acceptance remains pending."
+    },
+    {
+      "version": 72,
+      "outcome": "Candidate: authenticated global platform fresh-school setup UI and scoped HTTP actions; canonical runtime/build gates pending. Owner accounts, browser role UAT and native new data acceptance remain pending."
     }
   ]
 }
