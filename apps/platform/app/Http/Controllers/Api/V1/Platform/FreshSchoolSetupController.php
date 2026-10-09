@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1\Platform;
 use App\Contracts\Tenancy\TenantContext;
 use App\Domain\ControlPlane\Models\Tenant;
 use App\Domain\Onboarding\Actions\ApproveTenantActivation;
+use App\Domain\Onboarding\Actions\InviteFreshSchoolOwner;
 use App\Domain\Onboarding\Actions\RecordTenantOnboardingStep;
 use App\Domain\Onboarding\Actions\RequestTenantActivation;
 use App\Http\Controllers\Controller;
@@ -21,6 +22,32 @@ final class FreshSchoolSetupController extends Controller
         private readonly TenantContext $context,
         private readonly PostgresTenantScope $scope,
     ) {}
+
+    public function inviteOwner(Request $request, Tenant $tenant, InviteFreshSchoolOwner $action): JsonResponse
+    {
+        $input = $request->validate([
+            'invitation_key' => ['required', 'string', 'min:16', 'max:180'],
+            'email' => ['required', 'email:rfc', 'max:254'],
+            'expires_at' => ['required', 'date', 'after:now', 'before_or_equal:'.now()->addHours(72)->toIso8601String()],
+        ]);
+
+        return $this->withinSchool($tenant, function () use ($request, $tenant, $action, $input): JsonResponse {
+            $result = $action->handle($request->user(), (string) $tenant->getKey(), $input);
+
+            return response()->json([
+                'data' => [
+                    'id' => $result['invitation']->getKey(),
+                    'status' => $result['invitation']->status,
+                    'expires_at' => $result['invitation']->expires_at?->toIso8601String(),
+                ],
+                'meta' => [
+                    'replayed' => $result['replayed'],
+                    'invitation_token' => $result['invitation_token'],
+                    'token_disclosure' => $result['replayed'] ? 'not_reissued' : 'one_time',
+                ],
+            ], $result['replayed'] ? 200 : 201);
+        });
+    }
 
     public function step(Request $request, Tenant $tenant, RecordTenantOnboardingStep $action): JsonResponse
     {
