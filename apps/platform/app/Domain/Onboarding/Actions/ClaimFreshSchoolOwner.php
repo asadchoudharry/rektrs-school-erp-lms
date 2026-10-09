@@ -9,6 +9,7 @@ use App\Domain\Identity\Models\TenantInvitation;
 use App\Domain\Identity\Models\TenantMembership;
 use App\Domain\Onboarding\Support\FreshSchoolOwnerIdentity;
 use App\Domain\Onboarding\Support\OnboardingSteps;
+use DateTimeInterface;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -30,8 +31,6 @@ final class ClaimFreshSchoolOwner
         abort_unless($tenantId === $this->context->tenantId(), 404);
         $email = Str::lower(trim($input['email']));
         $name = trim($input['name']);
-        $this->credentialPolicy->validate($input['password'], $name, $email);
-
         return DB::transaction(function () use ($tenantId, $input, $email, $name): array {
             $run = DB::table('tenant_onboarding_runs')->where('tenant_id', $tenantId)
                 ->lockForUpdate()->firstOrFail();
@@ -42,20 +41,20 @@ final class ClaimFreshSchoolOwner
 
             $invitation = TenantInvitation::query()->whereKey($input['invitation_id'])
                 ->lockForUpdate()->firstOrFail();
+            $expiresAt = $invitation->getAttribute('expires_at');
             if ($invitation->role_key !== 'tenant_owner'
-                || $invitation->permissions !== ['*']
+                || $invitation->getAttribute('permissions') !== ['*']
                 || ! $invitation->mfa_required
                 || $invitation->status !== 'pending'
-                || $invitation->expires_at->isPast()
+                || ! $expiresAt instanceof DateTimeInterface
+                || $expiresAt->getTimestamp() <= time()
                 || ! hash_equals($invitation->token_hash, hash('sha256', $input['invitation_token']))
                 || ! hash_equals($invitation->recipient_email_hash, hash('sha256', $email))) {
                 throw ValidationException::withMessages(['invitation' => 'Owner claim details are invalid or no longer available.']);
             }
 
-            $provisioning = AuditEvent::query()->where('tenant_id', $tenantId)
-                ->where('action', 'platform.tenant.provisioned')->first();
-            if (! is_string($provisioning?->metadata['owner_invitation_email_hash'] ?? null)
-                || ! hash_equals($provisioning->metadata['owner_invitation_email_hash'], hash('sha256', $email))) {
+            $ownerHash = FreshSchoolOwnerIdentity::provisionedOwnerEmailHash($tenantId);
+            if ($ownerHash === null || ! hash_equals($ownerHash, hash('sha256', $email))) {
                 throw ValidationException::withMessages(['invitation' => 'Owner claim does not match school provisioning.']);
             }
             if (DB::table('tenant_onboarding_steps')->where('tenant_onboarding_run_id', $run->id)
@@ -71,6 +70,7 @@ final class ClaimFreshSchoolOwner
                     throw ValidationException::withMessages(['invitation' => 'Owner account verification failed.']);
                 }
             } else {
+                $this->credentialPolicy->validate($input['password'], $name, $email);
                 // The single-use 256-bit owner handoff is the verification factor.
                 // It must have been delivered to the provisioned email owner securely;
                 // real mail-provider delivery remains a distinct operational gate.

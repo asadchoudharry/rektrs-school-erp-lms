@@ -5,6 +5,7 @@ namespace App\Domain\Onboarding\Actions;
 use App\Contracts\Tenancy\TenantContext;
 use App\Domain\ControlPlane\Models\AuditEvent;
 use App\Domain\Identity\Models\TenantInvitation;
+use App\Domain\Onboarding\Support\FreshSchoolOwnerIdentity;
 use App\Domain\Onboarding\Support\OnboardingEvidence;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -32,9 +33,7 @@ final class InviteFreshSchoolOwner
             }
 
             // An operator cannot silently redirect a school's provisioned owner.
-            $provisioning = AuditEvent::query()->where('tenant_id', $tenantId)
-                ->where('action', 'platform.tenant.provisioned')->first();
-            $expectedHash = $provisioning?->metadata['owner_invitation_email_hash'] ?? null;
+            $expectedHash = FreshSchoolOwnerIdentity::provisionedOwnerEmailHash($tenantId);
             $recipientHash = hash('sha256', Str::lower(trim($input['email'])));
             if (! is_string($expectedHash) || ! hash_equals($expectedHash, $recipientHash)) {
                 throw ValidationException::withMessages(['email' => 'The recipient must match the owner established at school provisioning.']);
@@ -45,7 +44,7 @@ final class InviteFreshSchoolOwner
             if ($existing !== null) {
                 if (! hash_equals($existing->recipient_email_hash, $recipientHash)
                     || $existing->role_key !== 'tenant_owner'
-                    || $existing->permissions !== ['*']) {
+                    || $existing->getAttribute('permissions') !== ['*']) {
                     throw ValidationException::withMessages(['invitation_key' => 'The invitation key was replayed with different authority.']);
                 }
 

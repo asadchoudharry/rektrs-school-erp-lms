@@ -10,6 +10,7 @@ use App\Domain\Onboarding\Actions\RecordTenantOnboardingStep;
 use App\Domain\Onboarding\Actions\RequestTenantActivation;
 use App\Http\Controllers\Controller;
 use App\Support\Tenancy\PostgresTenantScope;
+use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -38,7 +39,7 @@ final class FreshSchoolSetupController extends Controller
                 'data' => [
                     'id' => $result['invitation']->getKey(),
                     'status' => $result['invitation']->status,
-                    'expires_at' => $result['invitation']->expires_at?->toIso8601String(),
+                    'expires_at' => CarbonImmutable::parse($result['invitation']->getRawOriginal('expires_at'))->toIso8601String(),
                 ],
                 'meta' => [
                     'replayed' => $result['replayed'],

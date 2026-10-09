@@ -7,6 +7,27 @@ use Illuminate\Support\Facades\DB;
 
 final class FreshSchoolOwnerIdentity
 {
+    /**
+     * Read the immutable provisioning audit's configured recipient, not a
+     * caller-supplied email. PostgreSQL's JSONB raw representation is decoded
+     * explicitly to avoid relying on dynamic Eloquent attribute typing.
+     */
+    public static function provisionedOwnerEmailHash(string $tenantId): ?string
+    {
+        $raw = DB::table('audit_events')
+            ->where('tenant_id', $tenantId)
+            ->where('action', 'platform.tenant.provisioned')
+            ->orderBy('occurred_at')
+            ->value('metadata');
+
+        $metadata = is_string($raw) ? json_decode($raw, true) : $raw;
+        $hash = is_array($metadata) ? ($metadata['owner_invitation_email_hash'] ?? null) : null;
+
+        return is_string($hash) && preg_match('/^[a-f0-9]{64}$/', $hash) === 1
+            ? $hash
+            : null;
+    }
+
     public static function checksum(string $tenantId, string $invitationId, string $userId): string
     {
         return hash('sha256', json_encode([
