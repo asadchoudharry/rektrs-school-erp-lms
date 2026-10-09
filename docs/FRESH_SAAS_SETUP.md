@@ -82,3 +82,11 @@ checkpoint 72 on attempt 1 and passed Laravel `/up` and frontend checks; artifac
 11297116118 retains that evidence. Owner accounts, authenticated browser/role,
 native new-data, providers/devices, restore and production acceptance remain
 pending. No legacy data was imported and no existing database was reset.
+
+## Checkpoint 73 candidate — owner identity claim (unverified feature branch)
+
+The owner email supplied during provisioning is permanently bound to a one-time fresh-owner invitation. A verified MFA-ready platform onboarding operator issues the claim under the selected tenant's forced-RLS scope. Token plaintext is disclosed once to the operator for delivery through a verified private channel; it is stored only as a hash and cannot be reissued on replay. Mail delivery is **not implemented or verified** in this candidate.
+
+The recipient uses the anonymous, rate-limited `/api/v1/auth/fresh-school-owner/claim` operation, with a matching tenant ID, invitation ID, 256-bit token, email, name, and strong password. Existing users must also verify their current password. A newly claimed owner becomes a verified identity with a `pending_mfa` tenant membership and no active school authority. The `owner_identity` step is created by the server in the same transaction; operators cannot upload its arbitrary checksum.
+
+Activation readiness revalidates accepted invitation, verified user, membership status, and the exact server-issued owner identity checksum. Independent approval remains required; initial tenant access is not granted before school activation. MFA enrollment, real mail provider, end-user onboarding UX, real academic setup forms and authenticated UAT remain pending. **Do not mark this candidate accepted or deployed until canonical runtime and production-like external gates pass.**
