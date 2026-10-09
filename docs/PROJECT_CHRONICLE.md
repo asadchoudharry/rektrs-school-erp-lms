@@ -3,7 +3,8 @@
 - Created isolated branch `feature/checkpoint-73-fresh-owner-claim` from verified checkpoint 72.
 - Reused existing tenant invitation/membership and authentication boundaries to introduce owner invitation issue and one-time claim endpoints; enforced immutable owner recipient hash from provisioning.
 - Server generates and verifies the owner identity step from the accepted invitation and new/existing verified user, with pending-MFA membership. Arbitrary manual owner evidence is rejected, and activation checks live claimed identity.
-- Added Platform Admin invitation UI, typed transport, OpenAPI declarations and HTTP acceptance assertions.
+- Added Platform Admin invitation UI, independent owner claim page at `/school-owner/claim`, typed transport, OpenAPI declarations and HTTP acceptance assertions.
+- Initial CI identified four outdated OpenAPI operation-count assertions (404 versus 406) and duplicate/unordered PHP test imports; patched these on the candidate branch. Latest CI gate outcome still requires exact-SHA verification.
 - This is **feature-branch code only**. No canonical test/CI success, PR merge, staging deployment, provider/email delivery, new school owner MFA or production acceptance may be inferred. Checkpoint remains 72 until evidence-gated merge and smoke verification.
 
 # Project chronicle and decision index
