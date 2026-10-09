@@ -7,6 +7,8 @@ use App\Domain\Imports\GovernedImportOperations;
 use App\Domain\Onboarding\Actions\ApproveTenantActivation;
 use App\Domain\Onboarding\Actions\InviteFreshSchoolOwner;
 use App\Domain\Onboarding\Actions\ClaimFreshSchoolOwner;
+use App\Domain\Onboarding\Actions\InviteFreshSchoolOwner;
+use App\Domain\Onboarding\Actions\ClaimFreshSchoolOwner;
 use App\Domain\Onboarding\Actions\CreateTenantImportPlan;
 use App\Domain\Onboarding\Actions\RecordTenantOnboardingStep;
 use App\Domain\Onboarding\Actions\RequestTenantActivation;
