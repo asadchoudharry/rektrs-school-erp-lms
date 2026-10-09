@@ -1,3 +1,11 @@
+## 9 October 2026 — checkpoint 73 candidate: fresh owner identity claim (not merged)
+
+- Created isolated branch `feature/checkpoint-73-fresh-owner-claim` from verified checkpoint 72.
+- Reused existing tenant invitation/membership and authentication boundaries to introduce owner invitation issue and one-time claim endpoints; enforced immutable owner recipient hash from provisioning.
+- Server generates and verifies the owner identity step from the accepted invitation and new/existing verified user, with pending-MFA membership. Arbitrary manual owner evidence is rejected, and activation checks live claimed identity.
+- Added Platform Admin invitation UI, typed transport, OpenAPI declarations and HTTP acceptance assertions.
+- This is **feature-branch code only**. No canonical test/CI success, PR merge, staging deployment, provider/email delivery, new school owner MFA or production acceptance may be inferred. Checkpoint remains 72 until evidence-gated merge and smoke verification.
+
 # Project chronicle and decision index
 
 ## 4 October 2026 — checkpoint 72 connected fresh setup delivered
