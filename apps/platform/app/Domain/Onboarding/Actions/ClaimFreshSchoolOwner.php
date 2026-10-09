@@ -9,8 +9,8 @@ use App\Domain\Identity\Models\TenantInvitation;
 use App\Domain\Identity\Models\TenantMembership;
 use App\Domain\Onboarding\Support\FreshSchoolOwnerIdentity;
 use App\Domain\Onboarding\Support\OnboardingSteps;
-use DateTimeInterface;
 use App\Models\User;
+use DateTimeInterface;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -31,25 +31,30 @@ final class ClaimFreshSchoolOwner
         abort_unless($tenantId === $this->context->tenantId(), 404);
         $email = Str::lower(trim($input['email']));
         $name = trim($input['name']);
+
         return DB::transaction(function () use ($tenantId, $input, $email, $name): array {
             $run = DB::table('tenant_onboarding_runs')->where('tenant_id', $tenantId)
                 ->lockForUpdate()->firstOrFail();
-            if ($run->data_setup_mode !== 'fresh_start'
-                || ! in_array($run->status, ['in_progress', 'ready_for_activation'], true)) {
+            if (
+                $run->data_setup_mode !== 'fresh_start'
+                || ! in_array($run->status, ['in_progress', 'ready_for_activation'], true)
+            ) {
                 throw ValidationException::withMessages(['invitation' => 'This fresh school cannot accept an owner claim.']);
             }
 
             $invitation = TenantInvitation::query()->whereKey($input['invitation_id'])
                 ->lockForUpdate()->firstOrFail();
             $expiresAt = $invitation->getAttribute('expires_at');
-            if ($invitation->role_key !== 'tenant_owner'
+            if (
+                $invitation->role_key !== 'tenant_owner'
                 || $invitation->getAttribute('permissions') !== ['*']
                 || ! $invitation->mfa_required
                 || $invitation->status !== 'pending'
                 || ! $expiresAt instanceof DateTimeInterface
                 || $expiresAt->getTimestamp() <= time()
                 || ! hash_equals($invitation->token_hash, hash('sha256', $input['invitation_token']))
-                || ! hash_equals($invitation->recipient_email_hash, hash('sha256', $email))) {
+                || ! hash_equals($invitation->recipient_email_hash, hash('sha256', $email))
+            ) {
                 throw ValidationException::withMessages(['invitation' => 'Owner claim details are invalid or no longer available.']);
             }
 
@@ -64,9 +69,11 @@ final class ClaimFreshSchoolOwner
 
             $user = User::query()->where('email', $email)->lockForUpdate()->first();
             if ($user !== null) {
-                if ($user->isPlatformIdentity() || $user->email_verified_at === null
+                if (
+                    $user->isPlatformIdentity() || $user->email_verified_at === null
                     || ($user->status ?? 'active') !== 'active'
-                    || ! Hash::check($input['password'], $user->password)) {
+                    || ! Hash::check($input['password'], $user->password)
+                ) {
                     throw ValidationException::withMessages(['invitation' => 'Owner account verification failed.']);
                 }
             } else {
