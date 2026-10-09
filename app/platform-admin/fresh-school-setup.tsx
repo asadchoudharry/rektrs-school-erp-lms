@@ -18,7 +18,9 @@ export default function FreshSchoolSetup({ tenant, runtime, onRefresh }: {
   onRefresh: (tenant: PlatformTenant) => void;
 }) {
   const setup = tenant.portfolio?.fresh_setup;
-  const [step, setStep] = useState<FreshSetupStep>("owner_identity");
+  const [step, setStep] = useState<FreshSetupStep>("academic_setup");
+  const [ownerEmail, setOwnerEmail] = useState("");
+  const [ownerInvite, setOwnerInvite] = useState<{ invitationId: string; token: string } | null>(null);
   const [stepChecksum, setStepChecksum] = useState("");
   const [reference, setReference] = useState("");
   const [readinessChecksum, setReadinessChecksum] = useState("");
@@ -105,6 +107,28 @@ export default function FreshSchoolSetup({ tenant, runtime, onRefresh }: {
     void submit(() => runtime.requestFreshActivation(tenant.id, requestKey, readinessChecksum.trim()), "Activation request");
   }
 
+  async function inviteOwner(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (lock.current || requiresRefresh || !ownerEmail.trim()) return;
+    lock.current = true;
+    setBusy(true);
+    setError(null);
+    setOwnerInvite(null);
+    try {
+      const result = await runtime.inviteFreshSchoolOwner(tenant.id, {
+        invitation_key: `fresh-owner-${crypto.randomUUID()}`,
+        email: ownerEmail.trim().toLowerCase(),
+        expires_at: new Date(Date.now() + 48 * 3600 * 1000).toISOString(),
+      });
+      if (!mounted.current) return;
+      if (result.meta.invitation_token) setOwnerInvite({ invitationId: result.data.id, token: result.meta.invitation_token });
+      const updated = await runtime.tenant(tenant.id);
+      if (mounted.current) onRefresh(updated);
+    } catch (reason) {
+      if (mounted.current) { setError(reason instanceof Error ? reason.message : "Owner invitation failed."); setRequiresRefresh(true); }
+    } finally { lock.current = false; if (mounted.current) setBusy(false); }
+  }
+
   return <article className={styles.setupPanel} aria-busy={busy}>
     <div className={styles.cardHeading}><div><span className={styles.kicker}>Persisted school setup</span><h3>Fresh school setup</h3></div><button className={styles.secondaryButton} onClick={refresh} disabled={busy}>{busy ? "Updating…" : "Refresh setup"}</button></div>
     <p className={styles.muted}>Complete verified setup evidence for {tenant.legal_name}. A separate authorized platform approver activates the school.</p>
@@ -115,6 +139,17 @@ export default function FreshSchoolSetup({ tenant, runtime, onRefresh }: {
       : setup.empty_database_verified ? "Current school records are empty and match provisioning evidence. Legacy imports are disabled."
       : "Empty-data evidence could not be verified. Activation remains blocked; refresh and review the school setup."}</p>
 
+    {!setup.activated && !setup.owner_claimed && <section className={styles.setupForm}>
+      <h4>Verify and invite the school owner</h4>
+      <p className={styles.muted}>The recipient must match the owner email locked at provisioning. The owner claims the account through a one-time token; owner identity cannot be marked complete with a manually entered hash.</p>
+      {setup.can_invite_owner && <form onSubmit={inviteOwner}>
+        <fieldset disabled={busy || requiresRefresh} className={styles.formGrid}>
+          <label><span>Provisioned owner email</span><input type="email" required maxLength={254} autoComplete="email" value={ownerEmail} onChange={event => setOwnerEmail(event.target.value)}/></label>
+        </fieldset>
+        <button className={styles.primaryButton} disabled={busy || requiresRefresh || !ownerEmail.trim()}>Issue one-time owner claim</button>
+      </form>}
+      {ownerInvite && <p role="status" className={styles.setupReceipt}>One-time owner claim credentials issued. Invitation ID: {ownerInvite.invitationId}. Token: <code>{ownerInvite.token}</code>. Deliver securely to the verified owner; the token cannot be retrieved again. Owner claim endpoint: /api/v1/auth/fresh-school-owner/claim.</p>}
+    </section>}
     {setup.recordable_steps.length > 0 && <form onSubmit={recordStep} className={styles.setupForm}>
       <h4>Record reviewed setup evidence</h4><fieldset disabled={busy || requiresRefresh} className={styles.formGrid}>
         <label><span>Setup step</span><select value={selectedStep ?? ""} onChange={(event) => { setStep(event.target.value as FreshSetupStep); setStepChecksum(""); setReference(""); stepIntent.current = null; }}><option value="" disabled>Choose a pending step</option>{setup.recordable_steps.map((key) => <option key={key} value={key}>{labels[key]}</option>)}</select></label>
