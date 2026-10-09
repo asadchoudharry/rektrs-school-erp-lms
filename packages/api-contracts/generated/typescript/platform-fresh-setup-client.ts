@@ -21,6 +21,10 @@ export class FreshSetupError extends Error {
 export class PlatformFreshSetupClient {
   constructor(private readonly baseUrl: string, private readonly accessToken: string) {}
 
+  inviteOwner(tenantId: string, input: { invitation_key: string; email: string; expires_at: string }) {
+    return this.post(tenantId, "/owner-invitations", input) as Promise<{ data: { id: string; status: string }; meta: { replayed: boolean; invitation_token: string | null } }>;
+  }
+
   recordStep(tenantId: string, input: FreshSetupStepRequest) {
     return this.post(tenantId, "/steps", input);
   }
@@ -49,7 +53,7 @@ export class PlatformFreshSetupClient {
       if (response.status === 422) {
         const document: unknown = await response.json().catch(() => null);
         if (document && typeof document === "object" && "errors" in document && document.errors && typeof document.errors === "object") {
-          const allowed = ["step_key", "evidence_checksum", "completed_at", "request_key", "readiness_checksum", "activation", "approval", "approval_evidence_checksum"];
+          const allowed = ["step_key", "evidence_checksum", "completed_at", "email", "invitation_key", "invitation", "request_key", "readiness_checksum", "activation", "approval", "approval_evidence_checksum"];
           const errors = Object.entries(document.errors).filter(([key]) => allowed.includes(key))
             .flatMap(([, value]) => Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : []);
           if (errors.length) message = errors.slice(0, 3).join(" ").slice(0, 600);
