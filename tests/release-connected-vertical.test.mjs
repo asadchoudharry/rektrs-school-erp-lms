@@ -39,7 +39,7 @@ test("seven release reads stay aligned across Laravel, OpenAPI, TypeScript and D
   for (const method of ["overview", "migrations", "evidence", "restores", "uat", "candidates", "cutovers"]) {
     assert.match(routes, new RegExp(`ReleaseReadinessQueryController::class, '${method}'`));
   }
-  assert.equal((openapi.match(/^      operationId:/gm) ?? []).length, 404);
+  assert.equal((openapi.match(/^      operationId:/gm) ?? []).length, 406);
   assert.equal((openapi.match(/^    get:/gm) ?? []).length, 76);
 });
 
