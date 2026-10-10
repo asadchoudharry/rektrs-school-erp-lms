@@ -1,3 +1,11 @@
+## 10 October 2026 — Checkpoint 73 owner MFA backend candidate, still feature branch
+
+- Latest pre-TOTP production UI head `4299afb7`: canonical Platform Runtime 38071452859 **passed**, Source Quality 38071452766 **failed one test**, from a false-positive storage-name assertion matching a safety comment.
+- Identified that `MfaChallengeBroker` previously had only an interface. Implemented concrete encrypted tenant TOTP, transactional MFA enrollment/verification, fail-closed unsupported WebAuthn, and one-time-only recovery code receipts.
+- Added a non-destructive schema expansion for encrypted secret envelopes; retained forced tenant RLS and all existing records. School owner UI can now resume MFA after page reload / expired restricted session.
+- Added synthetic fresh-school end-to-end testing: activation boundary, restricted token, real TOTP challenge, tampered checksum denial, verified enrollment, replay denial, unrestricted token only after MFA, and zero learner/family/enrollment rows.
+- **This candidate is not merged/deployed.** Exact-head Source Quality, canonical runtime, browser/role UAT, provider email delivery, native academic setup and Dokploy live smoke remain separate acceptance gates. Verified checkpoint remains 72; operational modules accepted remain zero.
+
 ## 10 October 2026 — Checkpoint 73 production owner onboarding candidate (feature branch)
 
 - Prior head `e5e82f9` passed Source Quality (37976487754) and canonical Platform Runtime (37976487671); neither proves live staging nor the new production UI.

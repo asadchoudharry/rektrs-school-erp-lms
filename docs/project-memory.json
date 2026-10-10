@@ -314,7 +314,7 @@
         "runtime_qa": "repository_gate_passed_external_acceptance_pending",
         "approved_data": "fresh_data_acceptance_pending"
       },
-      "next": "Checkpoint-73 candidate on feature branch: owner invitation and claimed pending-MFA identity are source-implemented but canonical test/CI, end-user claim UI, delivery channel, tenant MFA, academic setup, role UAT and Dokploy staging verification remain outstanding. Last verified checkpoint remains 72; do not assert production readiness.",
+      "next": "Checkpoint 73 candidate: native owner claim and enrolled MFA screen with resumable flow, concrete Laravel-encrypted tenant TOTP provider and transactional one-time recovery codes. Exact-commit gates and Dokploy/UAT, provider email, native academic setup, and fresh student/family enrollment still required. Checkpoint remains 72, production NO-GO, no legacy rows imported.",
       "paths": [
         "app/saas-admin-workspace.tsx",
         "apps/platform/app/Domain/ControlPlane/Actions/ProvisionTenant.php",
