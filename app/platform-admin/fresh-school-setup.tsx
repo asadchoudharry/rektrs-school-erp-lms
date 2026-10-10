@@ -187,7 +187,7 @@ export default function FreshSchoolSetup({ tenant, runtime, onRefresh }: {
       {ownerInvite && <p role="status" className={styles.setupReceipt}>One-time owner claim credentials issued. Invitation ID: {ownerInvite.invitationId}. Token: <code>{ownerInvite.token}</code>. Deliver securely to the verified owner; the token cannot be retrieved again. Owner claim endpoint: /api/v1/auth/fresh-school-owner/claim.</p>}
     </section>}
     {setup.can_configure_academics && <form onSubmit={configureAcademics} className={styles.setupForm}>
-      <h4>1. Configure the school's academic structure</h4>
+      <h4>1. Configure the initial academic structure</h4>
       <p className={styles.muted}>Create real academic records for the onboarding campus. Dates, program, classes and sections will be persisted atomically and verified by the server. No learners are added.</p>
       <fieldset disabled={busy || requiresRefresh}>
         <div className={styles.formGrid}>
