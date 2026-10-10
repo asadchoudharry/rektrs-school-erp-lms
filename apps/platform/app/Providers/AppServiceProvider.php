@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use App\Contracts\Tenancy\TenantContext;
+use App\Domain\Identity\Contracts\MfaChallengeBroker;
+use App\Domain\Identity\Support\EncryptedTotpChallengeBroker;
 use App\Domain\Intelligence\Contracts\EducationalAiProvider;
 use App\Domain\Intelligence\Providers\OpenAiEducationalAssistant;
 use App\Models\User;
@@ -24,6 +26,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->scoped(PostgresTenantScope::class);
         $this->app->scoped(TenantSupportAccess::class);
         $this->app->singleton(EducationalAiProvider::class, OpenAiEducationalAssistant::class);
+        $this->app->bind(MfaChallengeBroker::class, EncryptedTotpChallengeBroker::class);
     }
 
     public function boot(): void

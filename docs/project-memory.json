@@ -314,7 +314,7 @@
         "runtime_qa": "repository_gate_passed_external_acceptance_pending",
         "approved_data": "fresh_data_acceptance_pending"
       },
-      "next": "Checkpoint 72 connected platform fresh setup passed merged canonical runtime (126 tests, 972 assertions), full source/build (553 tests) and live Dokploy marker/health. Implement and accept owner accounts/invitations, native academic setup and new student/family/enrollment journeys. No legacy data import prerequisite.",
+      "next": "Checkpoint 73 candidate: native owner claim and enrolled MFA screen with resumable flow, concrete Laravel-encrypted tenant TOTP provider and transactional one-time recovery codes. Exact-commit gates and Dokploy/UAT, provider email, native academic setup, and fresh student/family enrollment still required. Checkpoint remains 72, production NO-GO, no legacy rows imported.",
       "paths": [
         "app/saas-admin-workspace.tsx",
         "apps/platform/app/Domain/ControlPlane/Actions/ProvisionTenant.php",

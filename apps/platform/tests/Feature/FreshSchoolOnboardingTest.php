@@ -5,7 +5,9 @@ use App\Domain\ControlPlane\Actions\ProvisionTenant;
 use App\Domain\ControlPlane\Models\Plan;
 use App\Domain\Imports\GovernedImportOperations;
 use App\Domain\Onboarding\Actions\ApproveTenantActivation;
+use App\Domain\Onboarding\Actions\ClaimFreshSchoolOwner;
 use App\Domain\Onboarding\Actions\CreateTenantImportPlan;
+use App\Domain\Onboarding\Actions\InviteFreshSchoolOwner;
 use App\Domain\Onboarding\Actions\RecordTenantOnboardingStep;
 use App\Domain\Onboarding\Actions\RequestTenantActivation;
 use App\Domain\Sis\Actions\ExecuteSisAcademicStructureImport;
@@ -41,7 +43,19 @@ function freshSchoolFixture(string $label, bool $complete = true): array
     $campusId = DB::table('campuses')->where('tenant_id', $tenantId)->value('id');
     app(TenantContext::class)->initialize(tenantId: $tenantId, institutionId: $institutionId, campusId: $campusId);
     if ($complete) {
-        foreach (['owner_identity', 'academic_setup', 'launch_readiness'] as $step) {
+        $invitation = app(InviteFreshSchoolOwner::class)->handle($actor, $tenantId, [
+            'invitation_key' => 'domain-claim-'.$tenantId,
+            'email' => 'new-owner@example.test',
+            'expires_at' => now()->addDay()->toIso8601String(),
+        ]);
+        app(ClaimFreshSchoolOwner::class)->handle($tenantId, [
+            'invitation_id' => $invitation['invitation']->getKey(),
+            'invitation_token' => $invitation['invitation_token'],
+            'email' => 'new-owner@example.test',
+            'name' => 'Synthetic Owner',
+            'password' => 'Violet!Orbit-5729',
+        ]);
+        foreach (['academic_setup', 'launch_readiness'] as $step) {
             app(RecordTenantOnboardingStep::class)->handle($actor, $tenantId, [
                 'step_key' => $step, 'evidence_checksum' => hash('sha256', 'fresh-'.$label.'-'.$step),
                 'completed_at' => now(),

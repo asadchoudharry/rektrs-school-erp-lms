@@ -44,7 +44,21 @@ function freshApiLogin(User $actor): void
 
 function freshApiComplete(object $test, string $tenantId): void
 {
-    foreach (['owner_identity', 'academic_setup', 'launch_readiness'] as $step) {
+    $ownerEmail = 'fresh-owner@example.test';
+    $invitation = $test->postJson('/api/v1/platform/tenants/'.$tenantId.'/fresh-setup/owner-invitations', [
+        'invitation_key' => 'owner-claim-'.$tenantId,
+        'email' => $ownerEmail,
+        'expires_at' => now()->addDay()->toIso8601String(),
+    ])->assertCreated();
+    $test->postJson('/api/v1/auth/fresh-school-owner/claim', [
+        'tenant_id' => $tenantId,
+        'invitation_id' => $invitation->json('data.id'),
+        'invitation_token' => $invitation->json('meta.invitation_token'),
+        'email' => $ownerEmail,
+        'name' => 'Synthetic Fresh Owner',
+        'password' => 'Violet!Orbit-5729',
+    ])->assertCreated()->assertJsonPath('data.status', 'pending_mfa');
+    foreach (['academic_setup', 'launch_readiness'] as $step) {
         $test->postJson('/api/v1/platform/tenants/'.$tenantId.'/fresh-setup/steps', [
             'step_key' => $step, 'evidence_checksum' => hash('sha256', $tenantId.$step),
             'evidence_summary' => ['verification_reference' => 'synthetic-reviewed-record'], 'completed_at' => now()->toIso8601String(),
@@ -67,7 +81,7 @@ it('completes fresh school setup through global platform HTTP routes before tena
         ->assertJsonPath('data.attributes.portfolio.onboarding.data_setup_mode', 'fresh_start')
         ->assertJsonPath('data.attributes.portfolio.fresh_setup.empty_database_verified', true)
         ->assertJsonPath('data.attributes.portfolio.fresh_setup.can_request_activation', false)
-        ->assertJsonCount(3, 'data.attributes.portfolio.fresh_setup.recordable_steps');
+        ->assertJsonCount(2, 'data.attributes.portfolio.fresh_setup.recordable_steps');
     $this->postJson('/api/v1/platform/tenants/'.$id.'/fresh-setup/activation-requests', [
         'request_key' => 'incomplete-activation-'.$id, 'readiness_checksum' => hash('sha256', 'incomplete'),
     ])->assertUnprocessable();
@@ -133,7 +147,7 @@ it('keeps operator management and independent approval permissions distinct', fu
         ->assertJsonPath('data.attributes.portfolio.fresh_setup.can_request_activation', false)
         ->assertJsonPath('data.attributes.portfolio.fresh_setup.activation_requests.0.can_approve', false);
     $this->postJson('/api/v1/platform/tenants/'.$id.'/fresh-setup/steps', [
-        'step_key' => 'owner_identity', 'evidence_checksum' => hash('sha256', 'denied'), 'completed_at' => now()->toIso8601String(),
+        'step_key' => 'academic_setup', 'evidence_checksum' => hash('sha256', 'denied'), 'completed_at' => now()->toIso8601String(),
     ])->assertForbidden();
     $manager->forceFill(['platform_mfa_verified_at' => null])->save();
     freshApiLogin($manager);

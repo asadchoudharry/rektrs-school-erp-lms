@@ -27,6 +27,7 @@ export type ConnectedPlatformAdminRuntime = {
   tenant: (tenantId: UUID) => Promise<PlatformTenant>;
   plans: () => Promise<PlatformPlan[]>;
   recordFreshSetupStep: (tenantId: UUID, input: FreshSetupStepRequest) => Promise<FreshSetupReceipt>;
+  inviteFreshSchoolOwner: (tenantId: UUID, input: { invitation_key: string; email: string; expires_at: string }) => Promise<{ data: { id: string; status: string }; meta: { replayed: boolean; invitation_token: string | null } }>;
   requestFreshActivation: (tenantId: UUID, requestKey: string, readinessChecksum: string) => Promise<FreshSetupReceipt>;
   approveFreshActivation: (tenantId: UUID, requestId: UUID, evidenceChecksum: string) => Promise<FreshSetupReceipt>;
   disconnect: () => Promise<void>;
@@ -96,6 +97,10 @@ export async function connectPlatformAdminRuntime(
       } finally {
         accessToken = null;
       }
+    },
+    inviteFreshSchoolOwner: async (tenantId, input) => {
+      assertConnected();
+      return freshSetup.inviteOwner(tenantId, input);
     },
     recordFreshSetupStep: async (tenantId, input) => {
       assertConnected();

@@ -247,3 +247,12 @@ checkpoint 72 on attempt 1 and passed Laravel `/up` and frontend checks; artifac
 11297116118 retains that evidence. Owner accounts, authenticated browser/role,
 native new-data, providers/devices, restore and production acceptance remain
 pending. No legacy data was imported and no existing database was reset.
+
+
+#### Checkpoint 73 candidate — production owner onboarding (not accepted)
+
+A feature branch adds native Laravel/Inertia owner-claim and MFA enrollment user flow. On pre-UI head `e5e82f9`, Source Quality and Platform Runtime passed (37976487754, 37976487671). Subsequent native UI and transport test commits require independent exact-head gates. Operational modules accepted remain **0**. Missing: actual provider invitation delivery, staging/browser role UAT, real academic setup, fresh student/guardian enrollment and production readiness. No old Smart School rows imported.
+
+#### Checkpoint 73 — Actual tenant MFA broker candidate (not accepted)
+
+Added encrypted TOTP challenge broker, lossless schema widening, transactional enrollment/verification, one-time recovery-code non-replay behavior, resumable production owner MFA screen and synthetic acceptance tests. Existing `4299afb7` CI had a green canonical runtime but one failing source assertion due to commentary mentioning a browser-storage API. Fix was committed, but exact-head gates are not yet verified. **0 operational modules accepted, production NO-GO**. Actual invitation channel, academic setup records, browser role UAT and post-activation newly created student/family records remain outstanding.

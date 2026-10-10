@@ -20,6 +20,9 @@ final class OnboardingReadiness
             ]);
         }
         if ($run->data_setup_mode === 'fresh_start') {
+            if (! FreshSchoolOwnerIdentity::claimed($run)) {
+                throw ValidationException::withMessages(['activation' => 'A verified, claimed school owner account and membership are required.']);
+            }
             $evidence = FreshSchoolDatabase::evidence($run->tenant_id);
             $recorded = DB::table('tenant_onboarding_steps')->where('tenant_id', $run->tenant_id)
                 ->where('tenant_onboarding_run_id', $run->id)->where('step_key', 'fresh_database')->first();

@@ -23,6 +23,8 @@ final class PlatformAdminRouteServiceProvider extends ServiceProvider
                     ->name('api.v1.platform.tenants.show');
                 Route::get('plans', [PlatformQueryController::class, 'plans'])
                     ->name('api.v1.platform.plans.index');
+                Route::post('tenants/{tenant}/fresh-setup/owner-invitations', [FreshSchoolSetupController::class, 'inviteOwner'])
+                    ->whereUuid('tenant')->name('api.v1.platform.fresh-setup.owner-invitations.store');
                 Route::post('tenants/{tenant}/fresh-setup/steps', [FreshSchoolSetupController::class, 'step'])
                     ->whereUuid('tenant')->name('api.v1.platform.fresh-setup.steps.store');
                 Route::post('tenants/{tenant}/fresh-setup/activation-requests', [FreshSchoolSetupController::class, 'requestActivation'])

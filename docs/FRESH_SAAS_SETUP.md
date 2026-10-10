@@ -82,3 +82,25 @@ checkpoint 72 on attempt 1 and passed Laravel `/up` and frontend checks; artifac
 11297116118 retains that evidence. Owner accounts, authenticated browser/role,
 native new-data, providers/devices, restore and production acceptance remain
 pending. No legacy data was imported and no existing database was reset.
+
+## Checkpoint 73 candidate — owner identity claim (unverified feature branch)
+
+The owner email supplied during provisioning is permanently bound to a one-time fresh-owner invitation. A verified MFA-ready platform onboarding operator issues the claim under the selected tenant's forced-RLS scope. Token plaintext is disclosed once to the operator for delivery through a verified private channel; it is stored only as a hash and cannot be reissued on replay. Mail delivery is **not implemented or verified** in this candidate.
+
+The recipient uses the anonymous, rate-limited `/api/v1/auth/fresh-school-owner/claim` operation, with a matching tenant ID, invitation ID, 256-bit token, email, name, and strong password. Existing users must also verify their current password. A newly claimed owner becomes a verified identity with a `pending_mfa` tenant membership and no active school authority. The `owner_identity` step is created by the server in the same transaction; operators cannot upload its arbitrary checksum.
+
+Activation readiness revalidates accepted invitation, verified user, membership status, and the exact server-issued owner identity checksum. Independent approval remains required; initial tenant access is not granted before school activation. MFA enrollment, real mail provider, end-user onboarding UX, real academic setup forms and authenticated UAT remain pending. **Do not mark this candidate accepted or deployed until canonical runtime and production-like external gates pass.**
+
+### Production owner interface candidate (feature branch, not deployed)
+
+Laravel/Inertia exposes `/school-owner/onboarding`, backed by `apps/platform/resources/js/pages/fresh-school-owner.tsx` and `resources/js/lib/owner-onboarding-api.ts`. Flow: claim provisioning-bound single-use invitation, await independent school activation, sign in to a 10-minute MFA-only bearer token, enroll TOTP, verify challenge and display one-time recovery codes. Do not treat the root review surface as the production entrypoint. Tokens, password and recovery codes are not written to browser storage. The integration needs canonical run, live Dokploy UAT, provider/email-delivery evidence and role/browser checks before acceptance.
+
+### Checkpoint 73: encrypted tenant MFA implementation (feature candidate)
+
+The actual Laravel/Inertia school-owner onboarding entry point is `/school-owner/onboarding`. A concrete `MfaChallengeBroker` supports TOTP with Laravel authenticated encryption of the enrollment secret, a bounded one-time `otpauth://` disclosure and server-side credential verification. `mfa_enrollments.secret_reference` is widened to TEXT, preserving all existing data and forced PostgreSQL RLS. Rolling back the column width may fail safely when encrypted references exceed the former 180-character limit; never truncate secrets. Protect `APP_KEY` and perform key-rotation checks with active encrypted enrollments.
+
+The workflow serializes begin/verify updates on the tenant membership lock. Previously verified MFA cannot be overwritten by a new enrollment, and successful verification issues a recovery-code set once; replay returns no new codes. Unsupported WebAuthn fails closed until a real provider is implemented. The owner can return to the page after activation or retry safely after an expired MFA-only token, without browser persistent storage. Source, canonical runtime, authenticated browser UAT, official invitation/email delivery and live Dokploy release verification must be independently accepted.
+
+### Dokploy owner route boundary
+
+The gateway forwards `/school-owner/onboarding` and `/build/*` to the Laravel app (Inertia SSR shell and compiled Vite assets). The Vinext frontend remains responsible for other application pages. Deployment must prove the owner route returns its actual Inertia page and its compiled assets, not just a generic frontend 200 response; the normal checkpoint marker and Laravel `/up` cannot prove this new route alone.

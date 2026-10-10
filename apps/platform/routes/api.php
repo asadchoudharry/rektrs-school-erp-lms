@@ -17,6 +17,7 @@ use App\Http\Controllers\Api\V1\Academics\AcademicStructureController;
 use App\Http\Controllers\Api\V1\Academics\CurriculumQualityCenterController;
 use App\Http\Controllers\Api\V1\Admissions\AdmissionApplicationController;
 use App\Http\Controllers\Api\V1\Authentication\AccessTokenController;
+use App\Http\Controllers\Api\V1\Authentication\FreshSchoolOwnerClaimController;
 use App\Http\Controllers\Api\V1\CampusSafety\CampusSafetyCenterController;
 use App\Http\Controllers\Api\V1\Career\CareerAlumniCenterController;
 use App\Http\Controllers\Api\V1\Communication\CommunicationCampaignController;
@@ -74,6 +75,9 @@ use App\Http\Controllers\Api\V1\Wellbeing\WellbeingCenterController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1/auth')->group(function (): void {
+    Route::post('fresh-school-owner/claim', FreshSchoolOwnerClaimController::class)
+        ->middleware('throttle:auth-token')
+        ->name('api.v1.auth.fresh-school-owner.claim');
     Route::post('tokens', [AccessTokenController::class, 'store'])
         ->middleware('throttle:auth-token')
         ->name('api.v1.auth.tokens.store');

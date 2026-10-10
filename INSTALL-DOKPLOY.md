@@ -2,8 +2,7 @@
 
 This repository is prepared for a private GitHub to Dokploy deployment at
 `https://staging.rektrs.com`. Dokploy/Traefik terminates HTTPS and routes the
-domain to the internal `gateway` service on port `8080`. Caddy then sends API
-and health paths to Laravel and all other paths to the Vinext frontend.
+domain to the internal `gateway` service on port `8080`. Caddy then sends API, health, the native owner-onboarding route (`/school-owner/onboarding`), and Laravel Vite assets (`/build/*`) to Laravel; other paths go to the Vinext frontend.
 
 ## 1. DNS
 

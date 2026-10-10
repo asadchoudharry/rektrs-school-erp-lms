@@ -112,3 +112,11 @@ checkpoint 72 on attempt 1 and passed Laravel `/up` and frontend checks; artifac
 11297116118 retains that evidence. Owner accounts, authenticated browser/role,
 native new-data, providers/devices, restore and production acceptance remain
 pending. No legacy data was imported and no existing database was reset.
+
+## Checkpoint 73 candidate (feature branch; not yet accepted)
+
+- Implemented a provisioned-owner-only invitation endpoint in the authenticated platform setup context and an invitation claim endpoint that does not trust a caller's `X-Tenant-ID`.
+- Claiming uses a single-use 256-bit invitation token, matching recipient hash, current password verification for existing accounts, a strong new-account password policy, locked onboarding-run/claim rows, hashed token storage, audit evidence and forced tenant RLS.
+- Real owner identity and pending-MFA tenant membership are created before activation. Direct `owner_identity` evidence submission is rejected. Activation readiness checks the live claimed owner state and exact checksum instead of accepting an arbitrary submitted hash.
+- Connected Platform Admin can issue the one-time owner handoff. Additional HTTP tests cover positive claim, exact rejection of forged evidence, reuse, redirected emails, wrong tenants and empty learner/family state.
+- **Verification outstanding:** canonical Laravel/PostgreSQL/Valkey tests, Source Quality, connected end-user claim UX, official mail delivery, owner MFA, academic forms, browser UAT and live Dokploy staging smoke. Production stays NO-GO.

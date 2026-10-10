@@ -43,7 +43,9 @@ export type PlatformFreshSetup = {
   activated: boolean;
   empty_database_verified: boolean | null;
   activation_ready: boolean;
-  recordable_steps: Array<"owner_identity" | "academic_setup" | "launch_readiness">;
+  owner_claimed: boolean;
+  can_invite_owner: boolean;
+  recordable_steps: Array<"academic_setup" | "launch_readiness">;
   can_request_activation: boolean;
   activation_requests: Array<{
     id: UUID;

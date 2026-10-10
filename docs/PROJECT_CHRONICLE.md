@@ -1,3 +1,33 @@
+## 10 October 2026 — Checkpoint 73 production owner route reachability fix
+
+- Dokploy gateway previously forwarded only API/health paths to Laravel; native Laravel/Inertia `/school-owner/onboarding` could not be reached through the public origin.
+- Added explicit Caddy gateway proxy paths for the page and Laravel Vite `/build/*` assets, linked claim-page success to owner MFA, and added source boundary assertions.
+- This change requires **fresh exact-head Source Quality, canonical Runtime and live Dokploy route verification**. Do not treat the earlier pre-routing green runs as acceptance of this new candidate.
+
+## 10 October 2026 — Checkpoint 73 owner MFA backend candidate, still feature branch
+
+- Latest pre-TOTP production UI head `4299afb7`: canonical Platform Runtime 38071452859 **passed**, Source Quality 38071452766 **failed one test**, from a false-positive storage-name assertion matching a safety comment.
+- Identified that `MfaChallengeBroker` previously had only an interface. Implemented concrete encrypted tenant TOTP, transactional MFA enrollment/verification, fail-closed unsupported WebAuthn, and one-time-only recovery code receipts.
+- Added a non-destructive schema expansion for encrypted secret envelopes; retained forced tenant RLS and all existing records. School owner UI can now resume MFA after page reload / expired restricted session.
+- Added synthetic fresh-school end-to-end testing: activation boundary, restricted token, real TOTP challenge, tampered checksum denial, verified enrollment, replay denial, unrestricted token only after MFA, and zero learner/family/enrollment rows.
+- **This candidate is not merged/deployed.** Exact-head Source Quality, canonical runtime, browser/role UAT, provider email delivery, native academic setup and Dokploy live smoke remain separate acceptance gates. Verified checkpoint remains 72; operational modules accepted remain zero.
+
+## 10 October 2026 — Checkpoint 73 production owner onboarding candidate (feature branch)
+
+- Prior head `e5e82f9` passed Source Quality (37976487754) and canonical Platform Runtime (37976487671); neither proves live staging nor the new production UI.
+- Added the actual Laravel/Inertia `/school-owner/onboarding` route, owner invitation claim, post-activation restricted-token sign-in, TOTP secret enrollment, MFA verification and one-time recovery code display.
+- Production React UI uses memory-only secrets, no browser storage, and a restricted token client that rejects a `tenant:access` ability before MFA.
+- Added source/transport tests. **These later commits need their own Source Quality, runtime and authenticated browser evidence.** PR #54 remains draft, staging and checkpoint 72 unchanged.
+
+## 9 October 2026 — checkpoint 73 candidate: fresh owner identity claim (not merged)
+
+- Created isolated branch `feature/checkpoint-73-fresh-owner-claim` from verified checkpoint 72.
+- Reused existing tenant invitation/membership and authentication boundaries to introduce owner invitation issue and one-time claim endpoints; enforced immutable owner recipient hash from provisioning.
+- Server generates and verifies the owner identity step from the accepted invitation and new/existing verified user, with pending-MFA membership. Arbitrary manual owner evidence is rejected, and activation checks live claimed identity.
+- Added Platform Admin invitation UI, independent owner claim page at `/school-owner/claim`, typed transport, OpenAPI declarations and HTTP acceptance assertions.
+- Initial CI identified four outdated OpenAPI operation-count assertions (404 versus 406) and duplicate/unordered PHP test imports; patched these on the candidate branch. Latest CI gate outcome still requires exact-SHA verification.
+- This is **feature-branch code only**. No canonical test/CI success, PR merge, staging deployment, provider/email delivery, new school owner MFA or production acceptance may be inferred. Checkpoint remains 72 until evidence-gated merge and smoke verification.
+
 # Project chronicle and decision index
 
 ## 4 October 2026 — checkpoint 72 connected fresh setup delivered

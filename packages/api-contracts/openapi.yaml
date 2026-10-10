@@ -128,6 +128,39 @@ paths:
           description: Platform permission denied
         "422":
           description: Validation failed
+  /api/v1/auth/fresh-school-owner/claim:
+    post:
+      operationId: claimFreshSchoolOwner
+      summary: Claim a provisioned school owner identity with one-time invitation proof
+      description: New onboarding school only. The owner account is recorded with pending MFA and no active tenant authority before activation.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ClaimFreshSchoolOwnerRequest" }
+      responses:
+        "201": { description: Verified invitation claimed and owner identity recorded }
+        "404": { description: School or invitation unavailable }
+        "422": { description: Invalid or expired invitation, password or existing account proof }
+        "429": { description: Rate limit exceeded }
+  /api/v1/platform/tenants/{tenant}/fresh-setup/owner-invitations:
+    post:
+      operationId: inviteFreshSchoolOwner
+      summary: Issue a one-time claim to the exact owner email fixed at provisioning
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/PlatformTenantPath"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/InviteFreshSchoolOwnerRequest" }
+      responses:
+        "201": { description: One-time invitation claim token issued }
+        "200": { description: Same invitation key replay; claim token is not disclosed again }
+        "403": { description: Verified platform setup permission required }
+        "422": { description: Email mismatch, existing active invitation or activation }
   /api/v1/platform/tenants/{tenant}/fresh-setup/steps:
     post:
       operationId: recordFreshSchoolSetupStep
@@ -8022,12 +8055,31 @@ components:
             minProperties: 1
             additionalProperties: true
   schemas:
+    InviteFreshSchoolOwnerRequest:
+      type: object
+      additionalProperties: false
+      required: [invitation_key, email, expires_at]
+      properties:
+        invitation_key: { type: string, minLength: 16, maxLength: 180 }
+        email: { type: string, format: email, maxLength: 254 }
+        expires_at: { type: string, format: date-time }
+    ClaimFreshSchoolOwnerRequest:
+      type: object
+      additionalProperties: false
+      required: [tenant_id, invitation_id, invitation_token, email, name, password]
+      properties:
+        tenant_id: { type: string, format: uuid }
+        invitation_id: { type: string, format: uuid }
+        invitation_token: { type: string, pattern: "^[a-f0-9]{64}$" }
+        email: { type: string, format: email, maxLength: 254 }
+        name: { type: string, minLength: 2, maxLength: 120 }
+        password: { type: string, minLength: 14, maxLength: 255 }
     RecordFreshSchoolSetupStepRequest:
       type: object
       additionalProperties: false
       required: [step_key, evidence_checksum, completed_at]
       properties:
-        step_key: { enum: [owner_identity, academic_setup, launch_readiness] }
+        step_key: { enum: [academic_setup, launch_readiness] }
         evidence_checksum: { type: string, pattern: "^[a-f0-9]{64}$" }
         evidence_summary: { type: object, maxProperties: 12, additionalProperties: true }
         completed_at: { type: string, format: date-time }
@@ -8059,9 +8111,11 @@ components:
         activated: { type: boolean }
         empty_database_verified: { type: [boolean, "null"] }
         activation_ready: { type: boolean }
+        owner_claimed: { type: boolean }
+        can_invite_owner: { type: boolean }
         recordable_steps:
           type: array
-          items: { enum: [owner_identity, academic_setup, launch_readiness] }
+          items: { enum: [academic_setup, launch_readiness] }
         can_request_activation: { type: boolean }
         activation_requests:
           type: array

@@ -55,13 +55,15 @@ final class FreshSchoolSetupStatus
             ->where('tenant_onboarding_run_id', $run->id)->where('status', 'pending_approval')->exists();
 
         return [
+            'owner_claimed' => FreshSchoolOwnerIdentity::claimed($run),
             'required_steps' => OnboardingSteps::requiredFor('fresh_start'),
             'completed_steps' => $completed,
             'activated' => $activated,
             'empty_database_verified' => $emptyVerified,
             'activation_ready' => $ready,
             'recordable_steps' => ! $activated && $canManage
-                ? array_values(array_diff(['owner_identity', 'academic_setup', 'launch_readiness'], $completed)) : [],
+                ? array_values(array_diff(['academic_setup', 'launch_readiness'], $completed)) : [],
+            'can_invite_owner' => ! $activated && $canManage && ! in_array('owner_identity', $completed, true),
             'can_request_activation' => ! $activated && $ready && $canManage && ! $pending,
             'activation_requests' => $requests->map(function (object $row) use ($canApprove, $ready): array {
                 $isRequester = (int) $row->is_requester === 1;
