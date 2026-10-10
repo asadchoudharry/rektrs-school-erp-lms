@@ -17,49 +17,57 @@ final class VerifyMfaEnrollment
     /** @return array{enrollment:MfaEnrollment,recovery_codes:list<string>,replayed:bool} */
     public function handle(User $actor, MfaEnrollment $enrollment, string $challengeResponse): array
     {
-        if ($enrollment->user_id !== $actor->getKey()) {
-            throw ValidationException::withMessages(['enrollment' => 'MFA enrollment belongs to another identity.']);
-        }
+        return DB::transaction(function () use ($actor, $enrollment, $challengeResponse): array {
+            $membership = TenantMembership::query()
+                ->where('user_id', $actor->getKey())
+                ->lockForUpdate()->firstOrFail();
+            if (! in_array($membership->status, ['active', 'pending_mfa'], true)) {
+                throw ValidationException::withMessages(['membership' => 'An accepted tenant membership is required.']);
+            }
 
-        if ($enrollment->status === 'verified') {
-            return ['enrollment' => $enrollment, 'recovery_codes' => [], 'replayed' => true];
-        }
+            $locked = MfaEnrollment::query()->whereKey($enrollment->getKey())
+                ->lockForUpdate()->firstOrFail();
+            if ($locked->user_id !== $actor->getKey()) {
+                throw ValidationException::withMessages(['enrollment' => 'MFA enrollment belongs to another identity.']);
+            }
 
-        if (! $this->broker->verify($enrollment, $challengeResponse)) {
-            throw ValidationException::withMessages(['challenge_response' => 'MFA verification failed.']);
-        }
+            if ($locked->status === 'verified') {
+                return ['enrollment' => $locked, 'recovery_codes' => [], 'replayed' => true];
+            }
 
-        $recoveryCodes = array_map(
-            static fn (): string => strtoupper(bin2hex(random_bytes(8))),
-            range(1, 10),
-        );
-        $recoveryHashes = array_map(
-            static fn (string $code): string => hash('sha256', $code),
-            $recoveryCodes,
-        );
+            if ($locked->status !== 'pending' || ! $this->broker->verify($locked, $challengeResponse)) {
+                throw ValidationException::withMessages(['challenge_response' => 'MFA verification failed.']);
+            }
 
-        return DB::transaction(function () use ($actor, $enrollment, $recoveryCodes, $recoveryHashes): array {
-            $enrollment->forceFill([
+            $recoveryCodes = array_map(
+                static fn (): string => strtoupper(bin2hex(random_bytes(8))),
+                range(1, 10),
+            );
+            $recoveryHashes = array_map(
+                static fn (string $code): string => hash('sha256', $code),
+                $recoveryCodes,
+            );
+
+            $locked->forceFill([
                 'recovery_code_hashes' => $recoveryHashes,
                 'status' => 'verified',
                 'verified_at' => now(),
             ])->save();
 
-            $membership = TenantMembership::query()->where('user_id', $actor->getKey())->lockForUpdate()->firstOrFail();
             $membership->forceFill(['status' => 'active', 'mfa_verified_at' => now()])->save();
 
             AuditEvent::query()->create([
-                'tenant_id' => $enrollment->tenant_id,
+                'tenant_id' => $locked->tenant_id,
                 'actor_id' => $actor->getKey(),
                 'action' => 'identity.mfa.verified',
                 'aggregate_type' => 'mfa_enrollment',
-                'aggregate_id' => $enrollment->getKey(),
-                'after' => ['method' => $enrollment->method, 'status' => 'verified'],
+                'aggregate_id' => $locked->getKey(),
+                'after' => ['method' => $locked->method, 'status' => 'verified'],
                 'metadata' => ['recovery_set_checksum' => hash('sha256', implode(':', $recoveryHashes))],
                 'occurred_at' => now(),
             ]);
 
-            return ['enrollment' => $enrollment, 'recovery_codes' => $recoveryCodes, 'replayed' => false];
+            return ['enrollment' => $locked, 'recovery_codes' => $recoveryCodes, 'replayed' => false];
         }, attempts: 3);
     }
 }
