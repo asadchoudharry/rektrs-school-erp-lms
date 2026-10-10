@@ -32,6 +32,23 @@ export default function FreshSchoolOwner() {
     if (liveSession.current) void revokeOwnerMfaToken(liveSession.current);
   }, []);
 
+  function resumeMfa() {
+    if (pending.current) return;
+    const previous = liveSession.current;
+    liveSession.current = null;
+    if (previous) void revokeOwnerMfaToken(previous);
+    setSession(null);
+    setEnrollment(null);
+    setRecoveryCodes([]);
+    setCode("");
+    setPassword("");
+    setInvitationToken("");
+    setInvitationId("");
+    setError("");
+    setUncertain(false);
+    setStage("login");
+  }
+
   function showError(value: unknown, fallback: string) {
     setError(value instanceof Error ? value.message : fallback);
   }
@@ -106,10 +123,13 @@ export default function FreshSchoolOwner() {
         <label className="block text-sm">Full name<input required minLength={2} maxLength={120} autoComplete="name" className="mt-1 w-full rounded-lg border border-slate-600 bg-slate-800 p-3" value={name} onChange={e => setName(e.target.value)}/></label>
         <label className="block text-sm">New or existing password<input required type="password" minLength={14} autoComplete="new-password" className="mt-1 w-full rounded-lg border border-slate-600 bg-slate-800 p-3" value={password} onChange={e => setPassword(e.target.value)}/></label>
         <button disabled={busy || uncertain} className="rounded-lg bg-violet-500 px-5 py-3 font-semibold text-slate-950 disabled:opacity-50">{busy ? "Verifying…" : "Claim owner account"}</button>
+        <button type="button" disabled={busy} onClick={resumeMfa} className="ml-3 rounded-lg border border-slate-600 px-4 py-3 text-sm">Already claimed? Continue with MFA</button>
         {uncertain && <p role="alert" className="text-sm text-amber-200">The request outcome is uncertain. Ask your onboarding administrator to confirm it before resubmitting.</p>}
       </form>}
       {stage === "login" && <form onSubmit={login} className="mt-6 space-y-4">
         <p className="text-sm text-slate-300">Owner claim accepted. After independent school activation, enter the password to obtain a temporary MFA-only session. This session cannot access school data.</p>
+        <label className="block text-sm">School ID<input required aria-label="Claimed school ID" value={tenantId} onChange={e => setTenantId(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-600 bg-slate-800 p-3" /></label>
+        <label className="block text-sm">Owner email<input required type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-600 bg-slate-800 p-3" /></label>
         <label className="block text-sm">Account password<input required type="password" autoComplete="current-password" minLength={14} className="mt-1 w-full rounded-lg border border-slate-600 bg-slate-800 p-3" value={password} onChange={e => setPassword(e.target.value)}/></label>
         <button disabled={busy} className="rounded-lg bg-violet-500 px-5 py-3 font-semibold text-slate-950 disabled:opacity-50">Sign in for MFA setup</button>
       </form>}
@@ -122,6 +142,7 @@ export default function FreshSchoolOwner() {
         <label className="block text-sm">Authenticator secret<input readOnly aria-label="Authenticator secret" className="mt-1 w-full rounded-lg border border-slate-600 bg-slate-800 p-3 font-mono" value={ownerTotpSecret(enrollment.activationPayload)}/></label>
         <label className="block text-sm">6-digit code<input required inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} className="mt-1 w-full rounded-lg border border-slate-600 bg-slate-800 p-3" value={code} onChange={e => setCode(e.target.value)}/></label>
         <button disabled={busy} className="rounded-lg bg-violet-500 px-5 py-3 font-semibold text-slate-950 disabled:opacity-50">Verify MFA</button>
+        <button type="button" disabled={busy} onClick={resumeMfa} className="ml-3 rounded-lg border border-slate-600 px-4 py-3 text-sm">Restart MFA setup</button>
       </form>}
       {stage === "complete" && <section className="mt-6 space-y-4" role="status">
         <h2 className="text-xl font-semibold text-emerald-300">Authenticator verified</h2>
