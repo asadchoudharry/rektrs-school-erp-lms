@@ -4,6 +4,10 @@ use App\Http\Controllers\Web\PlatformMfaSessionController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
+Route::get('/school-owner/onboarding', fn () => Inertia::render('fresh-school-owner'))
+    ->middleware('throttle:platform-mfa')
+    ->name('school-owner.onboarding');
+
 Route::get('/', fn () => Inertia::render('platform-status'))
     ->name('platform.status');
 
