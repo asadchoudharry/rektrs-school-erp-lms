@@ -43,6 +43,25 @@ final class FreshSchoolSetupStatus
             }
         }
 
+        $ownerClaimed = FreshSchoolOwnerIdentity::claimed($run);
+        $academicConfiguration = null;
+        $academicIntegrity = null;
+        if (in_array('academic_setup', $completed, true)) {
+            $academicIntegrity = false;
+            try {
+                $snapshot = FreshSchoolAcademicConfiguration::snapshot((string) $run->tenant_id);
+                $checksum = DB::table('tenant_onboarding_steps')->where('tenant_id', $run->tenant_id)
+                    ->where('tenant_onboarding_run_id', $run->id)->where('step_key', 'academic_setup')
+                    ->value('evidence_checksum');
+                if (is_string($checksum) && hash_equals($checksum, OnboardingEvidence::checksum($snapshot))) {
+                    $academicIntegrity = true;
+                    $academicConfiguration = FreshSchoolAcademicConfiguration::summary($snapshot);
+                }
+            } catch (ValidationException) {
+                // Return a bounded integrity state, never raw evidence or database rows.
+            }
+        }
+
         $canManage = Gate::forUser($actor)->allows('platform.onboarding.manage');
         $canApprove = Gate::forUser($actor)->allows('platform.onboarding.approve');
         $requests = DB::table('tenant_activation_requests')->where('tenant_id', $run->tenant_id)
@@ -55,14 +74,19 @@ final class FreshSchoolSetupStatus
             ->where('tenant_onboarding_run_id', $run->id)->where('status', 'pending_approval')->exists();
 
         return [
-            'owner_claimed' => FreshSchoolOwnerIdentity::claimed($run),
+            'owner_claimed' => $ownerClaimed,
+            'academic_configuration' => $academicConfiguration,
+            'academic_integrity' => $academicIntegrity,
+            'can_configure_academics' => ! $activated && $canManage && $ownerClaimed
+                && ! in_array('academic_setup', $completed, true),
+            'can_verify_launch' => ! $activated && $canManage && $academicIntegrity === true
+                && ! in_array('launch_readiness', $completed, true),
             'required_steps' => OnboardingSteps::requiredFor('fresh_start'),
             'completed_steps' => $completed,
             'activated' => $activated,
             'empty_database_verified' => $emptyVerified,
             'activation_ready' => $ready,
-            'recordable_steps' => ! $activated && $canManage
-                ? array_values(array_diff(['academic_setup', 'launch_readiness'], $completed)) : [],
+            'recordable_steps' => [],
             'can_invite_owner' => ! $activated && $canManage && ! in_array('owner_identity', $completed, true),
             'can_request_activation' => ! $activated && $ready && $canManage && ! $pending,
             'activation_requests' => $requests->map(function (object $row) use ($canApprove, $ready): array {
