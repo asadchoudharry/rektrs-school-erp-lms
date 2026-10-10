@@ -1,5 +1,5 @@
 import { AuthenticationClient } from "../packages/api-contracts/generated/typescript/authentication-client";
-import { PlatformFreshSetupClient, type FreshSetupStepRequest, type FreshSetupReceipt } from "../packages/api-contracts/generated/typescript/platform-fresh-setup-client";
+import { PlatformFreshSetupClient, type FreshSetupStepRequest, type FreshSetupReceipt, type NativeAcademicSetupInput } from "../packages/api-contracts/generated/typescript/platform-fresh-setup-client";
 import {
   PlatformAdminClient,
   type PlatformOverview,
@@ -27,6 +27,8 @@ export type ConnectedPlatformAdminRuntime = {
   tenant: (tenantId: UUID) => Promise<PlatformTenant>;
   plans: () => Promise<PlatformPlan[]>;
   recordFreshSetupStep: (tenantId: UUID, input: FreshSetupStepRequest) => Promise<FreshSetupReceipt>;
+  configureFreshAcademics: (tenantId: UUID, input: NativeAcademicSetupInput) => Promise<FreshSetupReceipt>;
+  verifyFreshLaunch: (tenantId: UUID) => Promise<FreshSetupReceipt>;
   inviteFreshSchoolOwner: (tenantId: UUID, input: { invitation_key: string; email: string; expires_at: string }) => Promise<{ data: { id: string; status: string }; meta: { replayed: boolean; invitation_token: string | null } }>;
   requestFreshActivation: (tenantId: UUID, requestKey: string, readinessChecksum: string) => Promise<FreshSetupReceipt>;
   approveFreshActivation: (tenantId: UUID, requestId: UUID, evidenceChecksum: string) => Promise<FreshSetupReceipt>;
@@ -101,6 +103,14 @@ export async function connectPlatformAdminRuntime(
     inviteFreshSchoolOwner: async (tenantId, input) => {
       assertConnected();
       return freshSetup.inviteOwner(tenantId, input);
+    },
+    configureFreshAcademics: async (tenantId, input) => {
+      assertConnected();
+      return freshSetup.configureAcademics(tenantId, input);
+    },
+    verifyFreshLaunch: async (tenantId) => {
+      assertConnected();
+      return freshSetup.verifyLaunch(tenantId);
     },
     recordFreshSetupStep: async (tenantId, input) => {
       assertConnected();
