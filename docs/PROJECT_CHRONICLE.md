@@ -1,3 +1,10 @@
+## 10 October 2026 — Checkpoint 73 production owner onboarding candidate (feature branch)
+
+- Prior head `e5e82f9` passed Source Quality (37976487754) and canonical Platform Runtime (37976487671); neither proves live staging nor the new production UI.
+- Added the actual Laravel/Inertia `/school-owner/onboarding` route, owner invitation claim, post-activation restricted-token sign-in, TOTP secret enrollment, MFA verification and one-time recovery code display.
+- Production React UI uses memory-only secrets, no browser storage, and a restricted token client that rejects a `tenant:access` ability before MFA.
+- Added source/transport tests. **These later commits need their own Source Quality, runtime and authenticated browser evidence.** PR #54 remains draft, staging and checkpoint 72 unchanged.
+
 ## 9 October 2026 — checkpoint 73 candidate: fresh owner identity claim (not merged)
 
 - Created isolated branch `feature/checkpoint-73-fresh-owner-claim` from verified checkpoint 72.
