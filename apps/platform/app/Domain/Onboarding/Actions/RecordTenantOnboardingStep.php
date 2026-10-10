@@ -33,9 +33,9 @@ final class RecordTenantOnboardingStep
                     'step_key' => 'The onboarding step is not part of this school setup contract.',
                 ]);
             }
-            if (in_array($input['step_key'], ['fresh_database', 'owner_identity'], true) && $run->data_setup_mode === 'fresh_start') {
+            if (in_array($input['step_key'], ['fresh_database', 'owner_identity', 'academic_setup', 'launch_readiness'], true) && $run->data_setup_mode === 'fresh_start') {
                 throw ValidationException::withMessages([
-                    'step_key' => 'Owner identity and fresh database evidence are system managed for fresh schools.',
+                    'step_key' => 'Fresh school evidence is system managed; use the native academic and launch-preflight actions.',
                 ]);
             }
 
