@@ -28,9 +28,13 @@ test("the UI derives completion and action availability from persisted state", (
   assert.match(status, /OnboardingReadiness::assertReady\(\$run\)/);
   assert.match(status, /FreshSchoolDatabase::evidence\(\$run->tenant_id\)/);
   assert.match(component, /setup\.required_steps\.map/);
-  assert.match(component, /setup\.recordable_steps\.includes\(step\) \? step : undefined/);
-  assert.match(component, /Choose a pending step/);
-  assert.match(component, /setup\.completed_steps\.includes/);
+  assert.match(component, /setup.can_configure_academics/);
+  assert.match(component, /runtime.configureFreshAcademics/);
+  assert.match(component, /runtime.verifyFreshLaunch/);
+  assert.match(component, /Save and verify academic setup/);
+  assert.match(component, /Verify launch readiness/);
+  assert.match(component, /setup.completed_steps.includes/);
+  assert.doesNotMatch(component, /Record reviewed setup evidence/);
   assert.match(component, /request\.can_approve/);
   assert.match(component, /await runtime\.tenant\(tenant\.id\)/);
   assert.match(component, /if \(lock\.current\) return/);
@@ -38,6 +42,12 @@ test("the UI derives completion and action availability from persisted state", (
   assert.match(component, /if \(!mounted\.current\) return/);
   assert.doesNotMatch(component, /setOnboardingProgress|advanceActivation|localStorage|sessionStorage/);
   assert.match(runtime, /const freshSetup = new PlatformFreshSetupClient/);
+  assert.match(routes, /fresh-setup\/academic-configuration/);
+  assert.match(routes, /fresh-setup\/launch-preflight/);
+  assert.match(contract, /configureFreshSchoolAcademics/);
+  assert.match(contract, /verifyFreshSchoolLaunch/);
+  assert.match(mobile, /configureAcademics/);
+  assert.match(mobile, /verifyLaunch/);
 });
 
 test("typed transport preserves scope, evidence, replay key and bounded errors", () => {
