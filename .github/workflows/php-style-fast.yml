@@ -1,0 +1,36 @@
+name: PHP style fast
+
+on:
+  pull_request:
+    branches: [staging]
+    paths:
+      - "apps/platform/app/**/*.php"
+      - "apps/platform/tests/**/*.php"
+      - "apps/platform/pint.json"
+      - ".github/workflows/php-style-fast.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  php-style:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Install locked Pint dependencies without running application scripts
+        run: |
+          docker run --rm -v "$PWD/apps/platform:/app" -w /app \
+            composer:2.10.2 sh -lc \
+            'composer install --no-interaction --no-progress --prefer-dist --no-scripts --ignore-platform-reqs'
+      - name: Show exact PHP style corrections when needed
+        run: |
+          docker run --rm -v "$PWD/apps/platform:/app" -w /app \
+            composer:2.10.2 sh -lc 'php vendor/bin/pint --quiet'
+          git --no-pager diff --check
+          if ! git diff --quiet -- apps/platform; then
+            printf '%s\n' 'Laravel Pint exact required diff:'
+            git --no-pager diff -- apps/platform
+            exit 1
+          fi
