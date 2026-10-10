@@ -234,3 +234,82 @@ it('rejects tenant identities system-managed evidence and historical contracts',
     $this->postJson('/api/v1/platform/tenants/'.$id.'/fresh-setup/steps', $payload)->assertNotFound();
     $this->getJson('/api/v1/platform/tenants/'.$id)->assertOk()->assertJsonPath('data.attributes.portfolio.fresh_setup', null);
 });
+
+it('persists native academics once, replays exact input and rejects forged manual evidence', function (): void {
+    $f = freshApiSchool('native-academic');
+    $id = $f['tenant']->getKey();
+    freshApiLogin($f['actor']);
+    freshApiComplete($this, $id);
+    $url = '/api/v1/platform/tenants/'.$id.'/fresh-setup/academic-configuration';
+    $this->postJson($url, freshApiAcademicInput())
+        ->assertOk()->assertJsonPath('meta.replayed', true);
+    $this->postJson('/api/v1/platform/tenants/'.$id.'/fresh-setup/launch-preflight', [])
+        ->assertOk()->assertJsonPath('meta.replayed', true);
+
+    $changed = freshApiAcademicInput();
+    $changed['classes'][0]['code'] = 'G2';
+    $this->postJson($url, $changed)->assertUnprocessable();
+    $this->postJson('/api/v1/platform/tenants/'.$id.'/fresh-setup/steps', [
+        'step_key' => 'academic_setup',
+        'evidence_checksum' => hash('sha256', 'forged'),
+        'completed_at' => now()->toIso8601String(),
+    ])->assertUnprocessable();
+    $this->postJson('/api/v1/platform/tenants/'.$id.'/fresh-setup/steps', [
+        'step_key' => 'launch_readiness',
+        'evidence_checksum' => hash('sha256', 'forged'),
+        'completed_at' => now()->toIso8601String(),
+    ])->assertUnprocessable();
+
+    app(PostgresTenantScope::class)->activate($id);
+    try {
+        foreach (['academic_sessions', 'academic_programs', 'academic_classes', 'academic_sections'] as $table) {
+            expect(DB::table($table)->where('tenant_id', $id)->count())->toBe(1);
+        }
+        foreach (['students', 'households', 'guardians', 'enrollments'] as $table) {
+            expect(DB::table($table)->where('tenant_id', $id)->count())->toBe(0);
+        }
+    } finally {
+        app(PostgresTenantScope::class)->clear();
+    }
+});
+
+it('requires owner claim and validates academic class and section uniqueness before writes', function (): void {
+    $f = freshApiSchool('native-invalid');
+    $id = $f['tenant']->getKey();
+    freshApiLogin($f['actor']);
+    $url = '/api/v1/platform/tenants/'.$id.'/fresh-setup/academic-configuration';
+    $this->postJson($url, freshApiAcademicInput())->assertUnprocessable();
+    $input = freshApiAcademicInput();
+    $input['classes'][] = $input['classes'][0];
+    $this->postJson($url, $input)->assertUnprocessable();
+    $this->postJson('/api/v1/platform/tenants/'.$id.'/fresh-setup/launch-preflight', [])
+        ->assertUnprocessable();
+    app(PostgresTenantScope::class)->activate($id);
+    try {
+        expect(DB::table('academic_sessions')->count())->toBe(0);
+        expect(DB::table('academic_classes')->count())->toBe(0);
+    } finally {
+        app(PostgresTenantScope::class)->clear();
+    }
+});
+
+it('blocks activation when real class data changes after preflight', function (): void {
+    $f = freshApiSchool('native-drift');
+    $id = $f['tenant']->getKey();
+    freshApiLogin($f['actor']);
+    freshApiComplete($this, $id);
+    app(PostgresTenantScope::class)->activate($id);
+    try {
+        DB::table('academic_classes')->where('tenant_id', $id)->update(['name' => 'Tampered Class']);
+    } finally {
+        app(PostgresTenantScope::class)->clear();
+    }
+
+    $this->getJson('/api/v1/platform/tenants/'.$id)->assertOk()
+        ->assertJsonPath('data.attributes.portfolio.fresh_setup.academic_integrity', false)
+        ->assertJsonPath('data.attributes.portfolio.fresh_setup.activation_ready', false);
+    $this->postJson('/api/v1/platform/tenants/'.$id.'/fresh-setup/activation-requests', [
+        'request_key' => 'drift-check-'.$id,
+        'readiness_checksum' => hash('sha256', 'stale'),
+    ])->assertUnprocessable();
+});
