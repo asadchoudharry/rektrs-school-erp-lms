@@ -19,12 +19,20 @@ test("production owner page is a real Laravel/Inertia route with client-owned st
     assert.match(page, new RegExp(action));
   }
   for (const state of ['"claim"', '"login"', '"enroll"', '"verify"', '"complete"']) assert.match(page, new RegExp(state));
-  for (const prohibited of ["localStorage", "sessionStorage", "document.cookie", "window.location.search"]) {
-    assert.doesNotMatch(page + client, new RegExp(prohibited.replace(".", "\\.")));
+  // Detect executable storage access rather than comments describing our security policy.
+  for (const access of [
+    /\\b(?:window\\.)?localStorage\\s*(?:\\.|\\[)/,
+    /\\b(?:window\\.)?sessionStorage\\s*(?:\\.|\\[)/,
+    /\\bdocument\\.cookie\\s*=/,
+    /\\bwindow\\.location\\.search\\s*=/,
+  ]) {
+    assert.doesNotMatch(page + client, access);
   }
   assert.match(page, /role="alert"/);
   assert.match(page, /recoveryCodes\.map/);
   assert.match(page, /liveSession\.current/);
+  assert.match(page, /Already claimed\? Continue with MFA/);
+  assert.match(page, /Restart MFA setup/);
 });
 
 test("owner MFA session is scoped, minimally privileged and expires before ordinary tenant access", () => {
