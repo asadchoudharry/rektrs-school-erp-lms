@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { PlatformTenant } from "../../packages/api-contracts/generated/typescript/platform-admin-client";
-import type { FreshSetupReceipt, FreshSetupStep, FreshSetupStepRequest } from "../../packages/api-contracts/generated/typescript/platform-fresh-setup-client";
+import type { FreshSetupReceipt, NativeAcademicSetupInput } from "../../packages/api-contracts/generated/typescript/platform-fresh-setup-client";
 import type { ConnectedPlatformAdminRuntime } from "../platform-admin-runtime";
 import styles from "./platform-admin-console.module.css";
 
@@ -12,17 +12,25 @@ const labels: Record<string, string> = {
 };
 const validChecksum = (value: string) => /^[a-f0-9]{64}$/.test(value.trim());
 
+type SectionDraft = { id: string; code: string; name: string; capacity: string };
+type ClassDraft = { id: string; code: string; name: string; sections: SectionDraft[] };
+const initialClasses: ClassDraft[] = [{
+  id: "initial-class", code: "GRADE-1", name: "Grade 1",
+  sections: [{ id: "initial-section", code: "A", name: "Section A", capacity: "30" }],
+}];
+
+
 export default function FreshSchoolSetup({ tenant, runtime, onRefresh }: {
   tenant: PlatformTenant;
   runtime: ConnectedPlatformAdminRuntime;
   onRefresh: (tenant: PlatformTenant) => void;
 }) {
   const setup = tenant.portfolio?.fresh_setup;
-  const [step, setStep] = useState<FreshSetupStep>("academic_setup");
+  const [session, setSession] = useState({ code: "", name: "", starts_on: "", ends_on: "" });
+  const [program, setProgram] = useState({ code: "PRIMARY", name: "Primary School" });
+  const [academicClasses, setAcademicClasses] = useState<ClassDraft[]>(initialClasses);
   const [ownerEmail, setOwnerEmail] = useState("");
   const [ownerInvite, setOwnerInvite] = useState<{ invitationId: string; token: string } | null>(null);
-  const [stepChecksum, setStepChecksum] = useState("");
-  const [reference, setReference] = useState("");
   const [readinessChecksum, setReadinessChecksum] = useState("");
   const [approvalChecksum, setApprovalChecksum] = useState("");
   const [confirmedApproval, setConfirmedApproval] = useState(false);
@@ -34,7 +42,6 @@ export default function FreshSchoolSetup({ tenant, runtime, onRefresh }: {
   const lock = useRef(false);
   const mounted = useRef(true);
   const activationKey = useRef<string | null>(null);
-  const stepIntent = useRef<{ signature: string; input: FreshSetupStepRequest } | null>(null);
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
 
   async function refresh() {
@@ -68,7 +75,6 @@ export default function FreshSchoolSetup({ tenant, runtime, onRefresh }: {
       const updated = await runtime.tenant(tenant.id);
       if (!mounted.current) return;
       onRefresh(updated);
-      if (label === "Setup evidence") { setStepChecksum(""); setReference(""); stepIntent.current = null; }
       setConfirmedApproval(false);
     } catch (reason) {
       if (mounted.current) {
@@ -84,18 +90,49 @@ export default function FreshSchoolSetup({ tenant, runtime, onRefresh }: {
   }
 
   if (!setup) return <article className={styles.setupPanel}><h3>Fresh school setup</h3><p>This school has no fresh setup contract. New schools use fresh onboarding; historical runs are read only here.</p></article>;
-  const selectedStep = setup.recordable_steps.includes(step) ? step : undefined;
 
-  function recordStep(event: FormEvent<HTMLFormElement>) {
+  function configureAcademics(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!selectedStep || !validChecksum(stepChecksum)) return;
-    const signature = JSON.stringify([selectedStep, stepChecksum.trim(), reference.trim()]);
-    if (stepIntent.current?.signature !== signature) stepIntent.current = { signature, input: {
-      step_key: selectedStep, evidence_checksum: stepChecksum.trim(), completed_at: new Date().toISOString(),
-      evidence_summary: { verification_reference: reference.trim() },
-    } };
-    const input = stepIntent.current.input;
-    void submit(() => runtime.recordFreshSetupStep(tenant.id, input), "Setup evidence");
+    if (!setup?.can_configure_academics || academicClasses.length === 0 || academicClasses.length > 12) return;
+    if (!session.starts_on || !session.ends_on || session.ends_on <= session.starts_on) {
+      setError("The academic end date must be after the start date.");
+      return;
+    }
+    const codes = academicClasses.map(item => item.code.trim().toLowerCase());
+    if (new Set(codes).size !== codes.length || academicClasses.some(item =>
+      !item.sections.length || item.sections.length > 4 ||
+      new Set(item.sections.map(section => section.code.trim().toLowerCase())).size !== item.sections.length)) {
+      setError("Class codes and sections must be unique in their respective groups.");
+      return;
+    }
+    const input: NativeAcademicSetupInput = {
+      session: { ...session, code: session.code.trim(), name: session.name.trim() },
+      program: { code: program.code.trim(), name: program.name.trim() },
+      classes: academicClasses.map(item => ({
+        code: item.code.trim(), name: item.name.trim(),
+        sections: item.sections.map(section => ({
+          code: section.code.trim(), name: section.name.trim(),
+          capacity: section.capacity ? Number(section.capacity) : null,
+        })),
+      })),
+    };
+    void submit(() => runtime.configureFreshAcademics(tenant.id, input), "Academic configuration");
+  }
+
+  function verifyLaunch(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!setup?.can_verify_launch) return;
+    void submit(() => runtime.verifyFreshLaunch(tenant.id), "Launch preflight");
+  }
+
+  function updateClass(id: string, values: Partial<Pick<ClassDraft, "code" | "name">>) {
+    setAcademicClasses(items => items.map(item => item.id === id ? { ...item, ...values } : item));
+  }
+
+  function updateSection(classId: string, id: string, values: Partial<Omit<SectionDraft, "id">>) {
+    setAcademicClasses(items => items.map(item => item.id !== classId ? item : {
+      ...item, sections: item.sections.map(section => section.id === id ? { ...section, ...values } : section),
+    }));
   }
 
   function requestActivation(event: FormEvent<HTMLFormElement>) {
@@ -150,15 +187,48 @@ export default function FreshSchoolSetup({ tenant, runtime, onRefresh }: {
       </form>}
       {ownerInvite && <p role="status" className={styles.setupReceipt}>One-time owner claim credentials issued. Invitation ID: {ownerInvite.invitationId}. Token: <code>{ownerInvite.token}</code>. Deliver securely to the verified owner; the token cannot be retrieved again. Owner claim endpoint: /api/v1/auth/fresh-school-owner/claim.</p>}
     </section>}
-    {setup.recordable_steps.length > 0 && <form onSubmit={recordStep} className={styles.setupForm}>
-      <h4>Record reviewed setup evidence</h4><fieldset disabled={busy || requiresRefresh} className={styles.formGrid}>
-        <label><span>Setup step</span><select value={selectedStep ?? ""} onChange={(event) => { setStep(event.target.value as FreshSetupStep); setStepChecksum(""); setReference(""); stepIntent.current = null; }}><option value="" disabled>Choose a pending step</option>{setup.recordable_steps.map((key) => <option key={key} value={key}>{labels[key]}</option>)}</select></label>
-        <label><span>Verification reference</span><input required maxLength={120} value={reference} onChange={(event) => setReference(event.target.value)} placeholder="Reviewed verification record" /></label>
-        <label><span>Evidence fingerprint (SHA-256)</span><input required pattern="[a-f0-9]{64}" maxLength={64} value={stepChecksum} onChange={(event) => setStepChecksum(event.target.value)} autoComplete="off" /></label>
-      </fieldset><button className={styles.primaryButton} disabled={busy || requiresRefresh || !selectedStep || !reference.trim() || !validChecksum(stepChecksum)}>Record evidence</button>
-      <p className={styles.muted}>Record evidence only after verifying this step. Saved evidence is locked by the server.</p>
+    {setup.can_configure_academics && <form onSubmit={configureAcademics} className={styles.setupForm}>
+      <h4>1. Configure the school's academic structure</h4>
+      <p className={styles.muted}>Create real academic records for the onboarding campus. Dates, program, classes and sections will be persisted atomically and verified by the server. No learners are added.</p>
+      <fieldset disabled={busy || requiresRefresh}>
+        <div className={styles.formGrid}>
+          <label><span>Academic year code</span><input required pattern="[A-Za-z0-9_-]+" minLength={2} maxLength={40} placeholder="2026-27" value={session.code} onChange={e => setSession(v => ({ ...v, code: e.target.value }))}/></label>
+          <label><span>Academic year name</span><input required minLength={3} maxLength={120} placeholder="Academic Year 2026–2027" value={session.name} onChange={e => setSession(v => ({ ...v, name: e.target.value }))}/></label>
+          <label><span>Starts on</span><input required type="date" value={session.starts_on} onChange={e => setSession(v => ({ ...v, starts_on: e.target.value }))}/></label>
+          <label><span>Ends on</span><input required type="date" min={session.starts_on || undefined} value={session.ends_on} onChange={e => setSession(v => ({ ...v, ends_on: e.target.value }))}/></label>
+          <label><span>Program code</span><input required pattern="[A-Za-z0-9_-]+" minLength={2} maxLength={40} value={program.code} onChange={e => setProgram(v => ({ ...v, code: e.target.value }))}/></label>
+          <label><span>Program name</span><input required minLength={3} maxLength={140} value={program.name} onChange={e => setProgram(v => ({ ...v, name: e.target.value }))}/></label>
+        </div>
+        {academicClasses.map((item, index) => <section key={item.id} className={styles.setupRequest}>
+          <div className={styles.cardHeading}><h4>Class {index + 1}</h4><button className={styles.secondaryButton} type="button" disabled={academicClasses.length === 1} onClick={() => setAcademicClasses(v => v.filter(row => row.id !== item.id))}>Remove class</button></div>
+          <div className={styles.formGrid}>
+            <label><span>Class code</span><input required pattern="[A-Za-z0-9_-]+" maxLength={40} value={item.code} onChange={e => updateClass(item.id, { code: e.target.value })}/></label>
+            <label><span>Class name</span><input required minLength={2} maxLength={120} value={item.name} onChange={e => updateClass(item.id, { name: e.target.value })}/></label>
+          </div>
+          {item.sections.map((section, sectionIndex) => <div key={section.id} className={styles.formGrid}>
+            <label><span>Section {sectionIndex + 1} code</span><input required pattern="[A-Za-z0-9_-]+" maxLength={40} value={section.code} onChange={e => updateSection(item.id, section.id, { code: e.target.value })}/></label>
+            <label><span>Section name</span><input required maxLength={120} value={section.name} onChange={e => updateSection(item.id, section.id, { name: e.target.value })}/></label>
+            <label><span>Capacity (optional)</span><input type="number" min={1} max={1000} value={section.capacity} onChange={e => updateSection(item.id, section.id, { capacity: e.target.value })}/></label>
+            <button className={styles.secondaryButton} type="button" disabled={item.sections.length === 1} onClick={() => setAcademicClasses(v => v.map(row => row.id !== item.id ? row : { ...row, sections: row.sections.filter(x => x.id !== section.id) }))}>Remove section</button>
+          </div>)}
+          <button className={styles.secondaryButton} type="button" disabled={item.sections.length >= 4} onClick={() => setAcademicClasses(v => v.map(row => row.id !== item.id ? row : { ...row, sections: [...row.sections, { id: crypto.randomUUID(), code: "", name: "", capacity: "" }] }))}>Add section</button>
+        </section>)}
+        <div className={styles.formGrid}><button className={styles.secondaryButton} type="button" disabled={academicClasses.length >= 12} onClick={() => setAcademicClasses(v => [...v, { id: crypto.randomUUID(), code: "", name: "", sections: [{ id: crypto.randomUUID(), code: "A", name: "Section A", capacity: "" }] }])}>Add class</button></div>
+        <button className={styles.primaryButton} disabled={busy || requiresRefresh}>Save and verify academic setup</button>
+      </fieldset>
     </form>}
-
+    {setup.academic_configuration && <section className={styles.setupForm}>
+      <h4>Persisted academic configuration</h4>
+      <p className={styles.muted}>{setup.academic_configuration.session.name} · {setup.academic_configuration.program.name} · {setup.academic_configuration.class_count} classes · {setup.academic_configuration.section_count} sections</p>
+      <ul>{setup.academic_configuration.classes.map(item => <li key={item.id}>{item.name}: {item.sections.map(section => section.name).join(", ")}</li>)}</ul>
+    </section>}
+    {setup.academic_integrity === false && <p className={styles.errorBanner} role="alert">Academic records no longer match locked onboarding evidence. Do not activate this school; investigate the drift.</p>}
+    {setup.can_verify_launch && <form onSubmit={verifyLaunch} className={styles.setupForm}>
+      <h4>2. Run internal launch preflight</h4>
+      <p className={styles.muted}>Checks owner identity, persisted academics, fresh learner database, subscription, entitlements and zero blockers. External email, DNS, provider and browser acceptance remain separate.</p>
+      <button className={styles.primaryButton} disabled={busy || requiresRefresh}>Verify launch readiness</button>
+    </form>}
+    {setup.completed_steps.includes("launch_readiness") && <p className={styles.setupReceipt} role="status">Internal launch preflight recorded. Independent platform approval is still required before the school can log in.</p>}
     {setup.can_request_activation && <form onSubmit={requestActivation} className={styles.setupForm}>
       <h4>Request independent activation</h4><fieldset disabled={busy || requiresRefresh} className={styles.formGrid}>
         <label><span>Reviewed readiness fingerprint (SHA-256)</span><input required pattern="[a-f0-9]{64}" maxLength={64} value={readinessChecksum} readOnly={activationSubmitted} onChange={(event) => setReadinessChecksum(event.target.value)} autoComplete="off" /></label>
