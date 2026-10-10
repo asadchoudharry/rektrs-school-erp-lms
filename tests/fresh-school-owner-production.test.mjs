@@ -4,17 +4,21 @@ import { spawnSync } from "node:child_process";
 import test from "node:test";
 
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
-const [routes, page, client, issue, middleware] = await Promise.all([
+const [routes, page, client, issue, middleware, gateway] = await Promise.all([
   read("../apps/platform/routes/web.php"),
   read("../apps/platform/resources/js/pages/fresh-school-owner.tsx"),
   read("../apps/platform/resources/js/lib/owner-onboarding-api.ts"),
   read("../apps/platform/app/Domain/Authentication/Actions/IssueAccessToken.php"),
   read("../apps/platform/app/Http/Middleware/RequireTenantMembership.php"),
+  read("../docker/gateway/Caddyfile"),
 ]);
 
 test("production owner page is a real Laravel/Inertia route with client-owned state", () => {
   assert.match(routes, /school-owner\/onboarding/);
   assert.match(routes, /Inertia::render\('fresh-school-owner'\)/);
+  assert.match(gateway, /@laravel path/);
+  assert.match(gateway, /\/school-owner\/onboarding/);
+  assert.match(gateway, /\/build\/\*/);
   for (const action of ["claimSchoolOwner", "issueOwnerMfaToken", "beginOwnerMfa", "verifyOwnerMfa", "revokeOwnerMfaToken"]) {
     assert.match(page, new RegExp(action));
   }

@@ -1,3 +1,9 @@
+## 10 October 2026 — Checkpoint 73 production owner route reachability fix
+
+- Dokploy gateway previously forwarded only API/health paths to Laravel; native Laravel/Inertia `/school-owner/onboarding` could not be reached through the public origin.
+- Added explicit Caddy gateway proxy paths for the page and Laravel Vite `/build/*` assets, linked claim-page success to owner MFA, and added source boundary assertions.
+- This change requires **fresh exact-head Source Quality, canonical Runtime and live Dokploy route verification**. Do not treat the earlier pre-routing green runs as acceptance of this new candidate.
+
 ## 10 October 2026 — Checkpoint 73 owner MFA backend candidate, still feature branch
 
 - Latest pre-TOTP production UI head `4299afb7`: canonical Platform Runtime 38071452859 **passed**, Source Quality 38071452766 **failed one test**, from a false-positive storage-name assertion matching a safety comment.

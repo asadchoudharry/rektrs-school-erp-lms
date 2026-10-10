@@ -84,6 +84,7 @@ export default function FreshSchoolOwnerClaimPage() {
     <section className={styles.connectCard} style={{ maxWidth: 720, margin: "0 auto" }}>
       {confirmed ? <div role="status" className={styles.setupReceipt}>
         <strong>School owner identity verified.</strong>
+        <p><a href="/school-owner/onboarding" className={styles.primaryButton}>Continue with MFA after school activation</a></p>
         <p>Your membership is pending MFA. Once your school is independently activated, sign in with the school ID and configure your authenticator. You cannot access school records before activation and MFA.</p>
       </div> : <form onSubmit={claim}>
         <h2>Verify your invitation</h2>
