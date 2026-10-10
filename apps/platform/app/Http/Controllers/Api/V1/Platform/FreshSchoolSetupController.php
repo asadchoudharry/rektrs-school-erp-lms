@@ -18,6 +18,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 final class FreshSchoolSetupController extends Controller
 {
@@ -77,7 +78,7 @@ final class FreshSchoolSetupController extends Controller
         foreach ($input['classes'] as $class) {
             $classCode = strtolower($class['code']);
             if (in_array($classCode, $codes, true)) {
-                throw \Illuminate\Validation\ValidationException::withMessages([
+                throw ValidationException::withMessages([
                     'classes' => 'Class codes must be unique within the program.',
                 ]);
             }
@@ -86,7 +87,7 @@ final class FreshSchoolSetupController extends Controller
             foreach ($class['sections'] as $section) {
                 $sectionCode = strtolower($section['code']);
                 if (in_array($sectionCode, $sectionCodes, true)) {
-                    throw \Illuminate\Validation\ValidationException::withMessages([
+                    throw ValidationException::withMessages([
                         'classes' => 'Section codes must be unique within each class.',
                     ]);
                 }
