@@ -42,8 +42,11 @@ export class PlatformFreshSetupClient {
     return this.post(tenantId, "/steps", input);
   }
 
-  requestActivation(tenantId: string, requestKey: string, readinessChecksum: string) {
-    return this.post(tenantId, "/activation-requests", { request_key: requestKey, readiness_checksum: readinessChecksum });
+  requestActivation(tenantId: string, requestKey: string, readinessChecksum?: string) {
+    return this.post(tenantId, "/activation-requests", {
+      request_key: requestKey,
+      ...(readinessChecksum ? { readiness_checksum: readinessChecksum } : {}),
+    });
   }
 
   approveActivation(tenantId: string, requestId: string, evidenceChecksum: string) {

@@ -148,7 +148,7 @@ final class FreshSchoolSetupController extends Controller
     {
         $input = $request->validate([
             'request_key' => ['required', 'string', 'min:16', 'max:180'],
-            'readiness_checksum' => ['required', 'regex:/^[a-f0-9]{64}$/'],
+            'readiness_checksum' => ['sometimes', 'regex:/^[a-f0-9]{64}$/'],
         ]);
 
         return $this->withinSchool($tenant, function () use ($request, $tenant, $action, $input): JsonResponse {

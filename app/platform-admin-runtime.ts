@@ -30,7 +30,7 @@ export type ConnectedPlatformAdminRuntime = {
   configureFreshAcademics: (tenantId: UUID, input: NativeAcademicSetupInput) => Promise<FreshSetupReceipt>;
   verifyFreshLaunch: (tenantId: UUID) => Promise<FreshSetupReceipt>;
   inviteFreshSchoolOwner: (tenantId: UUID, input: { invitation_key: string; email: string; expires_at: string }) => Promise<{ data: { id: string; status: string }; meta: { replayed: boolean; invitation_token: string | null } }>;
-  requestFreshActivation: (tenantId: UUID, requestKey: string, readinessChecksum: string) => Promise<FreshSetupReceipt>;
+  requestFreshActivation: (tenantId: UUID, requestKey: string) => Promise<FreshSetupReceipt>;
   approveFreshActivation: (tenantId: UUID, requestId: UUID, evidenceChecksum: string) => Promise<FreshSetupReceipt>;
   disconnect: () => Promise<void>;
 };
@@ -116,9 +116,9 @@ export async function connectPlatformAdminRuntime(
       assertConnected();
       return freshSetup.recordStep(tenantId, input);
     },
-    requestFreshActivation: async (tenantId, requestKey, checksum) => {
+    requestFreshActivation: async (tenantId, requestKey) => {
       assertConnected();
-      return freshSetup.requestActivation(tenantId, requestKey, checksum);
+      return freshSetup.requestActivation(tenantId, requestKey);
     },
     approveFreshActivation: async (tenantId, requestId, checksum) => {
       assertConnected();

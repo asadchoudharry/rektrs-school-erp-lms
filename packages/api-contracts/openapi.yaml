@@ -233,7 +233,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: { $ref: "#/components/schemas/RequestTenantActivationRequest" }
+            schema: { $ref: "#/components/schemas/RequestFreshSchoolActivationRequest" }
       responses:
         "200":
           description: Authoritative result or exact replay
@@ -8106,6 +8106,13 @@ components:
         email: { type: string, format: email, maxLength: 254 }
         name: { type: string, minLength: 2, maxLength: 120 }
         password: { type: string, minLength: 14, maxLength: 255 }
+    RequestFreshSchoolActivationRequest:
+      type: object
+      additionalProperties: false
+      required: [request_key]
+      properties:
+        request_key: { type: string, minLength: 16, maxLength: 180 }
+        readiness_checksum: { type: string, pattern: "^[a-f0-9]{64}$", deprecated: true, description: "Ignored for fresh schools. Server derives current preflight evidence." }
     ConfigureFreshSchoolAcademicsRequest:
       type: object
       additionalProperties: false

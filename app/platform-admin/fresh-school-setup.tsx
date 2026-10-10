@@ -31,7 +31,6 @@ export default function FreshSchoolSetup({ tenant, runtime, onRefresh }: {
   const [academicClasses, setAcademicClasses] = useState<ClassDraft[]>(initialClasses);
   const [ownerEmail, setOwnerEmail] = useState("");
   const [ownerInvite, setOwnerInvite] = useState<{ invitationId: string; token: string } | null>(null);
-  const [readinessChecksum, setReadinessChecksum] = useState("");
   const [approvalChecksum, setApprovalChecksum] = useState("");
   const [confirmedApproval, setConfirmedApproval] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -137,11 +136,11 @@ export default function FreshSchoolSetup({ tenant, runtime, onRefresh }: {
 
   function requestActivation(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!validChecksum(readinessChecksum) || !setup?.can_request_activation) return;
+    if (!setup?.can_request_activation) return;
     activationKey.current ??= `fresh-setup-${crypto.randomUUID()}`;
     const requestKey = activationKey.current;
     setActivationSubmitted(true);
-    void submit(() => runtime.requestFreshActivation(tenant.id, requestKey, readinessChecksum.trim()), "Activation request");
+    void submit(() => runtime.requestFreshActivation(tenant.id, requestKey), "Activation request");
   }
 
   async function inviteOwner(event: FormEvent<HTMLFormElement>) {
@@ -230,9 +229,9 @@ export default function FreshSchoolSetup({ tenant, runtime, onRefresh }: {
     </form>}
     {setup.completed_steps.includes("launch_readiness") && <p className={styles.setupReceipt} role="status">Internal launch preflight recorded. Independent platform approval is still required before the school can log in.</p>}
     {setup.can_request_activation && <form onSubmit={requestActivation} className={styles.setupForm}>
-      <h4>Request independent activation</h4><fieldset disabled={busy || requiresRefresh} className={styles.formGrid}>
-        <label><span>Reviewed readiness fingerprint (SHA-256)</span><input required pattern="[a-f0-9]{64}" maxLength={64} value={readinessChecksum} readOnly={activationSubmitted} onChange={(event) => setReadinessChecksum(event.target.value)} autoComplete="off" /></label>
-      </fieldset><button className={styles.primaryButton} disabled={busy || requiresRefresh || !validChecksum(readinessChecksum)}>Request activation review</button>
+      <h4>3. Request independent activation</h4>
+      <p className={styles.muted}>The request automatically uses current server-verified readiness evidence; a different authorized operator must approve.</p>
+      <button className={styles.primaryButton} disabled={busy || requiresRefresh || activationSubmitted}>Request activation review</button>
     </form>}
 
     {!setup.activated && !setup.activation_ready && <p className={styles.muted}>Activation needs all seven verified steps, zero blockers and current empty-data evidence.</p>}

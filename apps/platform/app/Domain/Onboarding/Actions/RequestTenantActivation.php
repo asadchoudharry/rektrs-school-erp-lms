@@ -30,6 +30,20 @@ final class RequestTenantActivation
             if ($run->status !== 'activated') {
                 OnboardingReadiness::assertReady($run);
             }
+            // Fresh schools derive the readiness fingerprint from their locked,
+            // server-verified launch preflight. No client-supplied hash can
+            // substitute for real readiness or influence activation evidence.
+            if ($run->data_setup_mode === 'fresh_start') {
+                $verified = DB::table('tenant_onboarding_steps')->where('tenant_id', $tenantId)
+                    ->where('tenant_onboarding_run_id', $run->id)->where('step_key', 'launch_readiness')
+                    ->where('status', 'completed')->value('evidence_checksum');
+                if (! is_string($verified) || preg_match('/^[a-f0-9]{64}$/', $verified) !== 1) {
+                    throw ValidationException::withMessages([
+                        'activation' => 'A server-verified launch preflight is required.',
+                    ]);
+                }
+                $input['readiness_checksum'] = $verified;
+            }
             $existing = DB::table('tenant_activation_requests')
                 ->where('tenant_id', $tenantId)
                 ->where('request_key', $input['request_key'])
