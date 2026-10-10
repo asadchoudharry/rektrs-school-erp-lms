@@ -1,6 +1,7 @@
 <?php
 
 use App\Contracts\Tenancy\TenantContext;
+use App\Domain\Authentication\Support\TotpVerifier;
 use App\Domain\ControlPlane\Actions\ProvisionTenant;
 use App\Domain\ControlPlane\Models\Plan;
 use App\Domain\Identity\Actions\BeginMfaEnrollment;
@@ -8,7 +9,6 @@ use App\Domain\Identity\Actions\VerifyMfaEnrollment;
 use App\Domain\Onboarding\Actions\ApproveTenantActivation;
 use App\Domain\Onboarding\Actions\RecordTenantOnboardingStep;
 use App\Domain\Onboarding\Actions\RequestTenantActivation;
-use App\Domain\Authentication\Support\TotpVerifier;
 use App\Domain\Onboarding\Support\FreshSchoolOwnerIdentity;
 use App\Models\User;
 use App\Support\Tenancy\PostgresTenantScope;
@@ -206,7 +206,7 @@ it('activates a new owner with a real encrypted TOTP challenge and one-time reco
         $enrollment = $started['enrollment'];
         $uri = (string) $started['activation_payload'];
         parse_str((string) parse_url($uri, PHP_URL_QUERY), $query);
-        $secret = $query['secret'] ?? '';
+        $secret = (string) ($query['secret'] ?? '');
         expect($secret)->toBeString()->not->toBeEmpty();
         expect($enrollment->getAttribute('secret_reference'))->toStartWith('encrypted:v1:')
             ->not->toContain($secret);
