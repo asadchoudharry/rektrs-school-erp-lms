@@ -19,7 +19,7 @@ final class ConfigureFreshSchoolAcademics
     public function __construct(private readonly TenantContext $context) {}
 
     /**
-     * @param array<string, mixed> $input
+     * @param array{session:array{code:string,name:string,starts_on:string,ends_on:string},program:array{code:string,name:string},classes:list<array{code:string,name:string,sections:list<array{code:string,name:string,capacity?:int|null}>}>} $input
      * @return array{step:object,replayed:bool}
      */
     public function handle(User $actor, string $tenantId, array $input): array
