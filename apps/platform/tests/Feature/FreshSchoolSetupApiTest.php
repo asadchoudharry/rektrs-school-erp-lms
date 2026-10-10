@@ -42,6 +42,20 @@ function freshApiLogin(User $actor): void
     Sanctum::actingAs($actor, ['platform:operator', 'platform-role:'.$actor->platform_role]);
 }
 
+function freshApiAcademicInput(): array
+{
+    return [
+        'session' => ['code' => '2026-27', 'name' => 'Synthetic Academic Year',
+            'starts_on' => '2026-09-01', 'ends_on' => '2027-06-30'],
+        'program' => ['code' => 'PRIMARY', 'name' => 'Primary School'],
+        'classes' => [
+            ['code' => 'G1', 'name' => 'Grade One', 'sections' => [
+                ['code' => 'A', 'name' => 'Section A', 'capacity' => 30],
+            ]],
+        ],
+    ];
+}
+
 function freshApiComplete(object $test, string $tenantId): void
 {
     $ownerEmail = 'fresh-owner@example.test';
@@ -58,12 +72,10 @@ function freshApiComplete(object $test, string $tenantId): void
         'name' => 'Synthetic Fresh Owner',
         'password' => 'Violet!Orbit-5729',
     ])->assertCreated()->assertJsonPath('data.status', 'pending_mfa');
-    foreach (['academic_setup', 'launch_readiness'] as $step) {
-        $test->postJson('/api/v1/platform/tenants/'.$tenantId.'/fresh-setup/steps', [
-            'step_key' => $step, 'evidence_checksum' => hash('sha256', $tenantId.$step),
-            'evidence_summary' => ['verification_reference' => 'synthetic-reviewed-record'], 'completed_at' => now()->toIso8601String(),
-        ])->assertCreated()->assertJsonPath('data.status', 'completed');
-    }
+    $test->postJson('/api/v1/platform/tenants/'.$tenantId.'/fresh-setup/academic-configuration',
+        freshApiAcademicInput())->assertCreated()->assertJsonPath('data.step_key', 'academic_setup');
+    $test->postJson('/api/v1/platform/tenants/'.$tenantId.'/fresh-setup/launch-preflight', [])
+        ->assertCreated()->assertJsonPath('data.step_key', 'launch_readiness');
 }
 
 function freshApiRequest(object $test, string $tenantId): string
@@ -81,14 +93,17 @@ it('completes fresh school setup through global platform HTTP routes before tena
         ->assertJsonPath('data.attributes.portfolio.onboarding.data_setup_mode', 'fresh_start')
         ->assertJsonPath('data.attributes.portfolio.fresh_setup.empty_database_verified', true)
         ->assertJsonPath('data.attributes.portfolio.fresh_setup.can_request_activation', false)
-        ->assertJsonCount(2, 'data.attributes.portfolio.fresh_setup.recordable_steps');
+        ->assertJsonPath('data.attributes.portfolio.fresh_setup.can_configure_academics', false)
+        ->assertJsonCount(0, 'data.attributes.portfolio.fresh_setup.recordable_steps');
     $this->postJson('/api/v1/platform/tenants/'.$id.'/fresh-setup/activation-requests', [
         'request_key' => 'incomplete-activation-'.$id, 'readiness_checksum' => hash('sha256', 'incomplete'),
     ])->assertUnprocessable();
     freshApiComplete($this, $id);
     $this->getJson('/api/v1/platform/tenants/'.$id)->assertOk()
         ->assertJsonCount(7, 'data.attributes.portfolio.fresh_setup.completed_steps')
-        ->assertJsonPath('data.attributes.portfolio.fresh_setup.can_request_activation', true);
+        ->assertJsonPath('data.attributes.portfolio.fresh_setup.can_request_activation', true)
+        ->assertJsonPath('data.attributes.portfolio.fresh_setup.academic_integrity', true)
+        ->assertJsonPath('data.attributes.portfolio.fresh_setup.academic_configuration.class_count', 1);
     $requestId = freshApiRequest($this, $id);
     $this->postJson('/api/v1/platform/tenants/'.$id.'/fresh-setup/activation-requests', [
         'request_key' => 'api-activation-'.$id, 'readiness_checksum' => hash('sha256', 'ready-'.$id),

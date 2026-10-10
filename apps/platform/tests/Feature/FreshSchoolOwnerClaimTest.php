@@ -7,8 +7,9 @@ use App\Domain\ControlPlane\Models\Plan;
 use App\Domain\Identity\Actions\BeginMfaEnrollment;
 use App\Domain\Identity\Actions\VerifyMfaEnrollment;
 use App\Domain\Onboarding\Actions\ApproveTenantActivation;
-use App\Domain\Onboarding\Actions\RecordTenantOnboardingStep;
+use App\Domain\Onboarding\Actions\ConfigureFreshSchoolAcademics;
 use App\Domain\Onboarding\Actions\RequestTenantActivation;
+use App\Domain\Onboarding\Actions\VerifyFreshSchoolLaunchReadiness;
 use App\Domain\Onboarding\Support\FreshSchoolOwnerIdentity;
 use App\Models\User;
 use App\Support\Tenancy\PostgresTenantScope;
@@ -160,13 +161,17 @@ it('activates a new owner with a real encrypted TOTP challenge and one-time reco
     app(PostgresTenantScope::class)->activate($tenantId);
     app(TenantContext::class)->initialize(tenantId: $tenantId);
     try {
-        foreach (['academic_setup', 'launch_readiness'] as $step) {
-            app(RecordTenantOnboardingStep::class)->handle($operator, $tenantId, [
-                'step_key' => $step,
-                'evidence_checksum' => hash('sha256', 'fresh-owner-mfa-'.$step),
-                'completed_at' => now(),
-            ]);
-        }
+        app(ConfigureFreshSchoolAcademics::class)->handle($operator, $tenantId, [
+            'session' => ['code' => '2026-27', 'name' => 'Synthetic Academic Year',
+                'starts_on' => '2026-09-01', 'ends_on' => '2027-06-30'],
+            'program' => ['code' => 'PRIMARY', 'name' => 'Primary School'],
+            'classes' => [
+                ['code' => 'G1', 'name' => 'Grade One', 'sections' => [
+                    ['code' => 'A', 'name' => 'Section A', 'capacity' => 30],
+                ]],
+            ],
+        ]);
+        app(VerifyFreshSchoolLaunchReadiness::class)->handle($operator, $tenantId);
         $requested = app(RequestTenantActivation::class)->handle($operator, $tenantId, [
             'request_key' => 'mfa-activation-'.$tenantId,
             'readiness_checksum' => hash('sha256', 'mfa-readiness'),
