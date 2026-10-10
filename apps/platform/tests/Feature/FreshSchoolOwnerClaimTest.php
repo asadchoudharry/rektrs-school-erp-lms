@@ -136,7 +136,6 @@ it('rejects a redirected recipient, invalid claim proof and cross-school invitat
     expect(User::query()->where('email', $email)->exists())->toBeFalse();
 });
 
-
 it('activates a new owner with a real encrypted TOTP challenge and one-time recovery codes', function (): void {
     [$operator, $tenantId, $email] = ownerClaimFixture('mfa-positive');
     $invite = ownerClaimInvitation($this, $operator, $tenantId, $email);
