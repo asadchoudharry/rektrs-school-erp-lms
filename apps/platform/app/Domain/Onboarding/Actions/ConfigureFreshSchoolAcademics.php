@@ -30,10 +30,9 @@ final class ConfigureFreshSchoolAcademics
         return DB::transaction(function () use ($actor, $tenantId, $input): array {
             $run = DB::table('tenant_onboarding_runs')->where('tenant_id', $tenantId)
                 ->lockForUpdate()->firstOrFail();
-            if (
-                $run->data_setup_mode !== 'fresh_start'
-                || ! in_array($run->status, ['in_progress', 'ready_for_activation'], true)
-            ) {
+            $canConfigure = $run->data_setup_mode === 'fresh_start'
+                && in_array($run->status, ['in_progress', 'ready_for_activation'], true);
+            if (! $canConfigure) {
                 throw ValidationException::withMessages([
                     'academic_setup' => 'Academic setup requires an onboarding fresh school.',
                 ]);
@@ -44,13 +43,9 @@ final class ConfigureFreshSchoolAcademics
                 ->where('step_key', 'academic_setup')->lockForUpdate()->first();
             if ($step !== null) {
                 $summary = json_decode((string) $step->evidence_summary, true);
-                if (
-                    ! is_array($summary) || ($summary['request_checksum'] ?? null) !== $requestHash
-                    || ! hash_equals(
-                        (string) $step->evidence_checksum,
-                        OnboardingEvidence::checksum(FreshSchoolAcademicConfiguration::snapshot($tenantId)),
-                    )
-                ) {
+                $sameRequest = is_array($summary) && ($summary['request_checksum'] ?? null) === $requestHash;
+                $currentChecksum = OnboardingEvidence::checksum(FreshSchoolAcademicConfiguration::snapshot($tenantId));
+                if (! $sameRequest || ! hash_equals((string) $step->evidence_checksum, $currentChecksum)) {
                     throw ValidationException::withMessages([
                         'academic_setup' => 'Academic setup differs from the locked school configuration. Refresh before retrying.',
                     ]);
@@ -65,11 +60,10 @@ final class ConfigureFreshSchoolAcademics
             }
             $institution = DB::table('institutions')->where('tenant_id', $tenantId)->first(['id', 'status']);
             $campus = DB::table('campuses')->where('tenant_id', $tenantId)->first(['id', 'institution_id', 'status']);
-            if (
-                $institution === null || $campus === null
-                || $campus->institution_id !== $institution->id
-                || $institution->status !== 'onboarding' || $campus->status !== 'onboarding'
-            ) {
+            $validCampus = $institution !== null && $campus !== null
+                && $campus->institution_id === $institution->id
+                && $institution->status === 'onboarding' && $campus->status === 'onboarding';
+            if (! $validCampus) {
                 throw ValidationException::withMessages([
                     'academic_setup' => 'A provisioned onboarding campus and institution are required.',
                 ]);
