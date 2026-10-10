@@ -104,3 +104,11 @@ The workflow serializes begin/verify updates on the tenant membership lock. Prev
 ### Dokploy owner route boundary
 
 The gateway forwards `/school-owner/onboarding` and `/build/*` to the Laravel app (Inertia SSR shell and compiled Vite assets). The Vinext frontend remains responsible for other application pages. Deployment must prove the owner route returns its actual Inertia page and its compiled assets, not just a generic frontend 200 response; the normal checkpoint marker and Laravel `/up` cannot prove this new route alone.
+
+### Checkpoint 74: native academic configuration and launch preflight (candidate, not deployed)
+
+Use the selected onboarding school in `/platform-admin`. After the actual owner account is claimed, configure the starting academic year, one school program, 1–12 classes and 1–4 sections per class with optional capacities. Submission creates native `academic_sessions`, `academic_programs`, `academic_classes` and `academic_sections` rows under the selected tenant's forced PostgreSQL RLS scope. Campus and institution retain `onboarding` until independent approval; ordinary academic APIs still require `active` tenants. Owner, students, households, guardians and enrollments are not seeded.
+
+A DB transaction and locked onboarding run protect replay and concurrency. The first valid configuration records its server-generated checksum; exact same-input retries replay while new/changed configurations or pre-existing rows fail closed. Launch preflight separately verifies owner claim, actual native configuration, empty fresh data, commercial contract and blockers, with bounded status and no raw evidence exposed in the UI. Activation request computes its readiness digest server-side; a different MFA-ready platform operator must independently approve. Provider/email/DNS, device/browser and production readiness are separate acceptance gates, not covered by the internal preflight.
+
+No existing tenants, volumes, legacy records or credentials are reset. The candidate is not accepted until exact-head source, canonical PostgreSQL/Valkey runtime, fresh-new-school UAT and live Dokploy gates pass.
