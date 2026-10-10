@@ -21,10 +21,10 @@ test("production owner page is a real Laravel/Inertia route with client-owned st
   for (const state of ['"claim"', '"login"', '"enroll"', '"verify"', '"complete"']) assert.match(page, new RegExp(state));
   // Detect executable storage access rather than comments describing our security policy.
   for (const access of [
-    /\\b(?:window\\.)?localStorage\\s*(?:\\.|\\[)/,
-    /\\b(?:window\\.)?sessionStorage\\s*(?:\\.|\\[)/,
-    /\\bdocument\\.cookie\\s*=/,
-    /\\bwindow\\.location\\.search\\s*=/,
+    /\b(?:window\.)?localStorage\s*(?:\.|\[)/,
+    /\b(?:window\.)?sessionStorage\s*(?:\.|\[)/,
+    /\bdocument\.cookie\s*=/,
+    /\bwindow\.location\.search\s*=/,
   ]) {
     assert.doesNotMatch(page + client, access);
   }
