@@ -112,3 +112,25 @@ Use the selected onboarding school in `/platform-admin`. After the actual owner 
 A DB transaction and locked onboarding run protect replay and concurrency. The first valid configuration records its server-generated checksum; exact same-input retries replay while new/changed configurations or pre-existing rows fail closed. Launch preflight separately verifies owner claim, actual native configuration, empty fresh data, commercial contract and blockers, with bounded status and no raw evidence exposed in the UI. Activation request computes its readiness digest server-side; a different MFA-ready platform operator must independently approve. Provider/email/DNS, device/browser and production readiness are separate acceptance gates, not covered by the internal preflight.
 
 No existing tenants, volumes, legacy records or credentials are reset. The candidate is not accepted until exact-head source, canonical PostgreSQL/Valkey runtime, fresh-new-school UAT and live Dokploy gates pass.
+
+## Fresh first-learner vertical (feature candidate)
+
+A newly provisioned tenant now receives two tenant-scoped system-numbering
+configuration rows (`STUDENT` and `HOUSEHOLD`) with monotonic, non-resetting
+sequences. These are not learner/guardian/family records, so initial empty-data
+verification remains mandatory. Existing schools and sequence allocations are
+not backfilled or reset by this change.
+
+The authorized academic structure read supplies the active sequence IDs to
+registrars with `sis.students.enroll`; read-only users receive null selectors.
+The connected SIS enrollment form loads the current campus session, class
+sections and numbers from the server. It no longer asks staff to manually type
+UUIDs or period keys. Enrollment retains server-owned number allocation,
+idempotency, guardian/household identity matching, tenant RLS and audit history.
+
+A PostgreSQL feature test covers new provisioning, verified independent
+activation, zero initial learner rows, an authorized first family/student
+creation, exact replay, current academic roster and read-only denial. This is
+synthetic acceptance only; email provider, real MFA/owner UAT, live Dokploy
+availability, school-role browser UAT and restore still require external proof.
+Do not describe this feature branch as deployed, accepted or production ready.
