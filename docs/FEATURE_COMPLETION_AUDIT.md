@@ -304,3 +304,7 @@ deployment are separately required. Operational modules accepted remains 0/9.
 ### Activated-school first student UI — candidate
 
 Production frontend connects academic and SIS APIs for active owner/registrar, while preserving existing tenant scope, RLS, server numbering and enrollment idempotency. Zero mocked school data; empty roster and error paths included. Operational SIS remains unaccepted until genuine fresh-tenant browser, per-login MFA, mobile/accessibility, live Dokploy routing and restore gates pass.
+
+### Owner self-service academic setup — source candidate, 2026-10-13
+
+Prelaunch academic configuration now has claimed-owner restricted credential exchange, tenant-scoped token and real production Laravel form. It reuses validated native academic setup and evidence checks; ordinary SIS/finance and activation permissions are not granted. Tests cover login, read-before/read-after, exact replay, unauthorized identity and zero imported records. This is not production accepted: vendor delivery, real owner UAT, runtime CI, independent readiness, per-login MFA, recovery and live Dokploy smoke remain open.

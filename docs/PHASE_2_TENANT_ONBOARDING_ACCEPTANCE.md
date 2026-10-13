@@ -151,3 +151,7 @@ are not yet accepted.
 ### Post-activation school Day-One candidate — 13 October 2026
 
 School owner/registrar can use production /school/get-started to choose active authorized campus/session, inspect setup and add a first newly entered student and guardian without UUID inputs. Pre-activation academic setup still requires existing platform workflow, claimed owner and independent activation. Autonomous school prelaunch setup remains an open MVP blocker; no middleware bypass or old Smart School record import.
+
+### Owner self-service before activation — 13 October 2026
+
+A newly invited owner claims the one-time invitation, then follows /school/academic-setup?school=<tenant> to enter initial session, program, classes and sections using a dedicated 10-minute onboarding credential. Every request checks onboarding tenant status, verified claimed identity, pending_mfa membership and tenant-specific capability; no tenant:access token. Domain action rechecks scope and retains one-time immutable evidence/replay. Launch readiness and independent activation are not delegated to the owner. Test, browser, email/provider, Dokploy, restore and per-login MFA acceptance remain separate.

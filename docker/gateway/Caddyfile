@@ -6,7 +6,7 @@
 :8080 {
     encode zstd gzip
 
-    @laravel path /api/* /up /storage/* /platform/mfa-challenge* /school-owner/onboarding /platform/applications /school/get-started /build/* / /start-school
+    @laravel path /api/* /up /storage/* /platform/mfa-challenge* /school-owner/onboarding /platform/applications /school/get-started /school/academic-setup /build/* / /start-school
     handle @laravel {
         reverse_proxy {
             dynamic a app 8000 {

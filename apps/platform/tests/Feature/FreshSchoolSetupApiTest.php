@@ -320,3 +320,108 @@ it('blocks activation when real class data changes after preflight', function ()
         'readiness_checksum' => hash('sha256', 'stale'),
     ])->assertUnprocessable();
 });
+
+it('lets a claimed owner configure only first school academics before activation', function (): void {
+    $school = freshApiSchool('owner-self-service');
+    $tenantId = (string) $school['tenant']->getKey();
+    freshApiLogin($school['actor']);
+    $invitation = $this->postJson('/api/v1/platform/tenants/'.$tenantId.'/fresh-setup/owner-invitations', [
+        'invitation_key' => 'owner-self-setup-'.$tenantId,
+        'email' => $school['ownerEmail'],
+        'expires_at' => now()->addDay()->toIso8601String(),
+    ])->assertCreated();
+
+    $this->postJson('/api/v1/auth/fresh-school-owner/claim', [
+        'tenant_id' => $tenantId,
+        'invitation_id' => $invitation->json('data.id'),
+        'invitation_token' => $invitation->json('meta.invitation_token'),
+        'email' => $school['ownerEmail'],
+        'name' => 'Synthetic Owner of Fresh School',
+        'password' => 'Violet!Orbit-5729',
+    ])->assertCreated();
+
+    $credentials = [
+        'tenant_id' => $tenantId,
+        'email' => $school['ownerEmail'],
+        'password' => 'Violet!Orbit-5729',
+    ];
+    $this->postJson('/api/v1/auth/fresh-school-owner/setup-session', [
+        ...$credentials, 'password' => 'incorrect-password',
+    ])->assertUnprocessable();
+    $issued = $this->postJson('/api/v1/auth/fresh-school-owner/setup-session', $credentials)
+        ->assertCreated()
+        ->assertJsonPath('data.tenant_id', $tenantId)
+        ->assertJsonPath('meta.token_disclosure', 'one_time');
+    expect($issued->json('data.abilities'))->toContain('onboarding:academic-setup')
+        ->toContain('onboarding:tenant:'.$tenantId)
+        ->not->toContain('tenant:access');
+
+    $owner = User::query()->where('email', $school['ownerEmail'])->firstOrFail();
+    Sanctum::actingAs($owner, ['onboarding:academic-setup', 'onboarding:tenant:'.$tenantId]);
+    $headers = ['X-Onboarding-Tenant-ID' => $tenantId];
+
+    $this->getJson('/api/v1/auth/fresh-school-owner/setup-status', $headers)
+        ->assertOk()->assertJsonPath('data.status', 'awaiting_academic_setup');
+    $this->postJson('/api/v1/sis/students', [], [
+        ...$headers, 'X-Tenant-ID' => $tenantId,
+    ])->assertNotFound();
+
+    $this->postJson('/api/v1/auth/fresh-school-owner/academic-setup', freshApiAcademicInput(), $headers)
+        ->assertCreated()->assertJsonPath('data.step_key', 'academic_setup')
+        ->assertJsonPath('meta.replayed', false);
+    $this->postJson('/api/v1/auth/fresh-school-owner/academic-setup', freshApiAcademicInput(), $headers)
+        ->assertOk()->assertJsonPath('meta.replayed', true);
+    $this->getJson('/api/v1/auth/fresh-school-owner/setup-status', $headers)
+        ->assertOk()->assertJsonPath('data.status', 'academic_setup_completed')
+        ->assertJsonPath('data.academic_configuration.class_count', 1)
+        ->assertJsonPath('data.academic_configuration.section_count', 1);
+
+    $this->postJson('/api/v1/auth/fresh-school-owner/academic-setup', [
+        ...freshApiAcademicInput(), 'program' => ['code' => 'DIFFERENT', 'name' => 'Changed Program'],
+    ], $headers)->assertUnprocessable();
+
+    app(PostgresTenantScope::class)->activate($tenantId);
+    try {
+        foreach (['students', 'households', 'guardians', 'enrollments', 'tenant_import_plans'] as $table) {
+            expect(DB::table($table)->count())->toBe(0);
+        }
+        expect(DB::table('tenant_onboarding_steps')->where('step_key', 'academic_setup')->count())->toBe(1);
+    } finally {
+        app(PostgresTenantScope::class)->clear();
+    }
+    expect(DB::table('tenants')->where('id', $tenantId)->value('status'))->toBe('onboarding');
+});
+
+it('denies ordinary school bearer and cross-tenant owner prelaunch academic writes', function (): void {
+    $school = freshApiSchool('owner-setup-denials');
+    $tenantId = (string) $school['tenant']->getKey();
+    $owner = User::query()->create([
+        'name' => 'Synthetic Non-claimant',
+        'email' => 'nonclaimant@example.test',
+        'password' => 'Violet!Orbit-5729',
+        'status' => 'active',
+        'email_verified_at' => now(),
+    ]);
+    Sanctum::actingAs($owner, ['onboarding:academic-setup', 'onboarding:tenant:'.$tenantId]);
+    $headers = ['X-Onboarding-Tenant-ID' => $tenantId];
+    $this->getJson('/api/v1/auth/fresh-school-owner/setup-status', $headers)->assertForbidden();
+    $this->postJson('/api/v1/auth/fresh-school-owner/academic-setup', freshApiAcademicInput(), $headers)
+        ->assertForbidden();
+
+    Sanctum::actingAs($owner, ['tenant:'.$tenantId, 'tenant:access']);
+    $this->postJson('/api/v1/auth/fresh-school-owner/academic-setup', freshApiAcademicInput(), $headers)
+        ->assertForbidden();
+    $this->postJson('/api/v1/auth/fresh-school-owner/setup-session', [
+        'tenant_id' => $tenantId, 'email' => 'nonclaimant@example.test',
+        'password' => 'Violet!Orbit-5729',
+    ])->assertForbidden();
+
+    app(PostgresTenantScope::class)->activate($tenantId);
+    try {
+        foreach (['academic_sessions', 'academic_classes', 'academic_sections'] as $table) {
+            expect(DB::table($table)->count())->toBe(0);
+        }
+    } finally {
+        app(PostgresTenantScope::class)->clear();
+    }
+});

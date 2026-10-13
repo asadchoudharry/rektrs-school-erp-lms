@@ -22,12 +22,27 @@ final class ConfigureFreshSchoolAcademics
      * @param  array{session:array{code:string,name:string,starts_on:string,ends_on:string},program:array{code:string,name:string},classes:list<array{code:string,name:string,sections:list<array{code:string,name:string,capacity?:int|null}>}>}  $input
      * @return array{step:object,replayed:bool}
      */
-    public function handle(User $actor, string $tenantId, array $input): array
+    public function handle(User $actor, string $tenantId, array $input, bool $claimedOwnerSetup = false): array
     {
-        Gate::forUser($actor)->authorize('platform.onboarding.manage');
+        if (! $claimedOwnerSetup) {
+            Gate::forUser($actor)->authorize('platform.onboarding.manage');
+        }
         abort_unless($tenantId === $this->context->tenantId(), 404);
 
-        return DB::transaction(function () use ($actor, $tenantId, $input): array {
+        return DB::transaction(function () use ($actor, $tenantId, $input, $claimedOwnerSetup): array {
+            if ($claimedOwnerSetup) {
+                // This alternate entry is valid only for an invitation-claimed
+                // owner under forced-RLS, never for ordinary tenant operations.
+                $owner = DB::table('tenant_memberships')
+                    ->where('tenant_id', $tenantId)
+                    ->where('user_id', $actor->getKey())
+                    ->where('role_key', 'tenant_owner')
+                    ->where('status', 'pending_mfa')
+                    ->whereNotNull('mfa_required_at')
+                    ->exists();
+                $run = DB::table('tenant_onboarding_runs')->where('tenant_id', $tenantId)->firstOrFail();
+                abort_unless($owner && FreshSchoolOwnerIdentity::claimed($run), 403);
+            }
             $run = DB::table('tenant_onboarding_runs')->where('tenant_id', $tenantId)
                 ->lockForUpdate()->firstOrFail();
             $canConfigure = $run->data_setup_mode === 'fresh_start'
@@ -135,7 +150,7 @@ final class ConfigureFreshSchoolAcademics
             ]);
             AuditEvent::query()->create([
                 'tenant_id' => $tenantId, 'actor_id' => $actor->getKey(),
-                'action' => 'platform.fresh_school.academics.configured',
+                'action' => $claimedOwnerSetup ? 'school.owner.academics.configured' : 'platform.fresh_school.academics.configured',
                 'aggregate_type' => 'academic_session', 'aggregate_id' => $sessionId,
                 'after' => ['status' => 'configured', 'program_id' => $programId,
                     'class_count' => count($input['classes'])],
