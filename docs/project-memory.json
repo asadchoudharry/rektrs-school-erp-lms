@@ -314,7 +314,7 @@
         "runtime_qa": "repository_gate_passed_external_acceptance_pending",
         "approved_data": "fresh_data_acceptance_pending"
       },
-      "next": "Fresh school owner first-login MFA page is now a connected feature candidate: provisioned owner claim, activated-school discovery, restricted authenticator enrollment, one-time recovery display and new school sign-in. Exact-head CI and PostgreSQL integration plus browser, live Dokploy/Cloudflare, provider and restore acceptance must be verified independently. Production remains NO-GO; legacy learner imports excluded.",
+      "next": "Production school-facing application intake candidate created: Laravel/Inertia welcome/start-school routes, throttled public submit and secret-bound status, staff application review, encrypted contact, and no tenant/student creation. This is not a usable independent self-provisioning MVP. Next: approved application-to-provisioning conversion, owner-driven setup and real school dashboard, verified email/provider, live Cloudflare/Dokploy, device/browser UAT and restore. Accepted checkpoint stays 72; production NO-GO.",
       "paths": [
         "app/saas-admin-workspace.tsx",
         "apps/platform/app/Domain/ControlPlane/Actions/ProvisionTenant.php",

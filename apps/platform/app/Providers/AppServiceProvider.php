@@ -49,6 +49,17 @@ final class AppServiceProvider extends ServiceProvider
                     ->by(hash('sha256', $ipAddress)),
             ];
         });
+        RateLimiter::for('school-signup', function (Request $request): array {
+            $ip = hash('sha256', (string) $request->ip());
+
+            return [
+                Limit::perHour(10)->by('signup-hour:'.$ip),
+                Limit::perDay(15)->by('signup-day:'.$ip),
+            ];
+        });
+        RateLimiter::for('school-signup-status', function (Request $request): Limit {
+            return Limit::perMinute(30)->by('signup-status:'.hash('sha256', (string) $request->ip()));
+        });
         RateLimiter::for(
             'platform-mfa',
             fn (Request $request): Limit => Limit::perMinute(5)->by(
