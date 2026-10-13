@@ -311,7 +311,6 @@ it('boots tenant numbering and enrolls a newly entered student after independent
     }
 });
 
-
 it('lets a freshly activated school owner enroll MFA via restricted HTTP token and then gain authorized access', function (): void {
     $f = freshSchoolFixture('owner-web-mfa');
     $request = freshSchoolRequest($f);
