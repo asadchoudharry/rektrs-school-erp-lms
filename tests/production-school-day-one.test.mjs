@@ -5,16 +5,18 @@ import test from "node:test";
 const read = path => readFile(new URL("../" + path, import.meta.url), "utf8");
 
 test("first school day is delivered through production Laravel/Inertia and Dokploy gateway", async () => {
-  const [routes, gateway, home, page] = await Promise.all([
+  const [routes, gateway, home, page, owner] = await Promise.all([
     read("apps/platform/routes/web.php"),
     read("docker/gateway/Caddyfile"),
     read("apps/platform/resources/js/pages/platform-status.tsx"),
     read("apps/platform/resources/js/pages/school-day-one.tsx"),
+    read("apps/platform/resources/js/pages/fresh-school-owner.tsx"),
   ]);
   assert.match(routes, /\/school\/get-started/);
   assert.match(routes, /Inertia::render\('school-day-one'\)/);
   assert.match(gateway, /\/school\/get-started/);
   assert.match(home, /href="\/school\/get-started"/);
+  assert.match(owner, /href="\/school\/get-started"/);
   assert.match(page, /\/api\/v1\/auth\/school-contexts/);
   assert.match(page, /\/api\/v1\/auth\/tokens/);
   assert.match(page, /\/api\/v1\/academics\/structure/);
