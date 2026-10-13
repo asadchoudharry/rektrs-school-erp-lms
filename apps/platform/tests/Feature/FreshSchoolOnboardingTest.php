@@ -105,7 +105,7 @@ it('requires an MFA-verified sole platform super admin to explicitly confirm a f
     $f['actor']->forceFill(['platform_mfa_verified_at' => null])->save();
     expect(fn () => app(ApproveTenantActivation::class)->handle(
         $f['actor'], $request['request']->id, null, true,
-    ))->toThrow(ValidationException::class);
+    ))->toThrow(AuthorizationException::class);
     expect(DB::table('tenants')->where('id', $f['tenantId'])->value('status'))->toBe('onboarding');
     $f['actor']->forceFill(['platform_mfa_verified_at' => now()])->save();
     $approved = app(ApproveTenantActivation::class)->handle(

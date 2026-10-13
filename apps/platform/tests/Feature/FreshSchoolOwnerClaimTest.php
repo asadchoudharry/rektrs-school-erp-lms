@@ -176,17 +176,8 @@ it('activates a new owner with a real encrypted TOTP challenge and one-time reco
             'request_key' => 'mfa-activation-'.$tenantId,
             'readiness_checksum' => hash('sha256', 'mfa-readiness'),
         ]);
-        $checker = User::query()->create([
-            'name' => 'Independent Activation Checker',
-            'email' => 'owner-mfa-checker@example.test',
-            'password' => 'not-used',
-            'platform_role' => 'platform_super_admin',
-            'status' => 'active',
-            'email_verified_at' => now(),
-            'platform_mfa_verified_at' => now(),
-        ]);
         app(ApproveTenantActivation::class)->handle(
-            $checker, (string) $requested['request']->id, hash('sha256', 'mfa-approved'),
+            $operator, (string) $requested['request']->id, null, true,
         );
     } finally {
         app(PostgresTenantScope::class)->clear();
