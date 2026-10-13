@@ -8,6 +8,10 @@ Route::get('/school-owner/onboarding', fn () => Inertia::render('fresh-school-ow
     ->middleware('throttle:platform-mfa')
     ->name('school-owner.onboarding');
 
+Route::get('/start-school', fn () => Inertia::render('school-application'))
+    ->middleware('throttle:school-signup-status')
+    ->name('school.start');
+
 Route::get('/', fn () => Inertia::render('platform-status'))
     ->name('platform.status');
 
