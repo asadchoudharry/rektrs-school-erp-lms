@@ -54,7 +54,7 @@ final class ProvisionTenant
         $keyHash = hash('sha256', $idempotencyKey);
 
         try {
-            return DB::transaction(function () use ($actor, $input, $idempotencyKey, $fingerprint, $keyHash): array {
+            return DB::transaction(function () use ($actor, $input, $fingerprint, $keyHash): array {
                 // Serialize the absent-row case before checking the durable key.
                 DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', [
                     'platform.tenant.provision.'.$keyHash,
