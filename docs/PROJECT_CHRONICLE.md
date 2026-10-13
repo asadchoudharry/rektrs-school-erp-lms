@@ -1,3 +1,12 @@
+## 13 October 2026 — Checkpoint 75 candidate: single-admin fresh SaaS activation
+
+- The live pilot school has seven verified onboarding steps and a pending activation request; the current maker/checker fresh-school rule prevents a sole platform owner from approving their own request. User clarified a single Platform Super Admin owns approval.
+- Fresh schools (`data_setup_mode=fresh_start`) now permit a single MFA-verified Platform Super Admin to explicitly confirm a pending request, even if that operator initiated it. Exact readiness, run locks, tenant forced RLS, unique request replay, non-superadmin denial, and audit evidence remain enforced.
+- Approval evidence is derived on the server from the bound request/readiness/operator instead of manually entered SHA-256. The connected Platform Admin approval action uses an explicit confirmation checkbox.
+- Historical/legacy governed workflows **retain independent actor approval**, and other high-risk finance/governance maker-checker controls are unchanged.
+- **Full self-service school signup and verified paid subscription are not built by this change.** ProvisionTenant is still platform-operator only and the existing QA Pilot plan is a trial. Before real paid plans, build public register/verify/choose-plan/checkout flows and signed provider webhook, settlement/reconciliation, retry, refund/dunning and subscription entitlement gates.
+- Feature PR candidate only; exact-head PHP style, source QA and canonical runtime, then staging/Dokploy UAT are required. Never reset the existing school or import Smart School student/family records. Production remains NO-GO.
+
 ## 10 October 2026 — Checkpoint 74 native academic onboarding candidate (unverified feature branch)
 
 - Created feature/checkpoint-74-native-academic-setup from merged staging 5bfc8bc5; no automatic production or Dokploy deployment.
