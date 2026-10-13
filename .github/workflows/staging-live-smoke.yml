@@ -64,6 +64,12 @@ jobs:
       - name: Verify Laravel health and frontend reachability
         run: bash deploy/dokploy/healthcheck.sh
 
+      # A source-bound marker mismatch may occur before the standard health
+      # step. Still capture sanitized edge headers to diagnose stale routing.
+      - name: Diagnose staging origin after failed smoke preflight
+        if: failure()
+        run: bash deploy/dokploy/healthcheck.sh || true
+
       - name: Capture smoke evidence
         if: always()
         shell: bash
