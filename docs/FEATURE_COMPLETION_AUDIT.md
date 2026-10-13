@@ -274,3 +274,7 @@ A new tenant receives active STUDENT/HOUSEHOLD numbering sequences as system con
 ### Fresh provisioning idempotency hardening — feature candidate
 
 ProvisionTenant now enforces serialized exact replay against original actor and payload using the tenant provisioning audit as durable checksum authority. Old unreconciled receipts fail closed. No database migration, production database reset or learner import is introduced. Tests and CI must pass for the candidate's exact head before merge. This does not upgrade any module to operationally complete or change the production NO-GO posture.
+
+### Fresh owner MFA workflow candidate
+
+Fresh owner authenticator candidate: Source includes connected TOTP setup and one-time recovery-code display using the established identity API. PostgreSQL integration exercises initial restricted login and newly authorized account access. User/device/browser verification and staging availability are separate outstanding gates; no operational module is accepted.
