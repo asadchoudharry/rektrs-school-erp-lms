@@ -49,6 +49,18 @@ final class AppServiceProvider extends ServiceProvider
                     ->by(hash('sha256', $ipAddress)),
             ];
         });
+        RateLimiter::for('owner-setup-auth', function (Request $request): array {
+            $email = Str::lower(trim((string) $request->input('email')));
+            $ipAddress = (string) $request->ip();
+
+            return [
+                Limit::perMinute(5)->by('owner-setup-email:'.hash('sha256', $email.'|'.$ipAddress)),
+                Limit::perMinute(30)->by('owner-setup-ip:'.hash('sha256', $ipAddress)),
+            ];
+        });
+        RateLimiter::for('owner-setup-data', function (Request $request): Limit {
+            return Limit::perMinute(30)->by('owner-setup-data:'.hash('sha256', (string) $request->ip().'|'.(string) $request->user()?->getAuthIdentifier()));
+        });
         RateLimiter::for('school-signup', function (Request $request): array {
             $ip = hash('sha256', (string) $request->ip());
 
