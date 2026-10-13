@@ -74,12 +74,15 @@ final class ProvisionTenant
                     }
                     $originalTenant = Tenant::query()->findOrFail($existing->resource_id);
                     $this->databaseScope->activate($originalTenant->getKey());
-                    $audit = AuditEvent::query()
+                    $rawMetadata = DB::table('audit_events')
                         ->where('tenant_id', $originalTenant->getKey())
                         ->where('aggregate_id', $originalTenant->getKey())
                         ->where('action', 'platform.tenant.provisioned')
-                        ->first();
-                    $recorded = $audit?->metadata['provisioning_request_fingerprint'] ?? null;
+                        ->value('metadata');
+                    $metadata = is_string($rawMetadata) ? json_decode($rawMetadata, true) : $rawMetadata;
+                    $recorded = is_array($metadata)
+                        ? ($metadata['provisioning_request_fingerprint'] ?? null)
+                        : null;
                     if (! is_string($recorded) || ! hash_equals($recorded, $fingerprint)) {
                         // Old receipts without the new evidence also fail closed.
                         throw ValidationException::withMessages([
