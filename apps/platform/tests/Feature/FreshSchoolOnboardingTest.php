@@ -374,6 +374,7 @@ it('lets a freshly activated school owner enroll MFA via restricted HTTP token a
         ...$credentials,
         'device_name' => 'fresh-owner-normal-login',
         'tenant_id' => $tenantId,
+        'mfa_code' => $code,
     ])->assertCreated();
     expect($normal->json('data.attributes.abilities'))->toContain('tenant:access')
         ->and($normal->json('data.attributes.abilities'))->toContain('role:tenant_owner')

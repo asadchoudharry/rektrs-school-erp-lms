@@ -237,7 +237,7 @@ function SchoolLoginCard({ credentials, setCredentials, busy, error, onSubmit }:
     <div className="school-login-grid">
       <label><span>Email</span><input type="email" autoComplete="username" value={credentials.email} onChange={(event) => field("email", event.target.value)} /></label>
       <label><span>Password</span><input type="password" autoComplete="current-password" value={credentials.password} onChange={(event) => field("password", event.target.value)} /></label>
-      <label><span>MFA code</span><input inputMode="numeric" autoComplete="one-time-code" value={credentials.mfaCode ?? ""} onChange={(event) => field("mfaCode", event.target.value)} placeholder="If required" /></label>
+      <label><span>Authenticator code</span><input inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={credentials.mfaCode ?? ""} onChange={(event) => field("mfaCode", event.target.value.replace(/[^0-9]/g, "").slice(0, 6))} placeholder="6 digits (if enabled)" /><small>Required for school owners and admins; leave blank for roles without MFA.</small></label>
     </div>
     <div className="school-login-assurance"><strong>No context IDs required</strong><span>Credentials and access tokens stay in browser memory only; tenant permissions remain server-authoritative.</span></div>
     {error && <div className="school-route-error">{error}</div>}

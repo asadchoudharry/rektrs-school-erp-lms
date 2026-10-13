@@ -59,7 +59,7 @@ it('discovers only the authenticated users active school context and current ses
             'id' => (string) Str::uuid7(),
             'tenant_id' => $tenantId,
             'user_id' => $user->getKey(),
-            'role_key' => 'institution_admin',
+            'role_key' => 'registrar',
             'permissions' => json_encode(['sis.students.read'], JSON_THROW_ON_ERROR),
             'status' => 'active',
             'accepted_at' => now(),
@@ -118,7 +118,7 @@ it('discovers only the authenticated users active school context and current ses
         ->assertJsonCount(1, 'data.attributes.contexts')
         ->assertJsonPath('data.attributes.contexts.0.tenant.id', $tenantId)
         ->assertJsonPath('data.attributes.contexts.0.tenant.name', 'School Alpha')
-        ->assertJsonPath('data.attributes.contexts.0.membership.role_key', 'institution_admin')
+        ->assertJsonPath('data.attributes.contexts.0.membership.role_key', 'registrar')
         ->assertJsonPath('data.attributes.contexts.0.membership.access_state', 'ready')
         ->assertJsonPath('data.attributes.contexts.0.institutions.0.id', $institutionId)
         ->assertJsonPath('data.attributes.contexts.0.institutions.0.campuses.0.id', $campusId)

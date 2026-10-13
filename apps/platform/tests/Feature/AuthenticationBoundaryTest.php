@@ -127,6 +127,20 @@ it('binds institution tokens to one active membership and denies a foreign tenan
     ]);
     $scope->clear();
 
+    // Elevated administrator roles cannot bypass TOTP with password-only login.
+    $this->postJson('/api/v1/auth/tokens', [
+        'email' => 'admin@example.test',
+        'password' => 'Cobalt!Harbor-8341',
+        'device_name' => 'admin-without-factor',
+        'tenant_id' => $tenantA,
+    ])->assertUnprocessable();
+
+    // The original cross-school boundary test uses a non-MFA-required registrar.
+    $scope->activate($tenantA);
+    DB::table('tenant_memberships')->where('user_id', $user->getKey())
+        ->update(['role_key' => 'registrar']);
+    $scope->clear();
+
     $tokenResponse = $this->postJson('/api/v1/auth/tokens', [
         'email' => 'admin@example.test',
         'password' => 'Cobalt!Harbor-8341',

@@ -317,7 +317,7 @@
         "runtime_qa": "repository_gate_passed_external_acceptance_pending",
         "approved_data": "fresh_data_acceptance_pending"
       },
-      "next": "Claimed-owner preactivation academic self-service source candidate: restricted 10-minute onboarding-only credential, owner verification under tenant RLS, production form for first academic year/program/classes/sections, reuse canonical one-time configuration and evidence. Normal SIS/finance and independent activation remain blocked. Verify exact-head CI/runtime and then live Dokploy, email delivery, per-login MFA, browser/mobile/RTL, recovery/restore before accepting MVP. Fresh tenant import remains disabled, accepted checkpoint unchanged, production NO-GO. Full ERP dashboard browser fetch `Illegal invocation` reported on staging 2026-10-13; isolated cross-module transport and UI upgrade candidate, not yet verified on Dokploy. Current accepted checkpoint stays unchanged.",
+      "next": "Phase 75 school owner/admin MFA is an isolated staging source candidate: TOTP on every operational token, per-tenant replay counter, login lookup with explicit tenant/user under PostgreSQL forced RLS (without TenantContext global scope), complete membership user_id on context discovery, non-resetting password-only discovery lockout, both React/Inertia sign-in entry points. Direct merge and Dokploy smoke are distinct; do not claim browser acceptance, PostgreSQL migration, real authenticator recovery, roles or production. Fresh tenant imports remain disabled. Claimed-owner preactivation academic self-service source candidate: restricted 10-minute onboarding-only credential, owner verification under tenant RLS, production form for first academic year/program/classes/sections, reuse canonical one-time configuration and evidence. Normal SIS/finance and independent activation remain blocked. Verify exact-head CI/runtime and then live Dokploy, email delivery, per-login MFA, browser/mobile/RTL, recovery/restore before accepting MVP. Fresh tenant import remains disabled, accepted checkpoint unchanged, production NO-GO. Full ERP dashboard browser fetch `Illegal invocation` reported on staging 2026-10-13; isolated cross-module transport and UI upgrade candidate, not yet verified on Dokploy. Current accepted checkpoint stays unchanged.",
       "paths": [
         "app/saas-admin-workspace.tsx",
         "apps/platform/app/Domain/ControlPlane/Actions/ProvisionTenant.php",
@@ -334,7 +334,13 @@
         "packages/api-contracts/generated/typescript/platform-fresh-setup-client.ts",
         "apps/mobile/lib/api/generated/platform_fresh_setup_api.dart",
         "tests/fresh-school-setup-connected.test.mjs",
-        "docs/references/SMART_SCHOOL_72_SOURCE_REFERENCE.md"
+        "docs/references/SMART_SCHOOL_72_SOURCE_REFERENCE.md",
+        "apps/platform/app/Domain/Authentication/Support/TenantMfaAuthenticator.php",
+        "apps/platform/database/migrations/2026_10_13_190000_add_tenant_mfa_login_replay_counter.php",
+        "docs/SECURITY_TENANT_MFA_LOGIN.md",
+        "tests/production-tenant-login-mfa.test.mjs",
+        "apps/platform/tests/Feature/FreshSchoolOwnerClaimTest.php",
+        "app/school-session.tsx"
       ]
     }
   ],

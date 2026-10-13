@@ -26,6 +26,7 @@ gates explicit and fail closed.
 
 ## Delivery discipline
 
+- Owner deployment instruction (2026-10-13): Do not run or wait for GitHub Actions to merge code. Use local targeted tests and source/build verification when a capable runtime is available; otherwise explicitly record which checks were **not run** and perform a careful bounded review before direct staging promotion. Only Dokploy on the user's VPS is the target; no Vercel. Never equate direct source merge with live smoke, migration completion, security acceptance or production readiness. High-risk migration/auth changes need independent runtime/UAT verification before production.
 - Build complete vertical slices, not isolated hardening checkpoints.
 - Preserve the existing Laravel, React/Vinext, Flutter, OpenAPI and PostgreSQL architecture.
 - Keep production data out of source, fixtures and screenshots.

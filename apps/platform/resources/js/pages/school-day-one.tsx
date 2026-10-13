@@ -78,6 +78,7 @@ function activeSession(campus: Campus): Session | undefined {
 export default function SchoolDayOne() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [mfaCode, setMfaCode] = useState("");
   const [contexts, setContexts] = useState<Context[]>([]);
   const [chosen, setChosen] = useState("");
   const [token, setToken] = useState<string | null>(null);
@@ -180,6 +181,7 @@ export default function SchoolDayOne() {
           email: email.trim().toLowerCase(), password,
           tenant_id: selected.context.tenant.id,
           device_name: "school-day-one-production",
+          mfa_code: mfaCode.trim(),
         }),
       });
       if (!response.ok) throw new Error(await explain(response));
@@ -205,7 +207,7 @@ export default function SchoolDayOne() {
       setToken(issued.token);
       setCanEnroll(issued.abilities.includes("permission:*") || issued.abilities.includes("permission:sis.students.enroll"));
       setScope(active); setSchoolName(selected.context.tenant.name);
-      setPassword(""); setContexts([]); setChosen(""); setReceipt(null); setNotice("");
+      setPassword(""); setMfaCode(""); setContexts([]); setChosen(""); setReceipt(null); setNotice("");
     });
   }
 
@@ -254,7 +256,7 @@ export default function SchoolDayOne() {
     if (inFlight.current) return;
     const old = token;
     setToken(null); setCanEnroll(false); setScope(null); setStructure(null); setRoster([]);
-    setPassword(""); setEmail(""); setAdmission(empty); setShowAdmission(false); setNotice(""); setReceipt(null);
+    setPassword(""); setMfaCode(""); setEmail(""); setAdmission(empty); setShowAdmission(false); setNotice(""); setReceipt(null);
     if (old) await fetch("/api/v1/auth/token", {
       method: "DELETE", credentials: "omit", cache: "no-store",
       headers: { accept: "application/json", authorization: `Bearer ${old}` },
@@ -270,7 +272,7 @@ export default function SchoolDayOne() {
     </header>
     <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8">
       {!token ? <div className="mx-auto grid max-w-5xl gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
-        <section><span className="text-xs font-bold uppercase tracking-widest text-blue-700">Day-one school setup</span><h1 className="mt-3 text-4xl font-bold tracking-tight">Your school. Your first student.</h1><p className="mt-5 leading-8 text-slate-600">Sign in to your activated school, see the current classes and start entering your own new records. No tenant IDs, section IDs or numbering settings to type.</p><p className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-900">Your school must be activated, your owner invitation claimed and authenticator setup completed first. Pre-launch academic setup is currently overseen by the platform team.</p><Link href="/school-owner/onboarding" className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-blue-700">Need to claim an owner invitation? <ArrowRight size={16}/></Link></section>
+        <section><span className="text-xs font-bold uppercase tracking-widest text-blue-700">Day-one school setup</span><h1 className="mt-3 text-4xl font-bold tracking-tight">Your school. Your first student.</h1><p className="mt-5 leading-8 text-slate-600">Sign in to your activated school, see the current classes and start entering your own new records. No tenant IDs, section IDs or numbering settings to type.</p><p className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-900">Your school must be activated, your owner invitation claimed and authenticator setup completed first. Claimed school owners can configure initial academics before activation. Final activation still requires independent approval.</p><Link href="/school-owner/onboarding" className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-blue-700">Need to claim an owner invitation? <ArrowRight size={16}/></Link></section>
         <section className="rounded-2xl border border-slate-200 bg-white p-7 shadow-sm">
           <h2 className="text-xl font-bold">School sign-in</h2>
           {error && <div role="alert" className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</div>}
@@ -283,9 +285,10 @@ export default function SchoolDayOne() {
             <label className={labelStyle}>Choose school & campus<select required className={fieldStyle} value={chosen} disabled={busy} onChange={e=>setChosen(e.target.value)}>
               <option value="">Select your school and campus</option>{contexts.flatMap(c=>c.institutions.flatMap(i=>i.campuses.map(cam=><option key={[c.tenant.id,i.id,cam.id].join("|")} value={[c.tenant.id,i.id,cam.id].join("|")}>{c.tenant.name} · {i.name} · {cam.name}</option>)))}
             </select></label>
-            <p className="text-xs leading-5 text-slate-500">Only your verified active school memberships appear.</p>
+            <label className={labelStyle}>Authenticator code (if enabled)<input type="text" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoComplete="one-time-code" className={fieldStyle} value={mfaCode} disabled={busy} onChange={e=>setMfaCode(e.target.value.replace(/[^0-9]/g, "").slice(0, 6))}/></label>
+            <p className="text-xs leading-5 text-slate-500">School owners and administrators must enter a fresh six-digit authenticator code at every sign-in. Other roles can leave this blank unless MFA is enabled. Recovery uses the separate governed workflow.</p>
             <button type="submit" disabled={!chosen || busy} className="w-full rounded-xl bg-blue-700 px-5 py-3.5 font-semibold text-white disabled:opacity-50">{busy ? "Opening school…" : "Open school workspace"}</button>
-            <button type="button" disabled={busy} onClick={()=>{setContexts([]);setChosen("");}} className="w-full rounded-lg border border-slate-200 py-2 text-sm">Change credentials</button>
+            <button type="button" disabled={busy} onClick={()=>{setContexts([]);setChosen("");setMfaCode("");}} className="w-full rounded-lg border border-slate-200 py-2 text-sm">Change credentials</button>
           </form>}
         </section>
       </div> : <div className="space-y-8">

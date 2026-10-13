@@ -4,6 +4,7 @@ namespace App\Domain\Authentication\Actions;
 
 use App\Domain\Authentication\Support\AuthenticationAudit;
 use App\Domain\Authentication\Support\PlatformMfaAuthenticator;
+use App\Domain\Authentication\Support\TenantMfaAuthenticator;
 use App\Domain\ControlPlane\Models\Tenant;
 use App\Domain\Identity\Models\TenantMembership;
 use App\Models\User;
@@ -21,6 +22,7 @@ final class IssueAccessToken
     public function __construct(
         private readonly PostgresTenantScope $tenantScope,
         private readonly PlatformMfaAuthenticator $platformMfa,
+        private readonly TenantMfaAuthenticator $tenantMfa,
         private readonly AuthenticationAudit $audit,
     ) {}
 
@@ -95,6 +97,9 @@ final class IssueAccessToken
                     return ['rejected' => 'tenant_unavailable', 'user' => $user];
                 }
 
+                // The locked user and membership serialize one-time login challenges.
+                // Keep the enrollment row read/write inside the forced-RLS scope.
+                $tenantMfaMethod = null;
                 try {
                     $this->tenantScope->activate($tenantId);
                     $membership = TenantMembership::withoutGlobalScopes()
@@ -103,6 +108,19 @@ final class IssueAccessToken
                         ->whereIn('status', ['active', 'pending_mfa'])
                         ->lockForUpdate()
                         ->first();
+
+                    if (
+                        $membership !== null
+                        && $membership->status === 'active'
+                        && $this->tenantMfa->required($membership)
+                        && $membership->mfa_verified_at !== null
+                    ) {
+                        $tenantMfaMethod = $this->tenantMfa->verify(
+                            $tenantId,
+                            (string) $user->getKey(),
+                            $input['mfa_code'] ?? null,
+                        );
+                    }
                 } finally {
                     $this->tenantScope->clear();
                 }
@@ -115,8 +133,18 @@ final class IssueAccessToken
                     $abilities = ["tenant:{$tenantId}", 'identity:mfa:enroll'];
                     $expiresAt = CarbonImmutable::now()->addMinutes(10);
                 } else {
-                    if ($membership->mfa_required_at !== null && $membership->mfa_verified_at === null) {
-                        return ['rejected' => 'membership_mfa_incomplete', 'user' => $user];
+                    if ($this->tenantMfa->required($membership)) {
+                        if ($membership->mfa_verified_at === null) {
+                            return ['rejected' => 'membership_mfa_incomplete', 'user' => $user];
+                        }
+
+                        if ($tenantMfaMethod === null) {
+                            $this->recordFailedAttempt($user);
+
+                            return ['rejected' => 'mfa_failed', 'user' => $user];
+                        }
+
+                        $mfaMethod = $tenantMfaMethod;
                     }
 
                     /** @var mixed $rawPermissions */

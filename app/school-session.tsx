@@ -85,13 +85,21 @@ export function SchoolSessionProvider({ children }: { children: React.ReactNode 
       }
 
       const authentication = new AuthenticationClient(baseUrl);
-      const issued = await authentication.issueToken({
-        email: credentials.email.trim().toLowerCase(),
-        password: credentials.password,
-        device_name: "school-erp-web-shared-session",
-        tenant_id: selection.tenantId.trim(),
-        ...(credentials.mfaCode?.trim() ? { mfa_code: credentials.mfaCode.trim() } : {}),
-      });
+      let issued;
+      try {
+        issued = await authentication.issueToken({
+          email: credentials.email.trim().toLowerCase(),
+          password: credentials.password,
+          device_name: "school-erp-web-shared-session",
+          tenant_id: selection.tenantId.trim(),
+          ...(credentials.mfaCode?.trim() ? { mfa_code: credentials.mfaCode.trim() } : {}),
+        });
+      } catch (error) {
+        if (error instanceof Error && /Authentication failed with (401|422)/.test(error.message)) {
+          throw new Error("School sign-in was not verified. Check your password, school access and current authenticator code (required for owners/admins).");
+        }
+        throw error;
+      }
       if (issued.tenant_id !== selection.tenantId.trim()) {
         throw new Error("The issued token does not match the selected school.");
       }
