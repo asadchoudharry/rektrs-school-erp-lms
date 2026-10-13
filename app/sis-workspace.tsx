@@ -32,7 +32,7 @@ import {
   UsersRound,
   X,
 } from "lucide-react";
-import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
+import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ConnectedSisRuntime, SisRuntimeCredentials } from "./sis-runtime";
 import { connectSisRuntime, evidenceChecksum, idempotencyKey, mapStudentDocument } from "./sis-runtime";
 import { defaultRuntimeBaseUrl } from "./runtime-origin";
@@ -217,6 +217,8 @@ function StudentModal({ open, onClose, runtime, onCreate }: {
     guardianEmail: "", guardianPhone: "", sectionId: "", studentSequenceId: "", householdSequenceId: "", periodKey: "2026-27", rollNumber: "",
   });
   const [busy, setBusy] = useState(false);
+  const busyRef = useRef(false);
+  const [enrollmentKey, setEnrollmentKey] = useState(() => idempotencyKey("sis-enrollment"));
   const [error, setError] = useState("");
   const [setupLoading, setSetupLoading] = useState(true);
   const [setupError, setSetupError] = useState("");
@@ -257,9 +259,15 @@ function StudentModal({ open, onClose, runtime, onCreate }: {
   }, [open, runtime]);
 
   if (!open) return null;
-  const field = (key: keyof typeof form, value: string) => setForm((current) => ({ ...current, [key]: value }));
+  const field = (key: keyof typeof form, value: string) => {
+    setForm((current) => ({ ...current, [key]: value }));
+    // A changed payload is a new intention; unchanged network retries keep the same key.
+    setEnrollmentKey(idempotencyKey("sis-enrollment"));
+  };
   const submit = async (event: FormEvent) => {
     event.preventDefault();
+    if (busyRef.current) return;
+    busyRef.current = true;
     setBusy(true);
     setError("");
     try {
@@ -293,21 +301,22 @@ function StudentModal({ open, onClose, runtime, onCreate }: {
         ...runtime.context,
         academicSessionId: enrollmentSetup.academicSessionId,
       });
-      const result = await client.enrollStudent(enrollment, idempotencyKey("sis-enrollment"));
+      const result = await client.enrollStudent(enrollment, enrollmentKey);
       onCreate(mapStudentDocument(result.data) as StudentRecord);
       onClose();
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Enrollment failed.");
     } finally {
+      busyRef.current = false;
       setBusy(false);
     }
   };
 
   return (
     <div className="modal-layer sis-modal-layer" role="dialog" aria-modal="true" aria-label="Enroll student">
-      <button className="modal-backdrop" onClick={onClose} aria-label="Close enrollment form" />
+      <button className="modal-backdrop" disabled={busy} onClick={onClose} aria-label="Close enrollment form" />
       <form className="sis-modal" onSubmit={submit}>
-        <div className="sis-modal-head"><span><UserRoundPlus size={20} /></span><div><strong>Enroll a student</strong><small>Connected write · server allocates student and household numbers</small></div><button type="button" onClick={onClose} aria-label="Close"><X size={18} /></button></div>
+        <div className="sis-modal-head"><span><UserRoundPlus size={20} /></span><div><strong>Enroll a student</strong><small>Connected write · server allocates student and household numbers</small></div><button type="button" disabled={busy} onClick={onClose} aria-label="Close"><X size={18} /></button></div>
         <div className="sis-form-grid">
           <label><span>Given name</span><input required value={form.givenName} onChange={(event) => field("givenName", event.target.value)} /></label>
           <label><span>Family name</span><input value={form.familyName} onChange={(event) => field("familyName", event.target.value)} /></label>
@@ -327,7 +336,7 @@ function StudentModal({ open, onClose, runtime, onCreate }: {
         {setupLoading && <div role="status" className="sis-form-notice"><LoaderCircle className="spin" size={16} /><span>Loading current academic and numbering settings…</span></div>}
         {setupError && <div role="alert" className="sis-runtime-error"><CircleAlert size={16} /><span>{setupError}</span></div>}
         {error && <div role="alert" className="sis-runtime-error"><CircleAlert size={16} /><span>{error}</span></div>}
-        <div className="sis-modal-actions"><button type="button" onClick={onClose}>Cancel</button><button className="primary" disabled={busy || setupLoading || !enrollmentSetup || (!form.guardianEmail && !form.guardianPhone)} type="submit">{busy ? <LoaderCircle className="spin" size={16} /> : <Plus size={16} />} Enroll student</button></div>
+        <div className="sis-modal-actions"><button type="button" disabled={busy} onClick={onClose}>Cancel</button><button className="primary" disabled={busy || setupLoading || !enrollmentSetup || (!form.guardianEmail && !form.guardianPhone)} type="submit">{busy ? <LoaderCircle className="spin" size={16} /> : <Plus size={16} />} Enroll student</button></div>
       </form>
     </div>
   );
