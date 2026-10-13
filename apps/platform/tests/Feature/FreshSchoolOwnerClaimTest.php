@@ -233,9 +233,26 @@ it('activates a new owner with a real encrypted TOTP challenge and one-time reco
         app(TenantContext::class)->clear();
     }
 
-    $active = $this->postJson('/api/v1/auth/tokens', $login)->assertCreated()
-        ->json('data.attributes.abilities');
+    // An activated owner must pass a new per-login factor, not just have enrolled.
+    $before = DB::table('personal_access_tokens')->count();
+    $this->postJson('/api/v1/auth/tokens', $login)
+        ->assertUnprocessable()->assertJsonValidationErrorFor('email');
+    $this->postJson('/api/v1/auth/tokens', [...$login, 'mfa_code' => 'not-a-totp'])
+        ->assertUnprocessable();
+    $this->postJson('/api/v1/auth/tokens', [...$login, 'password' => 'incorrect-password', 'mfa_code' => $validCode])
+        ->assertUnprocessable();
+    expect(DB::table('personal_access_tokens')->count())->toBe($before);
+
+    $active = $this->postJson('/api/v1/auth/tokens', [...$login, 'mfa_code' => $validCode])
+        ->assertCreated()->json('data.attributes.abilities');
     expect($active)->toContain('tenant:access')
         ->and($active)->toContain('role:tenant_owner')
         ->and($active)->not->toContain('identity:mfa:enroll');
+
+    // A captured TOTP is spent: it cannot mint another token concurrently or on retry.
+    $this->postJson('/api/v1/auth/tokens', [...$login, 'mfa_code' => $validCode])
+        ->assertUnprocessable();
+    $nextCode = app(TotpVerifier::class)->codeAt($secret, time() + 30);
+    $this->postJson('/api/v1/auth/tokens', [...$login, 'mfa_code' => $nextCode])
+        ->assertCreated()->assertJsonPath('data.attributes.tenant_id', $tenantId);
 });

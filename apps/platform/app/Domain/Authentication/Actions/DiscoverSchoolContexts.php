@@ -4,6 +4,7 @@ namespace App\Domain\Authentication\Actions;
 
 use App\Domain\Academics\Models\AcademicSession;
 use App\Domain\Authentication\Support\AuthenticationAudit;
+use App\Domain\Authentication\Support\TenantMfaAuthenticator;
 use App\Domain\ControlPlane\Models\Campus;
 use App\Domain\ControlPlane\Models\Institution;
 use App\Domain\ControlPlane\Models\Tenant;
@@ -20,6 +21,7 @@ final class DiscoverSchoolContexts
 {
     public function __construct(
         private readonly PostgresTenantScope $tenantScope,
+        private readonly TenantMfaAuthenticator $tenantMfa,
         private readonly AuthenticationAudit $audit,
     ) {}
 
@@ -236,7 +238,16 @@ final class DiscoverSchoolContexts
             return 'mfa_enrollment_required';
         }
 
-        if ($membership->mfa_required_at !== null && $membership->mfa_verified_at === null) {
+        if (
+            $this->tenantMfa->required($membership)
+            && (
+                $membership->mfa_verified_at === null
+                || ! $this->tenantMfa->hasVerifiedEnrollment(
+                    (string) $membership->tenant_id,
+                    (string) $membership->user_id,
+                )
+            )
+        ) {
             return 'mfa_verification_required';
         }
 

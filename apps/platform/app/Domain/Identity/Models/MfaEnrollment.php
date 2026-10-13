@@ -13,6 +13,7 @@ final class MfaEnrollment extends TenantModel
         return [
             'recovery_code_hashes' => 'array',
             'verified_at' => 'immutable_datetime',
+            'last_used_login_step' => 'integer',
             'last_recovered_at' => 'immutable_datetime',
             'revoked_at' => 'immutable_datetime',
         ];
