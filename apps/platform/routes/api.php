@@ -90,12 +90,12 @@ Route::prefix('v1/auth')->group(function (): void {
         ->middleware('throttle:auth-token')
         ->name('api.v1.auth.fresh-school-owner.claim');
     Route::post('fresh-school-owner/setup-session', [FreshOwnerAcademicSetupController::class, 'session'])
-        ->middleware('throttle:auth-token')->name('api.v1.auth.fresh-school-owner.setup-session');
+        ->middleware('throttle:owner-setup-auth')->name('api.v1.auth.fresh-school-owner.setup-session');
     Route::middleware('auth:sanctum')->group(function (): void {
         Route::get('fresh-school-owner/setup-status', [FreshOwnerAcademicSetupController::class, 'status'])
-            ->middleware('throttle:auth-token')->name('api.v1.auth.fresh-school-owner.setup-status');
+            ->middleware('throttle:owner-setup-data')->name('api.v1.auth.fresh-school-owner.setup-status');
         Route::post('fresh-school-owner/academic-setup', [FreshOwnerAcademicSetupController::class, 'configure'])
-            ->middleware('throttle:auth-token')->name('api.v1.auth.fresh-school-owner.academic-setup');
+            ->middleware('throttle:owner-setup-data')->name('api.v1.auth.fresh-school-owner.academic-setup');
     });
 
     Route::post('tokens', [AccessTokenController::class, 'store'])
