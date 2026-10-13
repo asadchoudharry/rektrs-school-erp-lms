@@ -31,6 +31,7 @@ result=0
 probe "/up" "Laravel health" || result=1
 probe "/" "School homepage" || result=1
 probe "/start-school" "School registration" || result=1
+probe "/school/get-started" "School Day-One workspace" || result=1
 probe "/dashboard" "School frontend" || result=1
 
 if [[ "$result" -ne 0 ]]; then
