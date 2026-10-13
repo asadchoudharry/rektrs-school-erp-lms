@@ -300,3 +300,7 @@ tenants; retries are actor/request bound. No automatic activation or unverified
 owner login is granted. Backend feature tests and source assertions cover
 authorization, exact replay and zero legacy import; passing CI and live
 deployment are separately required. Operational modules accepted remains 0/9.
+
+### Activated-school first student UI — candidate
+
+Production frontend connects academic and SIS APIs for active owner/registrar, while preserving existing tenant scope, RLS, server numbering and enrollment idempotency. Zero mocked school data; empty roster and error paths included. Operational SIS remains unaccepted until genuine fresh-tenant browser, per-login MFA, mobile/accessibility, live Dokploy routing and restore gates pass.
