@@ -36,6 +36,7 @@ import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import type { ConnectedSisRuntime, SisRuntimeCredentials } from "./sis-runtime";
 import { connectSisRuntime, evidenceChecksum, idempotencyKey, mapStudentDocument } from "./sis-runtime";
 import { defaultRuntimeBaseUrl } from "./runtime-origin";
+import { SisApiClient } from "../packages/api-contracts/generated/typescript/sis-client";
 import type {
   AcademicStructureDocument,
   EnrollStudentRequest,
@@ -217,6 +218,47 @@ function StudentModal({ open, onClose, runtime, onCreate }: {
   });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [setupLoading, setSetupLoading] = useState(false);
+  const [setupError, setSetupError] = useState("");
+  const [enrollmentSetup, setEnrollmentSetup] = useState<{
+    academicSessionId: string;
+    sections: Array<{ id: string; label: string }>;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    let current = true;
+    setSetupLoading(true);
+    setSetupError("");
+    setEnrollmentSetup(null);
+    void runtime.client.getAcademicStructure().then((document) => {
+      if (!current) return;
+      const attrs = document.data.attributes;
+      const session = attrs.sessions.find((item) => item.is_current && item.campus_id === runtime.context.campusId)
+        ?? attrs.sessions.find((item) => item.is_current && item.campus_id === attrs.current_campus_id);
+      const sections = attrs.programs.flatMap((program) => program.classes.flatMap((schoolClass) =>
+        schoolClass.sections.filter((section) => section.campus_id === runtime.context.campusId)
+          .map((section) => ({ id: section.id, label: schoolClass.name + " · " + section.name }))));
+      if (!session || !attrs.number_sequences.student || !attrs.number_sequences.household || sections.length === 0) {
+        setSetupError("Current academic session, class sections or authorized numbering setup is unavailable. Contact the school administrator.");
+        return;
+      }
+      setEnrollmentSetup({ academicSessionId: session.id, sections });
+      setForm((previous) => ({
+        ...previous,
+        sectionId: sections.some((section) => section.id === previous.sectionId) ? previous.sectionId : sections[0].id,
+        studentSequenceId: attrs.number_sequences.student ?? "",
+        householdSequenceId: attrs.number_sequences.household ?? "",
+        periodKey: session.code,
+      }));
+    }).catch((reason: unknown) => {
+      if (current) setSetupError(reason instanceof Error ? reason.message : "Unable to load school enrollment settings.");
+    }).finally(() => {
+      if (current) setSetupLoading(false);
+    });
+    return () => { current = false; };
+  }, [open, runtime]);
+
   if (!open) return null;
   const field = (key: keyof typeof form, value: string) => setForm((current) => ({ ...current, [key]: value }));
   const submit = async (event: FormEvent) => {
@@ -226,6 +268,9 @@ function StudentModal({ open, onClose, runtime, onCreate }: {
     try {
       if (!form.guardianEmail.trim() && !form.guardianPhone.trim()) {
         throw new Error("Enter a guardian email or phone number.");
+      }
+      if (!enrollmentSetup || !form.sectionId || !form.studentSequenceId || !form.householdSequenceId) {
+        throw new Error("School enrollment settings are not available. Refresh the form.");
       }
       const guardianContact = form.guardianEmail.trim()
         ? { guardian_email: form.guardianEmail.trim(), guardian_phone: form.guardianPhone.trim() || null }
@@ -247,7 +292,11 @@ function StudentModal({ open, onClose, runtime, onCreate }: {
         academic_section_id: form.sectionId,
         roll_number: form.rollNumber || null,
       };
-      const result = await runtime.client.enrollStudent(enrollment, idempotencyKey("sis-enrollment"));
+      const client = new SisApiClient(runtime.baseUrl, {
+        ...runtime.context,
+        academicSessionId: enrollmentSetup.academicSessionId,
+      });
+      const result = await client.enrollStudent(enrollment, idempotencyKey("sis-enrollment"));
       onCreate(mapStudentDocument(result.data) as StudentRecord);
       onClose();
     } catch (reason) {
@@ -271,15 +320,17 @@ function StudentModal({ open, onClose, runtime, onCreate }: {
           <label><span>Primary guardian</span><input required value={form.guardianGivenName} onChange={(event) => field("guardianGivenName", event.target.value)} /></label>
           <label><span>Guardian email</span><input type="email" value={form.guardianEmail} onChange={(event) => field("guardianEmail", event.target.value)} /></label>
           <label><span>Guardian phone</span><input value={form.guardianPhone} onChange={(event) => field("guardianPhone", event.target.value)} /></label>
-          <label><span>Academic section ID</span><input required value={form.sectionId} onChange={(event) => field("sectionId", event.target.value)} /></label>
+          <label><span>Class and section</span><select required value={form.sectionId} onChange={(event) => field("sectionId", event.target.value)} disabled={!enrollmentSetup}>
+            <option value="">Choose a section</option>
+            {enrollmentSetup?.sections.map((section) => <option key={section.id} value={section.id}>{section.label}</option>)}
+          </select></label>
           <label><span>Roll number</span><input value={form.rollNumber} onChange={(event) => field("rollNumber", event.target.value)} /></label>
-          <label><span>Student sequence ID</span><input required value={form.studentSequenceId} onChange={(event) => field("studentSequenceId", event.target.value)} /></label>
-          <label><span>Household sequence ID</span><input required value={form.householdSequenceId} onChange={(event) => field("householdSequenceId", event.target.value)} /></label>
-          <label className="wide"><span>Numbering period key</span><input required value={form.periodKey} onChange={(event) => field("periodKey", event.target.value)} /></label>
         </div>
         <div className="sis-form-notice"><ShieldCheck size={16} /><span>Exact replay · server numbers. Duplicate identity, guardian, household, roll and scope guards execute before either server number is committed.</span></div>
-        {error && <div className="sis-runtime-error"><CircleAlert size={16} /><span>{error}</span></div>}
-        <div className="sis-modal-actions"><button type="button" onClick={onClose}>Cancel</button><button className="primary" disabled={busy || (!form.guardianEmail && !form.guardianPhone)} type="submit">{busy ? <LoaderCircle className="spin" size={16} /> : <Plus size={16} />} Enroll student</button></div>
+        {setupLoading && <div role="status" className="sis-form-notice"><LoaderCircle className="spin" size={16} /><span>Loading current academic and numbering settings…</span></div>}
+        {setupError && <div role="alert" className="sis-runtime-error"><CircleAlert size={16} /><span>{setupError}</span></div>}
+        {error && <div role="alert" className="sis-runtime-error"><CircleAlert size={16} /><span>{error}</span></div>}
+        <div className="sis-modal-actions"><button type="button" onClick={onClose}>Cancel</button><button className="primary" disabled={busy || setupLoading || !enrollmentSetup || (!form.guardianEmail && !form.guardianPhone)} type="submit">{busy ? <LoaderCircle className="spin" size={16} /> : <Plus size={16} />} Enroll student</button></div>
       </form>
     </div>
   );
