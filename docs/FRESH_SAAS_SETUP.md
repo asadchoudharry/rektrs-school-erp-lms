@@ -154,3 +154,21 @@ dashboard and real browser acceptance remain future work. Do not call the
 product customer-ready. No Smart School student or related data imports.
 
 Dokploy Caddy now routes `/` and `/start-school` to production Laravel/Inertia; `/dashboard` continues to the connected frontend. Public health smoke probes both entry points. The Docker image must be rebuilt and live Cloudflare access restored before this navigation is considered available.
+
+### Reviewed application to new school (source candidate, 13 October 2026)
+
+The production platform route `/platform/applications` now offers MFA-verified
+operator sign-in and a connected application queue. An authorized operator can
+mark a submitted application under review, choose an active plan and school
+slug, and convert it with a reviewed acknowledgement. The conversion uses the
+**existing** `ProvisionTenant` service and locks the global intake row in one
+database transaction with a durable actor/request fingerprint. A successful
+conversion links one application to one fresh `onboarding` tenant; repeat
+requests are accepted only for the same actor and exact conversion fields.
+
+The new school still starts with zero student, guardian, household, enrollment
+or import-plan records. A conversion is **not activation, owner invitation,
+verified email, paid subscription or approval**. Platform fresh-school setup
+and independent activation remain mandatory. The console keeps its platform
+bearer token in component memory only, never browser storage. Live Dokploy
+and authenticated device/browser user acceptance remain separate release gates.
