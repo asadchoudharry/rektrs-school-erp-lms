@@ -103,7 +103,7 @@
         "runtime_qa": "repository_gate_passed_external_acceptance_pending",
         "approved_data": "fresh_data_acceptance_pending"
       },
-      "next": "First-native-enrollment feature candidate provisions active STUDENT/HOUSEHOLD numbering on new empty tenants and connects role-limited server selectors to SIS admission. Pending exact-head CI, owner/MFA browser acceptance, new-data UAT, live Dokploy health and production signoff; no legacy student/family imports.",
+      "next": "Production Laravel active-school Day-One UI candidate consumes academic structure and native SIS enrollment, hides technical ID fields and shows real paginated student roster. Genuine school owner browser/day-one UAT and fresh-data/provider/security acceptance pending; module is not accepted.",
       "paths": [
         "app/sis-workspace.tsx",
         "app/sis-runtime.ts",
@@ -314,7 +314,7 @@
         "runtime_qa": "repository_gate_passed_external_acceptance_pending",
         "approved_data": "fresh_data_acceptance_pending"
       },
-      "next": "Production application-to-school conversion candidate: MFA-verified platform reviewer page, selected active plan, transactional actor/request-bound conversion using canonical ProvisionTenant, and unique linked intake receipt; no student/guardian/family import. This is NOT school-initiated self-provisioning or activation. Exact-head CI, live Dokploy/Cloudflare, owner invitation/email delivery, owner-driven setup and first-student browser acceptance remain pending. Production NO-GO; accepted 0/9 modules unchanged.",
+      "next": "Production active-school Day-One UI candidate at /school/get-started: authenticated school/campus/session selection, authoritative academics and first newly entered student/guardian plus roster using native tenant APIs, server numbering and replay. Explicitly not autonomous pre-activation academic setup. Keep owner invitation, pre-launch academic self-service, verified per-login MFA, browser/accessibility, Dokploy/Cloudflare, provider and recovery as NO-GO gates. Accepted checkpoint unchanged.",
       "paths": [
         "app/saas-admin-workspace.tsx",
         "apps/platform/app/Domain/ControlPlane/Actions/ProvisionTenant.php",

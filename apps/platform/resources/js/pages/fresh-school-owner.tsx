@@ -1,5 +1,6 @@
 "use client";
 
+import { Link } from "@inertiajs/react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   beginOwnerMfa, claimSchoolOwner, issueOwnerMfaToken, ownerTotpSecret,
@@ -150,7 +151,7 @@ export default function FreshSchoolOwner() {
           <p className="text-sm text-amber-200">Save these one-time recovery codes offline now. They cannot be retrieved again. Do not share them or store them in screenshots.</p>
           <ul className="grid grid-cols-2 gap-2" aria-label="One-time recovery codes">{recoveryCodes.map((value, index) => <li className="rounded border border-slate-700 bg-slate-800 p-2 font-mono text-sm" key={index}>{value}</li>)}</ul>
           <button className="rounded-lg border border-slate-600 px-4 py-2 text-sm" onClick={() => setRecoveryCodes([])} type="button">I have saved the codes securely</button>
-        </> : <p className="text-sm text-slate-300">MFA setup is recorded. Sign in again to enter your activated school.</p>}
+        </> : <div className="space-y-4"><p className="text-sm text-slate-300">MFA setup is recorded. Sign in again to enter your activated school.</p><Link href="/school/get-started" className="inline-flex rounded-lg bg-blue-600 px-5 py-3 font-semibold text-white">Open school workspace</Link></div>}
       </section>}
       <p className="mt-8 text-xs leading-5 text-slate-400">Passwords, tokens and recovery codes are kept in memory only. Closing this page clears them. This form does not import existing school data.</p>
     </section>

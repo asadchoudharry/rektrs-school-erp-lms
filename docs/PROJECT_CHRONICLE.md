@@ -393,3 +393,7 @@ exact-input fingerprints. Only under-review applications can become new empty
 onboarding tenants; repeat or cross-operator conversions fail closed. No
 independent school self-provisioning or activation claim is made. Pending
 source CI/runtime, live Dokploy, owner enrollment and browser UAT.
+
+### 2026-10-13 — Connected active-school Day-One workflow candidate
+
+Production Laravel/Inertia /school/get-started and Dokploy route now link school context discovery, tenant-bound session/campus selection, authoritative academic structure, student roster and new native student+guardian enrollment. Hidden numbering and stable replay keys replace technical form entry. This is post-activation use only; it is not autonomous prelaunch academic configuration or accepted live deployment.

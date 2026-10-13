@@ -147,3 +147,7 @@ onboarding, with no student/guardian/family rows or legacy import. Owner
 invitation, secure delivery, academic setup and independent activation remain
 the next operational requirements. Browser, provider and live Dokploy evidence
 are not yet accepted.
+
+### Post-activation school Day-One candidate — 13 October 2026
+
+School owner/registrar can use production /school/get-started to choose active authorized campus/session, inspect setup and add a first newly entered student and guardian without UUID inputs. Pre-activation academic setup still requires existing platform workflow, claimed owner and independent activation. Autonomous school prelaunch setup remains an open MVP blocker; no middleware bypass or old Smart School record import.

@@ -172,3 +172,7 @@ verified email, paid subscription or approval**. Platform fresh-school setup
 and independent activation remain mandatory. The console keeps its platform
 bearer token in component memory only, never browser storage. Live Dokploy
 and authenticated device/browser user acceptance remain separate release gates.
+
+### Connected activated-school first-student workflow (source candidate, 13 October 2026)
+
+Production Laravel/Inertia /school/get-started uses existing school-context discovery and authenticated APIs. Owner/registrar with an active tenant membership selects school/campus, then reads current academic session, classes/sections, student/household numbering configuration and roster from Laravel. The form collects a newly entered student plus guardian with technical IDs hidden and server-owned; native EnrollStudent remains the replay-safe write authority and server receipt drives success. This does not import legacy learner/family data or permit pre-activation school login. Prelaunch academic setup remains platform-governed. Browser/device/UAT, tenant MFA login enforcement, live Dokploy/Cloudflare, provider and restore evidence still block production acceptance.

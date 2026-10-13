@@ -12,6 +12,10 @@ Route::get('/platform/applications', fn () => Inertia::render('school-applicatio
     ->middleware('throttle:platform-mfa')
     ->name('platform.applications');
 
+Route::get('/school/get-started', fn () => Inertia::render('school-day-one'))
+    ->middleware('throttle:school-signup-status')
+    ->name('school.day-one');
+
 Route::get('/start-school', fn () => Inertia::render('school-application'))
     ->middleware('throttle:school-signup-status')
     ->name('school.start');

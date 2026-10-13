@@ -23,7 +23,7 @@ export default function PlatformStatus() {
           <a href="#features" className="hover:text-[#165cc7]">Features</a>
           <a href="#getting-started" className="hover:text-[#165cc7]">How onboarding works</a>
           <a href="#security" className="hover:text-[#165cc7]">Data & security</a>
-          <Link href="/school-owner/onboarding" className="hover:text-[#165cc7]">Have an invitation?</Link>
+          <Link href="/school-owner/onboarding" className="hover:text-[#165cc7]">Have an invitation?</Link>\n          <Link href="/school/get-started" className="hover:text-[#165cc7]">School sign-in</Link>
           <Link href="/start-school" className="inline-flex items-center gap-2 rounded-xl bg-[#165cc7] px-5 py-3 font-semibold text-white hover:bg-[#124a9f]">Apply for your school <ArrowRight size={16}/></Link>
         </div>
         <button type="button" className="rounded-lg p-2 md:hidden" aria-label="Toggle navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><Menu/></button>
@@ -32,7 +32,7 @@ export default function PlatformStatus() {
         <a href="#features" onClick={() => setMenuOpen(false)}>Features</a>
         <a href="#getting-started" onClick={() => setMenuOpen(false)}>How onboarding works</a>
         <a href="#security" onClick={() => setMenuOpen(false)}>Data & security</a>
-        <Link href="/school-owner/onboarding">Have an invitation?</Link>
+        <Link href="/school-owner/onboarding">Have an invitation?</Link>\n        <Link href="/school/get-started">School sign-in</Link>
         <Link href="/start-school" className="rounded-lg bg-[#165cc7] px-4 py-3 text-center font-semibold text-white">Apply for your school</Link>
       </div>}
     </header>
