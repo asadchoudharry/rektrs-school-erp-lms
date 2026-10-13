@@ -289,3 +289,14 @@ unauthorized review denial. This is **not** school self-provisioning or
 self-activation: conversion and approved launch remain platform-governed.
 Production web MVP, real browser journey and live Dokploy acceptance stay
 open. Operational modules accepted remains zero.
+
+### School registration to governed provisioning — code candidate
+
+Global application intake now has a connected production operator review
+screen and a transactionally linked conversion to a fresh onboarding tenant.
+Native ProvisionTenant retains numbering, subscription, system setup, empty
+learner/family counts and RLS. A single application cannot attach to multiple
+tenants; retries are actor/request bound. No automatic activation or unverified
+owner login is granted. Backend feature tests and source assertions cover
+authorization, exact replay and zero legacy import; passing CI and live
+deployment are separately required. Operational modules accepted remains 0/9.
