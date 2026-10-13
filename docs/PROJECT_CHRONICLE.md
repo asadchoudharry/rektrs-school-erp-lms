@@ -397,3 +397,7 @@ source CI/runtime, live Dokploy, owner enrollment and browser UAT.
 ### 2026-10-13 — Connected active-school Day-One workflow candidate
 
 Production Laravel/Inertia /school/get-started and Dokploy route now link school context discovery, tenant-bound session/campus selection, authoritative academic structure, student roster and new native student+guardian enrollment. Hidden numbering and stable replay keys replace technical form entry. This is post-activation use only; it is not autonomous prelaunch academic configuration or accepted live deployment.
+
+### 2026-10-13 — Owner-led preactivation academic setup candidate
+
+Added onboarding-only credential exchange for the claimed school owner (10-minute strictly bound capability), enforced claimed invitation membership, fresh onboarding tenant and RLS on every request, and reused canonical one-time academic configuration with a dedicated audit action. New /school/academic-setup production page takes owner through year, program, classes and sections; invitation-claim page links there. Normal school APIs and independent activation remain blocked. Unit/HTTP and live CI, authenticated browser and provider acceptance are separate gates.
