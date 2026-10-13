@@ -23,6 +23,24 @@ final class OnboardingReadiness
             if (! FreshSchoolOwnerIdentity::claimed($run)) {
                 throw ValidationException::withMessages(['activation' => 'A verified, claimed school owner account and membership are required.']);
             }
+            $academic = DB::table('tenant_onboarding_steps')->where('tenant_id', $run->tenant_id)
+                ->where('tenant_onboarding_run_id', $run->id)->where('step_key', 'academic_setup')->first();
+            $academicChecksum = OnboardingEvidence::checksum(
+                FreshSchoolAcademicConfiguration::snapshot((string) $run->tenant_id),
+            );
+            if ($academic === null || ! hash_equals((string) $academic->evidence_checksum, $academicChecksum)) {
+                throw ValidationException::withMessages([
+                    'activation' => 'Real academic configuration evidence has changed.',
+                ]);
+            }
+            $launch = DB::table('tenant_onboarding_steps')->where('tenant_id', $run->tenant_id)
+                ->where('tenant_onboarding_run_id', $run->id)->where('step_key', 'launch_readiness')->first();
+            $launchChecksum = OnboardingEvidence::checksum(FreshSchoolLaunchReadiness::snapshot($run));
+            if ($launch === null || ! hash_equals((string) $launch->evidence_checksum, $launchChecksum)) {
+                throw ValidationException::withMessages([
+                    'activation' => 'Current launch preflight does not match persisted evidence.',
+                ]);
+            }
             $evidence = FreshSchoolDatabase::evidence($run->tenant_id);
             $recorded = DB::table('tenant_onboarding_steps')->where('tenant_id', $run->tenant_id)
                 ->where('tenant_onboarding_run_id', $run->id)->where('step_key', 'fresh_database')->first();

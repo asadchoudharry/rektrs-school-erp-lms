@@ -256,3 +256,7 @@ A feature branch adds native Laravel/Inertia owner-claim and MFA enrollment user
 #### Checkpoint 73 — Actual tenant MFA broker candidate (not accepted)
 
 Added encrypted TOTP challenge broker, lossless schema widening, transactional enrollment/verification, one-time recovery-code non-replay behavior, resumable production owner MFA screen and synthetic acceptance tests. Existing `4299afb7` CI had a green canonical runtime but one failing source assertion due to commentary mentioning a browser-storage API. Fix was committed, but exact-head gates are not yet verified. **0 operational modules accepted, production NO-GO**. Actual invitation channel, academic setup records, browser role UAT and post-activation newly created student/family records remain outstanding.
+
+#### Checkpoint 74 native academic setup and internal preflight (candidate; not operationally accepted)
+
+Real academic-year/program/class/section database writes and tenant-scoped platform API/UI have been added on a feature branch. Academic evidence and launch preflight are derived from current PostgreSQL rows rather than operator-provided arbitrary hashes. This corrects a source-level onboarding readiness gap but does not satisfy provider, live staging, browser/role, academic operating data or production gates. **Verified checkpoint 72; operationally accepted modules 0; production NO-GO.**

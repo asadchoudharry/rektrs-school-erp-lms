@@ -120,3 +120,12 @@ pending. No legacy data was imported and no existing database was reset.
 - Real owner identity and pending-MFA tenant membership are created before activation. Direct `owner_identity` evidence submission is rejected. Activation readiness checks the live claimed owner state and exact checksum instead of accepting an arbitrary submitted hash.
 - Connected Platform Admin can issue the one-time owner handoff. Additional HTTP tests cover positive claim, exact rejection of forged evidence, reuse, redirected emails, wrong tenants and empty learner/family state.
 - **Verification outstanding:** canonical Laravel/PostgreSQL/Valkey tests, Source Quality, connected end-user claim UX, official mail delivery, owner MFA, academic forms, browser UAT and live Dokploy staging smoke. Production stays NO-GO.
+
+## Checkpoint 74 candidate — native academic onboarding and launch preflight
+
+- Scope: only newly provisioned `fresh_start` schools. A claimed owner identity is required before creation of the initial academic session, program, classes and campus sections.
+- Platform Admin exposes real validated configuration inputs and server-owned internal launch verification. The old manual fresh academic and launch evidence endpoints reject these submissions.
+- Native records are created transactionally under route-selected forced tenant RLS. A locked step binds checksum to current row values; changed-input replay and academic drift block activation.
+- Internal preflight includes owner identity, academics, fresh zero-data, commercial contract and blocker checks. External invitation-mail, provider, device and browser acceptance are NOT implied.
+- Activation request fingerprint is server-derived, with separate authorized reviewer for approval. No legacy students, households, guardians, enrollment data or SQL dumps are migrated.
+- **Feature branch only:** Source Quality, canonical Runtime, role/browser UAT, physical staging deployment and product acceptance are still pending. Keep project checkpoint and release NO-GO unchanged.

@@ -12,6 +12,12 @@ final class PlatformFreshSetupApi {
 
   Future<Map<String, Object?>> readSchool(String tenantId) => _request('GET', _school(tenantId));
 
+  Future<Map<String, Object?>> configureAcademics(String tenantId, Map<String, Object?> input) =>
+      _request('POST', '${_school(tenantId)}/fresh-setup/academic-configuration', input);
+
+  Future<Map<String, Object?>> verifyLaunch(String tenantId) =>
+      _request('POST', '${_school(tenantId)}/fresh-setup/launch-preflight', {});
+
   Future<Map<String, Object?>> recordStep(String tenantId, Map<String, Object?> input) =>
       _request('POST', '${_school(tenantId)}/fresh-setup/steps', input);
 

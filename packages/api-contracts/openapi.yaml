@@ -161,10 +161,42 @@ paths:
         "200": { description: Same invitation key replay; claim token is not disclosed again }
         "403": { description: Verified platform setup permission required }
         "422": { description: Email mismatch, existing active invitation or activation }
+  /api/v1/platform/tenants/{tenant}/fresh-setup/academic-configuration:
+    post:
+      operationId: configureFreshSchoolAcademics
+      summary: Create the real session, program, classes and campus sections of a new school
+      description: MFA global operator permission, route-derived forced tenant RLS, one atomic configuration per fresh school. The server derives and locks the academic evidence from persisted native academic tables.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/PlatformTenantPath"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ConfigureFreshSchoolAcademicsRequest" }
+      responses:
+        "201": { description: Native academic configuration and immutable evidence created }
+        "200": { description: Exact same configuration replay without additional records }
+        "403": { description: Platform onboarding permission required }
+        "404": { description: School unavailable }
+        "422": { description: Existing or invalid academic data, or conflict with locked evidence }
+  /api/v1/platform/tenants/{tenant}/fresh-setup/launch-preflight:
+    post:
+      operationId: verifyFreshSchoolLaunch
+      summary: Verify owner, academic configuration, empty tenant and commercial readiness
+      description: Checks persisted state and creates server-generated launch evidence; does not certify external providers, mail, browser/device or production UAT.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/PlatformTenantPath"
+      responses:
+        "201": { description: Launch preflight independently computed and recorded }
+        "200": { description: Exact current preflight replay }
+        "403": { description: Platform onboarding permission required }
+        "422": { description: Readiness drift or required configuration missing }
   /api/v1/platform/tenants/{tenant}/fresh-setup/steps:
     post:
       operationId: recordFreshSchoolSetupStep
-      summary: Record one reviewed fresh setup step
+      summary: Legacy compatibility endpoint; fresh school academic and launch evidence is server-managed
       description: Global MFA-verified platform authority; selected fresh school context and forced RLS are initialized server-side. No tenant access or support-session bypass for ordinary school routes.
       security: [{ bearerAuth: [] }]
       parameters:
@@ -201,7 +233,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: { $ref: "#/components/schemas/RequestTenantActivationRequest" }
+            schema: { $ref: "#/components/schemas/RequestFreshSchoolActivationRequest" }
       responses:
         "200":
           description: Authoritative result or exact replay
@@ -8074,6 +8106,57 @@ components:
         email: { type: string, format: email, maxLength: 254 }
         name: { type: string, minLength: 2, maxLength: 120 }
         password: { type: string, minLength: 14, maxLength: 255 }
+    RequestFreshSchoolActivationRequest:
+      type: object
+      additionalProperties: false
+      required: [request_key]
+      properties:
+        request_key: { type: string, minLength: 16, maxLength: 180 }
+        readiness_checksum: { type: string, pattern: "^[a-f0-9]{64}$", deprecated: true, description: "Ignored for fresh schools. Server derives current preflight evidence." }
+    ConfigureFreshSchoolAcademicsRequest:
+      type: object
+      additionalProperties: false
+      required: [session, program, classes]
+      properties:
+        session:
+          type: object
+          additionalProperties: false
+          required: [code, name, starts_on, ends_on]
+          properties:
+            code: { type: string, minLength: 2, maxLength: 40 }
+            name: { type: string, minLength: 3, maxLength: 120 }
+            starts_on: { type: string, format: date }
+            ends_on: { type: string, format: date }
+        program:
+          type: object
+          additionalProperties: false
+          required: [code, name]
+          properties:
+            code: { type: string, minLength: 2, maxLength: 40 }
+            name: { type: string, minLength: 3, maxLength: 140 }
+        classes:
+          type: array
+          minItems: 1
+          maxItems: 12
+          items:
+            type: object
+            additionalProperties: false
+            required: [code, name, sections]
+            properties:
+              code: { type: string, minLength: 1, maxLength: 40 }
+              name: { type: string, minLength: 2, maxLength: 120 }
+              sections:
+                type: array
+                minItems: 1
+                maxItems: 4
+                items:
+                  type: object
+                  additionalProperties: false
+                  required: [code, name]
+                  properties:
+                    code: { type: string, minLength: 1, maxLength: 40 }
+                    name: { type: string, minLength: 1, maxLength: 120 }
+                    capacity: { type: [integer, "null"], minimum: 1, maximum: 1000 }
     RecordFreshSchoolSetupStepRequest:
       type: object
       additionalProperties: false
@@ -8113,6 +8196,10 @@ components:
         activation_ready: { type: boolean }
         owner_claimed: { type: boolean }
         can_invite_owner: { type: boolean }
+        can_configure_academics: { type: boolean }
+        can_verify_launch: { type: boolean }
+        academic_integrity: { type: [boolean, "null"] }
+        academic_configuration: { type: [object, "null"] }
         recordable_steps:
           type: array
           items: { enum: [academic_setup, launch_readiness] }

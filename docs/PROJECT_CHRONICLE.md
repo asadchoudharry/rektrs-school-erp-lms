@@ -1,3 +1,12 @@
+## 10 October 2026 — Checkpoint 74 native academic onboarding candidate (unverified feature branch)
+
+- Created feature/checkpoint-74-native-academic-setup from merged staging 5bfc8bc5; no automatic production or Dokploy deployment.
+- Native fresh onboarding now creates a real current academic session, school program, 1–12 classes and 1–4 sections per class in existing PostgreSQL tenant-RLS tables. No learner/guardian/family rows and no legacy import.
+- Recorded academic setup checksum is recomputed from actual native records; setup is idempotent for exact payloads and rejects changed input, prior configuration, unauthorized actors and duplicate class/section codes. Manual fresh academic evidence is rejected.
+- Server-owned launch preflight binds verified owner, persisted academics, fresh zero-data evidence, subscription, plan/entitlements and zero blockers. Approval re-evaluates current checksums to fail closed on drift. No invented provider/browser acceptance.
+- Platform Admin now has connected academic configuration and preflight controls. Fresh activation requests derive the readiness fingerprint on the server, not from entered arbitrary SHA-256 text; independent approval remains mandatory.
+- Source and canonical runtime CI, staging Dokploy deployment, browser UAT and production signoff are not verified for this candidate. Verified checkpoint remains 72; production NO-GO and 0 operationally accepted modules.
+
 ## 10 October 2026 — Checkpoint 73 production owner route reachability fix
 
 - Dokploy gateway previously forwarded only API/health paths to Laravel; native Laravel/Inertia `/school-owner/onboarding` could not be reached through the public origin.

@@ -25,16 +25,17 @@ function freshApiSchool(string $label): array
     $actor = freshApiOperator('setup-'.$label);
     Plan::query()->create(['code' => 'api-'.$label, 'name' => 'Synthetic Fresh Plan',
         'billing_intervals' => [], 'features' => [], 'limits' => [], 'is_active' => true]);
+    $ownerEmail = 'fresh-owner-'.$label.'@example.test';
     $result = app(ProvisionTenant::class)->handle($actor, [
         'legal_name' => 'Synthetic Fresh School', 'slug' => 'api-'.$label, 'plan_code' => 'api-'.$label,
         'data_region' => 'pk-south', 'currency' => 'PKR', 'locale' => 'en-PK', 'timezone' => 'Asia/Karachi',
         'institution_name' => 'Synthetic Institution', 'campus_name' => 'Main', 'campus_code' => 'MAIN',
-        'owner_email' => 'fresh-owner@example.test',
+        'owner_email' => $ownerEmail,
     ], 'api-fresh-provision-'.$label);
     app(PostgresTenantScope::class)->clear();
     app(TenantContext::class)->clear();
 
-    return ['actor' => $actor, 'tenant' => $result['tenant']];
+    return ['actor' => $actor, 'tenant' => $result['tenant'], 'ownerEmail' => $ownerEmail];
 }
 
 function freshApiLogin(User $actor): void
@@ -42,9 +43,22 @@ function freshApiLogin(User $actor): void
     Sanctum::actingAs($actor, ['platform:operator', 'platform-role:'.$actor->platform_role]);
 }
 
-function freshApiComplete(object $test, string $tenantId): void
+function freshApiAcademicInput(): array
 {
-    $ownerEmail = 'fresh-owner@example.test';
+    return [
+        'session' => ['code' => '2026-27', 'name' => 'Synthetic Academic Year',
+            'starts_on' => '2026-09-01', 'ends_on' => '2027-06-30'],
+        'program' => ['code' => 'PRIMARY', 'name' => 'Primary School'],
+        'classes' => [
+            ['code' => 'G1', 'name' => 'Grade One', 'sections' => [
+                ['code' => 'A', 'name' => 'Section A', 'capacity' => 30],
+            ]],
+        ],
+    ];
+}
+
+function freshApiComplete(object $test, string $tenantId, string $ownerEmail): void
+{
     $invitation = $test->postJson('/api/v1/platform/tenants/'.$tenantId.'/fresh-setup/owner-invitations', [
         'invitation_key' => 'owner-claim-'.$tenantId,
         'email' => $ownerEmail,
@@ -58,12 +72,10 @@ function freshApiComplete(object $test, string $tenantId): void
         'name' => 'Synthetic Fresh Owner',
         'password' => 'Violet!Orbit-5729',
     ])->assertCreated()->assertJsonPath('data.status', 'pending_mfa');
-    foreach (['academic_setup', 'launch_readiness'] as $step) {
-        $test->postJson('/api/v1/platform/tenants/'.$tenantId.'/fresh-setup/steps', [
-            'step_key' => $step, 'evidence_checksum' => hash('sha256', $tenantId.$step),
-            'evidence_summary' => ['verification_reference' => 'synthetic-reviewed-record'], 'completed_at' => now()->toIso8601String(),
-        ])->assertCreated()->assertJsonPath('data.status', 'completed');
-    }
+    $test->postJson('/api/v1/platform/tenants/'.$tenantId.'/fresh-setup/academic-configuration',
+        freshApiAcademicInput())->assertCreated()->assertJsonPath('data.step_key', 'academic_setup');
+    $test->postJson('/api/v1/platform/tenants/'.$tenantId.'/fresh-setup/launch-preflight', [])
+        ->assertCreated()->assertJsonPath('data.step_key', 'launch_readiness');
 }
 
 function freshApiRequest(object $test, string $tenantId): string
@@ -81,14 +93,17 @@ it('completes fresh school setup through global platform HTTP routes before tena
         ->assertJsonPath('data.attributes.portfolio.onboarding.data_setup_mode', 'fresh_start')
         ->assertJsonPath('data.attributes.portfolio.fresh_setup.empty_database_verified', true)
         ->assertJsonPath('data.attributes.portfolio.fresh_setup.can_request_activation', false)
-        ->assertJsonCount(2, 'data.attributes.portfolio.fresh_setup.recordable_steps');
+        ->assertJsonPath('data.attributes.portfolio.fresh_setup.can_configure_academics', false)
+        ->assertJsonCount(0, 'data.attributes.portfolio.fresh_setup.recordable_steps');
     $this->postJson('/api/v1/platform/tenants/'.$id.'/fresh-setup/activation-requests', [
         'request_key' => 'incomplete-activation-'.$id, 'readiness_checksum' => hash('sha256', 'incomplete'),
     ])->assertUnprocessable();
-    freshApiComplete($this, $id);
+    freshApiComplete($this, $id, $f['ownerEmail']);
     $this->getJson('/api/v1/platform/tenants/'.$id)->assertOk()
         ->assertJsonCount(7, 'data.attributes.portfolio.fresh_setup.completed_steps')
-        ->assertJsonPath('data.attributes.portfolio.fresh_setup.can_request_activation', true);
+        ->assertJsonPath('data.attributes.portfolio.fresh_setup.can_request_activation', true)
+        ->assertJsonPath('data.attributes.portfolio.fresh_setup.academic_integrity', true)
+        ->assertJsonPath('data.attributes.portfolio.fresh_setup.academic_configuration.class_count', 1);
     $requestId = freshApiRequest($this, $id);
     $this->postJson('/api/v1/platform/tenants/'.$id.'/fresh-setup/activation-requests', [
         'request_key' => 'api-activation-'.$id, 'readiness_checksum' => hash('sha256', 'ready-'.$id),
@@ -109,7 +124,8 @@ it('completes fresh school setup through global platform HTTP routes before tena
     $this->getJson('/api/v1/platform/tenants/'.$id)->assertOk()
         ->assertJsonPath('data.attributes.status', 'active')
         ->assertJsonPath('data.attributes.portfolio.fresh_setup.activated', true)
-        ->assertJsonPath('data.attributes.portfolio.fresh_setup.empty_database_verified', null);
+        ->assertJsonPath('data.attributes.portfolio.fresh_setup.empty_database_verified', null)
+        ->assertJsonPath('data.attributes.portfolio.fresh_setup.academic_integrity', null);
     expect(DB::selectOne("select current_setting('app.tenant_id', true) as tenant_scope")->tenant_scope)->toBe('');
     // Fresh means empty at activation, not an ongoing ban on newly created school records.
     app(PostgresTenantScope::class)->activate($id);
@@ -122,9 +138,18 @@ it('completes fresh school setup through global platform HTTP routes before tena
     } finally {
         app(PostgresTenantScope::class)->clear();
     }
+    app(PostgresTenantScope::class)->activate($id);
+    try {
+        // An active school is free to change academic structures through normal
+        // school workflows without triggering an old onboarding preflight alarm.
+        DB::table('academic_classes')->where('tenant_id', $id)->update(['name' => 'Grade One Updated']);
+    } finally {
+        app(PostgresTenantScope::class)->clear();
+    }
     $this->getJson('/api/v1/platform/tenants/'.$id)->assertOk()
         ->assertJsonPath('data.attributes.portfolio.fresh_setup.activated', true)
         ->assertJsonPath('data.attributes.portfolio.fresh_setup.empty_database_verified', null)
+        ->assertJsonPath('data.attributes.portfolio.fresh_setup.academic_integrity', null)
         ->assertJsonCount(0, 'data.attributes.portfolio.fresh_setup.recordable_steps');
     // Fresh setup authority does not grant ordinary tenant access after activation.
     $this->postJson('/api/v1/platform/onboarding/tenants/'.$id.'/steps', [
@@ -137,7 +162,7 @@ it('keeps operator management and independent approval permissions distinct', fu
     $id = $f['tenant']->getKey();
     $manager = freshApiOperator('setup-manager', 'platform_onboarding_admin');
     freshApiLogin($manager);
-    freshApiComplete($this, $id);
+    freshApiComplete($this, $id, $f['ownerEmail']);
     $requestId = freshApiRequest($this, $id);
     $this->postJson('/api/v1/platform/tenants/'.$id.'/fresh-setup/activation-requests/'.$requestId.'/approval', [
         'approval_evidence_checksum' => hash('sha256', 'not-permitted'),
@@ -160,7 +185,7 @@ it('binds activation approval to the route school and clears scope after rejecti
     $id = $a['tenant']->getKey();
     $other = $b['tenant']->getKey();
     freshApiLogin($a['actor']);
-    freshApiComplete($this, $id);
+    freshApiComplete($this, $id, $a['ownerEmail']);
     $requestId = freshApiRequest($this, $id);
     freshApiLogin($b['actor']);
     $this->postJson('/api/v1/platform/tenants/'.$other.'/fresh-setup/activation-requests/'.$requestId.'/approval', [
@@ -178,7 +203,7 @@ it('rechecks empty data and readiness at HTTP approval without trusting cached c
     $f = freshApiSchool('drift');
     $id = $f['tenant']->getKey();
     freshApiLogin($f['actor']);
-    freshApiComplete($this, $id);
+    freshApiComplete($this, $id, $f['ownerEmail']);
     $requestId = freshApiRequest($this, $id);
     $scope = app(PostgresTenantScope::class);
     $scope->activate($id);
@@ -218,4 +243,83 @@ it('rejects tenant identities system-managed evidence and historical contracts',
     app(PostgresTenantScope::class)->clear();
     $this->postJson('/api/v1/platform/tenants/'.$id.'/fresh-setup/steps', $payload)->assertNotFound();
     $this->getJson('/api/v1/platform/tenants/'.$id)->assertOk()->assertJsonPath('data.attributes.portfolio.fresh_setup', null);
+});
+
+it('persists native academics once, replays exact input and rejects forged manual evidence', function (): void {
+    $f = freshApiSchool('native-academic');
+    $id = $f['tenant']->getKey();
+    freshApiLogin($f['actor']);
+    freshApiComplete($this, $id, $f['ownerEmail']);
+    $url = '/api/v1/platform/tenants/'.$id.'/fresh-setup/academic-configuration';
+    $this->postJson($url, freshApiAcademicInput())
+        ->assertOk()->assertJsonPath('meta.replayed', true);
+    $this->postJson('/api/v1/platform/tenants/'.$id.'/fresh-setup/launch-preflight', [])
+        ->assertOk()->assertJsonPath('meta.replayed', true);
+
+    $changed = freshApiAcademicInput();
+    $changed['classes'][0]['code'] = 'G2';
+    $this->postJson($url, $changed)->assertUnprocessable();
+    $this->postJson('/api/v1/platform/tenants/'.$id.'/fresh-setup/steps', [
+        'step_key' => 'academic_setup',
+        'evidence_checksum' => hash('sha256', 'forged'),
+        'completed_at' => now()->toIso8601String(),
+    ])->assertUnprocessable();
+    $this->postJson('/api/v1/platform/tenants/'.$id.'/fresh-setup/steps', [
+        'step_key' => 'launch_readiness',
+        'evidence_checksum' => hash('sha256', 'forged'),
+        'completed_at' => now()->toIso8601String(),
+    ])->assertUnprocessable();
+
+    app(PostgresTenantScope::class)->activate($id);
+    try {
+        foreach (['academic_sessions', 'academic_programs', 'academic_classes', 'academic_sections'] as $table) {
+            expect(DB::table($table)->where('tenant_id', $id)->count())->toBe(1);
+        }
+        foreach (['students', 'households', 'guardians', 'enrollments'] as $table) {
+            expect(DB::table($table)->where('tenant_id', $id)->count())->toBe(0);
+        }
+    } finally {
+        app(PostgresTenantScope::class)->clear();
+    }
+});
+
+it('requires owner claim and validates academic class and section uniqueness before writes', function (): void {
+    $f = freshApiSchool('native-invalid');
+    $id = $f['tenant']->getKey();
+    freshApiLogin($f['actor']);
+    $url = '/api/v1/platform/tenants/'.$id.'/fresh-setup/academic-configuration';
+    $this->postJson($url, freshApiAcademicInput())->assertUnprocessable();
+    $input = freshApiAcademicInput();
+    $input['classes'][] = $input['classes'][0];
+    $this->postJson($url, $input)->assertUnprocessable();
+    $this->postJson('/api/v1/platform/tenants/'.$id.'/fresh-setup/launch-preflight', [])
+        ->assertUnprocessable();
+    app(PostgresTenantScope::class)->activate($id);
+    try {
+        expect(DB::table('academic_sessions')->count())->toBe(0);
+        expect(DB::table('academic_classes')->count())->toBe(0);
+    } finally {
+        app(PostgresTenantScope::class)->clear();
+    }
+});
+
+it('blocks activation when real class data changes after preflight', function (): void {
+    $f = freshApiSchool('native-drift');
+    $id = $f['tenant']->getKey();
+    freshApiLogin($f['actor']);
+    freshApiComplete($this, $id, $f['ownerEmail']);
+    app(PostgresTenantScope::class)->activate($id);
+    try {
+        DB::table('academic_classes')->where('tenant_id', $id)->update(['name' => 'Tampered Class']);
+    } finally {
+        app(PostgresTenantScope::class)->clear();
+    }
+
+    $this->getJson('/api/v1/platform/tenants/'.$id)->assertOk()
+        ->assertJsonPath('data.attributes.portfolio.fresh_setup.academic_integrity', false)
+        ->assertJsonPath('data.attributes.portfolio.fresh_setup.activation_ready', false);
+    $this->postJson('/api/v1/platform/tenants/'.$id.'/fresh-setup/activation-requests', [
+        'request_key' => 'drift-check-'.$id,
+        'readiness_checksum' => hash('sha256', 'stale'),
+    ])->assertUnprocessable();
 });

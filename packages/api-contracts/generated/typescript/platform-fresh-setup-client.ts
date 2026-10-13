@@ -6,6 +6,11 @@ export type FreshSetupStepRequest = {
   evidence_summary?: Record<string, unknown>;
   completed_at: string;
 };
+export type NativeAcademicSetupInput = {
+  session: { code: string; name: string; starts_on: string; ends_on: string };
+  program: { code: string; name: string };
+  classes: Array<{ code: string; name: string; sections: Array<{ code: string; name: string; capacity: number | null }> }>;
+};
 export type FreshSetupReceipt = {
   data: { id: string; status: string; step_key?: string; completed_at?: string; requested_at?: string; approved_at?: string | null };
   meta?: { replayed: boolean };
@@ -25,12 +30,23 @@ export class PlatformFreshSetupClient {
     return this.post(tenantId, "/owner-invitations", input) as Promise<{ data: { id: string; status: string }; meta: { replayed: boolean; invitation_token: string | null } }>;
   }
 
+  configureAcademics(tenantId: string, input: NativeAcademicSetupInput): Promise<FreshSetupReceipt> {
+    return this.post(tenantId, "/academic-configuration", input);
+  }
+
+  verifyLaunch(tenantId: string): Promise<FreshSetupReceipt> {
+    return this.post(tenantId, "/launch-preflight", {});
+  }
+
   recordStep(tenantId: string, input: FreshSetupStepRequest) {
     return this.post(tenantId, "/steps", input);
   }
 
-  requestActivation(tenantId: string, requestKey: string, readinessChecksum: string) {
-    return this.post(tenantId, "/activation-requests", { request_key: requestKey, readiness_checksum: readinessChecksum });
+  requestActivation(tenantId: string, requestKey: string, readinessChecksum?: string) {
+    return this.post(tenantId, "/activation-requests", {
+      request_key: requestKey,
+      ...(readinessChecksum ? { readiness_checksum: readinessChecksum } : {}),
+    });
   }
 
   approveActivation(tenantId: string, requestId: string, evidenceChecksum: string) {
@@ -53,7 +69,7 @@ export class PlatformFreshSetupClient {
       if (response.status === 422) {
         const document: unknown = await response.json().catch(() => null);
         if (document && typeof document === "object" && "errors" in document && document.errors && typeof document.errors === "object") {
-          const allowed = ["step_key", "evidence_checksum", "completed_at", "email", "invitation_key", "invitation", "request_key", "readiness_checksum", "activation", "approval", "approval_evidence_checksum"];
+          const allowed = ["step_key", "evidence_checksum", "completed_at", "email", "invitation_key", "invitation", "request_key", "readiness_checksum", "activation", "approval", "approval_evidence_checksum", "academic_setup", "launch_readiness", "session", "program", "classes"];
           const errors = Object.entries(document.errors).filter(([key]) => allowed.includes(key))
             .flatMap(([, value]) => Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : []);
           if (errors.length) message = errors.slice(0, 3).join(" ").slice(0, 600);

@@ -44,6 +44,16 @@ export type PlatformFreshSetup = {
   empty_database_verified: boolean | null;
   activation_ready: boolean;
   owner_claimed: boolean;
+  academic_integrity: boolean | null;
+  academic_configuration: {
+    session: { id: UUID; code: string; name: string; starts_on: string; ends_on: string };
+    program: { id: UUID; code: string; name: string };
+    classes: Array<{ id: UUID; code: string; name: string; sequence: number; sections: Array<{ id: UUID; code: string; name: string; capacity: number | null }> }>;
+    class_count: number;
+    section_count: number;
+  } | null;
+  can_configure_academics: boolean;
+  can_verify_launch: boolean;
   can_invite_owner: boolean;
   recordable_steps: Array<"academic_setup" | "launch_readiness">;
   can_request_activation: boolean;

@@ -6,10 +6,12 @@ use App\Domain\ControlPlane\Models\Plan;
 use App\Domain\Imports\GovernedImportOperations;
 use App\Domain\Onboarding\Actions\ApproveTenantActivation;
 use App\Domain\Onboarding\Actions\ClaimFreshSchoolOwner;
+use App\Domain\Onboarding\Actions\ConfigureFreshSchoolAcademics;
 use App\Domain\Onboarding\Actions\CreateTenantImportPlan;
 use App\Domain\Onboarding\Actions\InviteFreshSchoolOwner;
 use App\Domain\Onboarding\Actions\RecordTenantOnboardingStep;
 use App\Domain\Onboarding\Actions\RequestTenantActivation;
+use App\Domain\Onboarding\Actions\VerifyFreshSchoolLaunchReadiness;
 use App\Domain\Sis\Actions\ExecuteSisAcademicStructureImport;
 use App\Domain\Sis\Actions\ExecuteSisPiiImport;
 use App\Models\User;
@@ -55,12 +57,17 @@ function freshSchoolFixture(string $label, bool $complete = true): array
             'name' => 'Synthetic Owner',
             'password' => 'Violet!Orbit-5729',
         ]);
-        foreach (['academic_setup', 'launch_readiness'] as $step) {
-            app(RecordTenantOnboardingStep::class)->handle($actor, $tenantId, [
-                'step_key' => $step, 'evidence_checksum' => hash('sha256', 'fresh-'.$label.'-'.$step),
-                'completed_at' => now(),
-            ]);
-        }
+        app(ConfigureFreshSchoolAcademics::class)->handle($actor, $tenantId, [
+            'session' => ['code' => '2026-27', 'name' => 'Synthetic Academic Year',
+                'starts_on' => '2026-09-01', 'ends_on' => '2027-06-30'],
+            'program' => ['code' => 'PRIMARY', 'name' => 'Primary School'],
+            'classes' => [
+                ['code' => 'G1', 'name' => 'Grade One', 'sections' => [
+                    ['code' => 'A', 'name' => 'Section A', 'capacity' => 30],
+                ]],
+            ],
+        ]);
+        app(VerifyFreshSchoolLaunchReadiness::class)->handle($actor, $tenantId);
     }
 
     return compact('actor', 'tenantId', 'institutionId', 'campusId');
@@ -116,7 +123,7 @@ it('rejects legacy import plans batches and both SIS migration executors for fre
 
 it('does not accept forged fresh-database evidence or the old import-rehearsal step', function (): void {
     $f = freshSchoolFixture('managed-evidence', false);
-    foreach (['fresh_database', 'import_rehearsal'] as $step) {
+    foreach (['fresh_database', 'import_rehearsal', 'academic_setup', 'launch_readiness', 'owner_identity'] as $step) {
         expect(fn () => app(RecordTenantOnboardingStep::class)->handle($f['actor'], $f['tenantId'], [
             'step_key' => $step, 'evidence_checksum' => hash('sha256', 'forged'), 'completed_at' => now(),
         ]))->toThrow(ValidationException::class);
