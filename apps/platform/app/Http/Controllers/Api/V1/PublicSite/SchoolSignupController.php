@@ -24,6 +24,7 @@ final class SchoolSignupController extends Controller
             'owner_email' => ['required', 'email:rfc', 'max:254'],
             // Hidden field helps reduce bot noise, but never replaces throttling.
             'website' => ['nullable', 'string', 'max:0'],
+            'privacy_accepted' => ['required', 'accepted'],
         ]);
         $key = $request->header('Idempotency-Key');
         abort_unless(is_string($key) && strlen($key) >= 16 && strlen($key) <= 180, 400, 'A valid request key is required.');
@@ -67,6 +68,7 @@ final class SchoolSignupController extends Controller
                 'owner_email_ciphertext' => Crypt::encryptString($input['owner_email']),
                 'owner_email_hash' => hash_hmac('sha256', $input['owner_email'], (string) config('app.key')),
                 'status' => 'submitted',
+                'consent_accepted_at' => now(),
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
