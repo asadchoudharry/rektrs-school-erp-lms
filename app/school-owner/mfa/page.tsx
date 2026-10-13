@@ -239,3 +239,4 @@ export default function FreshSchoolOwnerMfaPage() {
       <p className={styles.muted}>A claimed identity alone cannot access school data. The platform must activate your tenant, and your school membership must pass MFA. For unavailable or uncertain verification, contact your platform administrator.</p>
     </section>
   </main>;
+}
