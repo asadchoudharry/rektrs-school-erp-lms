@@ -367,3 +367,7 @@ Introduced STUDENT and HOUSEHOLD monotonic tenant sequences during new-school pr
 ### 2026-10-13 — Fresh tenant provisioning exact-replay guard candidate
 
 Added absent-row serialization and actor/request-bound SHA-256 provisioning receipt verification. Existing provisioning keys without verifiable persisted evidence reject changed or unverifiable replays rather than returning another school to a different administrator. Synthetic PostgreSQL regressions cover original retry, mutated payload, cross-operator replay and missing evidence; live staging/production acceptance remains unverified for this candidate.
+
+### Fresh owner MFA workflow candidate
+
+2026-10-13: Added a connected first-owner authenticator setup screen with current Laravel identity services. Linked the invitation-claim and school-login views, and added API-level and source-regression checks. This remains a staging feature candidate pending live browser and provider acceptance.
