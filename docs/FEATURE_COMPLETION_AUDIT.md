@@ -278,3 +278,14 @@ ProvisionTenant now enforces serialized exact replay against original actor and 
 ### Fresh owner MFA workflow candidate
 
 Fresh owner authenticator candidate: Source includes connected TOTP setup and one-time recovery-code display using the established identity API. PostgreSQL integration exercises initial restricted login and newly authorized account access. User/device/browser verification and staging availability are separate outstanding gates; no operational module is accepted.
+
+### Production school-facing application intake — 2026-10-13
+
+Source candidate provides a public school application route, private
+application status lookup, responsive production landing page and a protected
+platform intake review API. Synthetic PostgreSQL acceptance validates no
+student/family/tenant creation, exact replay, consent, encrypted contact, and
+unauthorized review denial. This is **not** school self-provisioning or
+self-activation: conversion and approved launch remain platform-governed.
+Production web MVP, real browser journey and live Dokploy acceptance stay
+open. Operational modules accepted remains zero.
