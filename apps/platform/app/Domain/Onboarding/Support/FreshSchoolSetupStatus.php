@@ -97,7 +97,7 @@ final class FreshSchoolSetupStatus
                     'status' => (string) $row->status,
                     'requested_at' => $row->requested_at,
                     'approved_at' => $row->approved_at,
-                    'can_approve' => $canApprove && $ready && ! $isRequester && $row->status === 'pending_approval',
+                    'can_approve' => $canApprove && $ready && $row->status === 'pending_approval',
                 ];
             })->values()->all(),
         ];

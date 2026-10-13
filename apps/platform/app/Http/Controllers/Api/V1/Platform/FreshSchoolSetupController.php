@@ -162,11 +162,19 @@ final class FreshSchoolSetupController extends Controller
 
     public function approveActivation(Request $request, Tenant $tenant, string $activationRequest, ApproveTenantActivation $action): JsonResponse
     {
-        $input = $request->validate(['approval_evidence_checksum' => ['required', 'regex:/^[a-f0-9]{64}$/']]);
+        $input = $request->validate([
+            'approval_confirmed' => ['sometimes', 'boolean'],
+            'approval_evidence_checksum' => ['sometimes', 'regex:/^[a-f0-9]{64}$/'],
+        ]);
 
         return $this->withinSchool($tenant, function () use ($request, $activationRequest, $action, $input): JsonResponse {
             return response()->json(['data' => $this->activationReceipt(
-                $action->handle($request->user(), $activationRequest, $input['approval_evidence_checksum']),
+                $action->handle(
+                    $request->user(),
+                    $activationRequest,
+                    $input['approval_evidence_checksum'] ?? null,
+                    $input['approval_confirmed'] ?? false,
+                ),
             )]);
         });
     }

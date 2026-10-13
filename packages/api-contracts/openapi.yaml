@@ -9102,9 +9102,9 @@ components:
     ApproveTenantActivationRequest:
       type: object
       additionalProperties: false
-      required: [approval_evidence_checksum]
       properties:
-        approval_evidence_checksum: { type: string, pattern: "^[a-f0-9]{64}$" }
+        approval_confirmed: { type: boolean, description: "Explicit MFA-verified Platform Super Admin consent is required for fresh schools." }
+        approval_evidence_checksum: { type: string, pattern: "^[a-f0-9]{64}$", description: "Legacy governed onboarding only. For fresh SaaS schools the server derives audit evidence." }
     RecordTenantOnboardingReconciliationRequest:
       type: object
       additionalProperties: false

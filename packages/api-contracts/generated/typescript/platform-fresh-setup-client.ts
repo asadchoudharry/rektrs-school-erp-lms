@@ -49,8 +49,11 @@ export class PlatformFreshSetupClient {
     });
   }
 
-  approveActivation(tenantId: string, requestId: string, evidenceChecksum: string) {
-    return this.post(tenantId, `/activation-requests/${encodeURIComponent(requestId)}/approval`, { approval_evidence_checksum: evidenceChecksum });
+  approveActivation(tenantId: string, requestId: string, evidenceChecksum?: string) {
+    return this.post(tenantId, `/activation-requests/${encodeURIComponent(requestId)}/approval`, {
+      approval_confirmed: true,
+      ...(evidenceChecksum ? { approval_evidence_checksum: evidenceChecksum } : {}),
+    });
   }
 
   private async post(tenantId: string, suffix: string, body: unknown): Promise<FreshSetupReceipt> {
