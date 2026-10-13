@@ -103,7 +103,7 @@
         "runtime_qa": "repository_gate_passed_external_acceptance_pending",
         "approved_data": "fresh_data_acceptance_pending"
       },
-      "next": "Implement and accept native new student/family enrollment under fresh tenant onboarding. Legacy student and related records are excluded; existing migration tooling is optional historical source, not the active backlog.",
+      "next": "Fresh-first-enrollment feature candidate now provisions tenant-only STUDENT/HOUSEHOLD numbering configuration and connects authorized academic structure selectors to the native SIS entry form. Exact-head CI, PostgreSQL role/browser UAT, newly created school data, Dokploy live health and cutover acceptance remain pending; no Smart School learner/family imports.",
       "paths": [
         "app/sis-workspace.tsx",
         "app/sis-runtime.ts",
@@ -314,7 +314,7 @@
         "runtime_qa": "repository_gate_passed_external_acceptance_pending",
         "approved_data": "fresh_data_acceptance_pending"
       },
-      "next": "Checkpoint 74 feature branch candidate adds native academic setup and server-generated launch preflight, pending exact-head CI, Dokploy deployment, role UAT, external providers, newly entered data and production signoff. Verified checkpoint remains 72; no legacy rows.",
+      "next": "Checkpoint-74 native academic setup is in staging with repository CI passed but live smoke HTTP 403 unresolved. Checkpoint-75 activation and first-native-student enrollment are separate unverified feature candidates. Verify security, exact-head gates and live Dokploy before advancing accepted checkpoint (72).",
       "paths": [
         "app/saas-admin-workspace.tsx",
         "apps/platform/app/Domain/ControlPlane/Actions/ProvisionTenant.php",
