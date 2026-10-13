@@ -95,7 +95,6 @@ export default function SchoolDayOne() {
   const [receipt, setReceipt] = useState<string | null>(null);
   const inFlight = useRef(false);
   const submissionKey = useRef<string | null>(null);
-  const loginAttempt = useRef(0);
   const selected = contexts.flatMap(c => c.institutions.flatMap(i => i.campuses.map(cam => ({
     key: [c.tenant.id, i.id, cam.id].join("|"), context: c, institution: i, campus: cam,
   })))).find(x => x.key === chosen);
@@ -202,7 +201,6 @@ export default function SchoolDayOne() {
         await fetch("/api/v1/auth/token", { method: "DELETE", headers: { authorization: `Bearer ${issued.token}` } }).catch(() => undefined);
         throw reason;
       }
-      loginAttempt.current += 1;
       setToken(issued.token); setScope(active); setSchoolName(selected.context.tenant.name);
       setPassword(""); setContexts([]); setChosen(""); setReceipt(null); setNotice("");
     });
@@ -291,6 +289,7 @@ export default function SchoolDayOne() {
         <section className="rounded-3xl bg-[#13274d] px-7 py-9 text-white sm:px-10"><span className="text-xs font-semibold uppercase tracking-widest text-blue-200">School owner / registrar workspace</span><h1 className="mt-2 text-3xl font-bold">{schoolName}</h1><p className="mt-2 text-sm leading-6 text-blue-100">Academic setup and student records are loaded from the live school API, not sample dashboards.</p></section>
         {error && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-800">{error}</div>}
         {notice && <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-sm font-medium text-emerald-800"><CheckCircle2 size={16} className="mr-2 inline"/>{notice}</div>}
+        {receipt && <p className="rounded-lg border border-emerald-200 bg-white px-5 py-3 text-sm">Student admission receipt: <strong className="font-mono">{receipt}</strong></p>}
         <section className="grid gap-4 sm:grid-cols-3">
           {[["Academic sessions",structure?.totals.sessions??0],["Classes",structure?.totals.classes??0],["Active enrollments",structure?.totals.active_enrollments??0]].map(([title,value])=><article key={title} className="rounded-2xl border border-slate-200 bg-white p-6"><p className="text-sm text-slate-500">{title}</p><strong className="mt-3 block text-3xl text-[#16284c]">{value}</strong></article>)}
         </section>
