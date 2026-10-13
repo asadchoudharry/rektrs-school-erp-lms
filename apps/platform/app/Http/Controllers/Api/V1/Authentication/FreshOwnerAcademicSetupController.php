@@ -14,6 +14,7 @@ use App\Models\User;
 use App\Support\Tenancy\PostgresTenantScope;
 use Carbon\CarbonImmutable;
 use Closure;
+use DateTimeInterface;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -43,9 +44,13 @@ final class FreshOwnerAcademicSetupController extends Controller
             : Hash::check($input['password'], (string) config('auth.dummy_password_hash'));
 
         // No public school or owner enumeration. Rate limiting is a separate gate.
+        /** @var mixed $lockedUntil */
+        $lockedUntil = $user?->getAttribute('locked_until');
+        $isLocked = $lockedUntil instanceof DateTimeInterface
+            && $lockedUntil->getTimestamp() > time();
         if (! $correct || ! $user instanceof User || $user->isPlatformIdentity()
             || $user->email_verified_at === null || ($user->status ?? 'active') !== 'active'
-            || ($user->locked_until !== null && $user->locked_until->isFuture())) {
+            || $isLocked) {
             throw ValidationException::withMessages(['email' => 'School owner credentials or setup context are invalid.']);
         }
 
