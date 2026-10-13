@@ -9,8 +9,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Validation\Rule;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 final class SchoolSignupController extends Controller
@@ -144,6 +144,7 @@ final class SchoolSignupController extends Controller
 
         return response()->json(['data' => ['id' => $application, 'status' => $input['status']]]);
     }
+
     public function provision(Request $request, string $application, ProvisionReviewedSchoolApplication $action): JsonResponse
     {
         abort_unless(Str::isUuid($application), 404);
@@ -170,5 +171,4 @@ final class SchoolSignupController extends Controller
             'next_action' => 'Issue owner invitation using the platform fresh-setup workflow; review academic setup and obtain independent activation approval.',
         ]], $result['replayed'] ? 200 : 201);
     }
-
 }
