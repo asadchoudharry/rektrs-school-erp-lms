@@ -18,6 +18,7 @@ use App\Http\Controllers\Api\V1\Academics\CurriculumQualityCenterController;
 use App\Http\Controllers\Api\V1\Admissions\AdmissionApplicationController;
 use App\Http\Controllers\Api\V1\Authentication\AccessTokenController;
 use App\Http\Controllers\Api\V1\Authentication\FreshSchoolOwnerClaimController;
+use App\Http\Controllers\Api\V1\Authentication\FreshOwnerAcademicSetupController;
 use App\Http\Controllers\Api\V1\CampusSafety\CampusSafetyCenterController;
 use App\Http\Controllers\Api\V1\Career\CareerAlumniCenterController;
 use App\Http\Controllers\Api\V1\Communication\CommunicationCampaignController;
@@ -88,6 +89,15 @@ Route::prefix('v1/auth')->group(function (): void {
     Route::post('fresh-school-owner/claim', FreshSchoolOwnerClaimController::class)
         ->middleware('throttle:auth-token')
         ->name('api.v1.auth.fresh-school-owner.claim');
+    Route::post('fresh-school-owner/setup-session', [FreshOwnerAcademicSetupController::class, 'session'])
+        ->middleware('throttle:auth-token')->name('api.v1.auth.fresh-school-owner.setup-session');
+    Route::middleware('auth:sanctum')->group(function (): void {
+        Route::get('fresh-school-owner/setup-status', [FreshOwnerAcademicSetupController::class, 'status'])
+            ->middleware('throttle:auth-token')->name('api.v1.auth.fresh-school-owner.setup-status');
+        Route::post('fresh-school-owner/academic-setup', [FreshOwnerAcademicSetupController::class, 'configure'])
+            ->middleware('throttle:auth-token')->name('api.v1.auth.fresh-school-owner.academic-setup');
+    });
+
     Route::post('tokens', [AccessTokenController::class, 'store'])
         ->middleware('throttle:auth-token')
         ->name('api.v1.auth.tokens.store');
