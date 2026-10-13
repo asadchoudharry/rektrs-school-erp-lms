@@ -3,9 +3,37 @@ set -Eeuo pipefail
 
 domain="${STAGING_DOMAIN:-staging.rektrs.com}"
 
-curl --fail --silent --show-error --retry 5 --retry-all-errors \
-  "https://${domain}/up"
-echo
-curl --fail --silent --show-error --retry 5 --retry-all-errors \
-  --output /dev/null "https://${domain}/"
+# Print only non-sensitive network/edge headers when a staging probe fails.
+# Never dump Set-Cookie, Authorization, session tokens or response bodies.
+probe() {
+  local path="$1"
+  local label="$2"
+  local headers status
+  headers="$(mktemp)"
+  if status="$(curl \
+    --fail-with-body --silent --show-error \
+    --connect-timeout 5 --max-time 10 \
+    --retry 5 --retry-all-errors \
+    --dump-header "$headers" --output /dev/null \
+    --write-out "%{http_code}" \
+    "https://${domain}${path}")"; then
+    printf '%s: HTTP %s\n' "$label" "$status"
+    rm -f "$headers"
+    return 0
+  fi
+  printf '%s: failed (last HTTP %s). Safe response headers follow:\n' "$label" "${status:-unknown}" >&2
+  grep -Ei '^(HTTP/|server:|via:|cf-ray:|x-request-id:|x-cache:|x-vercel-id:|content-type:)' "$headers" >&2 || true
+  rm -f "$headers"
+  return 1
+}
+
+result=0
+probe "/up" "Laravel health" || result=1
+probe "/" "Frontend gateway" || result=1
+
+if [[ "$result" -ne 0 ]]; then
+  echo "Dokploy health gate failed. Investigate the edge/gateway response before promotion." >&2
+  exit 1
+fi
+
 echo "Dokploy gateway, Laravel health endpoint and frontend responded successfully."
