@@ -371,3 +371,15 @@ Added absent-row serialization and actor/request-bound SHA-256 provisioning rece
 ### Fresh owner MFA workflow candidate
 
 2026-10-13: Added a connected first-owner authenticator setup screen with current Laravel identity services. Linked the invitation-claim and school-login views, and added API-level and source-regression checks. This remains a staging feature candidate pending live browser and provider acceptance.
+
+### 2026-10-13 — User-reported MVP/product gap and first school-facing intake
+
+The user correctly identified that the production Laravel root route still
+displayed a control-plane developer placeholder and only platform operators
+could create schools. Added a school-facing Laravel/Inertia homepage and
+`/start-school` application/status page. Public API saves encrypted owner
+contact, consent, idempotency evidence and a one-time tracking-secret hash;
+staff-only API can review statuses. No tenant is provisioned by anonymous
+intake, and the independent approval boundary remains intact. The resulting
+slice is a feature candidate pending exact-head CI, staging smoke and human
+browser UAT; the entire SaaS is not a functional self-service MVP.
