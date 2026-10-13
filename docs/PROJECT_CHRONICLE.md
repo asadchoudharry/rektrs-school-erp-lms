@@ -357,3 +357,8 @@ checkpoint 72 on attempt 1 and passed Laravel `/up` and frontend checks; artifac
 11297116118 retains that evidence. Owner accounts, authenticated browser/role,
 native new-data, providers/devices, restore and production acceptance remain
 pending. No legacy data was imported and no existing database was reset.
+
+
+### 2026-10-13 — Fresh first-enrollment candidate
+
+Introduced STUDENT and HOUSEHOLD monotonic tenant sequences during new-school provisioning; exposed authorized selectors via academic structure API, OpenAPI and the TypeScript client. Connected SIS UI loads current campus/session/section and generates enrollment with server-owned numbers. Extended synthetic PostgreSQL first-enrollment, replay and unauthorized-read assertions. This checkpoint is a feature-branch candidate until canonical runtime, browser role UAT and Dokploy smoke are accepted. No legacy learner/family records were imported.

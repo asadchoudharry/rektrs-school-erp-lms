@@ -264,3 +264,8 @@ Real academic-year/program/class/section database writes and tenant-scoped platf
 #### Checkpoint 75 candidate — single-admin SaaS activation policy (not accepted)
 
 Fresh-school activation is changed from two different platform actors to one explicit MFA-verified platform super-admin review. Normal readiness, restricted RLS, current academic data, learner-empty startup, subscription and audit gates remain; historical governed maker-checker remains. Web approval no longer asks the operator to invent an SHA-256 checksum; the server binds one to the request. **Not a public paid self-service signup**: registration, payments and settlement verification still require connected implementation and QA. Production NO-GO; verified operational modules 0.
+
+
+### Fresh first-student flow candidate — 2026-10-13
+
+A new tenant receives active STUDENT/HOUSEHOLD numbering sequences as system configuration while preserving empty learner/family counts. The SIS form now loads authorized selectors and session/section choices from Laravel; read-only roles do not receive numbering IDs. Synthetic acceptance covers first new learner/guardian/household/enrollment, idempotent replay, roster and permission denial. These are source changes only until CI and external live staging, real-role browser, provider, newly created data and recovery gates pass. No operational module acceptance is claimed; production remains NO-GO.

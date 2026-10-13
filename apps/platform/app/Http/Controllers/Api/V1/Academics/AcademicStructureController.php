@@ -11,6 +11,7 @@ use App\Domain\ControlPlane\Models\Campus;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 final class AcademicStructureController extends Controller
@@ -66,6 +67,18 @@ final class AcademicStructureController extends Controller
             fn (AcademicClass $class): int => (int) $class->sections->sum('active_enrollments_count'),
         ));
 
+        // Sequence IDs are setup configuration, not browser-entered numbers.
+        // Keep them hidden from roles that cannot enroll a student.
+        $numberSequences = Gate::forUser($request->user())->allows('sis.students.enroll')
+            ? DB::table('tenant_number_sequences')
+                ->where('tenant_id', $context->tenantId())
+                ->where('scope_type', 'tenant')
+                ->where('scope_id', $context->tenantId())
+                ->where('status', 'active')
+                ->whereIn('sequence_code', ['STUDENT', 'HOUSEHOLD'])
+                ->pluck('id', 'sequence_code')
+            : collect();
+
         return response()->json([
             'data' => [
                 'type' => 'academic_structures',
@@ -89,6 +102,10 @@ final class AcademicStructureController extends Controller
                         'active_enrollments' => (int) $session->active_enrollments_count,
                     ])->values(),
                     'programs' => $programs->map(fn (AcademicProgram $program): array => $this->programResource($program))->values(),
+                    'number_sequences' => [
+                        'student' => $numberSequences->get('STUDENT'),
+                        'household' => $numberSequences->get('HOUSEHOLD'),
+                    ],
                     'totals' => [
                         'campuses' => $campuses->count(),
                         'sessions' => $sessions->count(),

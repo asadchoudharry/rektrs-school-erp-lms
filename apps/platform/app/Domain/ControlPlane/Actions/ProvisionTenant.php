@@ -126,6 +126,28 @@ final class ProvisionTenant
                     ]);
                 }
 
+                // A new school must be able to enroll its first learner without
+                // manually creating opaque number-sequence IDs in PostgreSQL.
+                // These are configuration rows only: no family/student data.
+                foreach (['STUDENT' => 'STU', 'HOUSEHOLD' => 'HH'] as $code => $prefix) {
+                    DB::table('tenant_number_sequences')->insert([
+                        'id' => (string) Str::uuid7(),
+                        'tenant_id' => $tenant->getKey(),
+                        'sequence_key_hash' => hash('sha256', $tenant->getKey().'|fresh-start|'.$code),
+                        'sequence_code' => $code,
+                        'scope_type' => 'tenant',
+                        'scope_id' => $tenant->getKey(),
+                        'reset_policy' => 'never',
+                        'format_pattern' => $prefix.'-{period}-{number}',
+                        'next_value' => 1,
+                        'padding_width' => 5,
+                        'version' => 1,
+                        'status' => 'active',
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]);
+                }
+
                 $actorHash = hash('sha256', $tenant->getKey().':'.$actor->getKey());
                 $configurationChecksum = hash('sha256', json_encode([
                     'tenant_id' => $tenant->getKey(),

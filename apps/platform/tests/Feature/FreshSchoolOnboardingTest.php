@@ -21,6 +21,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Laravel\Sanctum\Sanctum;
 
 uses(RefreshDatabase::class);
 
@@ -186,4 +187,125 @@ it('denies fresh-school setup to an unauthorized identity', function (): void {
     $f['actor']->forceFill(['platform_role' => null])->save();
     expect(fn () => freshSchoolRequest($f))->toThrow(AuthorizationException::class);
     expect(DB::table('tenant_activation_requests')->count())->toBe(0);
+});
+
+it('boots tenant numbering and enrolls a newly entered student after independent fresh activation', function (): void {
+    $f = freshSchoolFixture('native-first-enrollment');
+    $tenantId = $f['tenantId'];
+    expect(DB::table('tenant_number_sequences')->where('tenant_id', $tenantId)->count())->toBe(2);
+    foreach (['students', 'households', 'guardians', 'student_guardians', 'enrollments'] as $table) {
+        expect(DB::table($table)->where('tenant_id', $tenantId)->count())->toBe(0);
+    }
+    $request = freshSchoolRequest($f);
+    $checker = User::query()->create([
+        'name' => 'Synthetic Independent Activation Checker',
+        'email' => 'native-enrollment-checker@example.test',
+        'password' => 'not-used-in-test',
+        'platform_role' => 'platform_super_admin',
+        'status' => 'active',
+        'email_verified_at' => now(),
+        'platform_mfa_verified_at' => now(),
+    ]);
+    app(ApproveTenantActivation::class)->handle($checker, $request['request']->id, null, true);
+
+    // Synthetic authorized school staff, distinct from platform authority. End
+    // user invitation, authenticated browser and provider delivery are separate UAT.
+    $staff = User::query()->create([
+        'name' => 'Synthetic School Registrar',
+        'email' => 'native-registrar@example.test',
+        'password' => 'not-used-in-test',
+        'status' => 'active',
+        'email_verified_at' => now(),
+    ]);
+    DB::table('tenant_memberships')->insert([
+        'id' => (string) Str::uuid7(),
+        'tenant_id' => $tenantId,
+        'user_id' => $staff->getKey(),
+        'role_key' => 'institution_admin',
+        'permissions' => json_encode(['academics.structure.read', 'sis.students.enroll', 'sis.students.read'], JSON_THROW_ON_ERROR),
+        'status' => 'active',
+        'accepted_at' => now(),
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+    $sessionId = (string) DB::table('academic_sessions')->where('tenant_id', $tenantId)->value('id');
+    $sectionId = (string) DB::table('academic_sections')->where('tenant_id', $tenantId)->value('id');
+    $headers = [
+        'X-Tenant-ID' => $tenantId,
+        'X-Institution-ID' => $f['institutionId'],
+        'X-Campus-ID' => $f['campusId'],
+        'X-Academic-Session-ID' => $sessionId,
+    ];
+    Sanctum::actingAs($staff, ['tenant:'.$tenantId, 'tenant:access']);
+
+    $structure = $this->getJson('/api/v1/academics/structure', $headers)
+        ->assertOk()
+        ->assertJsonPath('data.attributes.totals.active_enrollments', 0);
+    $studentSequence = $structure->json('data.attributes.number_sequences.student');
+    $householdSequence = $structure->json('data.attributes.number_sequences.household');
+    expect($studentSequence)->toBeString()->and($householdSequence)->toBeString();
+
+    $input = [
+        'student_number_sequence_id' => $studentSequence,
+        'household_number_sequence_id' => $householdSequence,
+        'period_key' => '2026-27',
+        'given_name' => 'Synthetic',
+        'family_name' => 'Learner',
+        'date_of_birth' => '2018-04-18',
+        'admitted_on' => '2026-09-01',
+        'household_name' => 'Synthetic New Household',
+        'guardian_given_name' => 'Synthetic',
+        'guardian_family_name' => 'Guardian',
+        'guardian_email' => 'guardian-native@example.test',
+        'guardian_relationship' => 'parent',
+        'academic_section_id' => $sectionId,
+        'roll_number' => 'G1-A-001',
+    ];
+    $enrollmentHeaders = [
+        ...$headers, 'Idempotency-Key' => 'fresh-native-student-2026-001',
+    ];
+    $first = $this->postJson('/api/v1/sis/students', $input, $enrollmentHeaders)
+        ->assertCreated()
+        ->assertJsonPath('data.attributes.student_number', 'STU-2026-27-00001')
+        ->assertJsonPath('data.attributes.household.number', 'HH-2026-27-00001');
+    $id = $first->json('data.id');
+    $this->postJson('/api/v1/sis/students', $input, $enrollmentHeaders)
+        ->assertOk()->assertJsonPath('data.id', $id);
+    $this->getJson('/api/v1/sis/students', $headers)->assertOk()->assertJsonCount(1, 'data');
+    $this->getJson('/api/v1/academics/structure', $headers)
+        ->assertOk()->assertJsonPath('data.attributes.totals.active_enrollments', 1);
+
+    $reader = User::query()->create([
+        'name' => 'Synthetic Academic Read Only', 'email' => 'native-readonly@example.test',
+        'password' => 'not-used-in-test', 'status' => 'active',
+        'email_verified_at' => now(),
+    ]);
+    app(PostgresTenantScope::class)->activate($tenantId);
+    DB::table('tenant_memberships')->insert([
+        'id' => (string) Str::uuid7(), 'tenant_id' => $tenantId,
+        'user_id' => $reader->getKey(), 'role_key' => 'teacher',
+        'permissions' => json_encode(['academics.structure.read'], JSON_THROW_ON_ERROR),
+        'status' => 'active', 'accepted_at' => now(),
+        'created_at' => now(), 'updated_at' => now(),
+    ]);
+    Sanctum::actingAs($reader, ['tenant:'.$tenantId, 'tenant:access']);
+    $this->getJson('/api/v1/academics/structure', $headers)->assertOk()
+        ->assertJsonPath('data.attributes.number_sequences.student', null)
+        ->assertJsonPath('data.attributes.number_sequences.household', null);
+    $this->postJson('/api/v1/sis/students', $input, [
+        ...$headers, 'Idempotency-Key' => 'fresh-readonly-denied-2026',
+    ])->assertForbidden();
+
+    app(PostgresTenantScope::class)->activate($tenantId);
+    try {
+        foreach (['students', 'households', 'guardians', 'student_guardians', 'enrollments', 'sis_student_enrollment_receipts'] as $table) {
+            expect(DB::table($table)->where('tenant_id', $tenantId)->count())->toBe(1);
+        }
+        expect(DB::table('tenant_number_allocations')->where('tenant_id', $tenantId)->count())->toBe(2)
+            ->and(DB::table('legacy_record_links')->where('tenant_id', $tenantId)->count())->toBe(0)
+            ->and(DB::table('tenant_import_plans')->where('tenant_id', $tenantId)->count())->toBe(0)
+            ->and(DB::table('tenant_import_batches')->where('tenant_id', $tenantId)->count())->toBe(0);
+    } finally {
+        app(PostgresTenantScope::class)->clear();
+    }
 });

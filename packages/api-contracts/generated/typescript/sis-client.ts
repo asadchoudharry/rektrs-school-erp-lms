@@ -123,6 +123,10 @@ export type AcademicStructureDocument = {
           }>;
         }>;
       }>;
+      number_sequences: {
+        student: UUID | null;
+        household: UUID | null;
+      };
       totals: {
         campuses: number;
         sessions: number;
