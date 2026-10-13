@@ -51,8 +51,9 @@ final class AppServiceProvider extends ServiceProvider
         });
         RateLimiter::for('school-signup', function (Request $request): array {
             $ip = hash('sha256', (string) $request->ip());
+
             return [
-                Limit::perHour(5)->by('signup-hour:'.$ip),
+                Limit::perHour(10)->by('signup-hour:'.$ip),
                 Limit::perDay(15)->by('signup-day:'.$ip),
             ];
         });
