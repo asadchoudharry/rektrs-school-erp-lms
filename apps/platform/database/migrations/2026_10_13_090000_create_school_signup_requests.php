@@ -23,6 +23,7 @@ return new class extends Migration
             $table->text('owner_email_ciphertext');
             $table->char('owner_email_hash', 64)->index();
             $table->string('status', 24)->default('submitted')->index();
+            $table->timestampTz('consent_accepted_at');
             $table->foreignUuid('tenant_id')->nullable()->constrained('tenants')->nullOnDelete();
             $table->timestampsTz();
             $table->index(['status', 'created_at']);
