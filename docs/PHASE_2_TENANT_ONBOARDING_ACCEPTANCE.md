@@ -133,3 +133,17 @@ pending. No legacy data was imported and no existing database was reset.
 ### Fresh owner MFA workflow candidate
 
 13 October 2026: School owner MFA candidate. After the invitation claim and school activation, owner can configure an authenticator at /school-owner/mfa and obtain recovery codes. The login remains restricted before verification. Browser, provider, live staging, accessibility and recovery testing are not yet accepted. No legacy learner records are needed.
+
+### Application-to-provisioning review candidate — 13 October 2026
+
+Platform operator signs in with MFA, reviews a public school application,
+chooses a valid active plan and invokes `POST /api/v1/platform/school-applications/{application}/provision`.
+The server derives school name, campus and owner email from encrypted intake,
+serializes the application state and invokes canonical fresh provisioning in
+the same database transaction. It saves a unique tenant association and
+conversion fingerprints, rejecting conflicting actor/payload replays.
+The public applicant receives only a bounded status. The tenant remains in
+onboarding, with no student/guardian/family rows or legacy import. Owner
+invitation, secure delivery, academic setup and independent activation remain
+the next operational requirements. Browser, provider and live Dokploy evidence
+are not yet accepted.
