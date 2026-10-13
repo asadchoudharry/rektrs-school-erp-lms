@@ -19,7 +19,8 @@ test("claimed owner can navigate to production academic setup without typing sch
   assert.match(page, /academic_setup_completed/);
   assert.match(page, /X-Onboarding-Tenant-ID/);
   assert.match(page, /Refresh status/);
-  assert.doesNotMatch(page, /localStorage|sessionStorage|mockSchool|tenant:access/);
+  assert.doesNotMatch(page, /localStorage|sessionStorage|mockSchool/);
+  assert.match(page, /issued\\.abilities\\.includes\\("tenant:access"\\)/);
   assert.match(route, /school-initial-academics/);
   assert.match(caddy, /\/school\/academic-setup/);
 });
