@@ -261,6 +261,27 @@ it('boots tenant numbering and enrolls a newly entered student after independent
     $this->getJson('/api/v1/academics/structure', $headers)
         ->assertOk()->assertJsonPath('data.attributes.totals.active_enrollments', 1);
 
+    $reader = User::query()->create([
+        'name' => 'Synthetic Academic Read Only', 'email' => 'native-readonly@example.test',
+        'password' => 'not-used-in-test', 'status' => 'active',
+        'email_verified_at' => now(),
+    ]);
+    app(PostgresTenantScope::class)->activate($tenantId);
+    DB::table('tenant_memberships')->insert([
+        'id' => (string) Str::uuid7(), 'tenant_id' => $tenantId,
+        'user_id' => $reader->getKey(), 'role_key' => 'teacher',
+        'permissions' => json_encode(['academics.structure.read'], JSON_THROW_ON_ERROR),
+        'status' => 'active', 'accepted_at' => now(),
+        'created_at' => now(), 'updated_at' => now(),
+    ]);
+    \Laravel\Sanctum\Sanctum::actingAs($reader, ['tenant:'.$tenantId, 'tenant:access']);
+    $this->getJson('/api/v1/academics/structure', $headers)->assertOk()
+        ->assertJsonPath('data.attributes.number_sequences.student', null)
+        ->assertJsonPath('data.attributes.number_sequences.household', null);
+    $this->postJson('/api/v1/sis/students', $input, [
+        ...$headers, 'Idempotency-Key' => 'fresh-readonly-denied-2026',
+    ])->assertForbidden();
+
     app(PostgresTenantScope::class)->activate($tenantId);
     try {
         foreach (['students', 'households', 'guardians', 'student_guardians', 'enrollments', 'sis_student_enrollment_receipts'] as $table) {
