@@ -269,3 +269,8 @@ Fresh-school activation is changed from two different platform actors to one exp
 ### Fresh first-student flow candidate — 2026-10-13
 
 A new tenant receives active STUDENT/HOUSEHOLD numbering sequences as system configuration while preserving empty learner/family counts. The SIS form now loads authorized selectors and session/section choices from Laravel; read-only roles do not receive numbering IDs. Synthetic acceptance covers first new learner/guardian/household/enrollment, idempotent replay, roster and permission denial. These are source changes only until CI and external live staging, real-role browser, provider, newly created data and recovery gates pass. No operational module acceptance is claimed; production remains NO-GO.
+
+
+### Fresh provisioning idempotency hardening — feature candidate
+
+ProvisionTenant now enforces serialized exact replay against original actor and payload using the tenant provisioning audit as durable checksum authority. Old unreconciled receipts fail closed. No database migration, production database reset or learner import is introduced. Tests and CI must pass for the candidate's exact head before merge. This does not upgrade any module to operationally complete or change the production NO-GO posture.

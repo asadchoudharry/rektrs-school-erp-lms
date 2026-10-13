@@ -122,3 +122,9 @@ Customer-intended SaaS sequence: school self-registers with unique email and ver
 ## First native student after fresh activation (feature candidate)
 
 New tenants now receive STUDENT and HOUSEHOLD sequence configuration with no imported learner or family records. Registrars with enrollment permission receive sequence IDs through the institution-scoped academic structure read; read-only users receive null selectors. The connected SIS form loads the current campus session and class sections from the API and does not ask staff to enter technical IDs. An integration regression covers authorized first family/student creation, replay, roster and denial for a read-only role. All changes remain unaccepted until exact-head CI, Dokploy origin health, authenticated browser role UAT, provider and restore evidence pass. The feature does not migrate or reset existing school data.
+
+## Exact-replay provisioning hardening (candidate)
+
+Fresh tenant provisioning now obtains a transaction-scoped PostgreSQL advisory lock for each provisioning key before looking for its durable receipt. On first success the tenant-scoped provisioning audit saves a SHA-256 fingerprint of the exact validated request and invoking platform operator. A retry returns the existing school only when both match. Different school/owner/plan/campus details, a different operator, an incomplete receipt, or a historical receipt lacking exact-request evidence fail closed without creating additional tenant data. No raw owner email or input payload is stored in the fingerprint. This does not change existing school records or import Smart School learner/family data.
+
+The PostgreSQL test covers exact replay, reordered request keys, mutation rejection, cross-operator reuse, missing evidence and continued empty learner/family tables. This is source-level acceptance only; live Dokploy and role/browser UAT remain separate release gates.
