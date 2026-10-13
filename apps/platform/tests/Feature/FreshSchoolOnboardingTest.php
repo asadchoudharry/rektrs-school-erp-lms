@@ -1,6 +1,7 @@
 <?php
 
 use App\Contracts\Tenancy\TenantContext;
+use App\Domain\Authentication\Support\TotpVerifier;
 use App\Domain\ControlPlane\Actions\ProvisionTenant;
 use App\Domain\ControlPlane\Models\Plan;
 use App\Domain\Imports\GovernedImportOperations;
@@ -305,6 +306,86 @@ it('boots tenant numbering and enrolls a newly entered student after independent
             ->and(DB::table('legacy_record_links')->where('tenant_id', $tenantId)->count())->toBe(0)
             ->and(DB::table('tenant_import_plans')->where('tenant_id', $tenantId)->count())->toBe(0)
             ->and(DB::table('tenant_import_batches')->where('tenant_id', $tenantId)->count())->toBe(0);
+    } finally {
+        app(PostgresTenantScope::class)->clear();
+    }
+});
+
+
+it('lets a freshly activated school owner enroll MFA via restricted HTTP token and then gain authorized access', function (): void {
+    $f = freshSchoolFixture('owner-web-mfa');
+    $request = freshSchoolRequest($f);
+    app(ApproveTenantActivation::class)->handle($f['actor'], $request['request']->id, null, true);
+    $tenantId = $f['tenantId'];
+
+    $credentials = [
+        'email' => 'new-owner@example.test',
+        'password' => 'Violet!Orbit-5729',
+    ];
+    $contexts = $this->postJson('/api/v1/auth/school-contexts', $credentials)->assertOk();
+    expect($contexts->json('data.attributes.contexts.0.membership.access_state'))->toBe('mfa_enrollment_required');
+
+    $issued = $this->postJson('/api/v1/auth/tokens', [
+        ...$credentials,
+        'device_name' => 'fresh-owner-mfa-test',
+        'tenant_id' => $tenantId,
+    ])->assertCreated()->assertJsonPath('data.attributes.tenant_id', $tenantId);
+    $bootstrapAbilities = $issued->json('data.attributes.abilities');
+    expect($bootstrapAbilities)->toContain('identity:mfa:enroll')
+        ->and($bootstrapAbilities)->toContain('tenant:'.$tenantId)
+        ->and($bootstrapAbilities)->not->toContain('tenant:access');
+
+    $token = $issued->json('data.attributes.token');
+    $headers = [
+        'X-Tenant-ID' => $tenantId,
+        'X-Institution-ID' => $f['institutionId'],
+        'X-Campus-ID' => $f['campusId'],
+    ];
+    $this->withToken($token)->getJson('/api/v1/sis/students', $headers)->assertForbidden();
+
+    $begin = $this->withToken($token)->postJson('/api/v1/identity/mfa/enrollments', [
+        'method' => 'totp',
+    ], $headers)->assertCreated();
+    $enrollmentId = $begin->json('data.id');
+    $uri = $begin->json('meta.activation_payload');
+    expect($enrollmentId)->toBeString()->and($uri)->toStartWith('otpauth://totp/');
+    parse_str((string) parse_url($uri, PHP_URL_QUERY), $uriParams);
+    $secret = $uriParams['secret'] ?? null;
+    expect($secret)->toBeString();
+    $code = app(TotpVerifier::class)->codeAt($secret, time());
+
+    $verify = $this->withToken($token)->postJson(
+        '/api/v1/identity/mfa/enrollments/'.$enrollmentId.'/verify',
+        ['challenge_response' => $code],
+        $headers,
+    )->assertOk()->assertJsonPath('meta.replayed', false);
+    expect($verify->json('meta.recovery_codes'))->toHaveCount(10);
+
+    $replayed = $this->withToken($token)->postJson(
+        '/api/v1/identity/mfa/enrollments/'.$enrollmentId.'/verify',
+        ['challenge_response' => $code],
+        $headers,
+    )->assertOk()->assertJsonPath('meta.replayed', true);
+    expect($replayed->json('meta.recovery_codes'))->toBe([]);
+
+    $contexts = $this->postJson('/api/v1/auth/school-contexts', $credentials)->assertOk();
+    expect($contexts->json('data.attributes.contexts.0.membership.access_state'))->toBe('ready');
+
+    $normal = $this->postJson('/api/v1/auth/tokens', [
+        ...$credentials,
+        'device_name' => 'fresh-owner-normal-login',
+        'tenant_id' => $tenantId,
+    ])->assertCreated();
+    expect($normal->json('data.attributes.abilities'))->toContain('tenant:access')
+        ->and($normal->json('data.attributes.abilities'))->toContain('role:tenant_owner')
+        ->and($normal->json('data.attributes.abilities'))->not->toContain('identity:mfa:enroll');
+
+    app(PostgresTenantScope::class)->activate($tenantId);
+    try {
+        expect(DB::table('tenant_memberships')->where('role_key', 'tenant_owner')->value('status'))->toBe('active')
+            ->and(DB::table('mfa_enrollments')->where('status', 'verified')->count())->toBe(1)
+            ->and(DB::table('students')->count())->toBe(0)
+            ->and(DB::table('households')->count())->toBe(0);
     } finally {
         app(PostgresTenantScope::class)->clear();
     }
