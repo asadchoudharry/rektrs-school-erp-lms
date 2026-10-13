@@ -152,3 +152,5 @@ SaaS activation MVP**. Operational owner-driven academic setup, provider email
 verification, trusted application-to-provisioning conversion, normal school
 dashboard and real browser acceptance remain future work. Do not call the
 product customer-ready. No Smart School student or related data imports.
+
+Dokploy Caddy now routes `/` and `/start-school` to production Laravel/Inertia; `/dashboard` continues to the connected frontend. Public health smoke probes both entry points. The Docker image must be rebuilt and live Cloudflare access restored before this navigation is considered available.
