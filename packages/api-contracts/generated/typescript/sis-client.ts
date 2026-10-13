@@ -397,7 +397,7 @@ export class SisApiClient {
   constructor(
     private readonly baseUrl: string,
     private readonly context: SisRequestContext,
-    private readonly transport: HttpTransport = fetch,
+    private readonly transport: HttpTransport = (input, init) => globalThis.fetch(input, init),
   ) {}
 
   enrollStudent(body: EnrollStudentRequest, idempotencyKey: string): Promise<StudentDocument> {

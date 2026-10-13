@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import "./school-routes.css";
 import "./school-context.css";
+import "./school-enterprise.css";
 import "./school-sis-workspace.css";
 import "./school-academic-workspace.css";
 import "./school-admissions-finance-workspace.css";

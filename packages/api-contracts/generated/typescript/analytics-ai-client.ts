@@ -168,7 +168,7 @@ export class AnalyticsAiApiClient {
   constructor(
     private readonly baseUrl: string,
     private readonly context: IntelligenceContext,
-    private readonly transport: HttpTransport = fetch,
+    private readonly transport: HttpTransport = (input, init) => globalThis.fetch(input, init),
   ) {}
 
   getOverview(): Promise<IntelligenceOverviewDocument> {

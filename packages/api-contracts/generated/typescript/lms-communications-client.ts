@@ -236,7 +236,7 @@ export class LmsCommunicationsApiClient {
   constructor(
     private readonly baseUrl: string,
     private readonly context: LearningContext,
-    private readonly transport: HttpTransport = fetch,
+    private readonly transport: HttpTransport = (input, init) => globalThis.fetch(input, init),
   ) {}
 
   getLearningOverview(): Promise<LearningOverviewDocument> {

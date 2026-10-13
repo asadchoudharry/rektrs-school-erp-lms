@@ -317,7 +317,7 @@ export class AcademicOperationsApiClient {
   constructor(
     private readonly baseUrl: string,
     private readonly context: AcademicOperationsContext,
-    private readonly transport: HttpTransport = fetch,
+    private readonly transport: HttpTransport = (input, init) => globalThis.fetch(input, init),
   ) {}
 
   getOverview(date?: ISODate): Promise<AcademicOperationsOverviewDocument> {

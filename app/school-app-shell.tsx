@@ -1,6 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import {
+  BedDouble, BookOpenText, BusFront, CalendarDays, ChartColumn, ClipboardCheck, GraduationCap,
+  HeartHandshake, LayoutDashboard, LibraryBig, LogOut, Menu, MessageCircleMore,
+  Package, Settings2, ShieldCheck, Sparkles, UserRoundPlus, UsersRound, Wallet, X,
+  type LucideIcon,
+} from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { SchoolTenantContextOption } from "../packages/api-contracts/generated/typescript/authentication-client";
 import SchoolAcademicWorkspace from "./school-academic-workspace";
@@ -33,6 +39,33 @@ import {
 type LoadState = { loading: boolean; error: string; data: unknown };
 type LoginBusyState = "" | "discovering" | "connecting";
 
+const routeIcons: Partial<Record<SchoolRouteId, LucideIcon>> = {
+  dashboard: LayoutDashboard,
+  students: UsersRound,
+  admissions: UserRoundPlus,
+  academics: GraduationCap,
+  attendance: ClipboardCheck,
+  timetable: CalendarDays,
+  examinations: BookOpenText,
+  finance: Wallet,
+  lms: BookOpenText,
+  communications: MessageCircleMore,
+  hr: UsersRound,
+  library: LibraryBig,
+  transport: BusFront,
+  hostel: BedDouble,
+  inventory: Package,
+  "student-care": HeartHandshake,
+  reports: ChartColumn,
+  ai: Sparkles,
+  settings: Settings2,
+  teacher: GraduationCap,
+  student: UsersRound,
+  parent: UsersRound,
+  principal: ShieldCheck,
+  admin: Settings2,
+};
+
 const emptySelection: SchoolContextSelection = {
   tenantId: "",
   institutionId: "",
@@ -48,6 +81,7 @@ export default function SchoolAppShell({ routeId }: { routeId: SchoolRouteId }) 
   const [selection, setSelection] = useState<SchoolContextSelection>(emptySelection);
   const [busy, setBusy] = useState<LoginBusyState>("");
   const [connectionError, setConnectionError] = useState("");
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const navigationRoutes = session ? visibleSchoolRoutes(session.abilities) : schoolRoutes;
 
   const clearSensitiveLoginState = () => {
@@ -100,32 +134,71 @@ export default function SchoolAppShell({ routeId }: { routeId: SchoolRouteId }) 
 
   return (
     <div className="school-app-shell">
-      <aside className="school-route-sidebar">
-        <Link className="school-route-brand" href="/dashboard">
-          <span>SE</span><strong>School ERP + LMS</strong>
-        </Link>
-        {schoolRouteGroups.map((group) => {
-          const groupRoutes = navigationRoutes.filter((item) => item.group === group);
-          if (groupRoutes.length === 0) return null;
-          return (
-            <div className="school-route-group" key={group}>
-              <small>{group}</small>
-              {groupRoutes.map((item) => (
-                <Link className={item.id === routeId ? "active" : ""} href={item.href} key={item.id}>{item.shortLabel}</Link>
-              ))}
-            </div>
-          );
-        })}
-        {(!session || session.abilities.includes("platform:operator")) && (
-          <div className="school-route-platform"><Link href="/platform-admin">Platform Administration</Link></div>
-        )}
+      {mobileNavOpen && <button className="school-sidebar-backdrop" type="button" aria-label="Close school navigation" onClick={() => setMobileNavOpen(false)} />}
+      <aside className={mobileNavOpen ? "school-route-sidebar is-open" : "school-route-sidebar"} aria-label="School navigation">
+        <div className="school-sidebar-brand-row">
+          <Link className="school-route-brand" href="/dashboard" onClick={() => setMobileNavOpen(false)}>
+            <span className="school-brand-symbol"><GraduationCap size={22} aria-hidden="true" /></span>
+            <span className="school-brand-copy"><strong>REKTRS</strong><small>SCHOOL ERP + LMS</small></span>
+          </Link>
+          <button className="school-sidebar-close" type="button" aria-label="Close navigation" onClick={() => setMobileNavOpen(false)}><X size={20} /></button>
+        </div>
+        <div className="school-sidebar-context">
+          <span className="school-sidebar-school-icon"><GraduationCap size={19} aria-hidden="true" /></span>
+          <span><strong>School workspace</strong><small>{session ? "Authorized school session" : "Sign in to get started"}</small></span>
+          <span className={session ? "school-sidebar-live-dot" : "school-sidebar-offline-dot"} aria-label={session ? "Session connected" : "Session disconnected"} />
+        </div>
+        <nav className="school-sidebar-nav" aria-label="ERP modules">
+          {schoolRouteGroups.map((group) => {
+            const groupRoutes = navigationRoutes.filter((item) => item.group === group);
+            if (groupRoutes.length === 0) return null;
+            return (
+              <div className="school-route-group" key={group}>
+                <small>{group}</small>
+                {groupRoutes.map((item) => {
+                  const Icon = routeIcons[item.id] ?? LayoutDashboard;
+                  return (
+                    <Link
+                      className={item.id === routeId ? "active" : ""}
+                      href={item.href}
+                      key={item.id}
+                      aria-current={item.id === routeId ? "page" : undefined}
+                      onClick={() => setMobileNavOpen(false)}
+                    >
+                      <Icon size={17} strokeWidth={1.9} aria-hidden="true" />
+                      <span>{item.shortLabel}</span>
+                    </Link>
+                  );
+                })}
+              </div>
+            );
+          })}
+          {(!session || session.abilities.includes("platform:operator")) && (
+            <div className="school-route-platform"><Link href="/platform-admin"><ShieldCheck size={17} aria-hidden="true" />Platform Administration</Link></div>
+          )}
+        </nav>
+        <div className="school-sidebar-footer">
+          <ShieldCheck size={17} aria-hidden="true" />
+          <div><strong>Secure school context</strong><small>Role-based access · tenant isolated</small></div>
+        </div>
       </aside>
 
       <main className="school-route-main">
+        <div className="school-mobile-topbar">
+          <button type="button" aria-label="Open school navigation" aria-expanded={mobileNavOpen} onClick={() => setMobileNavOpen(true)}><Menu size={21}/></button>
+          <strong>REKTRS <span>School ERP</span></strong>
+        </div>
         <header className="school-route-header">
-          <div><small>{route.group}</small><h1>{route.label}</h1><p>{route.description}</p></div>
+          <div className="school-route-heading">
+            <div className="school-route-breadcrumb"><span>Workspace</span><span aria-hidden="true">/</span><span>{route.group}</span></div>
+            <h1>{route.label}</h1><p>{route.description}</p>
+          </div>
           {session ? (
-            <div className="school-context-chip"><span>Connected</span><small>{short(session.tenantId)} · {short(session.campusId)} · {short(session.academicSessionId)}</small><button onClick={() => void disconnect()}>Sign out</button></div>
+            <div className="school-context-chip">
+              <div className="school-context-state"><span className="school-context-state-dot" />Connected to school</div>
+              <small>Authenticated · live school data</small>
+              <button type="button" onClick={() => void disconnect()}><LogOut size={14} aria-hidden="true" />Sign out</button>
+            </div>
           ) : <span className="school-disconnected-chip">School session required</span>}
         </header>
 
@@ -265,8 +338,16 @@ function ConnectedSchoolRoute({ route, session }: { route: SchoolRouteDefinition
   if (dedicatedOperations) return <OperationsWorkspace activeModule={route.id} />;
   if (dedicatedStudentCare) return <StudentCareWorkspace activeModule={route.id} />;
   if (dedicatedIntelligence) return <AnalyticsAiWorkspace activeModule={route.id} />;
-  if (state.loading) return <section className="school-loading-card"><strong>Loading live school data…</strong><span>{route.label}</span></section>;
-  if (state.error) return <section className="school-route-error"><strong>Live API request failed</strong><span>{state.error}</span><button onClick={() => void load()}>Retry</button></section>;
+  if (state.loading) return <section className="school-loading-card school-dashboard-loading" role="status" aria-live="polite">
+    <strong>Loading live school data…</strong><span>Retrieving authorized {route.label.toLowerCase()} information.</span>
+    <div className="school-loading-metrics" aria-hidden="true">{[0, 1, 2, 3].map(i => <div className="school-loading-shimmer" key={i} />)}</div>
+  </section>;
+  if (state.error) return <section className="school-route-error school-dashboard-error" role="alert">
+    <strong>Live API request failed</strong>
+    <span>We could not retrieve the latest school data. No information has been replaced with sample records.</span>
+    <span className="school-error-detail">{state.error}</span>
+    <button type="button" onClick={() => void load()}>Retry school data</button>
+  </section>;
   return <SchoolModuleDashboard route={route} data={state.data} session={session} onRefresh={load} />;
 }
 
