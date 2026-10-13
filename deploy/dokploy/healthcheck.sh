@@ -29,7 +29,9 @@ probe() {
 
 result=0
 probe "/up" "Laravel health" || result=1
-probe "/" "Frontend gateway" || result=1
+probe "/" "School homepage" || result=1
+probe "/start-school" "School registration" || result=1
+probe "/dashboard" "School frontend" || result=1
 
 if [[ "$result" -ne 0 ]]; then
   echo "Dokploy health gate failed. Investigate the edge/gateway response before promotion." >&2
