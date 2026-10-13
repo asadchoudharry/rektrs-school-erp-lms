@@ -15,7 +15,7 @@ final class ProvisionReviewedSchoolApplication
     public function __construct(private readonly ProvisionTenant $provisionTenant) {}
 
     /**
-     * @param array{plan_code:string,slug:string,data_region:string,currency:string,locale:string,timezone:string,campus_code:string,review_acknowledged:bool} $input
+     * @param  array{plan_code:string,slug:string,data_region:string,currency:string,locale:string,timezone:string,campus_code:string,review_acknowledged:bool}  $input
      * @return array{application_id:string,tenant_id:string,replayed:bool}
      */
     public function handle(User $actor, string $applicationId, array $input): array
