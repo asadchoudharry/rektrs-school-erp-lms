@@ -39,7 +39,7 @@ test("fresh school MFA is linked from both interactive school sign-in surfaces",
     read("apps/platform/routes/api.php"),
   ]);
   assert.match(shell, /<Link href="\/school-owner\/mfa">Set up school owner authenticator<\/Link>/);
-  assert.match(modal, /<a href="\/school-owner\/mfa">Set up owner MFA<\/a>/);
+  assert.match(modal, /<Link href="\/school-owner\/mfa">Set up owner MFA<\/Link>/);
   assert.match(routes, /identity\/mfa\/enrollments/);
   assert.match(routes, /tenant\.membership/);
 });
