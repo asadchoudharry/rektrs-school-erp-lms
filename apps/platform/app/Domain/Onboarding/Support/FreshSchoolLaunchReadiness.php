@@ -17,6 +17,14 @@ final class FreshSchoolLaunchReadiness
             ]);
         }
         $tenantId = (string) $run->tenant_id;
+        $configurationChecksum = DB::table('tenant_onboarding_runs')
+            ->where('tenant_id', $tenantId)->where('id', $run->id)
+            ->value('configuration_checksum');
+        if (! is_string($configurationChecksum) || preg_match('/^[a-f0-9]{64}$/', $configurationChecksum) !== 1) {
+            throw ValidationException::withMessages([
+                'launch_readiness' => 'The onboarding configuration fingerprint is unavailable.',
+            ]);
+        }
         $academic = FreshSchoolAcademicConfiguration::snapshot($tenantId);
         $academicChecksum = OnboardingEvidence::checksum($academic);
         $emptyChecksum = OnboardingEvidence::checksum(FreshSchoolDatabase::evidence($tenantId));
@@ -45,7 +53,7 @@ final class FreshSchoolLaunchReadiness
 
         return [
             'tenant_id' => $tenantId,
-            'configuration_checksum' => (string) $run->configuration_checksum,
+            'configuration_checksum' => $configurationChecksum,
             'academic_checksum' => $academicChecksum, 'fresh_database_checksum' => $emptyChecksum,
             'owner_identity_checksum' => (string) DB::table('tenant_onboarding_steps')
                 ->where('tenant_id', $tenantId)->where('tenant_onboarding_run_id', $run->id)

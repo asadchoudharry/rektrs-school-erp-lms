@@ -46,7 +46,7 @@ final class FreshSchoolSetupStatus
         $ownerClaimed = FreshSchoolOwnerIdentity::claimed($run);
         $academicConfiguration = null;
         $academicIntegrity = null;
-        if (in_array('academic_setup', $completed, true)) {
+        if (! $activated && in_array('academic_setup', $completed, true)) {
             $academicIntegrity = false;
             try {
                 $snapshot = FreshSchoolAcademicConfiguration::snapshot((string) $run->tenant_id);
