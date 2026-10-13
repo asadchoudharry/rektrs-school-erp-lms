@@ -21,6 +21,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Laravel\Sanctum\Sanctum;
 
 uses(RefreshDatabase::class);
 
@@ -235,7 +236,7 @@ it('boots tenant numbering and enrolls a newly entered student after independent
         'X-Campus-ID' => $f['campusId'],
         'X-Academic-Session-ID' => $sessionId,
     ];
-    \Laravel\Sanctum\Sanctum::actingAs($staff, ['tenant:'.$tenantId, 'tenant:access']);
+    Sanctum::actingAs($staff, ['tenant:'.$tenantId, 'tenant:access']);
 
     $structure = $this->getJson('/api/v1/academics/structure', $headers)
         ->assertOk()
@@ -287,7 +288,7 @@ it('boots tenant numbering and enrolls a newly entered student after independent
         'status' => 'active', 'accepted_at' => now(),
         'created_at' => now(), 'updated_at' => now(),
     ]);
-    \Laravel\Sanctum\Sanctum::actingAs($reader, ['tenant:'.$tenantId, 'tenant:access']);
+    Sanctum::actingAs($reader, ['tenant:'.$tenantId, 'tenant:access']);
     $this->getJson('/api/v1/academics/structure', $headers)->assertOk()
         ->assertJsonPath('data.attributes.number_sequences.student', null)
         ->assertJsonPath('data.attributes.number_sequences.household', null);
