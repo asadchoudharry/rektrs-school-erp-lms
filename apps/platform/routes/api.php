@@ -111,6 +111,8 @@ Route::prefix('v1/platform')
             ->name('api.v1.platform.school-applications.index');
         Route::patch('school-applications/{application}/review', [SchoolSignupController::class, 'review'])
             ->whereUuid('application')->name('api.v1.platform.school-applications.review');
+        Route::post('school-applications/{application}/provision', [SchoolSignupController::class, 'provision'])
+            ->whereUuid('application')->name('api.v1.platform.school-applications.provision');
         Route::post('billing/plans/{plan}/versions', [PlatformBillingController::class, 'stagePlan'])
             ->whereUuid('plan')
             ->name('api.v1.platform.billing.plan-versions.store');
