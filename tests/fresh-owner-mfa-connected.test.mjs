@@ -58,3 +58,17 @@ test("Laravel fresh school acceptance proves initial restricted identity and pos
   assert.match(issueToken, /identity:mfa:enroll/);
   assert.match(verifier, /mfa_verified_at/);
 });
+
+
+test("owner permission wildcard opens authorized modules but cannot impersonate a role or tenant session", async () => {
+  const [routes, token] = await Promise.all([
+    read("app/school-route-access.ts"),
+    read("apps/platform/app/Domain/Authentication/Actions/IssueAccessToken.php"),
+  ]);
+  assert.match(token, /"permission:\{\$permission\}"/);
+  assert.match(routes, /ability\.startsWith\("permission:"\) && abilities\.includes\("permission:\*"\)/);
+  assert.match(routes, /"tenant:access"/);
+  assert.match(routes, /"role:student"/);
+  assert.match(routes, /"role:guardian"/);
+  assert.doesNotMatch(routes, /ability\.startsWith\("role:"\) && abilities\.includes\("permission:\*"\)/);
+});
