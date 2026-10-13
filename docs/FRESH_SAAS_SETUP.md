@@ -128,3 +128,9 @@ New tenants now receive STUDENT and HOUSEHOLD sequence configuration with no imp
 Fresh tenant provisioning now obtains a transaction-scoped PostgreSQL advisory lock for each provisioning key before looking for its durable receipt. On first success the tenant-scoped provisioning audit saves a SHA-256 fingerprint of the exact validated request and invoking platform operator. A retry returns the existing school only when both match. Different school/owner/plan/campus details, a different operator, an incomplete receipt, or a historical receipt lacking exact-request evidence fail closed without creating additional tenant data. No raw owner email or input payload is stored in the fingerprint. This does not change existing school records or import Smart School learner/family data.
 
 The PostgreSQL test covers exact replay, reordered request keys, mutation rejection, cross-operator reuse, missing evidence and continued empty learner/family tables. This is source-level acceptance only; live Dokploy and role/browser UAT remain separate release gates.
+
+## Fresh school owner authenticator (candidate)
+
+The connected owner setup page `/school-owner/mfa` uses existing school-context discovery, time-based authenticator enrollment and recovery-code verification. It guides an invited owner through setup after school activation, then requires a new normal school login. The page provides a manual authenticator key, confirms the six-digit code, and displays recovery codes once. A newly created tenant still begins with empty students, families and enrollments.
+
+PostgreSQL tests cover restricted initial access, authenticator verification and post-setup school access. Source checks and browser/device testing are independent gates. Provider delivery, live staging health, accessibility and restore acceptance remain outstanding. This feature is not yet production-ready.
