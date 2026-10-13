@@ -9226,7 +9226,7 @@ components:
             id: { type: string, format: uuid }
             attributes:
               type: object
-              required: [current_campus_id, campuses, sessions, programs, totals]
+              required: [current_campus_id, campuses, sessions, programs, number_sequences, totals]
               properties:
                 current_campus_id: { type: [string, "null"], format: uuid }
                 campuses:
@@ -9285,6 +9285,13 @@ components:
                                   name: { type: string }
                                   capacity: { type: [integer, "null"], minimum: 0 }
                                   active_enrollments: { type: integer, minimum: 0 }
+                number_sequences:
+                  type: object
+                  description: Active tenant-scoped enrollment sequences. Both null for roles without enroll permission.
+                  required: [student, household]
+                  properties:
+                    student: { type: [string, "null"], format: uuid }
+                    household: { type: [string, "null"], format: uuid }
                 totals:
                   type: object
                   required: [campuses, sessions, programs, classes, sections, capacity, active_enrollments]
