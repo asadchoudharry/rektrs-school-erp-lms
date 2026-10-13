@@ -93,7 +93,10 @@ final class FreshSchoolAcademicConfiguration
         ];
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @param  array<string, mixed>  $snapshot
+     * @return array<string, mixed>
+     */
     public static function summary(array $snapshot): array
     {
         return [
