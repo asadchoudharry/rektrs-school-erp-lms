@@ -17,6 +17,9 @@ test("production Laravel home is for schools, not a control-plane placeholder", 
   assert.doesNotMatch(home, /Control-plane foundation/);
   assert.match(routes, /\/start-school/);
   assert.match(routes, /Inertia::render\('school-application'\)/);
+  const gateway = await text("docker/gateway/Caddyfile");
+  assert.match(gateway, /@laravel path \/ \/start-school/);
+  assert.match(gateway, /handle @laravel/);
 });
 
 test("production application sends real protected request and tracks server status", async () => {
