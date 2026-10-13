@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { ArrowRight, ChartColumnIncreasing } from "lucide-react";
+import { canAccessSchoolRoute } from "./school-route-access";
 import type { ReactNode } from "react";
 import type { SchoolSession } from "./school-session";
 import { schoolRouteById, type SchoolRouteDefinition, type SchoolRouteId } from "./school-routes";
@@ -36,7 +38,7 @@ function renderRoute(routeId: SchoolRouteId, data: unknown, session: SchoolSessi
   switch (routeId) {
     case "dashboard":
     case "admin":
-    case "principal": return <CommandCenter routeId={routeId} data={data} />;
+    case "principal": return <CommandCenter routeId={routeId} data={data} session={session} />;
     case "students": return <StudentsDashboard data={data} />;
     case "academics": return <AcademicsDashboard data={data} />;
     case "admissions": return <AdmissionsDashboard data={data} />;
@@ -61,7 +63,7 @@ function renderRoute(routeId: SchoolRouteId, data: unknown, session: SchoolSessi
   }
 }
 
-function CommandCenter({ routeId, data }: { routeId: "dashboard" | "admin" | "principal"; data: unknown }) {
+function CommandCenter({ routeId, data, session }: { routeId: "dashboard" | "admin" | "principal"; data: unknown; session: SchoolSession }) {
   const docs = documentList(data);
   const academic = attributes(docs[1]);
   const admissions = attributes(docs[2]);
@@ -73,20 +75,48 @@ function CommandCenter({ routeId, data }: { routeId: "dashboard" | "admin" | "pr
   const courses = object(learning.courses);
   const people = object(operations.people);
   const safety = object(care.safety);
+  // A null document means the server did not return that read for this role.
+  // Never turn a denied/unavailable read into an invented zero.
+  const verified = (index: number, value: ReactNode): ReactNode => docs[index] == null ? "—" : value;
   const metrics: Metric[] = [
-    { label: "Students", value: metaNumber(docs[0], "total"), detail: "current tenant scope" },
-    { label: "Present today", value: number(attendance.present), detail: `${number(attendance.absent)} absent · ${number(attendance.late)} late` },
-    { label: "Admissions", value: number(admissions.total), detail: `${number(admissions.decision_ready)} decision ready` },
-    { label: "Open fees", value: amount(finance.open_minor), detail: `${number(finance.overdue_documents)} overdue documents` },
-    { label: "Published courses", value: number(courses.published), detail: `${number(courses.total)} total courses` },
-    { label: "Active staff", value: number(people.active_employees), detail: `${number(people.pending_leave)} leave requests` },
-    { label: "Safety incidents", value: number(safety.active_incidents), detail: `${number(safety.critical_incidents)} critical` },
+    { label: "Students", value: verified(0, metaNumber(docs[0], "total")), detail: "Current school records" },
+    { label: "Present today", value: verified(1, number(attendance.present)), detail: docs[1] == null ? "Not available for this role" : `${number(attendance.absent)} absent · ${number(attendance.late)} late` },
+    { label: "Admissions", value: verified(2, number(admissions.total)), detail: docs[2] == null ? "Not available for this role" : `${number(admissions.decision_ready)} decision ready` },
+    { label: "Open fees", value: verified(3, amount(finance.open_minor)), detail: docs[3] == null ? "Not available for this role" : `${number(finance.overdue_documents)} overdue documents` },
+    { label: "Published courses", value: verified(4, number(courses.published)), detail: docs[4] == null ? "Not available for this role" : `${number(courses.total)} courses` },
+    { label: "Active staff", value: verified(5, number(people.active_employees)), detail: docs[5] == null ? "Not available for this role" : `${number(people.pending_leave)} leave requests` },
+    { label: "Safety incidents", value: verified(6, number(safety.active_incidents)), detail: docs[6] == null ? "Not available for this role" : `${number(safety.critical_incidents)} critical` },
   ];
   const title = routeId === "principal" ? "Principal command center" : routeId === "admin" ? "School administrator command center" : "School command center";
+  const heroActions: SchoolRouteId[] = ["students", "admissions", "attendance", "finance"];
+  const availableActions = heroActions.filter(id => canAccessSchoolRoute(id, session.abilities)).slice(0, 2);
   return <>
+    <section className="school-dashboard-hero" aria-label="School overview">
+      <div className="school-dashboard-hero-copy">
+        <span className="school-dashboard-eyebrow"><span className="school-dashboard-eyebrow-dot" /> REKTRS SCHOOL COMMAND CENTER</span>
+        <h2>Your school, all in one place.</h2>
+        <p>Stay on top of students, learning, collections and daily school operations. Everything below is read from your authorized school data.</p>
+        <div className="school-dashboard-hero-actions">
+          {availableActions.map((id, i) => {
+            const destination = schoolRouteById(id);
+            return <Link key={id} className={i === 0 ? "" : "secondary"} href={destination.href}>{destination.shortLabel}<ArrowRight size={15} aria-hidden="true"/></Link>;
+          })}
+          {availableActions.length === 0 && <span>Available workspaces depend on your school role.</span>}
+        </div>
+      </div>
+      <div className="school-dashboard-hero-panel">
+        <header><ChartColumnIncreasing size={18} aria-hidden="true"/> Live school snapshot</header>
+        <div className="school-dashboard-highlights">
+          <div className="school-dashboard-highlight"><span>Student records</span><strong>{verified(0, metaNumber(docs[0], "total"))}</strong></div>
+          <div className="school-dashboard-highlight"><span>Admissions ready</span><strong>{verified(2, number(admissions.decision_ready))}</strong></div>
+          <div className="school-dashboard-highlight"><span>Students present</span><strong>{verified(1, number(attendance.present))}</strong></div>
+        </div>
+        <small>— indicates that a read is unavailable for this role.</small>
+      </div>
+    </section>
     <SectionHeading eyebrow="INSTITUTION OVERVIEW" title={title} description="One authenticated school context across SIS, academic operations, finance, learning, operations and student care." />
     <MetricGrid metrics={metrics} />
-    <QuickLinks />
+    <QuickLinks abilities={session.abilities} />
   </>;
 }
 
@@ -586,8 +616,10 @@ function Status({ value }: { value: string }) {
 
 function StrongWithSub({ primary, secondary }: { primary: string; secondary: string }) { return <span className="school-strong-sub"><strong>{primary || "—"}</strong><small>{secondary || "—"}</small></span>; }
 
-function QuickLinks({ ids = ["students", "attendance", "finance", "lms", "hr", "student-care", "reports", "settings"] }: { ids?: SchoolRouteId[] }) {
-  return <section className="school-quick-links"><div><small>QUICK ACCESS</small><h3>Operational workspaces</h3></div><div>{ids.map((id) => { const route = schoolRouteById(id); return <Link href={route.href} key={route.id}><strong>{route.shortLabel}</strong><span>{route.description}</span></Link>; })}</div></section>;
+function QuickLinks({ ids = ["students", "attendance", "finance", "lms", "hr", "student-care", "reports", "settings"], abilities }: { ids?: SchoolRouteId[]; abilities?: readonly string[] }) {
+  const visible = abilities ? ids.filter(id => canAccessSchoolRoute(id, abilities)) : ids;
+  if (visible.length === 0) return null;
+  return <section className="school-quick-links"><div><small>QUICK ACCESS</small><h3>Operational workspaces</h3></div><div>{visible.map((id) => { const route = schoolRouteById(id); return <Link href={route.href} key={route.id}><strong>{route.shortLabel}</strong><span>{route.description}</span></Link>; })}</div></section>;
 }
 
 function documentList(data: unknown): unknown[] { return Array.isArray(data) ? data : [data]; }

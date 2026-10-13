@@ -242,7 +242,7 @@ export class OperationsApiClient {
   constructor(
     private readonly baseUrl: string,
     private readonly context: OperationsContext,
-    private readonly transport: HttpTransport = fetch,
+    private readonly transport: HttpTransport = (input, init) => globalThis.fetch(input, init),
   ) {}
 
   getOverview(): Promise<OperationsOverviewDocument> {
