@@ -59,6 +59,7 @@ use App\Http\Controllers\Api\V1\Platform\PlatformOperationsController;
 use App\Http\Controllers\Api\V1\Platform\PlatformSecurityController;
 use App\Http\Controllers\Api\V1\Platform\TenantOnboardingController;
 use App\Http\Controllers\Api\V1\Platform\TenantProvisioningController;
+use App\Http\Controllers\Api\V1\PublicSite\SchoolSignupController;
 use App\Http\Controllers\Api\V1\Platform\WorkflowCenterController;
 use App\Http\Controllers\Api\V1\Release\ReleaseOperationsController;
 use App\Http\Controllers\Api\V1\Release\ReleaseReadinessQueryController;
@@ -73,6 +74,15 @@ use App\Http\Controllers\Api\V1\Sis\StudentPromotionController;
 use App\Http\Controllers\Api\V1\StudentCare\StudentCareQueryController;
 use App\Http\Controllers\Api\V1\Wellbeing\WellbeingCenterController;
 use Illuminate\Support\Facades\Route;
+
+// Unauthenticated school application intake; never provisions/activates a tenant.
+Route::prefix('v1/public/school-applications')->group(function (): void {
+    Route::post('/', [SchoolSignupController::class, 'store'])
+        ->middleware('throttle:school-signup')->name('api.v1.public.school-applications.store');
+    Route::get('{application}/status', [SchoolSignupController::class, 'status'])
+        ->middleware('throttle:school-signup-status')->whereUuid('application')
+        ->name('api.v1.public.school-applications.status');
+});
 
 Route::prefix('v1/auth')->group(function (): void {
     Route::post('fresh-school-owner/claim', FreshSchoolOwnerClaimController::class)
@@ -97,6 +107,10 @@ Route::prefix('v1/platform')
     ->group(function (): void {
         Route::post('tenants', TenantProvisioningController::class)
             ->name('api.v1.platform.tenants.store');
+        Route::get('school-applications', [SchoolSignupController::class, 'index'])
+            ->name('api.v1.platform.school-applications.index');
+        Route::patch('school-applications/{application}/review', [SchoolSignupController::class, 'review'])
+            ->whereUuid('application')->name('api.v1.platform.school-applications.review');
         Route::post('billing/plans/{plan}/versions', [PlatformBillingController::class, 'stagePlan'])
             ->whereUuid('plan')
             ->name('api.v1.platform.billing.plan-versions.store');
