@@ -206,7 +206,7 @@ export default function FreshSchoolOwnerMfaPage() {
         <p>Open your authenticator app (for example Microsoft Authenticator or Google Authenticator), choose manual setup, and enter the one-time key below.</p>
         <label><span>Authenticator setup key</span><input type="text" value={activationUri ? authenticatorSecret(activationUri) ?? "" : ""}
           readOnly autoComplete="off" spellCheck={false} aria-label="One-time authenticator key" /></label>
-        <p className={styles.muted}>Keep this key private. It appears only during this enrollment and is never stored in the browser's local storage.</p>
+        <p className={styles.muted}>Keep this key private. It appears only during this enrollment and is never stored in browser storage.</p>
         <label><span>Current six-digit code</span><input inputMode="numeric" type="text" pattern="[0-9]{6}"
           maxLength={6} autoComplete="one-time-code" required value={otp} disabled={busy || uncertain}
           onChange={event => setOtp(event.target.value.replace(/\D/g, "").slice(0, 6))} /></label>
