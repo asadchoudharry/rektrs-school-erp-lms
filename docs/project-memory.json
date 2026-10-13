@@ -314,7 +314,7 @@
         "runtime_qa": "repository_gate_passed_external_acceptance_pending",
         "approved_data": "fresh_data_acceptance_pending"
       },
-      "next": "Production active-school Day-One UI candidate at /school/get-started: authenticated school/campus/session selection, authoritative academics and first newly entered student/guardian plus roster using native tenant APIs, server numbering and replay. Explicitly not autonomous pre-activation academic setup. Keep owner invitation, pre-launch academic self-service, verified per-login MFA, browser/accessibility, Dokploy/Cloudflare, provider and recovery as NO-GO gates. Accepted checkpoint unchanged.",
+      "next": "Claimed-owner preactivation academic self-service source candidate: restricted 10-minute onboarding-only credential, owner verification under tenant RLS, production form for first academic year/program/classes/sections, reuse canonical one-time configuration and evidence. Normal SIS/finance and independent activation remain blocked. Verify exact-head CI/runtime and then live Dokploy, email delivery, per-login MFA, browser/mobile/RTL, recovery/restore before accepting MVP. Fresh tenant import remains disabled, accepted checkpoint unchanged, production NO-GO.",
       "paths": [
         "app/saas-admin-workspace.tsx",
         "apps/platform/app/Domain/ControlPlane/Actions/ProvisionTenant.php",
