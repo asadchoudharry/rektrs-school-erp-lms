@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { Cable, CircleAlert, LoaderCircle, LockKeyhole, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { SchoolTenantContextOption } from "../packages/api-contracts/generated/typescript/authentication-client";
@@ -145,7 +147,7 @@ export default function SharedSchoolSessionModal({
       </div>}
 
       <div className="sis-form-notice"><LockKeyhole size={16} /><span>Password, MFA code and bearer token remain in memory only. Context UUIDs are selected from the authenticated discovery response instead of being typed manually.</span></div>
-      {error && <div className="sis-runtime-error" role="alert"><CircleAlert size={16} /><span>{error}</span>{error.includes("MFA") && <a href="/school-owner/mfa">Set up owner MFA</a>}</div>}
+      {error && <div className="sis-runtime-error" role="alert"><CircleAlert size={16} /><span>{error}</span>{error.includes("MFA") && <Link href="/school-owner/mfa">Set up owner MFA</Link>}</div>}
       <div className="sis-modal-actions">
         {step === "context" && <button type="button" onClick={() => { setStep("credentials"); setError(""); }}>Back</button>}
         <button type="button" onClick={onClose}>Cancel</button>
