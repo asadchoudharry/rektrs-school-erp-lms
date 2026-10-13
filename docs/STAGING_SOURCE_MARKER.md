@@ -26,3 +26,7 @@ access policy before declaring staging healthy.
 
 Do not reset live databases/volumes, import Smart School data, loosen platform
 authorization or bypass maker-checker to resolve a deployment smoke failure.
+
+## Safe HTTP 403 diagnostics
+
+The Dokploy healthcheck probes both Laravel `/up` and the frontend `/` even if the first one fails. On non-2xx responses it emits HTTP status and an allowlist of edge/origin headers (for example Server, Via, CF-Ray and Content-Type), never Set-Cookie, Authorization or response body. Use this evidence with gateway/Dokploy logs to locate the 403-producing layer. The change does not bypass access controls, alter host routing or claim that the origin is repaired.
