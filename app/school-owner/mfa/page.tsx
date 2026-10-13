@@ -138,9 +138,15 @@ export default function FreshSchoolOwnerMfaPage() {
         document = await new IdentityAccessClient(baseUrl, {
           accessToken: restrictedToken, tenantId: selectedId,
         }).verifyMfa(enrollmentId, otp);
-      } catch {
-        setUncertain(true);
-        setError("Verification outcome is uncertain. Do not restart: contact your administrator to confirm MFA status and recovery codes.");
+      } catch (cause) {
+        if (cause instanceof Error && /failed with (400|422|429)$/.test(cause.message)) {
+          // Laravel validation and rate-limit rejection do not commit MFA
+          // verification, so a fresh code can be entered safely.
+          setError("The authenticator code was not accepted. Use a current six-digit code and retry when permitted.");
+        } else {
+          setUncertain(true);
+          setError("Verification outcome is uncertain. Do not restart: contact your administrator to confirm MFA status and recovery codes.");
+        }
         return;
       }
       setOtp("");
