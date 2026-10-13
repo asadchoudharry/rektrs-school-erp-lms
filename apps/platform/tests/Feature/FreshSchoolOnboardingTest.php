@@ -86,14 +86,9 @@ it('activates a fresh school without any legacy import plan or learner records',
     expect(DB::table('tenant_import_plans')->count())->toBe(0)
         ->and(DB::table('tenant_onboarding_steps')->count())->toBe(7);
     $action = app(ApproveTenantActivation::class);
-    expect(fn () => $action->handle($f['actor'], $request['request']->id, hash('sha256', 'approval')))
+    expect(fn () => $action->handle($f['actor'], $request['request']->id))
         ->toThrow(ValidationException::class);
-    $checker = User::query()->create([
-        'name' => 'Synthetic Separate Approver', 'email' => 'fresh-checker@example.test', 'password' => 'not-used',
-        'platform_role' => 'platform_super_admin', 'status' => 'active',
-        'email_verified_at' => now(), 'platform_mfa_verified_at' => now(),
-    ]);
-    $approved = $action->handle($checker, $request['request']->id, hash('sha256', 'approval'));
+    $approved = $action->handle($f['actor'], $request['request']->id, null, true);
     expect($approved->status)->toBe('approved')
         ->and(DB::table('tenants')->where('id', $f['tenantId'])->value('status'))->toBe('active')
         ->and(DB::table('institutions')->value('status'))->toBe('active')
@@ -102,6 +97,24 @@ it('activates a fresh school without any legacy import plan or learner records',
         expect(DB::table($table)->count())->toBe(0);
     }
     expect(freshSchoolRequest($f)['replayed'])->toBeTrue();
+});
+
+it('requires an MFA-verified sole platform super admin to explicitly confirm a fresh school', function (): void {
+    $f = freshSchoolFixture('single-admin-mfa');
+    $request = freshSchoolRequest($f);
+    $f['actor']->forceFill(['platform_mfa_verified_at' => null])->save();
+    expect(fn () => app(ApproveTenantActivation::class)->handle(
+        $f['actor'], $request['request']->id, null, true,
+    ))->toThrow(ValidationException::class);
+    expect(DB::table('tenants')->where('id', $f['tenantId'])->value('status'))->toBe('onboarding');
+    $f['actor']->forceFill(['platform_mfa_verified_at' => now()])->save();
+    $approved = app(ApproveTenantActivation::class)->handle(
+        $f['actor'], $request['request']->id, null, true,
+    );
+    expect($approved->status)->toBe('approved');
+    expect(DB::table('tenant_activation_requests')->where('id', $approved->id)
+        ->value('approval_evidence_checksum'))->toMatch('/^[a-f0-9]{64}$/');
+    expect(DB::table('tenants')->where('id', $f['tenantId'])->value('status'))->toBe('active');
 });
 
 it('rejects legacy import plans batches and both SIS migration executors for fresh schools', function (): void {
