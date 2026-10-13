@@ -81,6 +81,7 @@ export default function SchoolDayOne() {
   const [contexts, setContexts] = useState<Context[]>([]);
   const [chosen, setChosen] = useState("");
   const [token, setToken] = useState<string | null>(null);
+  const [canEnroll, setCanEnroll] = useState(false);
   const [scope, setScope] = useState<Scope | null>(null);
   const [schoolName, setSchoolName] = useState("");
   const [structure, setStructure] = useState<Structure | null>(null);
@@ -103,7 +104,7 @@ export default function SchoolDayOne() {
       .filter(s => s.campus_id === scope?.campusId)
       .map(s => ({ ...s, label: `${c.name} — ${s.name}` }))));
   const current = structure?.sessions.find(s => s.id === scope?.sessionId);
-  const canAdd = Boolean(token && scope && current && current.status !== "closed"
+  const canAdd = Boolean(token && canEnroll && scope && current && current.status !== "closed"
     && structure?.number_sequences.student && structure?.number_sequences.household && sections.length);
 
   async function run(fn: () => Promise<void>) {
@@ -201,7 +202,9 @@ export default function SchoolDayOne() {
         await fetch("/api/v1/auth/token", { method: "DELETE", headers: { authorization: `Bearer ${issued.token}` } }).catch(() => undefined);
         throw reason;
       }
-      setToken(issued.token); setScope(active); setSchoolName(selected.context.tenant.name);
+      setToken(issued.token);
+      setCanEnroll(issued.abilities.includes("permission:*") || issued.abilities.includes("permission:sis.students.enroll"));
+      setScope(active); setSchoolName(selected.context.tenant.name);
       setPassword(""); setContexts([]); setChosen(""); setReceipt(null); setNotice("");
     });
   }
@@ -250,7 +253,7 @@ export default function SchoolDayOne() {
   async function signOut() {
     if (inFlight.current) return;
     const old = token;
-    setToken(null); setScope(null); setStructure(null); setRoster([]);
+    setToken(null); setCanEnroll(false); setScope(null); setStructure(null); setRoster([]);
     setPassword(""); setEmail(""); setAdmission(empty); setShowAdmission(false); setNotice(""); setReceipt(null);
     if (old) await fetch("/api/v1/auth/token", {
       method: "DELETE", credentials: "omit", cache: "no-store",
