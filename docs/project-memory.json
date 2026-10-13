@@ -103,7 +103,7 @@
         "runtime_qa": "repository_gate_passed_external_acceptance_pending",
         "approved_data": "fresh_data_acceptance_pending"
       },
-      "next": "Implement and accept native new student/family enrollment under fresh tenant onboarding. Legacy student and related records are excluded; existing migration tooling is optional historical source, not the active backlog.",
+      "next": "First-native-enrollment feature candidate provisions active STUDENT/HOUSEHOLD numbering on new empty tenants and connects role-limited server selectors to SIS admission. Pending exact-head CI, owner/MFA browser acceptance, new-data UAT, live Dokploy health and production signoff; no legacy student/family imports.",
       "paths": [
         "app/sis-workspace.tsx",
         "app/sis-runtime.ts",
@@ -314,7 +314,7 @@
         "runtime_qa": "repository_gate_passed_external_acceptance_pending",
         "approved_data": "fresh_data_acceptance_pending"
       },
-      "next": "Checkpoint 75 candidate: same MFA-verified Platform Super Admin may confirm and approve fresh_start school activation while historic approval separation remains. Public school self-registration, plan checkout, verified payment webhooks and revenue billing still missing. Exact-head CI, staging UAT, and production gates required; NO-GO.",
+      "next": "Checkpoint 75 single-admin activation merged into staging; first-native-enrollment feature remains unmerged with independent validation pending. Staging source passed but live HTTP 403 remains unresolved; accepted checkpoint remains 72.",
       "paths": [
         "app/saas-admin-workspace.tsx",
         "apps/platform/app/Domain/ControlPlane/Actions/ProvisionTenant.php",
