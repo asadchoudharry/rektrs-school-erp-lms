@@ -134,3 +134,21 @@ The PostgreSQL test covers exact replay, reordered request keys, mutation reject
 The connected owner setup page `/school-owner/mfa` uses existing school-context discovery, time-based authenticator enrollment and recovery-code verification. It guides an invited owner through setup after school activation, then requires a new normal school login. The page provides a manual authenticator key, confirms the six-digit code, and displays recovery codes once. A newly created tenant still begins with empty students, families and enrollments.
 
 PostgreSQL tests cover restricted initial access, authenticator verification and post-setup school access. Source checks and browser/device testing are independent gates. Provider delivery, live staging health, accessibility and restore acceptance remain outstanding. This feature is not yet production-ready.
+
+## School-facing application intake — source candidate (2026-10-13)
+
+The Laravel/Inertia production homepage now points schools to
+`/start-school`. An unauthenticated applicant can submit minimal new-school
+details without a platform-admin login, receive a one-time private tracking
+key, and check recorded status. Contact details are encrypted, public routes
+are throttled, and exact-repeat keys prevent duplicate intake records. A
+verified platform operator can review applications through protected endpoints.
+No school, student, family, subscription, account or invitation is automatically
+created by a public application; independent activation and owner verification
+remain mandatory.
+
+This is a real *application intake MVP slice*, **not an end-to-end self-service
+SaaS activation MVP**. Operational owner-driven academic setup, provider email
+verification, trusted application-to-provisioning conversion, normal school
+dashboard and real browser acceptance remain future work. Do not call the
+product customer-ready. No Smart School student or related data imports.
