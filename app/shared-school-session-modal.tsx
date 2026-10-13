@@ -65,7 +65,7 @@ export default function SharedSchoolSessionModal({
       if (ready.length === 0) {
         const requiresMfa = discovered.some((context) => context.membership.access_state !== "ready");
         throw new Error(requiresMfa
-          ? "This account requires MFA enrollment or verification before a school workspace can be opened."
+          ? "MFA enrollment is required. School owners can open /school-owner/mfa to configure their authenticator before signing in."
           : "No authorized school context is available for this account.");
       }
       setContexts(discovered);
