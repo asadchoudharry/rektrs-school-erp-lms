@@ -107,7 +107,7 @@ final class ApproveTenantActivation
                 'metadata' => [
                     'approval_mode' => $isFreshSchool ? 'fresh_saas_single_admin' : 'legacy_independent_review',
                     'requester_is_reviewer' => $request->requested_by_hash === $actorHash,
-                    'explicit_review_confirmed' => $isFreshSchool && $approvalConfirmed,
+                    'explicit_review_confirmed' => $isFreshSchool,
                 ],
                 'occurred_at' => now(),
             ]);
