@@ -383,3 +383,13 @@ staff-only API can review statuses. No tenant is provisioned by anonymous
 intake, and the independent approval boundary remains intact. The resulting
 slice is a feature candidate pending exact-head CI, staging smoke and human
 browser UAT; the entire SaaS is not a functional self-service MVP.
+
+### 2026-10-13 — Reviewed school application conversion
+
+Added an operator-facing production Laravel/Inertia review queue with platform
+credential plus MFA sign-in, review actions and plan-backed native provisioning.
+Created a global conversion receipt with a unique tenant reference, actor and
+exact-input fingerprints. Only under-review applications can become new empty
+onboarding tenants; repeat or cross-operator conversions fail closed. No
+independent school self-provisioning or activation claim is made. Pending
+source CI/runtime, live Dokploy, owner enrollment and browser UAT.
