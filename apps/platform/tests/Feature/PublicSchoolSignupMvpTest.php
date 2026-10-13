@@ -1,8 +1,8 @@
 <?php
 
 use App\Domain\ControlPlane\Models\Plan;
-use App\Support\Tenancy\PostgresTenantScope;
 use App\Models\User;
+use App\Support\Tenancy\PostgresTenantScope;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
@@ -119,7 +119,6 @@ it('keeps school application review limited to MFA-ready platform operators', fu
     ])->assertUnprocessable();
     $this->assertDatabaseCount('tenants', 0);
 });
-
 
 it('converts only a reviewed application into one fresh onboarding school with no learner or family rows', function (): void {
     $application = $this->postJson('/api/v1/public/school-applications', publicSchoolSignupInput(), [
