@@ -314,7 +314,7 @@
         "runtime_qa": "repository_gate_passed_external_acceptance_pending",
         "approved_data": "fresh_data_acceptance_pending"
       },
-      "next": "Production school-facing application intake candidate created: Laravel/Inertia welcome/start-school routes, throttled public submit and secret-bound status, staff application review, encrypted contact, and no tenant/student creation. This is not a usable independent self-provisioning MVP. Next: approved application-to-provisioning conversion, owner-driven setup and real school dashboard, verified email/provider, live Cloudflare/Dokploy, device/browser UAT and restore. Accepted checkpoint stays 72; production NO-GO.",
+      "next": "Production application-to-school conversion candidate: MFA-verified platform reviewer page, selected active plan, transactional actor/request-bound conversion using canonical ProvisionTenant, and unique linked intake receipt; no student/guardian/family import. This is NOT school-initiated self-provisioning or activation. Exact-head CI, live Dokploy/Cloudflare, owner invitation/email delivery, owner-driven setup and first-student browser acceptance remain pending. Production NO-GO; accepted 0/9 modules unchanged.",
       "paths": [
         "app/saas-admin-workspace.tsx",
         "apps/platform/app/Domain/ControlPlane/Actions/ProvisionTenant.php",

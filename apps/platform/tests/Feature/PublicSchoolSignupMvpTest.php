@@ -1,6 +1,8 @@
 <?php
 
+use App\Domain\ControlPlane\Models\Plan;
 use App\Models\User;
+use App\Support\Tenancy\PostgresTenantScope;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
@@ -116,4 +118,123 @@ it('keeps school application review limited to MFA-ready platform operators', fu
         'status' => 'approved',
     ])->assertUnprocessable();
     $this->assertDatabaseCount('tenants', 0);
+});
+
+it('converts only a reviewed application into one fresh onboarding school with no learner or family rows', function (): void {
+    $application = $this->postJson('/api/v1/public/school-applications', publicSchoolSignupInput(), [
+        'Idempotency-Key' => 'synthetic-reviewed-school-creation-001',
+    ])->assertCreated();
+    $id = $application->json('data.id');
+    $actor = User::query()->create([
+        'name' => 'Synthetic Reviewed School Operator',
+        'email' => 'reviewed-school-operator@example.test',
+        'password' => 'not-used-in-test',
+        'platform_role' => 'platform_super_admin',
+        'status' => 'active',
+        'email_verified_at' => now(),
+        'platform_mfa_verified_at' => now(),
+    ]);
+    Plan::query()->create([
+        'code' => 'school-intake-trial',
+        'name' => 'Synthetic Trial Plan',
+        'billing_intervals' => [],
+        'features' => [],
+        'limits' => [],
+        'is_active' => true,
+    ]);
+    $input = [
+        'plan_code' => 'school-intake-trial',
+        'slug' => 'synthetic-reviewed-school',
+        'data_region' => 'pk-south',
+        'currency' => 'PKR',
+        'locale' => 'en-PK',
+        'timezone' => 'Asia/Karachi',
+        'campus_code' => 'MAIN',
+        'review_acknowledged' => true,
+    ];
+
+    $this->postJson('/api/v1/platform/school-applications/'.$id.'/provision', $input)
+        ->assertUnauthorized();
+    Sanctum::actingAs($actor, ['platform:operator']);
+    $this->postJson('/api/v1/platform/school-applications/'.$id.'/provision', $input)
+        ->assertUnprocessable()->assertJsonValidationErrorFor('application');
+    $this->patchJson('/api/v1/platform/school-applications/'.$id.'/review', [
+        'status' => 'under_review',
+    ])->assertOk();
+
+    $created = $this->postJson('/api/v1/platform/school-applications/'.$id.'/provision', $input)
+        ->assertCreated()->assertJsonPath('data.status', 'provisioned')
+        ->assertJsonPath('data.replayed', false);
+    $tenantId = $created->json('data.tenant_id');
+    expect($tenantId)->toBeString();
+    $this->assertDatabaseCount('tenants', 1);
+    $this->assertDatabaseCount('school_signup_requests', 1);
+    expect(DB::table('school_signup_requests')->where('id', $id)->value('provisioned_tenant_id'))->toBe($tenantId);
+    expect(DB::table('tenants')->where('id', $tenantId)->value('status'))->toBe('onboarding');
+
+    $this->postJson('/api/v1/platform/school-applications/'.$id.'/provision', $input)
+        ->assertOk()->assertJsonPath('data.tenant_id', $tenantId)
+        ->assertJsonPath('data.replayed', true);
+    $this->postJson('/api/v1/platform/school-applications/'.$id.'/provision', [
+        ...$input, 'plan_code' => 'other-plan',
+    ])->assertUnprocessable();
+    $this->assertDatabaseCount('tenants', 1);
+
+    app(PostgresTenantScope::class)->activate($tenantId);
+    try {
+        foreach (['students', 'guardians', 'households', 'enrollments', 'tenant_import_plans'] as $table) {
+            expect(DB::table($table)->count())->toBe(0);
+        }
+        expect(DB::table('tenant_onboarding_runs')->where('data_setup_mode', 'fresh_start')->count())->toBe(1);
+    } finally {
+        app(PostgresTenantScope::class)->clear();
+    }
+
+    $this->getJson('/api/v1/public/school-applications/'.$id.'/status', [
+        'X-Application-Key' => $application->json('data.tracking_key'),
+    ])->assertOk()->assertJsonPath('data.status', 'provisioned');
+});
+
+it('denies changed or cross-operator conversion replays without disclosing unrelated tenant identity', function (): void {
+    $application = $this->postJson('/api/v1/public/school-applications', publicSchoolSignupInput(), [
+        'Idempotency-Key' => 'synthetic-reviewed-school-creation-002',
+    ])->assertCreated();
+    $id = $application->json('data.id');
+    Plan::query()->create([
+        'code' => 'reviewed-school-trial', 'name' => 'Synthetic Trial Plan',
+        'billing_intervals' => [], 'features' => [], 'limits' => [], 'is_active' => true,
+    ]);
+    $owner = User::query()->create([
+        'name' => 'Synthetic Reviewing Operator', 'email' => 'review-operator@example.test',
+        'password' => 'not-used-in-test', 'platform_role' => 'platform_super_admin',
+        'status' => 'active', 'email_verified_at' => now(), 'platform_mfa_verified_at' => now(),
+    ]);
+    $other = User::query()->create([
+        'name' => 'Synthetic Second Operator', 'email' => 'other-review-operator@example.test',
+        'password' => 'not-used-in-test', 'platform_role' => 'platform_super_admin',
+        'status' => 'active', 'email_verified_at' => now(), 'platform_mfa_verified_at' => now(),
+    ]);
+    $input = [
+        'plan_code' => 'reviewed-school-trial', 'slug' => 'reviewed-unique-school',
+        'data_region' => 'pk-south', 'currency' => 'PKR', 'locale' => 'en-PK',
+        'timezone' => 'Asia/Karachi', 'campus_code' => 'MAIN', 'review_acknowledged' => true,
+    ];
+    Sanctum::actingAs($owner, ['platform:operator']);
+    $this->patchJson('/api/v1/platform/school-applications/'.$id.'/review', [
+        'status' => 'under_review',
+    ])->assertOk();
+
+    $this->postJson('/api/v1/platform/school-applications/'.$id.'/provision', [
+        ...$input, 'review_acknowledged' => false,
+    ])->assertUnprocessable();
+    $this->postJson('/api/v1/platform/school-applications/'.$id.'/provision', $input)->assertCreated();
+    $this->postJson('/api/v1/platform/school-applications/'.$id.'/provision', [
+        ...$input, 'slug' => 'changed-reviewed-school',
+    ])->assertUnprocessable()->assertJsonValidationErrorFor('application');
+
+    Sanctum::actingAs($other, ['platform:operator']);
+    $this->postJson('/api/v1/platform/school-applications/'.$id.'/provision', $input)
+        ->assertUnprocessable()->assertJsonValidationErrorFor('application');
+    $this->assertDatabaseCount('tenants', 1);
+    expect(DB::table('school_signup_requests')->where('id', $id)->value('status'))->toBe('provisioned');
 });
