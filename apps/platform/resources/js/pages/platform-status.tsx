@@ -43,7 +43,7 @@ export default function PlatformStatus() {
           <div className="relative">
             <span className="inline-flex items-center gap-2 rounded-full border border-blue-300/30 bg-white/8 px-4 py-2 text-xs font-semibold tracking-wide text-blue-100"><span className="h-2 w-2 rounded-full bg-emerald-400"/> A clearer way to run your school</span>
             <h1 className="mt-7 max-w-2xl text-4xl font-bold leading-[1.12] tracking-tight sm:text-5xl lg:text-[3.7rem]">One workspace for your school. <span className="text-[#90b9ff]">Built around real daily work.</span></h1>
-            <p className="mt-6 max-w-xl text-lg leading-8 text-slate-300">Bring students, admissions, classes, fees and learning workflows together. Start with your school's details; we will guide you through the secure setup process.</p>
+            <p className="mt-6 max-w-xl text-lg leading-8 text-slate-300">Bring students, admissions, classes, fees and learning workflows together. Start with your school details; we will guide you through the secure setup process.</p>
             <div className="mt-9 flex flex-wrap gap-3">
               <Link href="/start-school" className="inline-flex items-center gap-2 rounded-xl bg-[#4187f8] px-6 py-4 font-semibold text-white hover:bg-[#3074e3]">Start school registration <ArrowRight size={18}/></Link>
               <a href="#getting-started" className="inline-flex items-center gap-2 rounded-xl border border-white/25 px-6 py-4 font-semibold text-slate-100 hover:bg-white/10">See the steps <ChevronDown size={18}/></a>
