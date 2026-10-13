@@ -314,7 +314,7 @@
         "runtime_qa": "repository_gate_passed_external_acceptance_pending",
         "approved_data": "fresh_data_acceptance_pending"
       },
-      "next": "Checkpoint 75 single-admin activation merged into staging; first-native-enrollment feature remains unmerged with independent validation pending. Staging source passed but live HTTP 403 remains unresolved; accepted checkpoint remains 72.",
+      "next": "Fresh SaaS setup source now includes first native student enrollment plus a candidate actor/request-bound exact provisioning replay guard with PostgreSQL absent-row serialization. Exact-head tests/CI, live Dokploy HTTP403, real owner MFA/browser, fresh-data UAT and restore acceptance remain pending. Legacy student/family imports remain disabled.",
       "paths": [
         "app/saas-admin-workspace.tsx",
         "apps/platform/app/Domain/ControlPlane/Actions/ProvisionTenant.php",
