@@ -218,7 +218,7 @@ function StudentModal({ open, onClose, runtime, onCreate }: {
   });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [setupLoading, setSetupLoading] = useState(false);
+  const [setupLoading, setSetupLoading] = useState(true);
   const [setupError, setSetupError] = useState("");
   const [enrollmentSetup, setEnrollmentSetup] = useState<{
     academicSessionId: string;
@@ -228,9 +228,6 @@ function StudentModal({ open, onClose, runtime, onCreate }: {
   useEffect(() => {
     if (!open) return;
     let current = true;
-    setSetupLoading(true);
-    setSetupError("");
-    setEnrollmentSetup(null);
     void runtime.client.getAcademicStructure().then((document) => {
       if (!current) return;
       const attrs = document.data.attributes;
@@ -432,7 +429,7 @@ function StudentRegister({ records, setRecords, runtime, onRequestConnection, on
           </aside>
         )}
       </section>
-      {runtime && <StudentModal open={modalOpen} onClose={() => setModalOpen(false)} runtime={runtime} onCreate={createStudent} />}
+      {runtime && modalOpen && <StudentModal key={runtime.context.tenantId + ":" + runtime.context.campusId} open={modalOpen} onClose={() => setModalOpen(false)} runtime={runtime} onCreate={createStudent} />}
     </>
   );
 }
