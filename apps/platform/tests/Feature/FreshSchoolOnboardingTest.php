@@ -352,7 +352,7 @@ it('lets a freshly activated school owner enroll MFA via restricted HTTP token a
     parse_str((string) parse_url($uri, PHP_URL_QUERY), $uriParams);
     $secret = $uriParams['secret'] ?? null;
     expect($secret)->toBeString();
-    $code = app(TotpVerifier::class)->codeAt($secret, time());
+    $code = app(TotpVerifier::class)->codeAt((string) $secret, time());
 
     $verify = $this->withToken($token)->postJson(
         '/api/v1/identity/mfa/enrollments/'.$enrollmentId.'/verify',
