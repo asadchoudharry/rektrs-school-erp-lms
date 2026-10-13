@@ -59,7 +59,10 @@ export const schoolRouteAccess: Record<SchoolRouteId, SchoolRouteAccessPolicy> =
 };
 
 export function hasSchoolAbility(abilities: readonly string[], ability: string): boolean {
-  return abilities.includes(ability);
+  // Laravel may authorize tenant owners with membership permission '*'.
+  // A wildcard is a permission grant, never a role or tenant-login grant.
+  return abilities.includes(ability)
+    || (ability.startsWith("permission:") && abilities.includes("permission:*"));
 }
 
 export function hasAnySchoolAbility(abilities: readonly string[], required: readonly string[]): boolean {

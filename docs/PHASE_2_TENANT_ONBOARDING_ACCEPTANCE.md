@@ -129,3 +129,7 @@ pending. No legacy data was imported and no existing database was reset.
 - Internal preflight includes owner identity, academics, fresh zero-data, commercial contract and blocker checks. External invitation-mail, provider, device and browser acceptance are NOT implied.
 - Activation request fingerprint is server-derived, with separate authorized reviewer for approval. No legacy students, households, guardians, enrollment data or SQL dumps are migrated.
 - **Feature branch only:** Source Quality, canonical Runtime, role/browser UAT, physical staging deployment and product acceptance are still pending. Keep project checkpoint and release NO-GO unchanged.
+
+### Fresh owner MFA workflow candidate
+
+13 October 2026: School owner MFA candidate. After the invitation claim and school activation, owner can configure an authenticator at /school-owner/mfa and obtain recovery codes. The login remains restricted before verification. Browser, provider, live staging, accessibility and recovery testing are not yet accepted. No legacy learner records are needed.
