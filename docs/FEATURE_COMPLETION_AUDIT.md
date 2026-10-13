@@ -260,3 +260,13 @@ Added encrypted TOTP challenge broker, lossless schema widening, transactional e
 #### Checkpoint 74 native academic setup and internal preflight (candidate; not operationally accepted)
 
 Real academic-year/program/class/section database writes and tenant-scoped platform API/UI have been added on a feature branch. Academic evidence and launch preflight are derived from current PostgreSQL rows rather than operator-provided arbitrary hashes. This corrects a source-level onboarding readiness gap but does not satisfy provider, live staging, browser/role, academic operating data or production gates. **Verified checkpoint 72; operationally accepted modules 0; production NO-GO.**
+
+
+### Fresh-first-enrollment feature candidate — 2026-10-13
+
+Source changes provision two tenant-scoped monotonic numbering sequences for
+newly empty schools, connect role-scoped sequence selection to the SIS admission
+form, and extend OpenAPI/TypeScript and PostgreSQL feature acceptance. Evidence:
+feature branch only until exact-head Source Quality, canonical Platform Runtime,
+authorized browser, fresh-data UAT and Dokploy live checks pass. This is not an
+additional accepted operational module, and production remains NO-GO.
