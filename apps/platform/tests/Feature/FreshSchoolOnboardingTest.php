@@ -205,7 +205,7 @@ it('boots tenant numbering and enrolls a newly entered student after independent
         'email_verified_at' => now(),
         'platform_mfa_verified_at' => now(),
     ]);
-    app(ApproveTenantActivation::class)->handle($checker, $request['request']->id, hash('sha256', 'activation-accepted'));
+    app(ApproveTenantActivation::class)->handle($checker, $request['request']->id, null, true);
 
     // Synthetic authorized school staff, distinct from platform authority. End
     // user invitation, authenticated browser and provider delivery are separate UAT.
