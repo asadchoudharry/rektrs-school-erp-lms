@@ -52,8 +52,9 @@ final class ApproveTenantActivation
             OnboardingReadiness::assertReady($run);
 
             if ($isFreshSchool) {
-                if ($actor->platform_role !== 'platform_super_admin'
-                    || $actor->platform_mfa_verified_at === null || ! $approvalConfirmed) {
+                $canSingleApprove = $actor->platform_role === 'platform_super_admin'
+                    && $actor->platform_mfa_verified_at !== null && $approvalConfirmed;
+                if (! $canSingleApprove) {
                     throw ValidationException::withMessages([
                         'approval' => 'An MFA-verified Platform Super Admin must explicitly confirm this activation.',
                     ]);
@@ -68,11 +69,14 @@ final class ApproveTenantActivation
                     'reviewer_hash' => $actorHash,
                     'confirmed' => true,
                 ]);
-            } elseif (! is_string($evidenceChecksum)
-                || preg_match('/^[a-f0-9]{64}$/', $evidenceChecksum) !== 1) {
-                throw ValidationException::withMessages([
-                    'approval' => 'Valid approval evidence is required for legacy onboarding.',
-                ]);
+            } else {
+                $hasLegacyEvidence = is_string($evidenceChecksum)
+                    && preg_match('/^[a-f0-9]{64}$/', $evidenceChecksum) === 1;
+                if (! $hasLegacyEvidence) {
+                    throw ValidationException::withMessages([
+                        'approval' => 'Valid approval evidence is required for legacy onboarding.',
+                    ]);
+                }
             }
 
             DB::table('tenant_activation_requests')->where('id', $request->id)->update([
