@@ -8,7 +8,7 @@ import {
   type LimitedOwnerSession, type PendingMfaEnrollment,
 } from "../lib/owner-onboarding-api";
 
-type Stage = "claim" | "login" | "enroll" | "verify" | "complete";
+type Stage = "claim" | "setup" | "login" | "enroll" | "verify" | "complete";
 const uuid = /^[a-f0-9-]{36}$/i;
 
 export default function FreshSchoolOwner() {
@@ -65,7 +65,7 @@ export default function FreshSchoolOwner() {
         name: name.trim(), password,
       });
       setInvitationToken(""); setInvitationId(""); setPassword("");
-      setStage("login");
+      setStage("setup");
     } catch (reason) {
       if (reason instanceof Error && /request could not be completed/i.test(reason.message)) setUncertain(true);
       showError(reason, "Could not verify owner invitation.");
@@ -113,8 +113,8 @@ export default function FreshSchoolOwner() {
     <section className="mx-auto max-w-xl rounded-2xl border border-slate-700 bg-slate-900 p-6 shadow-2xl sm:p-9">
       <p className="text-xs font-semibold uppercase tracking-widest text-violet-300">REKTRS · New school</p>
       <h1 className="mt-3 text-3xl font-semibold">School owner onboarding</h1>
-      <p className="mt-3 text-sm leading-6 text-slate-300">Claim your invited school account, then register an authenticator after your school has been independently activated. School access is not granted before MFA completion.</p>
-      <div role="status" className="mt-5 rounded-lg border border-slate-700 px-4 py-2 text-sm text-slate-300">Step: {stage === "claim" ? "Verify invitation" : stage === "login" ? "Sign in after activation" : stage === "enroll" ? "Prepare authenticator" : stage === "verify" ? "Verify authenticator" : "MFA verified"}</div>
+      <p className="mt-3 text-sm leading-6 text-slate-300">Claim your invited school account, set up your classes before activation, and complete authenticator verification after independent approval. Normal school access remains blocked before activation.</p>
+      <div role="status" className="mt-5 rounded-lg border border-slate-700 px-4 py-2 text-sm text-slate-300">Step: {stage === "claim" ? "Verify invitation" : stage === "setup" ? "Configure your school" : stage === "login" ? "Sign in after activation" : stage === "enroll" ? "Prepare authenticator" : stage === "verify" ? "Verify authenticator" : "MFA verified"}</div>
       {error && <p role="alert" className="mt-4 rounded-lg border border-red-800 bg-red-950 p-3 text-sm">{error}</p>}
       {stage === "claim" && <form onSubmit={claim} className="mt-6 space-y-4">
         <label className="block text-sm">School ID<input required aria-label="School ID" className="mt-1 w-full rounded-lg border border-slate-600 bg-slate-800 p-3" value={tenantId} onChange={e => setTenantId(e.target.value)}/></label>
@@ -134,6 +134,13 @@ export default function FreshSchoolOwner() {
         <label className="block text-sm">Account password<input required type="password" autoComplete="current-password" minLength={14} className="mt-1 w-full rounded-lg border border-slate-600 bg-slate-800 p-3" value={password} onChange={e => setPassword(e.target.value)}/></label>
         <button disabled={busy} className="rounded-lg bg-violet-500 px-5 py-3 font-semibold text-slate-950 disabled:opacity-50">Sign in for MFA setup</button>
       </form>}
+      {stage === "setup" && <div className="mt-6 space-y-4 rounded-xl border border-blue-400/30 bg-blue-950/40 p-5">
+        <h2 className="text-xl font-semibold">Owner account claimed</h2>
+        <p className="text-sm leading-6 text-slate-300">You can now configure your initial academic year, classes and sections yourself. School activation remains subject to separate platform review.</p>
+        <Link href={`/school/academic-setup?school=${encodeURIComponent(tenantId)}`} className="inline-flex rounded-xl bg-blue-500 px-5 py-3 font-semibold text-white">Set up my school academics</Link>
+        <p className="text-xs text-slate-400">Keep this link for later. You will re-enter your owner credentials; no password or invitation secret is added to the URL.</p>
+        <button type="button" onClick={() => setStage("login")} className="block text-sm font-semibold text-blue-200 underline">My school is activated — continue to MFA</button>
+      </div>}
       {stage === "enroll" && <form onSubmit={begin} className="mt-6 space-y-4">
         <p className="text-sm text-slate-300">This is a short-lived restricted session. Register your authenticator now; other school operations remain blocked.</p>
         <button disabled={busy} className="rounded-lg bg-violet-500 px-5 py-3 font-semibold text-slate-950 disabled:opacity-50">Create authenticator secret</button>
