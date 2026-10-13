@@ -348,3 +348,15 @@ checkpoint 72 on attempt 1 and passed Laravel `/up` and frontend checks; artifac
 11297116118 retains that evidence. Owner accounts, authenticated browser/role,
 native new-data, providers/devices, restore and production acceptance remain
 pending. No legacy data was imported and no existing database was reset.
+
+
+### 2026-10-13 — Fresh first-student enrollment candidate (feature branch)
+
+Built initial tenant-only STUDENT/HOUSEHOLD numbering configuration during
+fresh provisioning and exposed active sequence selectors through the guarded
+academic-structure API. Connected SIS form now derives current campus session,
+class/section and numbering settings from the authoritative Laravel API rather
+than requesting technical UUIDs from school staff. Added native fresh-school
+activation-to-first-student synthetic API regression and read-only access denial.
+Validation/merge/live Dokploy/role UAT remain separate gates; no legacy data or
+existing school records/volumes were reset, imported or migrated.
