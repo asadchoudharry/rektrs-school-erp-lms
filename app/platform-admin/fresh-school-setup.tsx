@@ -10,7 +10,6 @@ const labels: Record<string, string> = {
   organization: "Organization", region_locale: "Region and locale", commercial_contract: "Commercial contract",
   fresh_database: "Fresh database", owner_identity: "Owner identity", academic_setup: "Academic setup", launch_readiness: "Launch readiness",
 };
-const validChecksum = (value: string) => /^[a-f0-9]{64}$/.test(value.trim());
 
 type SectionDraft = { id: string; code: string; name: string; capacity: string };
 type ClassDraft = { id: string; code: string; name: string; sections: SectionDraft[] };
@@ -31,7 +30,6 @@ export default function FreshSchoolSetup({ tenant, runtime, onRefresh }: {
   const [academicClasses, setAcademicClasses] = useState<ClassDraft[]>(initialClasses);
   const [ownerEmail, setOwnerEmail] = useState("");
   const [ownerInvite, setOwnerInvite] = useState<{ invitationId: string; token: string } | null>(null);
-  const [approvalChecksum, setApprovalChecksum] = useState("");
   const [confirmedApproval, setConfirmedApproval] = useState(false);
   const [busy, setBusy] = useState(false);
   const [requiresRefresh, setRequiresRefresh] = useState(false);
@@ -167,7 +165,7 @@ export default function FreshSchoolSetup({ tenant, runtime, onRefresh }: {
 
   return <article className={styles.setupPanel} aria-busy={busy}>
     <div className={styles.cardHeading}><div><span className={styles.kicker}>Persisted school setup</span><h3>Fresh school setup</h3></div><button className={styles.secondaryButton} onClick={refresh} disabled={busy}>{busy ? "Updating…" : "Refresh setup"}</button></div>
-    <p className={styles.muted}>Complete verified setup evidence for {tenant.legal_name}. A separate authorized platform approver activates the school.</p>
+    <p className={styles.muted}>Complete verified setup evidence for {tenant.legal_name}. Your Platform Super Admin reviews and activates the school after verified setup.</p>
     {error && <div role="alert" className={styles.errorBanner}>{error}</div>}
     {receipt && <p role="status" className={styles.setupReceipt}>{receipt}</p>}
     <ol className={styles.setupSteps}>{setup.required_steps.map((key) => <li key={key}><span>{labels[key] ?? key}</span><strong>{setup.completed_steps.includes(key) ? "Recorded" : "Pending"}</strong></li>)}</ol>
@@ -227,22 +225,21 @@ export default function FreshSchoolSetup({ tenant, runtime, onRefresh }: {
       <p className={styles.muted}>Checks owner identity, persisted academics, fresh learner database, subscription, entitlements and zero blockers. External email, DNS, provider and browser acceptance remain separate.</p>
       <button className={styles.primaryButton} disabled={busy || requiresRefresh}>Verify launch readiness</button>
     </form>}
-    {setup.completed_steps.includes("launch_readiness") && <p className={styles.setupReceipt} role="status">Internal launch preflight recorded. Independent platform approval is still required before the school can log in.</p>}
+    {setup.completed_steps.includes("launch_readiness") && <p className={styles.setupReceipt} role="status">Internal launch preflight recorded. Platform Super Admin approval is required before the school can log in.</p>}
     {setup.can_request_activation && <form onSubmit={requestActivation} className={styles.setupForm}>
-      <h4>3. Request independent activation</h4>
-      <p className={styles.muted}>The request automatically uses current server-verified readiness evidence; a different authorized operator must approve.</p>
+      <h4>3. Request platform activation</h4>
+      <p className={styles.muted}>The request uses server-verified readiness; your single Platform Super Admin can approve it.</p>
       <button className={styles.primaryButton} disabled={busy || requiresRefresh || activationSubmitted}>Request activation review</button>
     </form>}
 
     {!setup.activated && !setup.activation_ready && <p className={styles.muted}>Activation needs all seven verified steps, zero blockers and current empty-data evidence.</p>}
     {setup.activation_requests.map((request) => <section className={styles.setupRequest} key={request.id}>
       <h4>Activation review · {request.status.replaceAll("_", " ")}</h4><p className={styles.muted}>Reference: {request.id}</p>
-      {request.can_approve ? <form onSubmit={(event) => { event.preventDefault(); if (confirmedApproval && validChecksum(approvalChecksum)) void submit(() => runtime.approveFreshActivation(tenant.id, request.id, approvalChecksum.trim()), "Activation approval"); }}>
+      {request.can_approve ? <form onSubmit={(event) => { event.preventDefault(); if (confirmedApproval) void submit(() => runtime.approveFreshActivation(tenant.id, request.id), "Activation approval"); }}>
         <fieldset disabled={busy || requiresRefresh} className={styles.formGrid}>
-          <label><span>Approval evidence fingerprint (SHA-256)</span><input required pattern="[a-f0-9]{64}" maxLength={64} value={approvalChecksum} onChange={(event) => setApprovalChecksum(event.target.value)} autoComplete="off" /></label>
           <label className={styles.approvalCheck}><input type="checkbox" checked={confirmedApproval} onChange={(event) => setConfirmedApproval(event.target.checked)} /><span>I reviewed the setup and approve activation of {tenant.legal_name}.</span></label>
-        </fieldset><button className={styles.primaryButton} disabled={busy || requiresRefresh || !confirmedApproval || !validChecksum(approvalChecksum)}>Approve school activation</button>
-      </form> : request.status === "pending_approval" && <p className={styles.boundaryNote}>A separate authorized approver must review this request. This identity cannot approve it.</p>}
+        </fieldset><button className={styles.primaryButton} disabled={busy || requiresRefresh || !confirmedApproval}>Approve school activation</button>
+      </form> : request.status === "pending_approval" && <p className={styles.boundaryNote}>This request requires an MFA-verified Platform Super Admin and current readiness verification.</p>}
     </section>)}
   </article>;
 }

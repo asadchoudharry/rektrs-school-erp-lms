@@ -314,7 +314,7 @@
         "runtime_qa": "repository_gate_passed_external_acceptance_pending",
         "approved_data": "fresh_data_acceptance_pending"
       },
-      "next": "Checkpoint 74 feature branch candidate adds native academic setup and server-generated launch preflight, pending exact-head CI, Dokploy deployment, role UAT, external providers, newly entered data and production signoff. Verified checkpoint remains 72; no legacy rows.",
+      "next": "Checkpoint 75 candidate: same MFA-verified Platform Super Admin may confirm and approve fresh_start school activation while historic approval separation remains. Public school self-registration, plan checkout, verified payment webhooks and revenue billing still missing. Exact-head CI, staging UAT, and production gates required; NO-GO.",
       "paths": [
         "app/saas-admin-workspace.tsx",
         "apps/platform/app/Domain/ControlPlane/Actions/ProvisionTenant.php",

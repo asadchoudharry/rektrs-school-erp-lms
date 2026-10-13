@@ -112,13 +112,10 @@ it('completes fresh school setup through global platform HTTP routes before tena
         'request_key' => 'different-activation-'.$id, 'readiness_checksum' => hash('sha256', 'ready-'.$id),
     ])->assertUnprocessable();
     $this->getJson('/api/v1/platform/tenants/'.$id)->assertOk()
-        ->assertJsonPath('data.attributes.portfolio.fresh_setup.activation_requests.0.can_approve', false);
-    $approval = '/api/v1/platform/tenants/'.$id.'/fresh-setup/activation-requests/'.$requestId.'/approval';
-    $this->postJson($approval, ['approval_evidence_checksum' => hash('sha256', 'approved')])->assertUnprocessable();
-    freshApiLogin(freshApiOperator('positive-checker'));
-    $this->getJson('/api/v1/platform/tenants/'.$id)->assertOk()
         ->assertJsonPath('data.attributes.portfolio.fresh_setup.activation_requests.0.can_approve', true);
-    $approved = $this->postJson($approval, ['approval_evidence_checksum' => hash('sha256', 'approved')])
+    $approval = '/api/v1/platform/tenants/'.$id.'/fresh-setup/activation-requests/'.$requestId.'/approval';
+    $this->postJson($approval, [])->assertUnprocessable();
+    $approved = $this->postJson($approval, ['approval_confirmed' => true])
         ->assertOk()->assertJsonPath('data.status', 'approved');
     expect($approved->getContent())->not->toContain('requested_by_hash')->not->toContain('evidence_checksum');
     $this->getJson('/api/v1/platform/tenants/'.$id)->assertOk()
@@ -157,7 +154,7 @@ it('completes fresh school setup through global platform HTTP routes before tena
     ], ['X-Tenant-ID' => $id])->assertForbidden();
 });
 
-it('keeps operator management and independent approval permissions distinct', function (): void {
+it('keeps platform onboarding-manager and super-admin approval permissions distinct', function (): void {
     $f = freshApiSchool('roles');
     $id = $f['tenant']->getKey();
     $manager = freshApiOperator('setup-manager', 'platform_onboarding_admin');

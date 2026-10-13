@@ -260,3 +260,7 @@ Added encrypted TOTP challenge broker, lossless schema widening, transactional e
 #### Checkpoint 74 native academic setup and internal preflight (candidate; not operationally accepted)
 
 Real academic-year/program/class/section database writes and tenant-scoped platform API/UI have been added on a feature branch. Academic evidence and launch preflight are derived from current PostgreSQL rows rather than operator-provided arbitrary hashes. This corrects a source-level onboarding readiness gap but does not satisfy provider, live staging, browser/role, academic operating data or production gates. **Verified checkpoint 72; operationally accepted modules 0; production NO-GO.**
+
+#### Checkpoint 75 candidate — single-admin SaaS activation policy (not accepted)
+
+Fresh-school activation is changed from two different platform actors to one explicit MFA-verified platform super-admin review. Normal readiness, restricted RLS, current academic data, learner-empty startup, subscription and audit gates remain; historical governed maker-checker remains. Web approval no longer asks the operator to invent an SHA-256 checksum; the server binds one to the request. **Not a public paid self-service signup**: registration, payments and settlement verification still require connected implementation and QA. Production NO-GO; verified operational modules 0.

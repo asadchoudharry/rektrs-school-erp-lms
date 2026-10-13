@@ -59,12 +59,14 @@ test("typed transport preserves scope, evidence, replay key and bounded errors",
     const client=new PlatformFreshSetupClient('https://school.example.test','synthetic-token');
     await client.requestActivation('school/one','stable-request-key','a'.repeat(64));
     await client.requestActivation('school/one','stable-request-key','a'.repeat(64));
-    await client.approveActivation('school/one','request/two','b'.repeat(64));
+    await client.approveActivation('school/one','request/two');
     assert.equal(calls[0].url,'https://school.example.test/api/v1/platform/tenants/school%2Fone/fresh-setup/activation-requests');
     assert.equal(calls[0].init.headers.authorization,'Bearer synthetic-token');
     assert.equal(calls[0].init.headers['x-tenant-id'],undefined);
     assert.equal(calls[0].init.body,calls[1].init.body);
     assert.ok(calls[2].url.includes('request%2Ftwo/approval'));
+    assert.equal(JSON.parse(calls[2].init.body).approval_confirmed, true);
+    assert.equal(JSON.parse(calls[2].init.body).approval_evidence_checksum, undefined);
     globalThis.fetch=async()=>new Response(JSON.stringify({errors:{approval:['Independent approval required.'],secret:['PRIVATE']}}),{status:422});
     await assert.rejects(()=>client.approveActivation('one','two','b'.repeat(64)),e=>e instanceof FreshSetupError&&e.status===422&&e.message==='Independent approval required.');
     globalThis.fetch=async()=>new Response(JSON.stringify({message:'PRIVATE STACK TRACE'}),{status:500});

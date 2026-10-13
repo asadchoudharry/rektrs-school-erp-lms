@@ -120,9 +120,9 @@ export async function connectPlatformAdminRuntime(
       assertConnected();
       return freshSetup.requestActivation(tenantId, requestKey);
     },
-    approveFreshActivation: async (tenantId, requestId, checksum) => {
+    approveFreshActivation: async (tenantId, requestId) => {
       assertConnected();
-      return freshSetup.approveActivation(tenantId, requestId, checksum);
+      return freshSetup.approveActivation(tenantId, requestId);
     },
   };
 }
