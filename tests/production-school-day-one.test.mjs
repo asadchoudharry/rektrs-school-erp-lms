@@ -24,6 +24,11 @@ test("first school day is delivered through production Laravel/Inertia and Dokpl
   assert.match(page, /X-Campus-ID/);
   assert.match(page, /X-Academic-Session-ID/);
   assert.match(page, /Idempotency-Key/);
+  assert.match(page, /permission:sis\\.students\\.enroll/);
+  assert.match(page, /permission:\\*/);
+  assert.match(page, /disabled=\\{!canAdd \\|\\| busy\\}/);
+  assert.match(page, /Student admission receipt/);
+  assert.match(page, /submissionKey\\.current = null/);
   assert.match(page, /periodFor\(current\)/);
   assert.match(page, /student_number_sequence_id/);
   assert.match(page, /household_number_sequence_id/);
