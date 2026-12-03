@@ -3,6 +3,7 @@
 namespace App\Jobs\Communication;
 
 use App\Contracts\Tenancy\TenantContext;
+use App\Domain\Communication\Actions\ClaimSmsDelivery;
 use App\Domain\Communication\Contracts\CommunicationChannelAdapterRegistry;
 use App\Domain\Communication\Models\CommunicationCampaign;
 use App\Domain\Communication\Models\CommunicationDelivery;
@@ -33,12 +34,23 @@ final class DispatchCommunicationDelivery implements ShouldQueue
     public function handle(
         TenantContext $context,
         PostgresTenantScope $databaseScope,
-        CommunicationChannelAdapterRegistry $adapters,
+        ClaimSmsDelivery $claims,
     ): void {
         $context->initialize($this->tenantId, $this->institutionId, $this->campusId);
         $databaseScope->activate($this->tenantId);
 
         try {
+            $delivery = CommunicationDelivery::query()->findOrFail($this->deliveryId);
+            if ($delivery->channel === 'sms') {
+                $claim = $claims->execute($this->deliveryId);
+                if ($claim['delay'] > 0) {
+                    $this->release($claim['delay']);
+                }
+
+                return;
+            }
+
+            $adapters = app(CommunicationChannelAdapterRegistry::class);
             DB::transaction(function () use ($adapters): void {
                 $delivery = CommunicationDelivery::query()->lockForUpdate()->findOrFail($this->deliveryId);
                 $campaign = CommunicationCampaign::query()->findOrFail($delivery->communication_campaign_id);
@@ -118,7 +130,7 @@ final class DispatchCommunicationDelivery implements ShouldQueue
                 ]);
             }, attempts: 3);
         } catch (Throwable $error) {
-            CommunicationDelivery::query()->whereKey($this->deliveryId)->update([
+            CommunicationDelivery::query()->whereKey($this->deliveryId)->whereIn('status', ['queued', 'retrying'])->update([
                 'status' => $this->attempts() < $this->tries ? 'retrying' : 'failed',
                 'failure_code' => 'channel_delivery_failed',
             ]);
