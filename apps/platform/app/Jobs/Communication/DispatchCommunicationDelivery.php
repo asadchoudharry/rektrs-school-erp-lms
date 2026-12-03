@@ -4,6 +4,7 @@ namespace App\Jobs\Communication;
 
 use App\Contracts\Tenancy\TenantContext;
 use App\Domain\Communication\Actions\ClaimSmsDelivery;
+use App\Domain\Communication\Actions\SendClaimedSms;
 use App\Domain\Communication\Contracts\CommunicationChannelAdapterRegistry;
 use App\Domain\Communication\Models\CommunicationCampaign;
 use App\Domain\Communication\Models\CommunicationDelivery;
@@ -45,6 +46,8 @@ final class DispatchCommunicationDelivery implements ShouldQueue
                 $claim = $claims->execute($this->deliveryId);
                 if ($claim['delay'] > 0) {
                     $this->release($claim['delay']);
+                } elseif ($claim['status'] === 'claimed' || $claim['status'] === 'unchanged') {
+                    app(SendClaimedSms::class)->execute($this->deliveryId);
                 }
 
                 return;
