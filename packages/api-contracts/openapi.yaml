@@ -3,6 +3,43 @@ info:
   title: School ERP + LMS API
   version: 0.1.0
 paths:
+  /api/v1/rewards/point-entries:
+    post:
+      operationId: awardRewardPoints
+      summary: Award points to an active enrolled student
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+        - $ref: "#/components/parameters/AcademicSessionId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [student_id, points, reason]
+              properties:
+                student_id: { type: string, format: uuid }
+                points: { type: integer, minimum: 1, maximum: 1000000 }
+                reason: { type: string, minLength: 1, maxLength: 250 }
+      responses:
+        "201":
+          description: Points awarded
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RewardPointEntryDocument" }
+        "200":
+          description: Exact replay
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RewardPointEntryDocument" }
+        "400": { description: Invalid context or idempotency header }
+        "401": { description: Authentication required }
+        "403": { description: Institution administrator permission required }
+        "422": { description: Invalid award or replay mismatch }
   /api/v1/platform/overview:
     get:
       operationId: readPlatformOverview
@@ -8107,6 +8144,26 @@ components:
             minProperties: 1
             additionalProperties: true
   schemas:
+    RewardPointEntryDocument:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [type, id, attributes]
+          properties:
+            type: { const: reward_point_entries }
+            id: { type: string, format: uuid }
+            attributes:
+              type: object
+              required: [student_id, academic_session_id, campus_id, points_delta, reason, created_at]
+              properties:
+                student_id: { type: string, format: uuid }
+                academic_session_id: { type: string, format: uuid }
+                campus_id: { type: string, format: uuid }
+                points_delta: { type: integer, minimum: 1, maximum: 1000000 }
+                reason: { type: string, maxLength: 250 }
+                created_at: { type: string, format: date-time }
     InviteFreshSchoolOwnerRequest:
       type: object
       additionalProperties: false

@@ -1328,3 +1328,10 @@ Route::prefix('v1')
             ->whereUuid('plan')
             ->name('api.v1.release.decisions.store');
     });
+
+Route::prefix('v1/rewards')
+    ->middleware(['auth:sanctum', 'tenant.context', 'tenant.access'])
+    ->group(function (): void {
+        Route::post('point-entries', \App\Http\Controllers\Api\V1\Rewards\AwardPointsController::class)
+            ->name('api.v1.rewards.point-entries.store');
+    });
