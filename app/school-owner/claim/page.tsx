@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { defaultRuntimeBaseUrl } from "../../runtime-origin";
 import styles from "../../platform-admin/platform-admin-console.module.css";
 
@@ -17,6 +17,16 @@ export default function FreshSchoolOwnerClaimPage() {
   const [fields, setFields] = useState<ClaimFields>({
     tenant_id: "", invitation_id: "", invitation_token: "", email: "", name: "", password: "",
   });
+  useEffect(() => {
+    const values = new URLSearchParams(window.location.hash.slice(1));
+    const tenant_id = values.get("tenant_id");
+    const invitation_id = values.get("invitation_id");
+    const invitation_token = values.get("invitation_token");
+    if (tenant_id && invitation_id && invitation_token) {
+      setFields(current => ({ ...current, tenant_id, invitation_id, invitation_token }));
+      window.history.replaceState(null, "", window.location.pathname);
+    }
+  }, []);
   const [busy, setBusy] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
   const [uncertain, setUncertain] = useState(false);

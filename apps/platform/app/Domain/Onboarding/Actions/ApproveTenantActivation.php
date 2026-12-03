@@ -54,7 +54,15 @@ final class ApproveTenantActivation
             if ($isFreshSchool) {
                 $canSingleApprove = $actor->platform_role === 'platform_super_admin'
                     && $actor->platform_mfa_verified_at !== null && $approvalConfirmed;
-                if (! $canSingleApprove) {
+                $automated = \App\Domain\Onboarding\Support\SystemActor::allows($actor, 'platform.onboarding.approve')
+                    && DB::table('self_service_onboarding_requests')->where('tenant_id', $tenantId)->exists();
+                if ($automated) {
+                    $current = OnboardingEvidence::checksum(\App\Domain\Onboarding\Support\FreshSchoolLaunchReadiness::snapshot($run));
+                    if (! hash_equals((string) $request->readiness_checksum, $current)) {
+                        throw ValidationException::withMessages(['approval' => 'Readiness changed.']);
+                    }
+                }
+                if (! $canSingleApprove && ! $automated) {
                     throw ValidationException::withMessages([
                         'approval' => 'An MFA-verified Platform Super Admin must explicitly confirm this activation.',
                     ]);
@@ -62,12 +70,12 @@ final class ApproveTenantActivation
                 // Bind single-admin consent to the current, locked readiness
                 // request instead of accepting a human-entered arbitrary hash.
                 $evidenceChecksum = OnboardingEvidence::checksum([
-                    'mode' => 'fresh_saas_single_admin',
+                    'mode' => $automated ? 'self_service_server_preflight' : 'fresh_saas_single_admin',
                     'tenant_id' => $tenantId,
                     'request_id' => (string) $request->id,
                     'readiness_checksum' => (string) $request->readiness_checksum,
                     'reviewer_hash' => $actorHash,
-                    'confirmed' => true,
+                    'confirmed' => ! $automated,
                 ]);
             } else {
                 $hasLegacyEvidence = is_string($evidenceChecksum)
@@ -105,9 +113,9 @@ final class ApproveTenantActivation
                 'aggregate_id' => $tenantId,
                 'after' => ['status' => 'active', 'approval_evidence_checksum' => $evidenceChecksum],
                 'metadata' => [
-                    'approval_mode' => $isFreshSchool ? 'fresh_saas_single_admin' : 'legacy_independent_review',
+                    'approval_mode' => $isFreshSchool ? ($automated ? 'self_service_server_preflight' : 'fresh_saas_single_admin') : 'legacy_independent_review',
                     'requester_is_reviewer' => $request->requested_by_hash === $actorHash,
-                    'explicit_review_confirmed' => $isFreshSchool,
+                    'explicit_review_confirmed' => $isFreshSchool && ! ($automated ?? false),
                 ],
                 'occurred_at' => now(),
             ]);

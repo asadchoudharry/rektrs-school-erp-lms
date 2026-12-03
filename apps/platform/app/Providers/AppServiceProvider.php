@@ -32,10 +32,12 @@ final class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Gate::before(
-            fn (User $user, string $ability): ?bool => $user->isPlatformIdentity()
+            fn (User $user, string $ability): ?bool => $user->platform_role === 'platform_system'
+                ? \App\Domain\Onboarding\Support\SystemActor::allows($user, $ability)
+                : ($user->isPlatformIdentity()
                 && ! $user->isPlatformOperatorReady()
                     ? false
-                    : null,
+                    : null),
         );
 
         RateLimiter::for('auth-token', function (Request $request): array {

@@ -77,6 +77,9 @@ use App\Http\Controllers\Api\V1\Wellbeing\WellbeingCenterController;
 use Illuminate\Support\Facades\Route;
 
 // Unauthenticated school application intake; never provisions/activates a tenant.
+Route::get('v1/public/plans', [\App\Http\Controllers\Api\V1\PublicSite\SelfServiceSignupController::class, 'plans'])->middleware('throttle:school-signup-status');
+Route::post('v1/public/self-service-signup', [\App\Http\Controllers\Api\V1\PublicSite\SelfServiceSignupController::class, 'store'])->middleware('throttle:school-signup');
+
 Route::prefix('v1/public/school-applications')->group(function (): void {
     Route::post('/', [SchoolSignupController::class, 'store'])
         ->middleware('throttle:school-signup')->name('api.v1.public.school-applications.store');

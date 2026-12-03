@@ -141,7 +141,11 @@ final class FreshOwnerAcademicSetupController extends Controller
 
         return $this->withOnboardingSchool($tenantId, function (object $run) use ($request, $action, $input): JsonResponse {
             $this->assertSetupToken($request, $run);
-            $result = $action->handle($request->user(), (string) $run->tenant_id, $input, true);
+            $result = DB::transaction(function () use ($request, $run, $input, $action): array {
+                $result = $action->handle($request->user(), (string) $run->tenant_id, $input, true);
+                app(\App\Domain\Onboarding\Actions\AutoActivateSelfServiceSchool::class)->handle((string) $run->tenant_id);
+                return $result;
+            });
 
             return response()->json([
                 'data' => [
