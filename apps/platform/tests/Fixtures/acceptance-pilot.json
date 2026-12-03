@@ -1,0 +1,148 @@
+{
+  "schema_version": 1,
+  "profile": "pilot",
+  "scope": "fresh tenant, web only",
+  "gates": [
+    {
+      "id": "G01",
+      "title": "Canonical runtime",
+      "required": true
+    },
+    {
+      "id": "G02",
+      "title": "Fresh tenant and native journeys",
+      "required": true
+    },
+    {
+      "id": "G03",
+      "title": "Required providers",
+      "required": true
+    },
+    {
+      "id": "G04",
+      "title": "Flutter device and store",
+      "required": false
+    },
+    {
+      "id": "G05",
+      "title": "Security and quality",
+      "required": true
+    },
+    {
+      "id": "G06",
+      "title": "Backup and restore",
+      "required": true
+    },
+    {
+      "id": "G07",
+      "title": "Authenticated UAT",
+      "required": true
+    }
+  ],
+  "journeys": [
+    {
+      "id": "J01",
+      "title": "Fresh tenant provisioning"
+    },
+    {
+      "id": "J02",
+      "title": "Owner claim and authentication"
+    },
+    {
+      "id": "J03",
+      "title": "Academic setup"
+    },
+    {
+      "id": "J04",
+      "title": "Staff invitation and account creation"
+    },
+    {
+      "id": "J05",
+      "title": "Roles and permissions"
+    },
+    {
+      "id": "J06",
+      "title": "Student admission"
+    },
+    {
+      "id": "J07",
+      "title": "Enrollment"
+    },
+    {
+      "id": "J08",
+      "title": "Subject creation"
+    },
+    {
+      "id": "J09",
+      "title": "Subject offering"
+    },
+    {
+      "id": "J10",
+      "title": "Timetable"
+    },
+    {
+      "id": "J11",
+      "title": "Student attendance"
+    },
+    {
+      "id": "J12",
+      "title": "Attendance correction"
+    },
+    {
+      "id": "J13",
+      "title": "Examination setup"
+    },
+    {
+      "id": "J14",
+      "title": "Marks and result publication"
+    },
+    {
+      "id": "J15",
+      "title": "Fee-plan creation and publication"
+    },
+    {
+      "id": "J16",
+      "title": "Family account and invoice"
+    },
+    {
+      "id": "J17",
+      "title": "Fee collection and receipt"
+    },
+    {
+      "id": "J18",
+      "title": "Employee and leave"
+    },
+    {
+      "id": "J19",
+      "title": "Payroll"
+    },
+    {
+      "id": "J20",
+      "title": "Library issue and return"
+    },
+    {
+      "id": "J21",
+      "title": "Inventory movement"
+    },
+    {
+      "id": "J22",
+      "title": "Settings and configuration"
+    },
+    {
+      "id": "J23",
+      "title": "Communication campaign"
+    },
+    {
+      "id": "J24",
+      "title": "Fee reminder"
+    },
+    {
+      "id": "J25",
+      "title": "Parent portal"
+    },
+    {
+      "id": "J26",
+      "title": "Student portal"
+    }
+  ]
+}
