@@ -19,6 +19,8 @@ export function schoolRouteLoader(routeId: SchoolRouteId, session: SchoolSession
   ]);
 
   switch (routeId) {
+    case "rewards":
+      return async () => null; // Dedicated workspace owns the cancellable reads.
     case "students":
       return () => whenAllowed(allowed("sis.students.read"), () => sis.listStudents({ perPage: 100 }));
     case "academics":

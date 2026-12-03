@@ -1,6 +1,7 @@
 export type SchoolRouteId =
   | "dashboard"
   | "students"
+  | "rewards"
   | "admissions"
   | "academics"
   | "attendance"
@@ -39,6 +40,7 @@ export type SchoolRouteDefinition = {
 export const schoolRoutes: SchoolRouteDefinition[] = [
   { id: "dashboard", href: "/dashboard", label: "School Dashboard", shortLabel: "Dashboard", group: "School", description: "Institution command center across students, academics, finance, learning and operations." },
   { id: "students", href: "/students", label: "Students", shortLabel: "Students", group: "School", description: "Live student information, households, guardians and enrollment context." },
+  { id: "rewards", href: "/rewards", label: "Rewards & Gamification", shortLabel: "Rewards", group: "School", description: "Authorized point entries and badge definitions." },
   { id: "admissions", href: "/admissions", label: "Admissions", shortLabel: "Admissions", group: "School", description: "Applications, decisions and admission conversion status." },
   { id: "academics", href: "/academics", label: "Academics", shortLabel: "Academics", group: "School", description: "Programs, classes, sections, academic sessions and campus structure." },
   { id: "attendance", href: "/attendance", label: "Attendance", shortLabel: "Attendance", group: "School", description: "Student and staff attendance truth from the academic operations API." },
