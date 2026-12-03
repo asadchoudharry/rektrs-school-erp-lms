@@ -1,8 +1,10 @@
 # School ERP + LMS
 
 Production rebuild workspace for the authorized Smart School 7.2 migration to
-a Laravel 13 modular monolith with React/Inertia portals and a shared Flutter
-API contract.
+a Laravel 13 modular monolith and a shared Flutter API contract. The
+operational school workspace UI is the root Next.js shell wired to the
+Laravel API; Inertia carries only the platform/onboarding pages (owner
+claim, MFA, school application and review, day-one, initial academics).
 
 ## GitHub and Dokploy delivery
 
@@ -18,6 +20,18 @@ Dokploy must use `./compose.dokploy.yaml`, route the domain to service
 health-check and backup procedure.
 
 ## Current evidence-gated state
+
+Verified 2026-12-03 (Lane 1 foundation check): the `staging` branch tip is
+`e46c5e2250ceac5c55d8e56e819d9f6a8c581d17` (2026-10-13), unchanged since the
+checkpoints 73–75 code landed. The canonical local gate has now executed
+end-to-end (PHP 8.5, PostgreSQL, Redis-protocol store): Pint PASS
+(763 files), Larastan no errors, and **144 tests / 1,276 assertions —
+143 passed, 1 failed** (`FreshSchoolOwnerClaimTest`: a repeated login
+attempt returns 429 where the test expects 422; deterministic in
+isolation). The repo-reported checkpoint-72 figures (126 tests /
+972 assertions) are superseded by this baseline. Production release state
+remains **NO-GO**; the external acceptance gates in
+`docs/PHASE_STATUS.md` are unchanged by a local gate run.
 
 Phase 0 is complete for the authorized sources now supplied:
 
