@@ -13,7 +13,7 @@ interface MerchantGatewayAdapter
      * Return null for unauthenticated or unsupported evidence.
      * Never post payments or write accounting records.
      *
-     * @param array<string, mixed> $payload
+     * @param  array<string, mixed>  $payload
      * @return array<string, mixed>|null
      */
     public function verifyEvent(PaymentGatewayProfile $profile, array $payload, string $signature): ?array;
