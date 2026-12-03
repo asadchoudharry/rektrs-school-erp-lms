@@ -13,6 +13,7 @@ import SchoolAcademicWorkspace from "./school-academic-workspace";
 import SchoolAdmissionsFinanceWorkspace from "./school-admissions-finance-workspace";
 import SchoolLmsCommunicationsWorkspace from "./school-lms-communications-workspace";
 import SchoolModuleDashboard from "./school-module-dashboard";
+import SchoolParentPortal from "./school-parent-portal";
 import SchoolSisWorkspace from "./school-sis-workspace";
 import OperationsWorkspace from "./operations-workspace";
 import StudentCareWorkspace from "./student-care-workspace";
@@ -311,7 +312,8 @@ function ConnectedSchoolRoute({ route, session }: { route: SchoolRouteDefinition
   const dedicatedOperations = route.id === "hr" || route.id === "library" || route.id === "transport" || route.id === "hostel" || route.id === "inventory";
   const dedicatedStudentCare = route.id === "student-care";
   const dedicatedIntelligence = route.id === "ai";
-  const dedicatedWorkspace = dedicatedSis || dedicatedAcademic || dedicatedAdmissionsFinance || dedicatedLearning || dedicatedOperations || dedicatedStudentCare || dedicatedIntelligence;
+  const dedicatedParent = route.id === "parent";
+  const dedicatedWorkspace = dedicatedParent || dedicatedSis || dedicatedAcademic || dedicatedAdmissionsFinance || dedicatedLearning || dedicatedOperations || dedicatedStudentCare || dedicatedIntelligence;
   const [state, setState] = useState<LoadState>({ loading: true, error: "", data: null });
   const loader = useMemo(() => dedicatedWorkspace ? async () => null : schoolRouteLoader(route.id, session), [dedicatedWorkspace, route.id, session]);
   const load = useCallback(async () => {
@@ -331,6 +333,7 @@ function ConnectedSchoolRoute({ route, session }: { route: SchoolRouteDefinition
   }, [allowed, dedicatedWorkspace, load]);
 
   if (!allowed) return <section className="school-route-error school-access-restricted"><strong>Access restricted</strong><span>This workspace is not included in the permissions issued for your current school role. No module API request was sent.</span><Link href="/dashboard">Return to dashboard</Link></section>;
+  if (dedicatedParent) return <SchoolParentPortal session={session} />;
   if (dedicatedSis) return <SchoolSisWorkspace session={session} />;
   if (dedicatedAcademic) return <SchoolAcademicWorkspace session={session} routeId={route.id} />;
   if (dedicatedAdmissionsFinance) return <SchoolAdmissionsFinanceWorkspace session={session} routeId={route.id} />;
