@@ -772,6 +772,8 @@ Route::prefix('v1')
             ->name('api.v1.sis.students.show');
         Route::get('sis/portal', [SisPortalController::class, 'show'])
             ->name('api.v1.sis.portal.show');
+        Route::get('sis/portal/students/{student}/records', \App\Http\Controllers\Api\V1\Sis\GuardianRecordsController::class)
+            ->whereUuid('student')->name('api.v1.sis.portal.records');
         Route::post('sis/portal-identities', [SisPortalController::class, 'store'])
             ->name('api.v1.sis.portal-identities.store');
         Route::get('sis/households', [StudentGovernanceController::class, 'households'])

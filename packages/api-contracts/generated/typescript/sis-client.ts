@@ -152,6 +152,21 @@ export type SisPortalViewDocument = {
   };
 };
 
+export type GuardianStudentRecordsDocument = {
+  data: {
+    type: "guardian_student_records";
+    id: UUID;
+    attributes: {
+      attendance: Array<{ id: UUID; attendance_on: ISODate; status: string; late_minutes: number | null }>;
+      attendance_has_more: boolean;
+      finance_allowed: boolean;
+      invoices: Array<{ id: UUID; document_number: string; currency: string; total_minor: number; open_minor: number; status: string; issued_on: ISODate; due_on: ISODate }>;
+      finance_has_more: boolean;
+      page: number;
+    };
+  };
+};
+
 export type LinkSisPortalIdentityRequest = {
   user_id: UUID;
   role_type: "student" | "guardian";
@@ -423,6 +438,10 @@ export class SisApiClient {
 
   getPortalView(): Promise<SisPortalViewDocument> {
     return this.request<SisPortalViewDocument>("/api/v1/sis/portal", { method: "GET" });
+  }
+
+  getGuardianStudentRecords(studentId: UUID, page = 1): Promise<GuardianStudentRecordsDocument> {
+    return this.request<GuardianStudentRecordsDocument>(`/api/v1/sis/portal/students/${encodeURIComponent(studentId)}/records?page=${page}`, { method: "GET", cache: "no-store" });
   }
 
   linkSisPortalIdentity(body: LinkSisPortalIdentityRequest, idempotencyKey: string): Promise<SisPortalIdentityDocument> {

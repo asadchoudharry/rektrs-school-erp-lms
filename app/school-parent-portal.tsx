@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import GuardianStudentRecords from "./guardian-student-records";
 import type { SisPortalViewDocument } from "../packages/api-contracts/generated/typescript/sis-client";
 import type { SchoolSession } from "./school-session";
 
@@ -8,7 +9,6 @@ type Learner = SisPortalViewDocument["data"]["attributes"]["students"][number];
 type Snapshot = {
   learners: Learner[];
   activeLearning: number | null;
-  overdueDocuments: number | null;
   openRequests: number | null;
 };
 type Result =
@@ -48,14 +48,12 @@ export default function SchoolParentPortal({ session }: { session: SchoolSession
         if (portal.data.attributes.role_type !== "guardian") throw new Error("Unexpected portal role");
         const learners = portal.data.attributes.students;
         // These are family-scope summaries, not selected-child totals.
-        const [learning, finance, care] = learners.length ? await Promise.allSettled([
+        const [learning, care] = learners.length ? await Promise.allSettled([
           session.clients.learning.getLearningOverview(),
-          session.clients.admissionsFinance.getFinanceOverview(),
           session.clients.studentCare.getOverview(),
         ]) : [];
         if (!live || Date.now() >= deadline) return;
         const l = learning?.status === "fulfilled" ? learning.value.data.attributes : null;
-        const f = finance?.status === "fulfilled" ? finance.value.data.attributes : null;
         const c = care?.status === "fulfilled" ? care.value.data.attributes : null;
         // Recheck relationship authority after the ancillary reads.
         const current = await session.clients.sis.getPortalView();
@@ -67,7 +65,6 @@ export default function SchoolParentPortal({ session }: { session: SchoolSession
         setResult({ session, revision, kind: "ready", snapshot: {
           learners: authorized,
           activeLearning: unchanged && l?.role_scope === "guardian" ? l.enrollments.active : null,
-          overdueDocuments: unchanged && f?.role_scope === "guardian" ? f.overdue_documents : null,
           openRequests: unchanged && c?.role_scope === "guardian" ? c.family.open_requests : null,
         } });
       } catch {
@@ -93,7 +90,7 @@ export default function SchoolParentPortal({ session }: { session: SchoolSession
     <strong>Family information unavailable</strong><span>Access could not be verified. No learner information is displayed.</span>
     <button type="button" onClick={refresh}>Retry</button>
   </section>;
-  const { learners, activeLearning, overdueDocuments, openRequests } = current.snapshot;
+  const { learners, activeLearning, openRequests } = current.snapshot;
   const selected = learners.find(child => selection?.session === session && child.id === selection.id) ?? learners[0];
   return <div className="school-module-stack">
     <section className="school-live-banner"><div><strong>Parent dashboard</strong><span>Authorized family information</span></div><button type="button" onClick={refresh}>Refresh</button></section>
@@ -102,7 +99,6 @@ export default function SchoolParentPortal({ session }: { session: SchoolSession
         {[
           ["Linked learners", learners.length],
           ["Active learning", activeLearning],
-          ["Overdue fee documents", overdueDocuments],
           ["Open family requests", openRequests],
         ].map(([label, value]) => <article key={label}><small>{label}</small><strong>{value ?? "—"}</strong><span>{value === null ? "Not available" : "Family scope"}</span></article>)}
       </section>
@@ -121,6 +117,7 @@ export default function SchoolParentPortal({ session }: { session: SchoolSession
           </tbody>
         </table></div>
       </section>
+      <GuardianStudentRecords key={selected.id} session={session} studentId={selected.id} />
     </>}
   </div>;
 }

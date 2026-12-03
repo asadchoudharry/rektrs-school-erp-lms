@@ -944,6 +944,68 @@ paths:
               schema: { $ref: "#/components/schemas/SisPortalViewDocument" }
         "403": { description: Self-service portal permission or MFA requirement not satisfied }
         "404": { description: No active portal identity is linked to this account and institution }
+  /api/v1/sis/portal/students/{student}/records:
+    get:
+      operationId: getGuardianStudentRecords
+      summary: Read a linked learner's submitted daily attendance and explicitly authorized invoices
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+        - $ref: "#/components/parameters/AcademicSessionId"
+        - { name: student, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, maximum: 10000, default: 1 } }
+      responses:
+        "200":
+          description: Guardian-specific learner records, 25 per collection per page
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [type, id, attributes]
+                    properties:
+                      type: { type: string, enum: [guardian_student_records] }
+                      id: { type: string, format: uuid }
+                      attributes:
+                        type: object
+                        required: [attendance, attendance_has_more, finance_allowed, invoices, finance_has_more, page]
+                        properties:
+                          page: { type: integer }
+                          attendance_has_more: { type: boolean }
+                          finance_allowed: { type: boolean }
+                          finance_has_more: { type: boolean }
+                          attendance:
+                            type: array
+                            items:
+                              type: object
+                              required: [id, attendance_on, status, late_minutes]
+                              properties:
+                                id: { type: string, format: uuid }
+                                attendance_on: { type: string, format: date }
+                                status: { type: string }
+                                late_minutes: { type: integer, nullable: true }
+                          invoices:
+                            type: array
+                            items:
+                              type: object
+                              required: [id, document_number, currency, total_minor, open_minor, status, issued_on, due_on]
+                              properties:
+                                id: { type: string, format: uuid }
+                                document_number: { type: string }
+                                currency: { type: string }
+                                total_minor: { type: integer }
+                                open_minor: { type: integer }
+                                status: { type: string }
+                                issued_on: { type: string, format: date }
+                                due_on: { type: string, format: date }
+        "403": { description: Portal permission denied }
+        "404": { description: Learner not available to guardian }
+        "422": { description: Invalid context or page }
   /api/v1/sis/portal-identities:
     post:
       operationId: linkSisPortalIdentity
