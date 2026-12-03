@@ -1,0 +1,2526 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0">
+	<meta name="description" content="Preskool - Bootstrap Admin Template">
+	<meta name="keywords" content="admin, estimates, bootstrap, business, html5, responsive, Projects">
+	<meta name="author" content="Dreams technologies - Bootstrap Admin Template">
+	<meta name="robots" content="noindex, nofollow">
+	<title>Preskool Admin Template</title>
+
+	<!-- Favicon -->
+	<link rel="shortcut icon" type="image/x-icon" href="assets/img/favicon.png">
+
+	<!-- Theme Script js -->
+	<script src="assets/js/theme-script.js"></script>
+
+	<!-- Bootstrap CSS -->
+	<link rel="stylesheet" href="assets/css/bootstrap.min.css">
+
+	<!-- Feather CSS -->
+	<link rel="stylesheet" href="assets/plugins/icons/feather/feather.css">
+
+	<!-- Tabler Icon CSS -->
+	<link rel="stylesheet" href="assets/plugins/tabler-icons/tabler-icons.css">
+
+	<!-- Daterangepikcer CSS -->
+
+	<!-- Fontawesome CSS -->
+	<link rel="stylesheet" href="assets/plugins/fontawesome/css/fontawesome.min.css">
+	<link rel="stylesheet" href="assets/plugins/fontawesome/css/all.min.css">
+
+
+
+
+	<!-- Main CSS -->
+	<link rel="stylesheet" href="assets/css/choices-theme.css">
+	<link rel="stylesheet" href="assets/plugins/choices/choices.min.css">
+	<link rel="stylesheet" href="assets/plugins/flatpickr/flatpickr.min.css">
+	<link rel="stylesheet" href="assets/css/flatpickr-theme.css">
+	<link rel="stylesheet" href="assets/css/style.css">
+
+</head>
+
+<body>
+
+	<!-- Main Wrapper -->
+	<div class="main-wrapper">
+
+		<!-- Header -->
+		<div class="header">
+
+			<!-- Logo -->
+			<div class="header-left active">
+				<a href="index.html" class="logo logo-normal">
+					<img src="assets/img/logo.svg" alt="Logo">
+				</a>
+				<a href="index.html" class="logo-small">
+					<img src="assets/img/logo-small.svg" alt="Logo">
+				</a>
+				<a href="index.html" class="dark-logo">
+					<img src="assets/img/logo-dark.svg" alt="Logo">
+				</a>
+				<a id="toggle_btn" href="javascript:void(0);">
+					<i class="ti ti-menu-deep"></i>
+				</a>
+			</div>
+			<!-- /Logo -->
+
+			<a id="mobile_btn" class="mobile_btn" href="#sidebar">
+				<span class="bar-icon">
+					<span></span>
+					<span></span>
+					<span></span>
+				</span>
+			</a>
+
+			<div class="header-user">
+				<div class="nav user-menu">
+
+					<!-- Search -->
+					<div class="nav-item nav-search-inputs me-auto">
+						<div class="top-nav-search">
+							<a href="javascript:void(0);" class="responsive-search">
+								<i class="fa fa-search"></i>
+							</a>
+							<form action="#" class="dropdown">
+								<div class="searchinputs" id="dropdownMenuClickable">
+									<input type="text" placeholder="Search students, staff, invoices..." aria-label="Search students, staff, invoices...">
+									<div class="search-addon">
+										<span class="mui-search-kbd"><span class="mui-kbd-key">&#8984;</span><span class="mui-kbd-key">K</span></span>
+									</div>
+								</div>
+							</form>
+						</div>
+					</div>
+					<!-- /Search -->
+
+					<div class="d-flex align-items-center">
+						<div class="dropdown me-2 mui-hide-sm d-none d-xxl-inline-flex">
+							<a href="#" class="top-year btn btn-outline-light fw-normal bg-white d-flex align-items-center p-2"
+								data-bs-toggle="dropdown" aria-expanded="false">
+								<i class="ti ti-calendar-due me-1"></i>Academic Year : 2024 / 2025
+							</a>
+							<div class="dropdown-menu dropdown-menu-end ay-menu">
+									<div class="ay-head">
+										<h6>Academic Year</h6>
+										<span class="ay-sub">Switch the active session</span>
+									</div>
+									<div class="ay-list">
+										<a href="javascript:void(0);" class="ay-item active">
+											<span class="ay-ic"><i class="ti ti-calendar-star"></i></span>
+											<span class="ay-txt"><span class="ay-yr">2024 / 2025</span><span class="ay-st">Current session</span></span>
+											<span class="ay-badge">Active</span>
+										</a>
+										<a href="javascript:void(0);" class="ay-item">
+											<span class="ay-ic"><i class="ti ti-calendar"></i></span>
+											<span class="ay-txt"><span class="ay-yr">2023 / 2024</span><span class="ay-st">Archived</span></span>
+											<i class="ti ti-chevron-right ay-arrow"></i>
+										</a>
+										<a href="javascript:void(0);" class="ay-item">
+											<span class="ay-ic"><i class="ti ti-calendar"></i></span>
+											<span class="ay-txt"><span class="ay-yr">2022 / 2023</span><span class="ay-st">Archived</span></span>
+											<i class="ti ti-chevron-right ay-arrow"></i>
+										</a>
+										<a href="javascript:void(0);" class="ay-item">
+											<span class="ay-ic"><i class="ti ti-calendar"></i></span>
+											<span class="ay-txt"><span class="ay-yr">2021 / 2022</span><span class="ay-st">Archived</span></span>
+											<i class="ti ti-chevron-right ay-arrow"></i>
+										</a>
+									</div>
+								</div>
+						</div>
+						<div class="pe-1 ms-1">
+							<div class="dropdown">
+								<a href="#"
+									class="btn btn-outline-light bg-white btn-icon d-flex align-items-center me-1 p-2"
+									data-bs-toggle="dropdown" aria-expanded="false">
+									<span class="lang-trigger-flag"><img src="assets/img/flags/us.png" alt="Language"></span>
+								</a>
+								<div class="dropdown-menu dropdown-menu-end lang-menu">
+										<div class="lang-head">
+											<h6>Language</h6>
+											<span class="lang-sub">Choose your language</span>
+										</div>
+										<div class="lang-list">
+											<a href="javascript:void(0);" class="lang-item active">
+												<span class="lang-flag"><img src="assets/img/flags/us.png" alt="English"></span>
+												<span class="lang-txt"><span class="lang-name">English</span><span class="lang-native">United States</span></span>
+												<i class="ti ti-check lang-check"></i>
+											</a>
+											<a href="javascript:void(0);" class="lang-item">
+												<span class="lang-flag"><img src="assets/img/flags/fr.png" alt="French"></span>
+												<span class="lang-txt"><span class="lang-name">French</span><span class="lang-native">France</span></span>
+												<i class="ti ti-check lang-check"></i>
+											</a>
+											<a href="javascript:void(0);" class="lang-item">
+												<span class="lang-flag"><img src="assets/img/flags/es.png" alt="Spanish"></span>
+												<span class="lang-txt"><span class="lang-name">Spanish</span><span class="lang-native">España</span></span>
+												<i class="ti ti-check lang-check"></i>
+											</a>
+											<a href="javascript:void(0);" class="lang-item">
+												<span class="lang-flag"><img src="assets/img/flags/de.png" alt="German"></span>
+												<span class="lang-txt"><span class="lang-name">German</span><span class="lang-native">Deutschland</span></span>
+												<i class="ti ti-check lang-check"></i>
+											</a>
+										</div>
+									</div>
+							</div>
+						</div>
+						<div class="pe-1">
+							<div class="dropdown">
+								<a href="#" class="btn btn-outline-light bg-white btn-icon me-1"
+									data-bs-toggle="dropdown" aria-expanded="false">
+									<i class="ti ti-square-rounded-plus"></i>
+								</a>
+								<div class="dropdown-menu dropdown-menu-right anew-menu">
+										<div class="anew-head">
+											<div>
+												<h6>Add New</h6>
+												<span class="anew-sub">Quickly create a record</span>
+											</div>
+											<span class="anew-badge"><i class="ti ti-bolt"></i></span>
+										</div>
+										<div class="anew-list">
+											<a href="add-student.html" class="anew-item">
+												<span class="anew-ic anew-blue"><i class="ti ti-school"></i></span>
+												<span class="anew-txt"><span class="anew-t">New Student</span><span class="anew-s">Admit &amp; assign to a class</span></span>
+												<i class="ti ti-chevron-right anew-arrow"></i>
+											</a>
+											<a href="add-teacher.html" class="anew-item">
+												<span class="anew-ic anew-green"><i class="ti ti-users"></i></span>
+												<span class="anew-txt"><span class="anew-t">New Teacher</span><span class="anew-s">Add faculty &amp; subjects</span></span>
+												<i class="ti ti-chevron-right anew-arrow"></i>
+											</a>
+											<a href="add-staff.html" class="anew-item">
+												<span class="anew-ic anew-amber"><i class="ti ti-users-group"></i></span>
+												<span class="anew-txt"><span class="anew-t">New Staff</span><span class="anew-s">Onboard a staff member</span></span>
+												<i class="ti ti-chevron-right anew-arrow"></i>
+											</a>
+											<a href="schedule-exam.html" class="anew-item">
+												<span class="anew-ic anew-purple"><i class="ti ti-file-certificate"></i></span>
+												<span class="anew-txt"><span class="anew-t">Create Exam</span><span class="anew-s">Schedule a new examination</span></span>
+												<i class="ti ti-chevron-right anew-arrow"></i>
+											</a>
+											<a href="collect-fees.html" class="anew-item">
+												<span class="anew-ic anew-cyan"><i class="ti ti-cash"></i></span>
+												<span class="anew-txt"><span class="anew-t">Collect Fee</span><span class="anew-s">Record a fee payment</span></span>
+												<i class="ti ti-chevron-right anew-arrow"></i>
+											</a>
+											<a href="add-invoice.html" class="anew-item">
+												<span class="anew-ic anew-pink"><i class="ti ti-license"></i></span>
+												<span class="anew-txt"><span class="anew-t">New Invoice</span><span class="anew-s">Generate a billing invoice</span></span>
+												<i class="ti ti-chevron-right anew-arrow"></i>
+											</a>
+										</div>
+										<div class="anew-foot">
+											<a href="javascript:void(0);">View all options <i class="ti ti-arrow-right"></i></a>
+										</div>
+									</div>
+							</div>
+						</div>
+						<div class="pe-1">
+							<a href="#" id="dark-mode-toggle"
+								class="dark-mode-toggle activate btn btn-outline-light bg-white btn-icon me-1">
+								<i class="ti ti-moon"></i>
+							</a>
+							<a href="#" id="light-mode-toggle"
+								class="dark-mode-toggle btn btn-outline-light bg-white btn-icon me-1">
+								<i class="ti ti-brightness-up"></i>
+							</a>
+						</div>
+						<div class="pe-1" id="notification_item">
+							<a href="#" class="btn btn-outline-light bg-white btn-icon position-relative me-1"
+								id="notification_popup">
+								<i class="ti ti-bell"></i>
+								<span class="notification-status-dot"></span>
+								<span class="mui-count">3</span>
+							</a>
+							<div class="dropdown-menu dropdown-menu-end notification-dropdown ntf-panel">
+									<div class="ntf-head">
+										<div class="ntf-head-top">
+											<div>
+												<h6>Notifications</h6>
+												<span class="ntf-sub">You have 3 unread messages</span>
+											</div>
+											<a href="javascript:void(0);" class="ntf-readall" title="Mark all as read"><i class="ti ti-checks"></i></a>
+										</div>
+										<div class="ntf-tabs">
+											<button type="button" class="ntf-tab active">All</button>
+											<button type="button" class="ntf-tab">Unread <span>3</span></button>
+											<button type="button" class="ntf-tab">Alerts</button>
+										</div>
+									</div>
+									<div class="noti-content ntf-list">
+										<a href="activities.html" class="ntf-item unread">
+											<span class="ntf-av"><img src="assets/img/profiles/avatar-27.jpg" alt="Profile"><span class="ntf-badge nb-red"><i class="ti ti-alert-triangle"></i></span></span>
+											<div class="ntf-body"><p><b>Shawn</b>'s performance in Math is below the threshold.</p><span class="ntf-time"><i class="ti ti-clock"></i>Just now</span></div>
+											<span class="ntf-dot"></span>
+										</a>
+										<a href="activities.html" class="ntf-item unread">
+											<span class="ntf-av"><img src="assets/img/profiles/avatar-23.jpg" alt="Profile"><span class="ntf-badge nb-blue"><i class="ti ti-calendar-event"></i></span></span>
+											<div class="ntf-body"><p><b>Sylvia</b> requested an appointment at 02:00 PM.</p><span class="ntf-time"><i class="ti ti-clock"></i>10 mins ago</span>
+												<div class="ntf-actions"><span class="btn btn-light btn-sm">Deny</span><span class="btn btn-primary btn-sm">Approve</span></div>
+											</div>
+											<span class="ntf-dot"></span>
+										</a>
+										<a href="activities.html" class="ntf-item unread">
+											<span class="ntf-av"><img src="assets/img/profiles/avatar-25.jpg" alt="Profile"><span class="ntf-badge nb-green"><i class="ti ti-user-plus"></i></span></span>
+											<div class="ntf-body"><p>New student record <b>George</b> was created by <b>Teressa</b>.</p><span class="ntf-time"><i class="ti ti-clock"></i>2 hrs ago</span></div>
+											<span class="ntf-dot"></span>
+										</a>
+										<a href="activities.html" class="ntf-item">
+											<span class="ntf-av"><img src="assets/img/profiles/avatar-01.jpg" alt="Profile"><span class="ntf-badge nb-purple"><i class="ti ti-chalkboard"></i></span></span>
+											<div class="ntf-body"><p>A new teacher record for <b>Elisa</b> was added.</p><span class="ntf-time"><i class="ti ti-clock"></i>09:45 AM</span></div>
+											<span class="ntf-dot"></span>
+										</a>
+									</div>
+									<div class="ntf-foot">
+										<a href="activities.html">View all notifications <i class="ti ti-arrow-right"></i></a>
+									</div>
+								</div>
+						</div>
+						<!-- Messages -->
+						<div class="pe-1">
+							<div class="dropdown">
+								<a href="javascript:void(0);" class="btn btn-outline-light bg-white btn-icon position-relative me-1" data-bs-toggle="dropdown" aria-expanded="false">
+									<i class="ti ti-brand-hipchat"></i>
+									<span class="chat-status-dot"></span>
+									<span class="mui-count">5</span>
+								</a>
+								<div class="dropdown-menu dropdown-menu-end msg-panel">
+										<div class="msg-head">
+											<div class="msg-head-top">
+												<div>
+													<h6>Messages</h6>
+													<span class="msg-sub">5 unread conversations</span>
+												</div>
+												<a href="chat.html" class="msg-compose" title="New message"><i class="ti ti-pencil-plus"></i></a>
+											</div>
+											<div class="msg-search"><i class="ti ti-search"></i><input type="text" placeholder="Search messages..." aria-label="Search messages..."></div>
+										</div>
+										<div class="noti-content msg-list">
+											<a href="chat.html" class="msg-item unread">
+												<span class="msg-av online"><img src="assets/img/profiles/avatar-23.jpg" alt=""></span>
+												<div class="msg-body"><div class="msg-row1"><span class="msg-name">Sylvia</span><span class="msg-time">2m</span></div><p class="msg-prev">Can we reschedule the meeting?</p></div>
+												<span class="msg-unread">2</span>
+											</a>
+											<a href="chat.html" class="msg-item unread">
+												<span class="msg-av"><img src="assets/img/profiles/avatar-25.jpg" alt=""></span>
+												<div class="msg-body"><div class="msg-row1"><span class="msg-name">George</span><span class="msg-time">18m</span></div><p class="msg-prev">Shared the exam results file.</p></div>
+												<span class="msg-unread">1</span>
+											</a>
+											<a href="chat.html" class="msg-item">
+												<span class="msg-av online"><img src="assets/img/profiles/avatar-01.jpg" alt=""></span>
+												<div class="msg-body"><div class="msg-row1"><span class="msg-name">Elisa</span><span class="msg-time">1h</span></div><p class="msg-prev">Thanks for the update!</p></div>
+											</a>
+											<a href="chat.html" class="msg-item">
+												<span class="msg-av"><img src="assets/img/profiles/avatar-05.jpg" alt=""></span>
+												<div class="msg-body"><div class="msg-row1"><span class="msg-name">Marcus</span><span class="msg-time">3h</span></div><p class="msg-prev">The transport route has been updated.</p></div>
+											</a>
+										</div>
+										<div class="msg-foot">
+											<a href="chat.html" class="btn btn-primary w-100">Open Inbox</a>
+										</div>
+									</div>
+							</div>
+						</div>
+						<!-- Apps Launcher -->
+						<div class="pe-1 mui-hide-sm">
+							<div class="dropdown">
+								<a href="javascript:void(0);" class="btn btn-outline-light bg-white btn-icon me-1" data-bs-toggle="dropdown" aria-expanded="false" title="Apps">
+									<i class="ti ti-layout-grid"></i>
+								</a>
+								<div class="dropdown-menu dropdown-menu-end apps-panel">
+										<div class="apps-head">
+											<div>
+												<h6>Apps</h6>
+												<span class="apps-sub">Jump to a workspace app</span>
+											</div>
+											<a href="javascript:void(0);" class="apps-custom" title="Customize"><i class="ti ti-settings"></i></a>
+										</div>
+										<div class="apps-grid">
+											<a href="calendar.html" class="apps-tile"><span class="apps-ic ai-blue"><i class="ti ti-calendar"></i></span><span class="apps-lbl">Calendar</span></a>
+											<a href="email.html" class="apps-tile"><span class="apps-ic ai-green"><i class="ti ti-mail"></i></span><span class="apps-lbl">Email</span></a>
+											<a href="chat.html" class="apps-tile"><span class="apps-ic ai-cyan"><i class="ti ti-message"></i></span><span class="apps-lbl">Chat</span></a>
+											<a href="todo.html" class="apps-tile"><span class="apps-ic ai-amber"><i class="ti ti-checklist"></i></span><span class="apps-lbl">To Do</span></a>
+											<a href="file-manager.html" class="apps-tile"><span class="apps-ic ai-red"><i class="ti ti-folder"></i></span><span class="apps-lbl">Files</span></a>
+											<a href="notes.html" class="apps-tile"><span class="apps-ic ai-indigo"><i class="ti ti-notes"></i></span><span class="apps-lbl">Notes</span></a>
+											<a href="call.html" class="apps-tile"><span class="apps-ic ai-purple"><i class="ti ti-phone"></i></span><span class="apps-lbl">Call</span></a>
+											<a href="invoices.html" class="apps-tile"><span class="apps-ic ai-teal"><i class="ti ti-file-invoice"></i></span><span class="apps-lbl">Invoices</span></a>
+											<a href="tickets.html" class="apps-tile"><span class="apps-ic ai-pink"><i class="ti ti-ticket"></i></span><span class="apps-lbl">Tickets</span></a>
+										</div>
+										<div class="apps-foot">
+											<a href="javascript:void(0);">Browse all apps <i class="ti ti-arrow-right"></i></a>
+										</div>
+									</div>
+							</div>
+						</div>
+						<div class="dropdown ms-1">
+							<a href="javascript:void(0);" class="dropdown-toggle mui-profile-toggle d-flex align-items-center"
+								data-bs-toggle="dropdown">
+								<span class="avatar avatar-md rounded online">
+									<img src="assets/img/profiles/avatar-27.jpg" alt="Img" class="img-fluid">
+								</span>
+							</a>
+							<div class="dropdown-menu mui-profile-drop p-0" style="min-width:288px;">
+								<div class="mui-profile-head">
+									<span class="avatar avatar-md online avatar-rounded">
+										<img src="assets/img/profiles/avatar-27.jpg" alt="img">
+									</span>
+									<div class="mui-profile-id">
+										<h6 class="mb-0">Kevin Larry</h6>
+										<span class="mui-profile-mail">kevin.larry@preskool.com</span>
+									</div>
+									<span class="mui-profile-role">Admin</span>
+								</div>
+								<div class="mui-profile-body">
+									<a class="dropdown-item" href="profile.html"><i class="ti ti-user-circle"></i>My Profile</a>
+									<a class="dropdown-item" href="profile-settings.html"><i class="ti ti-settings"></i>Settings</a>
+									<a class="dropdown-item" href="activities.html"><i class="ti ti-activity"></i>Activity<span class="badge bg-primary rounded-pill ms-auto">3</span></a>
+									<a class="dropdown-item" href="membership-transactions.html"><i class="ti ti-wallet"></i>Billing</a>
+									<a class="dropdown-item" href="roles-permission.html"><i class="ti ti-shield-lock"></i>Privacy &amp; Security</a>
+									<hr class="my-2">
+									<a class="dropdown-item" href="https://preschool.dreamstechnologies.com/documentation/index.html"><i class="ti ti-help-circle"></i>Help Center</a>
+									<a class="dropdown-item text-danger" href="login.html"><i class="ti ti-login"></i>Logout</a>
+								</div>
+							</div>
+						</div>
+					</div>
+
+				</div>
+			</div>
+
+			<!-- Mobile Menu -->
+			<div class="dropdown mobile-user-menu">
+				<a href="javascript:void(0);" class="nav-link dropdown-toggle" data-bs-toggle="dropdown"
+					aria-expanded="false"><i class="fa fa-ellipsis-v"></i></a>
+				<div class="dropdown-menu dropdown-menu-end">
+					<a class="dropdown-item" href="profile.html">My Profile</a>
+					<a class="dropdown-item" href="profile-settings.html">Settings</a>
+					<a class="dropdown-item" href="login.html">Logout</a>
+				</div>
+			</div>
+			<!-- /Mobile Menu -->
+
+		</div>
+		<!-- /Header -->
+
+		<!-- Sidebar -->
+		<div class="sidebar" id="sidebar">
+			<div class="sidebar-inner mui-native-scroll">
+				<div id="sidebar-menu" class="sidebar-menu">
+
+					<!-- School workspace -->
+					<div class="mui-side-brand dropdown">
+						<button type="button" class="mui-brand-card dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Switch school">
+							<span class="mui-brand-logo"><img src="assets/img/icons/global-img.svg" alt="School"></span>
+							<span class="mui-brand-meta d-flex flex-column gap-1">
+								<span class="mui-brand-name">Global International</span>
+								<span class="mui-brand-sub">School Management</span>
+							</span>
+							<i class="ti ti-selector mui-brand-caret"></i>
+						</button>
+						<div class="dropdown-menu mui-brand-menu">
+							<div class="mui-brand-head">Switch School</div>
+							<a href="index.html" class="mui-brand-item active">
+								<span class="mui-bi-logo"><img src="assets/img/icons/global-img.svg" alt=""></span>
+								<span class="mui-bi-meta"><b>Global International</b><small>Primary campus</small></span>
+								<i class="ti ti-check mui-bi-check"></i>
+							</a>
+							<a href="javascript:void(0);" class="mui-brand-item">
+								<span class="mui-bi-logo mui-bi-letter" style="--bl:#0ca678">S</span>
+								<span class="mui-bi-meta"><b>Sunrise Public School</b><small>North branch</small></span>
+							</a>
+							<a href="javascript:void(0);" class="mui-brand-item">
+								<span class="mui-bi-logo mui-bi-letter" style="--bl:#f39c12">R</span>
+								<span class="mui-bi-meta"><b>Riverside Academy</b><small>West branch</small></span>
+							</a>
+							<div class="mui-brand-divider"></div>
+							<a href="javascript:void(0);" class="mui-brand-add">
+								<span class="mui-bi-add"><i class="ti ti-plus"></i></span>Add new school
+							</a>
+						</div>
+					</div>
+
+					<nav aria-label="Main">
+						<ul>
+							<li>
+								<h6 class="submenu-hdr"><span>Main</span></h6>
+								<ul>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-layout-dashboard"></i><span>Dashboard</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="index.html">Admin Dashboard</a></li>
+											<li><a href="teacher-dashboard.html">Teacher Dashboard</a></li>
+											<li><a href="student-dashboard.html">Student Dashboard</a></li>
+											<li><a href="parent-dashboard.html">Parent Dashboard</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-layout-list"></i><span>Application</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="chat.html">Chat</a></li>
+											<li><a href="call.html">Call</a></li>
+											<li><a href="calendar.html">Calendar</a></li>
+											<li><a href="email.html">Email</a></li>
+											<li><a href="todo.html">To Do</a></li>
+											<li><a href="notes.html">Notes</a></li>
+											<li><a href="file-manager.html">File Manager</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-layout-dashboard"></i><span>Layouts</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="layout-default.html"><i class="ti ti-layout-sidebar"></i><span>Default</span></a></li>
+											<li><a href="layout-mini.html"><i class="ti ti-layout-align-left"></i><span>Mini</span></a></li>
+											<li><a href="layout-rtl.html"><i class="ti ti-text-direction-rtl"></i><span>RTL</span></a></li>
+											<li><a href="layout-box.html"><i class="ti ti-layout-distribute-vertical"></i><span>Box</span></a></li>
+											<li><a href="layout-dark.html"><i class="ti ti-moon"></i><span>Dark</span></a></li>
+										</ul>
+									</li>
+								</ul>
+							</li>
+							<li>
+								<h6 class="submenu-hdr"><span>People &amp; Admission</span></h6>
+								<ul>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-school"></i><span>Students</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="students.html">Students</a></li>
+											<li><a href="student-details.html">Student Profile</a></li>
+											<li><a href="admissions.html">Admissions</a></li>
+											<li><a href="student-promotion.html">Student Promotion</a></li>
+											<li><a href="alumni.html">Alumni</a></li>
+											<li><a href="student-attendance-history.html">Student Attendance History</a></li>
+											<li><a href="student-documents.html">Student Documents</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-users"></i><span>Teachers</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="teachers.html">Teachers</a></li>
+											<li><a href="add-teacher.html">Add Teacher</a></li>
+											<li><a href="teacher-details.html">Teacher Profile</a></li>
+											<li><a href="routine-teachers.html">Routine</a></li>
+										</ul>
+									</li>
+									<li>
+										<a href="parent-grid.html"><i class="ti ti-users-group"></i><span>Parents</span></a>
+									</li>
+									<li>
+										<a href="guardian-grid.html"><i class="ti ti-user-heart"></i><span>Guardians</span></a>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-user-cog"></i><span>Staff</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="staffs.html">Staff List</a></li>
+											<li><a href="departments.html">Departments</a></li>
+											<li><a href="designation.html">Designation</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-users-minus"></i><span>Users</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="users.html">Users</a></li>
+											<li><a href="roles-permission.html">Roles &amp; Permissions</a></li>
+											<li><a href="delete-account.html"><span>Delete Account Request</span></a></li>
+										</ul>
+									</li>
+								</ul>
+							</li>
+							<li>
+								<h6 class="submenu-hdr"><span>Academic</span></h6>
+								<ul>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-school-bell"></i><span>Classes &amp; Sections</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="classes.html">Classes</a></li>
+											<li><a href="classrooms.html">Classrooms</a></li>
+											<li><a href="class-section.html">Sections</a></li>
+											<li><a href="class-routine.html">Class Routine</a></li>
+											<li><a href="class-schedule.html">Class Schedule</a></li>
+											<li><a href="academic-calendar.html">Academic Calendar</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-book"></i><span>Subjects &amp; Curriculum</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="class-subject.html">Subjects</a></li>
+											<li><a href="curriculum.html">Curriculum</a></li>
+											<li><a href="class-syllabus.html">Syllabus Tracking</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-table"></i><span>Timetable</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="class-time-table.html">Class Timetable</a></li>
+											<li><a href="teacher-time-table.html">Teacher Timetable</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-book-2"></i><span>Learning</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="lesson-planning.html">Lesson Planning</a></li>
+											<li><a href="study-materials.html">Study Materials</a></li>
+											<li><a href="homework.html">Homework</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-certificate"></i>
+											<span>Examination</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="exams.html">Exams</a></li>
+											<li><a href="exam-types.html">Exam Types</a></li>
+											<li><a href="schedule-exam.html">Schedule Exam</a></li>
+											<li><a href="admit-card.html">Admit Card</a></li>
+											<li><a href="marks-entry.html">Marks Entry</a></li>
+											<li><a href="grade-setup.html">Grade Setup</a></li>
+											<li><a href="exam-attendance.html">Exam Attendance</a></li>
+											<li><a href="exam-results.html">Exam Results</a></li>
+											<li><a href="report-cards.html">Report Cards</a></li>
+											<li><a href="performance-analytics.html">Performance Analytics</a></li>
+											<li><a href="subject-performance.html">Subject Performance</a></li>
+											<li><a href="progress-reports.html">Progress Reports</a></li>
+											<li><a href="ranking-system.html">Ranking System</a></li>
+										</ul>
+									</li>
+								</ul>
+							</li>
+
+							<li>
+								<h6 class="submenu-hdr"><span>HRM</span></h6>
+								<ul>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-briefcase"></i>
+											<span>HR &amp; Payroll</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="employee-payroll.html">Employee Payroll</a></li>
+											<li><a href="salary-structure.html">Salary Structure</a></li>
+											<li><a href="payslips.html">Payslips</a></li>
+											<li><a href="leave-policies.html">Leave Policies</a></li>
+											<li><a href="attendance-rules.html">Attendance Rules</a></li>
+										</ul>
+									</li>
+									<li><a href="holidays.html"><i class="ti ti-calendar-event"></i><span>Holidays</span></a></li>
+									<li class="submenu">
+										<a class="subdrop active" href="javascript:void(0);">
+											<i class="ti ti-calendar-check"></i>
+											<span>Attendance</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="student-attendance.html" class="active" aria-current="page">Student Attendance</a></li>
+											<li><a href="teacher-attendance.html">Teacher Attendance</a></li>
+											<li><a href="staff-attendance.html">Staff Attendance</a></li>
+											<li><a href="biometric-rfid.html">Biometric / RFID</a></li>
+											<li><a href="leave-list.html">Leave List</a></li>
+										</ul>
+									</li>
+								</ul>
+							</li>
+							<li>
+								<h6 class="submenu-hdr"><span>Finance &amp; Accounts</span></h6>
+								<ul>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-report-money"></i><span>Fees</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="fees-master.html">Fee Structure</a></li>
+											<li><a href="fees-assign.html">Fees Assign</a></li>
+											<li><a href="collect-fees.html">Fee Collection</a></li>
+											<li><a href="fees-type.html">Fees Type (Fee Categories)</a></li>
+											<li><a href="fees-group.html">Fee Groups</a></li>
+											<li><a href="fine-management.html">Fine Management</a></li>
+											<li><a href="scholarships.html">Scholarships</a></li>
+											<li><a href="due-reports.html">Due Reports</a></li>
+											<li><a href="receipts.html">Receipts</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-file-invoice"></i><span>Billing</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="invoices.html">Invoices</a></li>
+											<li><a href="invoice-details.html">Invoice Details</a></li>
+											<li><a href="bank-transactions.html">Bank Transactions</a></li>
+											<li><a href="online-payments.html">Online Payments</a></li>
+											<li><a href="payment-history.html">Payment History</a></li>
+											<li><a href="refunds.html">Refunds</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-receipt-2"></i><span>Accounts</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="expenses.html">Expenses</a></li>
+											<li><a href="expenses-category.html">Expense Category</a></li>
+											<li><a href="accounts-income.html">Income</a></li>
+											<li><a href="ledger.html">Ledger</a></li>
+											<li><a href="financial-reports.html">Financial Reports</a></li>
+											<li><a href="tax-reports.html">Tax Reports</a></li>
+										</ul>
+									</li>
+								</ul>
+							</li>
+
+							<li>
+								<h6 class="submenu-hdr"><span>Campus Operations</span></h6>
+								<ul>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-books"></i>
+											<span>Library</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="library-books.html">Books</a></li>
+											<li><a href="library-categories.html">Categories</a></li>
+											<li><a href="library-issue-book.html">Issue Books</a></li>
+											<li><a href="library-return.html">Return Books</a></li>
+											<li><a href="library-members.html">Members</a></li>
+											<li><a href="library-reports.html">Reports</a></li>
+											<li><a href="library-reservations.html">Reservations</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-bus"></i>
+											<span>Transport</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="transport-routes.html">Routes</a></li>
+											<li><a href="transport-pickup-points.html">Pickup Points</a></li>
+											<li><a href="transport-vehicles.html">Vehicles</a></li>
+											<li><a href="transport-drivers.html">Drivers</a></li>
+											<li><a href="transport-assign-vehicle.html">Assign Vehicle</a></li>
+											<li><a href="transport-assign-students.html">Assign Students</a></li>
+											<li><a href="transport-gps-tracking.html">GPS Tracking</a></li>
+											<li><a href="transport-route-scheduling.html">Route Scheduling</a></li>
+										</ul>
+									</li>
+
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-run"></i><span>Sports</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="sports.html">Sports</a></li>
+											<li><a href="players.html">Players</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-building-fortress"></i><span>Hostel</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="hostel-list.html">Hostel List</a></li>
+											<li><a href="hostel-rooms.html">Hostel Rooms</a></li>
+											<li><a href="hostel-room-type.html">Room Types</a></li>
+											<li><a href="room-allocation.html">Allocation</a></li>
+											<li><a href="hostel-fees.html">Fees</a></li>
+											<li><a href="wardens.html">Wardens</a></li>
+											<li><a href="hostel-visitor-log.html">Visitor Log</a></li>
+										</ul>
+									</li>
+									<!-- Cafeteria -->
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-chef-hat"></i>
+											<span>Cafeteria</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="cafeteria-menu.html">Menu Management</a></li>
+											<li><a href="meal-plans.html">Meal Plans</a></li>
+											<li><a href="cafeteria-orders.html">Orders</a></li>
+											<li><a href="cafeteria-billing.html">Billing</a></li>
+										</ul>
+									</li>
+
+									<!-- Assets -->
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-package"></i>
+											<span>Assets</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="assets.html">Assets</a></li>
+											<li><a href="asset-allocation.html">Asset Allocation</a></li>
+											<li><a href="asset-maintenance.html">Asset Maintenance</a></li>
+											<li><a href="stock-management.html">Stock Management</a></li>
+										</ul>
+									</li>
+
+									<!-- Security -->
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-shield-lock"></i>
+											<span>Security</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="gate-entry.html">Gate Entry</a></li>
+											<li><a href="exit-pass.html">Exit Pass</a></li>
+											<li><a href="staff-entry.html">Staff Entry</a></li>
+											<li><a href="visitor-verification.html">Visitor Verification</a></li>
+											<li><a href="visitor-log.html">Visitor Log</a></li>
+											<li><a href="gate-pass.html">Gate Pass</a></li>
+											<li><a href="appointment-requests.html">Appointment Requests</a></li>
+										</ul>
+									</li>
+
+									<!-- Medical -->
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-first-aid-kit"></i>
+											<span>Medical</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="sick-room-log.html">Sick Room Log</a></li>
+											<li><a href="medical-visits.html">Medical Visits</a></li>
+											<li><a href="health-alerts.html">Health Alerts</a></li>
+										</ul>
+									</li>
+								</ul>
+
+							</li>
+							<li>
+								<h6 class="submenu-hdr"><span>Communication</span></h6>
+								<ul>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-speakerphone"></i>
+											<span>Broadcast</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="announcements.html">Announcements</a></li>
+											<li><a href="notice-board.html">Notice Board</a></li>
+											<li><a href="broadcast-scheduler.html">Broadcast Scheduler</a></li>
+										</ul>
+									</li>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-message-2"></i>
+											<span>SMS</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="send-sms.html">Send SMS</a></li>
+											<li><a href="bulk-sms.html">Bulk SMS</a></li>
+											<li><a href="sms-templates.html">Templates</a></li>
+											<li><a href="sms-logs.html">Logs</a></li>
+										</ul>
+									</li>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-brand-whatsapp"></i>
+											<span>WhatsApp</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="send-whatsapp.html">Send Message</a></li>
+											<li><a href="bulk-whatsapp.html">Bulk Messaging</a></li>
+											<li><a href="whatsapp-templates.html">Templates</a></li>
+											<li><a href="chat-inbox.html">Chat Inbox</a></li>
+										</ul>
+									</li>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-bell-ringing"></i>
+											<span>Notifications</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="email-notifications.html">Email Notifications</a></li>
+											<li><a href="push-notifications.html">Push Notifications</a></li>
+											<li><a href="parent-communication.html">Parent Communication</a></li>
+										</ul>
+									</li>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-bolt"></i>
+											<span>Automation</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="workflow-rules.html">Workflow Rules</a></li>
+											<li><a href="trigger-actions.html">Trigger Actions</a></li>
+											<li><a href="scheduled-tasks.html">Scheduled Tasks</a></li>
+										</ul>
+									</li>
+								</ul>
+							</li>
+
+							<li>
+								<h6 class="submenu-hdr"><span>Reports</span></h6>
+								<ul>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-chart-infographic"></i>
+											<span>Reports &amp; Analytics</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="attendance-reports.html">Attendance Reports</a></li>
+											<li><a href="academic-reports.html">Academic Reports</a></li>
+											<li><a href="student-performance.html">Student Performance</a></li>
+											<li><a href="class-analytics.html">Class Analytics</a></li>
+											<li><a href="grade-reports.html">Grade Reports</a></li>
+											<li><a href="fee-collection-report.html">Fee Collection</a></li>
+											<li><a href="teacher-performance.html">Teacher Performance</a></li>
+											<li><a href="custom-reports.html">Custom Reports</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-sparkles"></i><span>AI Insights</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="ai-command-center.html">AI Command Center</a></li>
+											<li><a href="ai-attendance-predictor.html">Attendance Predictor</a></li>
+											<li><a href="ai-risk-detection.html">Risk Detection</a></li>
+											<li><a href="ai-student-intelligence.html">Student Intelligence</a></li>
+											<li><a href="ai-report-generator.html">Report Generator</a></li>
+											<li><a href="ai-timetable-optimizer.html">Timetable Optimizer</a></li>
+											<li><a href="ai-homework-evaluation.html">Homework Evaluation</a></li>
+											<li><a href="ai-teacher-productivity.html">Teacher Productivity</a></li>
+											<li><a href="ai-parent-insights.html">Parent Insights</a></li>
+											<li><a href="ai-fee-forecast.html">Fee Forecast</a></li>
+											<li><a href="ai-student-assistant.html">Student Assistant</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-trophy"></i>
+											<span>Achievements</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="student-awards.html">Student Awards</a></li>
+											<li><a href="competitions.html">Competitions</a></li>
+											<li><a href="certificate-records.html">Certificate Records</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-certificate"></i>
+											<span>Certificates</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="generate-certificates.html">Generate Certificates</a></li>
+											<li><a href="student-id-cards.html">Student ID Cards</a></li>
+											<li><a href="bonafide-certificate.html">Bonafide Certificate</a></li>
+											<li><a href="transfer-certificate.html">Transfer Certificate</a></li>
+											<li><a href="id-card-templates.html">ID Card Templates</a></li>
+										</ul>
+									</li>
+								</ul>
+							</li>
+
+
+							<li>
+								<h6 class="submenu-hdr"><span>Administration</span></h6>
+								<ul>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-calendar-event"></i>
+											<span>Events</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="events.html">Events</a></li>
+											<li><a href="activities.html">Activities</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-building-community"></i>
+											<span>Multi School</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="tenant-settings.html">Tenant Settings</a></li>
+											<li><a href="subscription-plans.html">Subscription Plans</a></li>
+											<li><a href="plan-features.html">Plan Features</a></li>
+											<li><a href="usage-limits.html">Usage Limits</a></li>
+											<li><a href="branch-management.html">Branch Management</a></li>
+											<li><a href="franchise-setup.html">Franchise Setup</a></li>
+											<li><a href="central-dashboard.html">Central Dashboard</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-device-mobile"></i>
+											<span>Mobile App</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="app-settings.html">App Settings</a></li>
+											<li><a href="api-keys.html">API Keys</a></li>
+											<li><a href="push-configurations.html">Push Configurations</a></li>
+										</ul>
+									</li>
+								</ul>
+							</li>
+
+
+
+							<li>
+								<h6 class="submenu-hdr"><span>Settings</span></h6>
+								<ul>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-settings"></i>
+											<span>General</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="school-profile.html">School Profile</a></li>
+											<li><a href="academic-year.html">Academic Year</a></li>
+											<li><a href="preferences.html">Preferences</a></li>
+										</ul>
+									</li>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-shield-lock"></i>
+											<span>Account &amp; Security</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="profile-settings.html">Profile</a></li>
+											<li><a href="security-settings.html">Security</a></li>
+											<li><a href="otp-settings.html">OTP</a></li>
+											<li><a href="social-authentication.html">Social Authentication</a></li>
+											<li><a href="session-management.html">Session Management</a></li>
+											<li><a href="login-activity.html">Login Activity</a></li>
+											<li><a href="activity-logs.html">Activity Logs</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-school"></i>
+											<span>Academic</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="school-settings.html">School Settings</a></li>
+											<li><a href="class-settings.html">Class Settings</a></li>
+											<li><a href="subject-settings.html">Subject Settings</a></li>
+											<li><a href="grading-rules.html">Grading Rules</a></li>
+											<li><a href="academic-settings.html">Academic Settings</a></li>
+											<li><a href="religion.html">Religion</a></li>
+											<li><a href="section-settings.html">Section Settings</a></li>
+											<li><a href="timetable-settings.html">Timetable Settings</a></li>
+											<li><a href="exam-settings.html">Exam Settings</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-zoom-money"></i>
+											<span>Financial Settings</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="payment-settings.html">Payment Settings</a></li>
+											<li><a href="payment-gateways.html">Payment Gateways</a></li>
+											<li><a href="tax-rates.html">Tax Rates</a></li>
+											<li><a href="invoice-settings.html">Invoice Settings</a></li>
+											<li><a href="fee-rules.html">Fee Rules</a></li>
+											<li><a href="discount-rules.html">Discount Rules</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-file-symlink"></i><span>Communication</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="email-settings.html">Email Settings</a></li>
+											<li><a href="email-templates.html">Email Templates</a></li>
+											<li><a href="sms-settings.html">SMS Settings</a></li>
+											<li><a href="otp-settings.html">OTP</a></li>
+											<li><a href="gdpr-cookies.html">GDPR Cookies</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-world"></i>
+											<span>Localization</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="language.html">Language</a></li>
+											<li><a href="localization.html">Localization</a></li>
+											<li><a href="prefixes.html">Prefixes</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-plug-connected"></i>
+											<span>Integrations</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="connected-apps.html">Connected Apps</a></li>
+											<li><a href="api-keys.html">API Keys</a></li>
+											<li><a href="webhooks.html">Webhooks</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-palette"></i>
+											<span>Appearance</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="theme-settings.html">Theme Settings</a></li>
+											<li><a href="custom-fields.html">Custom Fields</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-server-cog"></i>
+											<span>System</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="backup-restore.html">Backup &amp; Restore</a></li>
+											<li><a href="storage.html">Storage</a></li>
+											<li><a href="ban-ip.html">Ban IP</a></li>
+											<li><a href="gdpr.html">GDPR</a></li>
+											<li><a href="system-logs.html">Logs</a></li>
+											<li><a href="cache.html">Cache</a></li>
+											<li><a href="maintenance-mode.html">Maintenance Mode</a></li>
+										</ul>
+									</li>
+
+								</ul>
+							</li>
+							<li>
+								<h6 class="submenu-hdr"><span>CMS &amp; Pages</span></h6>
+								<ul>
+
+									<li><a href="pages.html"><i class="ti ti-page-break"></i><span>Pages</span></a></li>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-brand-blogger"></i>
+											<span>Blog</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="blog.html">All Blogs</a></li>
+											<li><a href="blog-categories.html">Categories</a></li>
+											<li><a href="blog-comments.html">Comments</a></li>
+											<li><a href="blog-tags.html">Tags</a></li>
+										</ul>
+									</li>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-map-pin-search"></i>
+											<span>Location</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="countries.html">Countries</a></li>
+											<li><a href="states.html">States</a></li>
+											<li><a href="cities.html">Cities</a></li>
+										</ul>
+									</li>
+
+									<li><a href="testimonials.html"><i class="ti ti-quote"></i><span>Testimonials</span></a></li>
+									<li><a href="faq.html"><i class="ti ti-help-circle"></i><span>FAQ</span></a></li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-lifebuoy"></i>
+											<span>Support</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li>
+												<a href="contact-messages.html">
+													<i class="ti ti-message"></i>
+													<span>Contact Messages</span>
+												</a>
+											</li>
+											<li>
+												<a href="tickets.html">
+													<i class="ti ti-ticket"></i>
+													<span>Tickets</span>
+												</a>
+											</li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-user"></i>
+											<span>Profile</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="profile.html">User Profile</a></li>
+											<li><a href="blank-page.html">Blank Page</a></li>
+										</ul>
+									</li>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-lock-open"></i>
+											<span>Authentication</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li class="submenu submenu-two">
+												<a href="javascript:void(0);">Login<span class="menu-arrow inside-submenu"></span></a>
+												<ul>
+													<li><a href="login.html">Cover</a></li>
+													<li><a href="login-2.html">Illustration</a></li>
+													<li><a href="login-3.html">Basic</a></li>
+												</ul>
+											</li>
+
+											<li class="submenu submenu-two">
+												<a href="javascript:void(0);">Register<span class="menu-arrow inside-submenu"></span></a>
+												<ul>
+													<li><a href="register.html">Cover</a></li>
+													<li><a href="register-2.html">Illustration</a></li>
+													<li><a href="register-3.html">Basic</a></li>
+												</ul>
+											</li>
+
+											<li class="submenu submenu-two">
+												<a href="javascript:void(0);">Forgot Password<span class="menu-arrow inside-submenu"></span></a>
+												<ul>
+													<li><a href="forgot-password.html">Cover</a></li>
+													<li><a href="forgot-password-2.html">Illustration</a></li>
+													<li><a href="forgot-password-3.html">Basic</a></li>
+												</ul>
+											</li>
+
+											<li class="submenu submenu-two">
+												<a href="javascript:void(0);">Reset Password<span class="menu-arrow inside-submenu"></span></a>
+												<ul>
+													<li><a href="reset-password.html">Cover</a></li>
+													<li><a href="reset-password-2.html">Illustration</a></li>
+													<li><a href="reset-password-3.html">Basic</a></li>
+												</ul>
+											</li>
+
+											<li class="submenu submenu-two">
+												<a href="javascript:void(0);">Email Verification<span class="menu-arrow inside-submenu"></span></a>
+												<ul>
+													<li><a href="email-verification.html">Cover</a></li>
+													<li><a href="email-verification-2.html">Illustration</a></li>
+													<li><a href="email-verification-3.html">Basic</a></li>
+												</ul>
+											</li>
+
+											<li class="submenu submenu-two">
+												<a href="javascript:void(0);">2 Step Verification<span class="menu-arrow inside-submenu"></span></a>
+												<ul>
+													<li><a href="two-step-verification.html">Cover</a></li>
+													<li><a href="two-step-verification-2.html">Illustration</a></li>
+													<li><a href="two-step-verification-3.html">Basic</a></li>
+												</ul>
+											</li>
+
+											<li><a href="lock-screen.html">Lock Screen</a></li>
+										</ul>
+									</li>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-error-404"></i>
+											<span>Error Pages</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="404-error.html">404 Error</a></li>
+											<li><a href="500-error.html">500 Error</a></li>
+											<li><a href="coming-soon.html">Coming Soon</a></li>
+											<li><a href="under-maintenance.html">Under Maintenance</a></li>
+										</ul>
+									</li>
+
+								</ul>
+							</li>
+							<li>
+								<h6 class="submenu-hdr"><span>UI Interface</span></h6>
+								<ul>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-hierarchy-2"></i><span>Base UI</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="ui-alerts.html">Alerts</a></li>
+											<li><a href="ui-accordion.html">Accordion</a></li>
+											<li><a href="ui-avatar.html">Avatar</a></li>
+											<li><a href="ui-badges.html">Badges</a></li>
+											<li><a href="ui-buttons.html">Buttons</a></li>
+											<li><a href="ui-buttons-group.html">Button Group</a></li>
+											<li><a href="ui-breadcrumb.html">Breadcrumb</a></li>
+											<li><a href="ui-cards.html">Card</a></li>
+											<li><a href="ui-carousel.html">Carousel</a></li>
+											<li><a href="ui-collapse.html">Collapse</a></li>
+											<li><a href="ui-dropdowns.html">Dropdowns</a></li>
+											<li><a href="ui-grid.html">Grid</a></li>
+											<li><a href="ui-images.html">Images</a></li>
+											<li><a href="ui-links.html">Links</a></li>
+											<li><a href="ui-list-group.html">List Group</a></li>
+											<li><a href="ui-modals.html">Modals</a></li>
+											<li><a href="ui-offcanvas.html">Offcanvas</a></li>
+											<li><a href="ui-pagination.html">Pagination</a></li>
+											<li><a href="ui-popovers.html">Popovers</a></li>
+											<li><a href="ui-progress.html">Progress</a></li>
+											<li><a href="ui-placeholders.html">Placeholders</a></li>
+											<li><a href="ui-workspace.html">Workspace</a></li>
+											<li><a href="ui-attendance.html">Attendance</a></li>
+											<li><a href="ui-spinner.html">Spinner</a></li>
+											<li><a href="ui-nav-tabs.html">Tabs</a></li>
+											<li><a href="ui-tooltips.html">Tooltips</a></li>
+											<li><a href="ui-typography.html">Typography</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-layout-dashboard"></i><span>Dashboard UI</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="ui-statistics.html">Statistics</a></li>
+											<li><a href="ui-widgets.html">Widgets</a></li>
+											<li><a href="ui-lists.html">Lists</a></li>
+											<li><a href="ui-activity.html">Activity</a></li>
+											<li><a href="ui-analytics.html">Analytics</a></li>
+											<li><a href="ui-insights.html">Insights</a></li>
+											<li><a href="ui-actions.html">Actions</a></li>
+											<li><a href="ui-dashboard-cards.html">Dashboard Cards</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-hierarchy-3"></i><span>Advanced UI</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="ui-clipboard.html">Clipboard</a></li>
+											<li><a href="ui-drag-drop.html">Drag &amp; Drop</a></li>
+											<li><a href="ui-scrollbar.html">Scrollbar</a></li>
+											<li><a href="ui-sweetalerts.html">Sweet Alerts</a></li>
+											<li><a href="ui-lightbox.html">Lightbox</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-chart-line"></i>
+											<span>Charts</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="chart-apex.html">Apex Charts</a></li>
+											<li><a href="chart-c3.html">Chart C3</a></li>
+											<li><a href="chart-js.html">Chart Js</a></li>
+											<li><a href="chart-morris.html">Morris Charts</a></li>
+											<li><a href="chart-flot.html">Flot Charts</a></li>
+											<li><a href="chart-peity.html">Peity Charts</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-icons"></i>
+											<span>Icons</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="icon-fontawesome.html">Fontawesome Icons</a></li>
+											<li><a href="icon-feather.html">Feather Icons</a></li>
+											<li><a href="icon-ionic.html">Ionic Icons</a></li>
+											<li><a href="icon-material.html">Material Icons</a></li>
+											<li><a href="icon-pe7.html">Pe7 Icons</a></li>
+											<li><a href="icon-simpleline.html">Simpleline Icons</a></li>
+											<li><a href="icon-themify.html">Themify Icons</a></li>
+											<li><a href="icon-weather.html">Weather Icons</a></li>
+											<li><a href="icon-typicon.html">Typicon Icons</a></li>
+											<li><a href="icon-flag.html">Flag Icons</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-input-search"></i><span>Forms</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li class="submenu submenu-two">
+												<a href="javascript:void(0);">Form Elements<span class="menu-arrow inside-submenu"></span></a>
+												<ul>
+													<li><a href="form-basic-inputs.html">Basic Inputs</a></li>
+													<li><a href="form-checkbox-radios.html">Checkbox &amp; Radios</a></li>
+													<li><a href="form-input-groups.html">Input Groups</a></li>
+													<li><a href="form-grid-gutters.html">Grid &amp; Gutters</a></li>
+													<li><a href="form-select.html">Form Select</a></li>
+													<li><a href="form-mask.html">Input Masks</a></li>
+													<li><a href="form-fileupload.html">File Uploads</a></li>
+												</ul>
+											</li>
+											<li class="submenu submenu-two">
+												<a href="javascript:void(0);">Layouts<span class="menu-arrow inside-submenu"></span></a>
+												<ul>
+													<li><a href="form-horizontal.html">Horizontal Form</a></li>
+													<li><a href="form-vertical.html">Vertical Form</a></li>
+													<li><a href="form-floating-labels.html">Floating Labels</a></li>
+												</ul>
+											</li>
+											<li><a href="form-validation.html">Form Validation</a></li>
+											<li><a href="form-select2.html">Select2</a></li>
+											<li><a href="form-wizard.html">Form Wizard</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-table-plus"></i><span>Tables</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="tables-basic.html">Basic Tables </a></li>
+											<li><a href="data-tables.html">Data Table </a></li>
+										</ul>
+									</li>
+								</ul>
+							</li>
+							<li>
+								<h6 class="submenu-hdr"><span>Help</span></h6>
+								<ul>
+									<li><a href="https://preschool.dreamstechnologies.com/documentation/index.html"><i class="ti ti-file-text"></i><span>Documentation</span></a></li>
+									<li><a href="https://preschool.dreamstechnologies.com/documentation/changelog.html"><i class="ti ti-exchange"></i><span>Changelog</span><span class="badge-soft-bordered ms-auto">v2.0</span></a></li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-menu-2"></i><span>Multi Level</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="javascript:void(0);">Multilevel 1</a></li>
+											<li class="submenu submenu-two"><a href="javascript:void(0);">Multilevel 2<span class="menu-arrow inside-submenu"></span></a>
+												<ul>
+													<li><a href="javascript:void(0);">Multilevel 2.1</a></li>
+													<li class="submenu submenu-two submenu-three"><a href="javascript:void(0);">Multilevel 2.2<span class="menu-arrow inside-submenu inside-submenu-two"></span></a>
+														<ul>
+															<li><a href="javascript:void(0);">Multilevel 2.2.1</a></li>
+															<li><a href="javascript:void(0);">Multilevel 2.2.2</a></li>
+														</ul>
+													</li>
+												</ul>
+											</li>
+											<li><a href="javascript:void(0);">Multilevel 3</a></li>
+										</ul>
+									</li>
+								</ul>
+							</li>
+						</ul>
+					</nav>
+				</div>
+			</div>
+
+			<!-- Sidebar Footer — user profile -->
+			<div class="mui-side-footer">
+				<div class="dropdown">
+					<button type="button" class="mui-side-user dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account menu">
+						<img src="assets/img/profiles/avatar-27.jpg" alt="User avatar">
+						<span class="mui-su-meta">
+							<span class="mui-su-name">Kevin Larry</span>
+							<span class="mui-su-role">Administrator</span>
+						</span>
+						<i class="ti ti-selector mui-su-caret"></i>
+					</button>
+					<div class="dropdown-menu dropdown-menu-end p-2" style="min-width:220px;">
+						<a class="dropdown-item rounded-2 d-flex align-items-center" href="profile.html"><i class="ti ti-user-circle me-2"></i>My Profile</a>
+						<a class="dropdown-item rounded-2 d-flex align-items-center" href="profile-settings.html"><i class="ti ti-settings me-2"></i>Settings</a>
+						<hr class="my-2">
+						<a class="dropdown-item rounded-2 d-flex align-items-center text-danger" href="login.html"><i class="ti ti-logout me-2"></i>Logout</a>
+					</div>
+				</div>
+			</div>
+		</div>
+		<!-- /Sidebar -->
+
+		<!-- Page Wrapper -->
+		<div class="page-wrapper">
+			<div class="content content-two">
+
+				<!-- Page Header -->
+				<div class="d-md-flex d-block align-items-center justify-content-between flex-wrap gap-2 mb-3">
+					<div class="my-auto mb-2">
+						<h3 class="page-title mb-1">Student Attendance</h3>
+						<nav>
+							<ol class="breadcrumb mb-0">
+								<li class="breadcrumb-item">
+									<a href="index.html">Dashboard</a>
+								</li>
+								<li class="breadcrumb-item">
+									<a href="javascript:void(0);">Report</a>
+								</li>
+								<li class="breadcrumb-item active" aria-current="page">Student
+									Attendance</li>
+							</ol>
+						</nav>
+					</div>
+					<div class="d-flex my-xl-auto right-content align-items-center flex-wrap">
+						<div class="pe-1 mb-2">
+							<a href="#" class="btn btn-outline-light bg-white btn-icon me-1" data-bs-toggle="tooltip"
+								data-bs-placement="top" aria-label="Refresh" data-bs-original-title="Refresh">
+								<i class="ti ti-refresh"></i>
+							</a>
+						</div>
+						<div class="pe-1 mb-2">
+							<button type="button" class="btn btn-outline-light bg-white btn-icon me-1"
+								data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Print"
+								data-bs-original-title="Print">
+								<i class="ti ti-printer"></i>
+							</button>
+						</div>
+						<div class="dropdown me-2 mb-2">
+							<a href="javascript:void(0);"
+								class="dropdown-toggle btn btn-light fw-medium d-inline-flex align-items-center"
+								data-bs-toggle="dropdown">
+								<i class="ti ti-file-export me-2"></i>Export
+							</a>
+							<ul class="dropdown-menu dropdown-menu-end p-3">
+								<li>
+									<a href="javascript:void(0);" class="dropdown-item rounded-1"><i
+											class="ti ti-file-type-pdf me-1"></i>Export as PDF</a>
+								</li>
+								<li>
+									<a href="javascript:void(0);" class="dropdown-item rounded-1"><i
+											class="ti ti-file-type-xls me-1"></i>Export as Excel </a>
+								</li>
+							</ul>
+						</div>
+					</div>
+				</div>
+				<!-- /Page Header -->
+
+				<!-- ===== ATTENDANCE COMMAND CENTER ===== -->
+				<div class="student-attendance loading" id="attCenter">
+
+					<!-- Skeleton -->
+					<div class="skeleton-loader" aria-hidden="true">
+						<div class="skeleton skeleton-hero"></div>
+						<div class="skeleton skeleton-filters"></div>
+						<div class="row g-3 mb-3">
+							<div class="col-12 col-lg-8"><div class="skeleton skeleton-grid"></div></div>
+							<div class="col-12 col-lg-4"><div class="skeleton skeleton-side"></div></div>
+						</div>
+						<div class="row g-3">
+							<div class="col-12 col-lg-4"><div class="skeleton skeleton-block"></div></div>
+							<div class="col-12 col-lg-4"><div class="skeleton skeleton-block"></div></div>
+							<div class="col-12 col-lg-4"><div class="skeleton skeleton-block"></div></div>
+						</div>
+					</div>
+
+					<div class="live-flag">
+
+						<!-- ============ SMART FILTER BAR ============ -->
+						<section class="filter-bar mb-3" aria-label="Filters">
+							<div class="view-toggle-group" role="group" aria-label="Saved views">
+								<button type="button" class="view-toggle is-on" data-att-view="today" aria-pressed="true"><i class="ti ti-calendar-event"></i>Today<span>1,329</span></button>
+								<button type="button" class="view-toggle" data-att-view="absent" aria-pressed="false"><i class="ti ti-user-x"></i>Absentees<span>12</span></button>
+								<button type="button" class="view-toggle" data-att-view="late" aria-pressed="false"><i class="ti ti-clock-exclamation"></i>Late<span>5</span></button>
+								<button type="button" class="view-toggle" data-att-view="leave" aria-pressed="false"><i class="ti ti-calendar-off"></i>On Leave<span>26</span></button>
+								<button type="button" class="view-toggle" data-att-view="risk" aria-pressed="false"><i class="ti ti-alert-triangle"></i>At Risk<span>8</span></button>
+								<button type="button" class="view-toggle" data-att-view="missing" aria-pressed="false"><i class="ti ti-help-circle"></i>Not Marked<span>14</span></button>
+								<button type="button" class="view-toggle is-add" data-att-action="save_view"><i class="ti ti-plus"></i>Save view</button>
+							</div>
+
+							<div class="d-flex flex-wrap align-items-center gap-2 py-3">
+								<div class="search-field">
+									<i class="ti ti-search" aria-hidden="true"></i>
+									<input type="search" id="attSearch" placeholder="Search students, admission no., roll no&#8230;" aria-label="Search students">
+									<kbd>/</kbd>
+								</div>
+								<label class="select-field"><span>Year</span><select aria-label="Academic year"><option>2024&#8211;2025</option><option>2023&#8211;2024</option></select></label>
+								<label class="select-field"><span>Term</span><select aria-label="Term"><option>Term II</option><option>Term I</option><option>Term III</option></select></label>
+								<label class="select-field"><span>Class</span><select aria-label="Class"><option>All classes</option><option>Grade III</option><option>Grade VI</option><option>Grade IX</option></select></label>
+								<label class="select-field"><span>Section</span><select aria-label="Section"><option>All</option><option>A</option><option>B</option><option>C</option></select></label>
+								<label class="select-field"><span>Subject</span><select aria-label="Subject"><option>All subjects</option><option>Mathematics</option><option>Science</option><option>English</option></select></label>
+								<label class="select-field"><span>Teacher</span><select aria-label="Teacher"><option>All teachers</option><option>Ms. Teresa Susan</option><option>Mr. John Doe</option></select></label>
+								<label class="select-field"><span>Status</span><select aria-label="Attendance status"><option>Any status</option><option>Present</option><option>Absent</option><option>Late</option><option>Half day</option><option>On leave</option></select></label>
+								<label class="select-field"><span>Date</span><input type="text" class="datetimepicker" value="22-07-2025" aria-label="Attendance date"></label>
+								<button type="button" class="toolbar-button toolbar-button-sm" data-att-modal="att_advanced"><i class="ti ti-adjustments-alt"></i>More</button>
+							</div>
+
+							<div class="d-flex flex-wrap align-items-center gap-2 chip-row">
+								<span class="sub-text">Applied</span>
+								<button type="button" class="filter-tag" data-att-action="chip">House: Red<i class="ti ti-x"></i></button>
+								<button type="button" class="filter-tag" data-att-action="chip">Transport: Route 12<i class="ti ti-x"></i></button>
+								<button type="button" class="filter-tag" data-att-action="chip">Session: Morning<i class="ti ti-x"></i></button>
+								<button type="button" class="clear-button" data-att-action="clear_filters">Clear all</button>
+							</div>
+						</section>
+
+						<!-- ============ ATTENDANCE WORKSPACE GRID ============ -->
+						<div class="section-bar">
+							<div>
+								<span class="eyebrow-text"><i class="ti ti-table"></i>Workspace</span>
+								<h3 class="section-bar-title">Attendance Register</h3>
+							</div>
+							<div class="d-flex flex-wrap align-items-center gap-2">
+								<div class="search-field search-field-sm">
+									<i class="ti ti-search" aria-hidden="true"></i>
+									<input type="search" id="attGridSearch" placeholder="Filter rows&#8230;" aria-label="Filter register rows">
+								</div>
+								<button type="button" class="toolbar-button toolbar-button-sm" data-att-action="density"><i class="ti ti-baseline-density-medium"></i>Density</button>
+								<button type="button" class="toolbar-button toolbar-button-sm" data-att-action="columns"><i class="ti ti-columns-3"></i>Columns</button>
+								<button type="button" class="toolbar-button toolbar-button-sm" data-att-action="export"><i class="ti ti-download"></i>Export</button>
+							</div>
+						</div>
+
+						<section class="record-grid-wrap mb-3">
+							<div class="record-grid-scroll">
+								<table class="record-grid" id="attGrid">
+									<caption class="visually-hidden">Student attendance register for 22 July 2025 with status, timings and actions</caption>
+									<thead>
+										<tr>
+											<th scope="col" class="is-pin record-col-check"><label class="row-check"><input type="checkbox" id="attAll" aria-label="Select all students"><span></span></label></th>
+											<th scope="col" class="is-pin record-col-student"><button type="button" class="column-sort" data-att-sort="name">Student<i class="ti ti-arrows-sort"></i></button><span class="column-resize" aria-hidden="true"></span></th>
+											<th scope="col">Admission No<span class="column-resize" aria-hidden="true"></span></th>
+											<th scope="col" class="text-end">Roll No</th>
+											<th scope="col">Class</th>
+											<th scope="col">Section</th>
+											<th scope="col"><button type="button" class="column-sort" data-att-sort="status">Status<i class="ti ti-arrows-sort"></i></button></th>
+											<th scope="col">Check-in</th>
+											<th scope="col">Check-out</th>
+											<th scope="col" class="text-end">Late (min)</th>
+											<th scope="col">Leave</th>
+											<th scope="col" class="text-end"><button type="button" class="column-sort" data-att-sort="pct">Attendance %<i class="ti ti-arrows-sort"></i></button></th>
+											<th scope="col">Remarks<span class="column-resize" aria-hidden="true"></span></th>
+											<th scope="col" class="is-pin-end record-col-actions"><span class="visually-hidden">Actions</span></th>
+										</tr>
+									</thead>
+									<tbody id="attBody">
+
+										<tr class="record-row" data-att-status="present">
+											<td class="is-pin record-col-check"><label class="row-check"><input type="checkbox" class="record-row-check" aria-label="Select Janet Daniel"><span></span></label></td>
+											<td class="is-pin record-col-student">
+												<button type="button" class="row-expander" data-att-expand="1" aria-expanded="false" aria-controls="attX1" aria-label="Expand Janet Daniel"><i class="ti ti-chevron-right"></i></button>
+												<span class="student-cell"><img src="assets/img/students/student-01.jpg" alt=""><span><b>Janet Daniel</b><em>Red House &#183; Route 12</em></span></span>
+											</td>
+											<td data-lbl="Admission No">AD1256589</td>
+											<td data-lbl="Roll No" class="text-end">35013</td>
+											<td data-lbl="Class">Grade III</td>
+											<td data-lbl="Section">A</td>
+											<td data-lbl="Status"><span class="status-chip is-present"><i class="ti ti-circle-check"></i>Present</span></td>
+											<td data-lbl="Check-in"><span class="time-cell">08:02<em>Gate 2</em></span></td>
+											<td data-lbl="Check-out"><span class="time-cell">15:30<em>Bus</em></span></td>
+											<td data-lbl="Late (min)" class="text-end muted-text">&#8212;</td>
+											<td data-lbl="Leave" class="muted-text">&#8212;</td>
+											<td data-lbl="Attendance %" class="text-end"><span class="attendance-percent is-good">96%</span></td>
+											<td data-lbl="Remarks"><span class="remark-note">On time all week</span></td>
+											<td class="is-pin-end record-col-actions">
+												<div class="record-row-actions">
+													<button type="button" class="toolbar-icon-button" data-att-action="mark" aria-label="Change status" title="Change status"><i class="ti ti-checkbox"></i></button>
+													<button type="button" class="toolbar-icon-button" data-att-modal="att_notify" aria-label="Notify guardian" title="Notify guardian"><i class="ti ti-message"></i></button>
+													<button type="button" class="toolbar-icon-button" data-att-action="more" aria-label="More actions" title="More"><i class="ti ti-dots-vertical"></i></button>
+												</div>
+											</td>
+										</tr>
+										<tr class="detail-drawer-row" id="attX1" hidden>
+											<td colspan="14">
+												<div class="row g-4 detail-drawer">
+													<div class="col-lg-3">
+														<div class="detail-drawer-id">
+															<img src="assets/img/students/student-01.jpg" alt="Janet Daniel">
+															<b>Janet Daniel</b>
+															<span>Grade III-A &#183; Roll 35013</span>
+															<div class="d-flex flex-wrap gap-1 justify-content-center mt-2">
+																<span class="status-chip is-present">96% YTD</span>
+																<span class="status-chip is-muted">Red House</span>
+															</div>
+														</div>
+														<h4 class="detail-drawer-heading mt-3 fs-15 fw-medium"><i class="ti ti-user-heart"></i>Guardian</h4>
+														<div class="detail-drawer-line"><img src="assets/img/profiles/avatar-27.jpg" alt=""><span><b>Robert Daniel</b><em>Father &#183; +1 4587 220</em></span><button type="button" class="toolbar-icon-button" data-att-modal="att_notify" aria-label="Message guardian"><i class="ti ti-message"></i></button></div>
+														<h5 class="detail-drawer-heading mt-3 fs-15"><i class="ti ti-bus"></i>Transport</h5>
+														<div class="detail-drawer-line"><span class="detail-drawer-icon is-info"><i class="ti ti-bus"></i></span><span><b>Route 12 &#183; BUS-04</b><em>Pickup 07:41 &#183; Drop 15:30</em></span></div>
+													</div>
+													<div class="col-lg-5">
+														<h6 class="detail-drawer-heading"><i class="ti ti-calendar-stats"></i>Monthly Attendance</h6>
+														<div class="attendance-heatmap" data-att-heat="1" aria-label="Attendance heatmap for the last 30 days" role="img"></div>
+														<div class="attendance-heatmap-legend">
+															<span>Less</span><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><span>More</span>
+															<i class="is-absent ms-2"></i><span>Absent</span>
+														</div>
+														<h6 class="detail-drawer-heading mt-3"><i class="ti ti-history"></i>Attendance History</h6>
+														<div class="row g-2">
+															<div class="col-3"><div class="stat-fact is-present"><b>142</b><span>Present</span></div></div>
+															<div class="col-3"><div class="stat-fact is-absent"><b>4</b><span>Absent</span></div></div>
+															<div class="col-3"><div class="stat-fact is-late"><b>2</b><span>Late</span></div></div>
+															<div class="col-3"><div class="stat-fact is-leave"><b>3</b><span>Leave</span></div></div>
+														</div>
+													</div>
+													<div class="col-lg-4">
+														<h6 class="detail-drawer-heading"><i class="ti ti-clock-exclamation"></i>Late &amp; Leave Records</h6>
+														<div class="detail-drawer-list">
+															<div class="detail-drawer-line"><span class="detail-drawer-icon is-late"><i class="ti ti-clock"></i></span><span><b>Late by 12 min</b><em>14 Jul &#183; traffic on Route 12</em></span></div>
+															<div class="detail-drawer-line"><span class="detail-drawer-icon is-leave"><i class="ti ti-stethoscope"></i></span><span><b>Medical leave &#183; 2 days</b><em>02&#8211;03 Jul &#183; approved</em></span></div>
+															<div class="detail-drawer-line"><span class="detail-drawer-icon is-leave"><i class="ti ti-calendar-off"></i></span><span><b>Family function &#183; 1 day</b><em>18 Jun &#183; approved</em></span></div>
+														</div>
+														<h6 class="detail-drawer-heading mt-3"><i class="ti ti-message-star"></i>Teacher Remarks</h6>
+														<div class="detail-drawer-list">
+															<div class="detail-drawer-line"><img src="assets/img/teachers/teacher-01.jpg" alt=""><span><b>Ms. Teresa Susan</b><em>Punctual and consistent this term.</em></span></div>
+															<div class="detail-drawer-line"><span class="detail-drawer-icon is-present"><i class="ti ti-award"></i></span><span><b>Behaviour note</b><em>Perfect attendance award &#183; October</em></span></div>
+														</div>
+														<div class="d-flex flex-wrap gap-2 mt-3">
+															<button type="button" class="toolbar-button toolbar-button-xs" data-att-action="mark"><i class="ti ti-checkbox"></i>Update status</button>
+															<button type="button" class="toolbar-button toolbar-button-xs" data-att-modal="att_leave"><i class="ti ti-calendar-off"></i>Apply leave</button>
+															<button type="button" class="toolbar-button toolbar-button-xs" data-att-action="export"><i class="ti ti-download"></i>Register</button>
+														</div>
+													</div>
+												</div>
+											</td>
+										</tr>
+
+										<tr class="record-row" data-att-status="late">
+											<td class="is-pin record-col-check"><label class="row-check"><input type="checkbox" class="record-row-check" aria-label="Select Joann Michael"><span></span></label></td>
+											<td class="is-pin record-col-student">
+												<button type="button" class="row-expander" data-att-expand="2" aria-expanded="false" aria-controls="attX2" aria-label="Expand Joann Michael"><i class="ti ti-chevron-right"></i></button>
+												<span class="student-cell"><img src="assets/img/students/student-02.jpg" alt=""><span><b>Joann Michael</b><em>Blue House &#183; Route 07</em></span></span>
+											</td>
+											<td data-lbl="Admission No">AD1256590</td>
+											<td data-lbl="Roll No" class="text-end">35014</td>
+											<td data-lbl="Class">Grade III</td>
+											<td data-lbl="Section">A</td>
+											<td data-lbl="Status"><span class="status-chip is-late"><i class="ti ti-clock-exclamation"></i>Late</span></td>
+											<td data-lbl="Check-in"><span class="time-cell">08:34<em>Gate 1</em></span></td>
+											<td data-lbl="Check-out"><span class="time-cell">15:30<em>Bus</em></span></td>
+											<td data-lbl="Late (min)" class="text-end"><b class="warning-note">19</b></td>
+											<td data-lbl="Leave" class="muted-text">&#8212;</td>
+											<td data-lbl="Attendance %" class="text-end"><span class="attendance-percent is-good">91%</span></td>
+											<td data-lbl="Remarks"><span class="remark-note">3rd late this month</span></td>
+											<td class="is-pin-end record-col-actions">
+												<div class="record-row-actions">
+													<button type="button" class="toolbar-icon-button" data-att-action="mark" aria-label="Change status" title="Change status"><i class="ti ti-checkbox"></i></button>
+													<button type="button" class="toolbar-icon-button" data-att-modal="att_notify" aria-label="Notify guardian" title="Notify guardian"><i class="ti ti-message"></i></button>
+													<button type="button" class="toolbar-icon-button" data-att-action="more" aria-label="More actions" title="More"><i class="ti ti-dots-vertical"></i></button>
+												</div>
+											</td>
+										</tr>
+										<tr class="detail-drawer-row" id="attX2" hidden>
+											<td colspan="14">
+												<div class="row g-4 detail-drawer">
+													<div class="col-lg-3">
+														<div class="detail-drawer-id">
+															<img src="assets/img/students/student-02.jpg" alt="Joann Michael">
+															<b>Joann Michael</b>
+															<span>Grade III-A &#183; Roll 35014</span>
+															<div class="d-flex flex-wrap gap-1 justify-content-center mt-2">
+																<span class="status-chip is-late">91% YTD</span>
+																<span class="status-chip is-muted">Blue House</span>
+															</div>
+														</div>
+														<h6 class="detail-drawer-heading mt-3"><i class="ti ti-user-heart"></i>Guardian</h6>
+														<div class="detail-drawer-line"><img src="assets/img/profiles/avatar-23.jpg" alt=""><span><b>Sarah Michael</b><em>Mother &#183; +1 4587 331</em></span><button type="button" class="toolbar-icon-button" data-att-modal="att_notify" aria-label="Message guardian"><i class="ti ti-message"></i></button></div>
+														<h6 class="detail-drawer-heading mt-3"><i class="ti ti-bus"></i>Transport</h6>
+														<div class="detail-drawer-line"><span class="detail-drawer-icon is-info"><i class="ti ti-bus"></i></span><span><b>Route 07 &#183; BUS-02</b><em>Pickup 07:55 &#183; frequently delayed</em></span></div>
+													</div>
+													<div class="col-lg-5">
+														<h6 class="detail-drawer-heading"><i class="ti ti-calendar-stats"></i>Monthly Attendance</h6>
+														<div class="attendance-heatmap" data-att-heat="2" aria-label="Attendance heatmap for the last 30 days" role="img"></div>
+														<div class="attendance-heatmap-legend">
+															<span>Less</span><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><span>More</span>
+															<i class="is-absent ms-2"></i><span>Absent</span>
+														</div>
+														<h6 class="detail-drawer-heading mt-3"><i class="ti ti-history"></i>Attendance History</h6>
+														<div class="row g-2">
+															<div class="col-3"><div class="stat-fact is-present"><b>134</b><span>Present</span></div></div>
+															<div class="col-3"><div class="stat-fact is-absent"><b>7</b><span>Absent</span></div></div>
+															<div class="col-3"><div class="stat-fact is-late"><b>9</b><span>Late</span></div></div>
+															<div class="col-3"><div class="stat-fact is-leave"><b>1</b><span>Leave</span></div></div>
+														</div>
+													</div>
+													<div class="col-lg-4">
+														<h6 class="detail-drawer-heading"><i class="ti ti-clock-exclamation"></i>Late &amp; Leave Records</h6>
+														<div class="detail-drawer-list">
+															<div class="detail-drawer-line"><span class="detail-drawer-icon is-late"><i class="ti ti-clock"></i></span><span><b>Late by 19 min</b><em>Today &#183; bus delay on Route 07</em></span></div>
+															<div class="detail-drawer-line"><span class="detail-drawer-icon is-late"><i class="ti ti-clock"></i></span><span><b>Late by 11 min</b><em>15 Jul &#183; bus delay</em></span></div>
+															<div class="detail-drawer-line"><span class="detail-drawer-icon is-late"><i class="ti ti-clock"></i></span><span><b>Late by 8 min</b><em>08 Jul &#183; personal</em></span></div>
+														</div>
+														<h6 class="detail-drawer-heading mt-3"><i class="ti ti-message-star"></i>Teacher Remarks</h6>
+														<div class="detail-drawer-list">
+															<div class="detail-drawer-line"><img src="assets/img/teachers/teacher-01.jpg" alt=""><span><b>Ms. Teresa Susan</b><em>Repeated bus delays &#8212; discuss route change with parents.</em></span></div>
+															<div class="detail-drawer-line"><span class="detail-drawer-icon is-late"><i class="ti ti-alert-triangle"></i></span><span><b>Pattern flagged</b><em>9 late arrivals, all Route 07 mornings</em></span></div>
+														</div>
+														<div class="d-flex flex-wrap gap-2 mt-3">
+															<button type="button" class="toolbar-button toolbar-button-xs" data-att-action="mark"><i class="ti ti-checkbox"></i>Update status</button>
+															<button type="button" class="toolbar-button toolbar-button-xs" data-att-modal="att_notify"><i class="ti ti-message"></i>Notify guardian</button>
+															<button type="button" class="toolbar-button toolbar-button-xs" data-att-action="export"><i class="ti ti-download"></i>Register</button>
+														</div>
+													</div>
+												</div>
+											</td>
+										</tr>
+
+										<tr class="record-row" data-att-status="absent">
+											<td class="is-pin record-col-check"><label class="row-check"><input type="checkbox" class="record-row-check" aria-label="Select Aaron Kessler"><span></span></label></td>
+											<td class="is-pin record-col-student">
+												<button type="button" class="row-expander" data-att-expand="3" aria-expanded="false" aria-controls="attX3" aria-label="Expand Aaron Kessler"><i class="ti ti-chevron-right"></i></button>
+												<span class="student-cell"><img src="assets/img/students/student-07.jpg" alt=""><span><b>Aaron Kessler</b><em>Green House &#183; Day scholar</em></span></span>
+											</td>
+											<td data-lbl="Admission No">AD1256593</td>
+											<td data-lbl="Roll No" class="text-end">35017</td>
+											<td data-lbl="Class">Grade VI</td>
+											<td data-lbl="Section">B</td>
+											<td data-lbl="Status"><span class="status-chip is-absent"><i class="ti ti-circle-x"></i>Absent</span></td>
+											<td data-lbl="Check-in" class="muted-text">&#8212;</td>
+											<td data-lbl="Check-out" class="muted-text">&#8212;</td>
+											<td data-lbl="Late (min)" class="text-end muted-text">&#8212;</td>
+											<td data-lbl="Leave"><span class="status-chip is-muted">Unreported</span></td>
+											<td data-lbl="Attendance %" class="text-end"><span class="attendance-percent is-bad">74%</span></td>
+											<td data-lbl="Remarks"><span class="remark-note warning-note">4th absence this month</span></td>
+											<td class="is-pin-end record-col-actions">
+												<div class="record-row-actions">
+													<button type="button" class="toolbar-icon-button" data-att-action="mark" aria-label="Change status" title="Change status"><i class="ti ti-checkbox"></i></button>
+													<button type="button" class="toolbar-icon-button" data-att-modal="att_notify" aria-label="Notify guardian" title="Notify guardian"><i class="ti ti-message"></i></button>
+													<button type="button" class="toolbar-icon-button" data-att-action="more" aria-label="More actions" title="More"><i class="ti ti-dots-vertical"></i></button>
+												</div>
+											</td>
+										</tr>
+										<tr class="detail-drawer-row" id="attX3" hidden>
+											<td colspan="14">
+												<div class="row g-4 detail-drawer">
+													<div class="col-lg-3">
+														<div class="detail-drawer-id">
+															<img src="assets/img/students/student-07.jpg" alt="Aaron Kessler">
+															<b>Aaron Kessler</b>
+															<span>Grade VI-B &#183; Roll 35017</span>
+															<div class="d-flex flex-wrap gap-1 justify-content-center mt-2">
+																<span class="status-chip is-absent">74% YTD</span>
+																<span class="status-chip is-muted">Green House</span>
+															</div>
+														</div>
+														<h6 class="detail-drawer-heading mt-3"><i class="ti ti-user-heart"></i>Guardian</h6>
+														<div class="detail-drawer-line"><img src="assets/img/profiles/avatar-19.jpg" alt=""><span><b>Linda Kessler</b><em>Mother &#183; +1 4587 118</em></span><button type="button" class="toolbar-icon-button" data-att-modal="att_notify" aria-label="Message guardian"><i class="ti ti-message"></i></button></div>
+														<h6 class="detail-drawer-heading mt-3"><i class="ti ti-bus"></i>Transport</h6>
+														<div class="detail-drawer-line"><span class="detail-drawer-icon is-muted"><i class="ti ti-walk"></i></span><span><b>Day scholar</b><em>No transport assigned</em></span></div>
+													</div>
+													<div class="col-lg-5">
+														<h6 class="detail-drawer-heading"><i class="ti ti-calendar-stats"></i>Monthly Attendance</h6>
+														<div class="attendance-heatmap" data-att-heat="3" aria-label="Attendance heatmap for the last 30 days" role="img"></div>
+														<div class="attendance-heatmap-legend">
+															<span>Less</span><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><span>More</span>
+															<i class="is-absent ms-2"></i><span>Absent</span>
+														</div>
+														<h6 class="detail-drawer-heading mt-3"><i class="ti ti-history"></i>Attendance History</h6>
+														<div class="row g-2">
+															<div class="col-3"><div class="stat-fact is-present"><b>105</b><span>Present</span></div></div>
+															<div class="col-3"><div class="stat-fact is-absent"><b>28</b><span>Absent</span></div></div>
+															<div class="col-3"><div class="stat-fact is-late"><b>6</b><span>Late</span></div></div>
+															<div class="col-3"><div class="stat-fact is-leave"><b>4</b><span>Leave</span></div></div>
+														</div>
+													</div>
+													<div class="col-lg-4">
+														<h6 class="detail-drawer-heading"><i class="ti ti-clock-exclamation"></i>Late &amp; Leave Records</h6>
+														<div class="detail-drawer-list">
+															<div class="detail-drawer-line"><span class="detail-drawer-icon is-absent"><i class="ti ti-circle-x"></i></span><span><b>Absent &#183; unreported</b><em>Today &#183; no guardian response</em></span></div>
+															<div class="detail-drawer-line"><span class="detail-drawer-icon is-absent"><i class="ti ti-circle-x"></i></span><span><b>Absent &#183; 3 days</b><em>14&#8211;16 Jul &#183; unreported</em></span></div>
+															<div class="detail-drawer-line"><span class="detail-drawer-icon is-leave"><i class="ti ti-stethoscope"></i></span><span><b>Medical leave &#183; 4 days</b><em>01&#8211;04 Jul &#183; approved</em></span></div>
+														</div>
+														<h6 class="detail-drawer-heading mt-3"><i class="ti ti-message-star"></i>Teacher Remarks</h6>
+														<div class="detail-drawer-list">
+															<div class="detail-drawer-line"><img src="assets/img/teachers/teacher-02.jpg" alt=""><span><b>Mr. John Doe</b><em>Attendance below 75% &#8212; counsellor meeting requested.</em></span></div>
+															<div class="detail-drawer-line"><span class="detail-drawer-icon is-absent"><i class="ti ti-alert-triangle"></i></span><span><b>Risk flag</b><em>Below the 75% exam-eligibility threshold</em></span></div>
+														</div>
+														<div class="d-flex flex-wrap gap-2 mt-3">
+															<button type="button" class="toolbar-button toolbar-button-xs" data-att-action="mark"><i class="ti ti-checkbox"></i>Update status</button>
+															<button type="button" class="toolbar-button toolbar-button-xs" data-att-modal="att_notify"><i class="ti ti-message"></i>Escalate to parent</button>
+															<button type="button" class="toolbar-button toolbar-button-xs" data-att-action="export"><i class="ti ti-download"></i>Register</button>
+														</div>
+													</div>
+												</div>
+											</td>
+										</tr>
+
+										<tr class="record-row" data-att-status="leave">
+											<td class="is-pin record-col-check"><label class="row-check"><input type="checkbox" class="record-row-check" aria-label="Select Emeley Karen"><span></span></label></td>
+											<td class="is-pin record-col-student">
+												<button type="button" class="row-expander" data-att-expand="4" aria-expanded="false" aria-controls="attX4" aria-label="Expand Emeley Karen"><i class="ti ti-chevron-right"></i></button>
+												<span class="student-cell"><img src="assets/img/students/student-05.jpg" alt=""><span><b>Emeley Karen</b><em>Yellow House &#183; Boarder</em></span></span>
+											</td>
+											<td data-lbl="Admission No">AD1256591</td>
+											<td data-lbl="Roll No" class="text-end">35015</td>
+											<td data-lbl="Class">Grade IV</td>
+											<td data-lbl="Section">B</td>
+											<td data-lbl="Status"><span class="status-chip is-leave"><i class="ti ti-stethoscope"></i>Medical Leave</span></td>
+											<td data-lbl="Check-in" class="muted-text">&#8212;</td>
+											<td data-lbl="Check-out" class="muted-text">&#8212;</td>
+											<td data-lbl="Late (min)" class="text-end muted-text">&#8212;</td>
+											<td data-lbl="Leave"><span class="status-chip is-present">Approved</span></td>
+											<td data-lbl="Attendance %" class="text-end"><span class="attendance-percent is-good">93%</span></td>
+											<td data-lbl="Remarks"><span class="remark-note">Certificate on file</span></td>
+											<td class="is-pin-end record-col-actions">
+												<div class="record-row-actions">
+													<button type="button" class="toolbar-icon-button" data-att-action="mark" aria-label="Change status" title="Change status"><i class="ti ti-checkbox"></i></button>
+													<button type="button" class="toolbar-icon-button" data-att-modal="att_leave" aria-label="Leave details" title="Leave details"><i class="ti ti-calendar-off"></i></button>
+													<button type="button" class="toolbar-icon-button" data-att-action="more" aria-label="More actions" title="More"><i class="ti ti-dots-vertical"></i></button>
+												</div>
+											</td>
+										</tr>
+										<tr class="detail-drawer-row" id="attX4" hidden>
+											<td colspan="14">
+												<div class="row g-4 detail-drawer">
+													<div class="col-lg-3">
+														<div class="detail-drawer-id">
+															<img src="assets/img/students/student-05.jpg" alt="Emeley Karen">
+															<b>Emeley Karen</b>
+															<span>Grade IV-B &#183; Roll 35015</span>
+															<div class="d-flex flex-wrap gap-1 justify-content-center mt-2">
+																<span class="status-chip is-present">93% YTD</span>
+																<span class="status-chip is-muted">Yellow House</span>
+															</div>
+														</div>
+														<h6 class="detail-drawer-heading mt-3"><i class="ti ti-user-heart"></i>Guardian</h6>
+														<div class="detail-drawer-line"><img src="assets/img/profiles/avatar-25.jpg" alt=""><span><b>David Karen</b><em>Father &#183; +1 4587 442</em></span><button type="button" class="toolbar-icon-button" data-att-modal="att_notify" aria-label="Message guardian"><i class="ti ti-message"></i></button></div>
+														<h6 class="detail-drawer-heading mt-3"><i class="ti ti-building-community"></i>Residence</h6>
+														<div class="detail-drawer-line"><span class="detail-drawer-icon is-violet"><i class="ti ti-bed"></i></span><span><b>Hostel Block B</b><em>Room 214 &#183; warden notified</em></span></div>
+													</div>
+													<div class="col-lg-5">
+														<h6 class="detail-drawer-heading"><i class="ti ti-calendar-stats"></i>Monthly Attendance</h6>
+														<div class="attendance-heatmap" data-att-heat="4" aria-label="Attendance heatmap for the last 30 days" role="img"></div>
+														<div class="attendance-heatmap-legend">
+															<span>Less</span><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><span>More</span>
+															<i class="is-absent ms-2"></i><span>Absent</span>
+														</div>
+														<h6 class="detail-drawer-heading mt-3"><i class="ti ti-history"></i>Attendance History</h6>
+														<div class="row g-2">
+															<div class="col-3"><div class="stat-fact is-present"><b>131</b><span>Present</span></div></div>
+															<div class="col-3"><div class="stat-fact is-absent"><b>3</b><span>Absent</span></div></div>
+															<div class="col-3"><div class="stat-fact is-late"><b>1</b><span>Late</span></div></div>
+															<div class="col-3"><div class="stat-fact is-leave"><b>8</b><span>Leave</span></div></div>
+														</div>
+													</div>
+													<div class="col-lg-4">
+														<h6 class="detail-drawer-heading"><i class="ti ti-file-text"></i>Leave Records</h6>
+														<div class="detail-drawer-list">
+															<div class="detail-drawer-line"><span class="detail-drawer-icon is-leave"><i class="ti ti-stethoscope"></i></span><span><b>Medical leave &#183; 22&#8211;24 Jul</b><em>Viral fever &#183; certificate attached</em></span><button type="button" class="toolbar-icon-button" data-att-action="doc" aria-label="View document"><i class="ti ti-paperclip"></i></button></div>
+															<div class="detail-drawer-line"><span class="detail-drawer-icon is-leave"><i class="ti ti-calendar-off"></i></span><span><b>Family function &#183; 2 days</b><em>10&#8211;11 Jun &#183; approved</em></span></div>
+															<div class="detail-drawer-line"><span class="detail-drawer-icon is-leave"><i class="ti ti-stethoscope"></i></span><span><b>Dental appointment &#183; half day</b><em>28 May &#183; approved</em></span></div>
+														</div>
+														<h6 class="detail-drawer-heading mt-3"><i class="ti ti-message-star"></i>Teacher Remarks</h6>
+														<div class="detail-drawer-list">
+															<div class="detail-drawer-line"><img src="assets/img/teachers/teacher-03.jpg" alt=""><span><b>Ms. Rita Owen</b><em>Notes shared with the student for missed lessons.</em></span></div>
+														</div>
+														<div class="d-flex flex-wrap gap-2 mt-3">
+															<button type="button" class="toolbar-button toolbar-button-xs" data-att-modal="att_leave"><i class="ti ti-eye"></i>Leave detail</button>
+															<button type="button" class="toolbar-button toolbar-button-xs" data-att-action="doc"><i class="ti ti-paperclip"></i>Certificate</button>
+															<button type="button" class="toolbar-button toolbar-button-xs" data-att-action="export"><i class="ti ti-download"></i>Register</button>
+														</div>
+													</div>
+												</div>
+											</td>
+										</tr>
+
+										<tr class="record-row" data-att-status="present">
+											<td class="is-pin record-col-check"><label class="row-check"><input type="checkbox" class="record-row-check" aria-label="Select Marcus Lee"><span></span></label></td>
+											<td class="is-pin record-col-student">
+												<button type="button" class="row-expander" data-att-expand="5" aria-expanded="false" aria-controls="attX5" aria-label="Expand Marcus Lee"><i class="ti ti-chevron-right"></i></button>
+												<span class="student-cell"><img src="assets/img/students/student-13.jpg" alt=""><span><b>Marcus Lee</b><em>Red House &#183; Boarder</em></span></span>
+											</td>
+											<td data-lbl="Admission No">AD1256595</td>
+											<td data-lbl="Roll No" class="text-end">35019</td>
+											<td data-lbl="Class">Grade XII</td>
+											<td data-lbl="Section">A</td>
+											<td data-lbl="Status"><span class="status-chip is-half"><i class="ti ti-clock-hour-6"></i>Half Day</span></td>
+											<td data-lbl="Check-in"><span class="time-cell">08:00<em>Gate 2</em></span></td>
+											<td data-lbl="Check-out"><span class="time-cell">12:15<em>Early exit</em></span></td>
+											<td data-lbl="Late (min)" class="text-end muted-text">&#8212;</td>
+											<td data-lbl="Leave"><span class="status-chip is-present">Excused</span></td>
+											<td data-lbl="Attendance %" class="text-end"><span class="attendance-percent is-good">97%</span></td>
+											<td data-lbl="Remarks"><span class="remark-note">Board exam counselling</span></td>
+											<td class="is-pin-end record-col-actions">
+												<div class="record-row-actions">
+													<button type="button" class="toolbar-icon-button" data-att-action="mark" aria-label="Change status" title="Change status"><i class="ti ti-checkbox"></i></button>
+													<button type="button" class="toolbar-icon-button" data-att-modal="att_notify" aria-label="Notify guardian" title="Notify guardian"><i class="ti ti-message"></i></button>
+													<button type="button" class="toolbar-icon-button" data-att-action="more" aria-label="More actions" title="More"><i class="ti ti-dots-vertical"></i></button>
+												</div>
+											</td>
+										</tr>
+										<tr class="detail-drawer-row" id="attX5" hidden>
+											<td colspan="14">
+												<div class="row g-4 detail-drawer">
+													<div class="col-lg-3">
+														<div class="detail-drawer-id">
+															<img src="assets/img/students/student-13.jpg" alt="Marcus Lee">
+															<b>Marcus Lee</b>
+															<span>Grade XII-A &#183; Roll 35019</span>
+															<div class="d-flex flex-wrap gap-1 justify-content-center mt-2">
+																<span class="status-chip is-present">97% YTD</span>
+																<span class="status-chip is-muted">Red House</span>
+															</div>
+														</div>
+														<h6 class="detail-drawer-heading mt-3"><i class="ti ti-user-heart"></i>Guardian</h6>
+														<div class="detail-drawer-line"><img src="assets/img/profiles/avatar-21.jpg" alt=""><span><b>Priya Raman</b><em>Mother &#183; +1 4587 907</em></span><button type="button" class="toolbar-icon-button" data-att-modal="att_notify" aria-label="Message guardian"><i class="ti ti-message"></i></button></div>
+														<h6 class="detail-drawer-heading mt-3"><i class="ti ti-building-community"></i>Residence</h6>
+														<div class="detail-drawer-line"><span class="detail-drawer-icon is-violet"><i class="ti ti-bed"></i></span><span><b>Hostel Block C</b><em>Room 311 &#183; senior wing</em></span></div>
+													</div>
+													<div class="col-lg-5">
+														<h6 class="detail-drawer-heading"><i class="ti ti-calendar-stats"></i>Monthly Attendance</h6>
+														<div class="attendance-heatmap" data-att-heat="5" aria-label="Attendance heatmap for the last 30 days" role="img"></div>
+														<div class="attendance-heatmap-legend">
+															<span>Less</span><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><span>More</span>
+															<i class="is-absent ms-2"></i><span>Absent</span>
+														</div>
+														<h6 class="detail-drawer-heading mt-3"><i class="ti ti-history"></i>Attendance History</h6>
+														<div class="row g-2">
+															<div class="col-3"><div class="stat-fact is-present"><b>138</b><span>Present</span></div></div>
+															<div class="col-3"><div class="stat-fact is-absent"><b>2</b><span>Absent</span></div></div>
+															<div class="col-3"><div class="stat-fact is-late"><b>0</b><span>Late</span></div></div>
+															<div class="col-3"><div class="stat-fact is-leave"><b>2</b><span>Leave</span></div></div>
+														</div>
+													</div>
+													<div class="col-lg-4">
+														<h6 class="detail-drawer-heading"><i class="ti ti-clock-exclamation"></i>Early Exit Records</h6>
+														<div class="detail-drawer-list">
+															<div class="detail-drawer-line"><span class="detail-drawer-icon is-late"><i class="ti ti-logout"></i></span><span><b>Early checkout &#183; 12:15</b><em>Today &#183; board exam counselling</em></span></div>
+															<div class="detail-drawer-line"><span class="detail-drawer-icon is-late"><i class="ti ti-logout"></i></span><span><b>Early checkout &#183; 13:40</b><em>09 Jul &#183; sports selection</em></span></div>
+														</div>
+														<h6 class="detail-drawer-heading mt-3"><i class="ti ti-message-star"></i>Teacher Remarks</h6>
+														<div class="detail-drawer-list">
+															<div class="detail-drawer-line"><img src="assets/img/teachers/teacher-05.jpg" alt=""><span><b>Ms. Nina Patel</b><em>Excellent record &#8212; eligible for the attendance award.</em></span></div>
+															<div class="detail-drawer-line"><span class="detail-drawer-icon is-present"><i class="ti ti-trophy"></i></span><span><b>Behaviour note</b><em>House captain &#183; sets a strong example</em></span></div>
+														</div>
+														<div class="d-flex flex-wrap gap-2 mt-3">
+															<button type="button" class="toolbar-button toolbar-button-xs" data-att-action="mark"><i class="ti ti-checkbox"></i>Update status</button>
+															<button type="button" class="toolbar-button toolbar-button-xs" data-att-modal="att_notify"><i class="ti ti-message"></i>Notify guardian</button>
+															<button type="button" class="toolbar-button toolbar-button-xs" data-att-action="export"><i class="ti ti-download"></i>Register</button>
+														</div>
+													</div>
+												</div>
+											</td>
+										</tr>
+
+									</tbody>
+								</table>
+							</div>
+
+							<div class="pager-bar">
+								<span class="sub-text">Showing <b>1&#8211;5</b> of <b>1,329</b> students</span>
+								<div class="d-flex align-items-center gap-1">
+									<button type="button" class="pager-page" data-att-action="page" aria-label="Previous page" disabled><i class="ti ti-chevron-left"></i></button>
+									<button type="button" class="pager-page is-on" data-att-action="page" aria-current="page">1</button>
+									<button type="button" class="pager-page" data-att-action="page">2</button>
+									<button type="button" class="pager-page" data-att-action="page">3</button>
+									<span class="pager-gap">&#8230;</span>
+									<button type="button" class="pager-page" data-att-action="page">266</button>
+									<button type="button" class="pager-page" data-att-action="page" aria-label="Next page"><i class="ti ti-chevron-right"></i></button>
+								</div>
+								<label class="select-field select-field-sm"><span>Rows</span><select aria-label="Rows per page"><option>5</option><option>25</option><option>50</option><option>100</option></select></label>
+							</div>
+						</section>
+
+						<!-- ============ ANALYTICS ============ -->
+						<div class="section-bar">
+							<div>
+								<span class="eyebrow-text"><i class="ti ti-chart-histogram"></i>Analytics</span>
+								<h3 class="section-bar-title">Attendance Performance</h3>
+							</div>
+							<div class="segmented-control" role="group" aria-label="Range">
+								<button type="button" class="is-on" data-att-range="week">Week</button>
+								<button type="button" data-att-range="month">Month</button>
+								<button type="button" data-att-range="term">Term</button>
+							</div>
+						</div>
+
+						<div class="row g-3 mb-3">
+							<div class="col-lg-12">
+								<div class="side-panel h-100">
+									<div class="side-panel-head">
+										<b><i class="ti ti-wave-sine"></i>Weekly Trend</b>
+										<div class="attendance-legend">
+											<span class="is-present"><i></i>Present</span>
+											<span class="is-late"><i></i>Late</span>
+											<span class="is-absent"><i></i>Absent</span>
+										</div>
+									</div>
+									<svg class="chart-area" viewBox="0 0 640 190" preserveAspectRatio="none" role="img" aria-label="Attendance percentage from Monday to Friday">
+										<defs>
+											<linearGradient id="attFill" x1="0" y1="0" x2="0" y2="1">
+												<stop offset="0%" stop-color="var(--att-present)" stop-opacity=".24"></stop>
+												<stop offset="100%" stop-color="var(--att-present)" stop-opacity="0"></stop>
+											</linearGradient>
+										</defs>
+										<g class="chart-area-grid"><path d="M0,38 H640 M0,76 H640 M0,114 H640 M0,152 H640"></path></g>
+										<path class="chart-area-fill" d="M0,74 L160,60 L320,86 L480,52 L640,40 L640,190 L0,190 Z"></path>
+										<path class="chart-area-line" d="M0,74 L160,60 L320,86 L480,52 L640,40"></path>
+										<g class="chart-area-dots"><circle cx="0" cy="74" r="4"></circle><circle cx="160" cy="60" r="4"></circle><circle cx="320" cy="86" r="4"></circle><circle cx="480" cy="52" r="4"></circle><circle cx="640" cy="40" r="5" class="is-last"></circle></g>
+									</svg>
+									<div class="chart-axis">
+										<span>Mon<b>94.1%</b></span><span>Tue<b>95.6%</b></span><span>Wed<b>92.8%</b></span><span>Thu<b>96.2%</b></span><span>Fri<b>96.8%</b></span>
+									</div>
+
+									<h4 class="detail-drawer-heading mt-3 fs-15 fw-medium"><i class="ti ti-layout-grid"></i>Monthly Pattern &#183; last 30 school days</h4>
+									<div class="attendance-heatmap attendance-heatmap-lg" data-att-heat="school" aria-label="School-wide attendance heatmap for the last 30 school days" role="img"></div>
+									<div class="attendance-heatmap-legend">
+										<span>Below 85%</span><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><span>Above 97%</span>
+										<i class="is-absent ms-2"></i><span>Holiday</span>
+									</div>
+								</div>
+							</div>
+
+						</div>
+
+						<div class="row g-3 mb-3">
+							<div class="col-12 col-xl-4">
+								<div class="side-panel h-100">
+									<div class="side-panel-head"><b><i class="ti ti-clock-exclamation"></i>Late Arrival Analysis</b></div>
+									<div class="bar-chart" aria-label="Late arrivals by time band" role="img">
+										<div class="b"><span class="v">2</span><div class="col is-late" data-h="20"></div><span class="c">&lt;5m</span></div>
+										<div class="b"><span class="v">6</span><div class="col is-late" data-h="55"></div><span class="c">5&#8211;10m</span></div>
+										<div class="b is-peak"><span class="v">9</span><div class="col is-late" data-h="88"></div><span class="c">10&#8211;20m</span></div>
+										<div class="b"><span class="v">4</span><div class="col is-late" data-h="38"></div><span class="c">20&#8211;30m</span></div>
+										<div class="b"><span class="v">1</span><div class="col is-late" data-h="12"></div><span class="c">&gt;30m</span></div>
+									</div>
+								</div>
+							</div>
+
+							<div class="col-12 col-xl-4">
+								<div class="side-panel h-100">
+									<div class="side-panel-head"><b><i class="ti ti-calendar-off"></i>Leave Analysis</b><span class="sub-text">This term</span></div>
+									<div class="attendance-compare">
+										<div class="attendance-compare-row is-leave"><span class="n">Medical</span><span class="tr"><span data-w="54"></span></span><b>54%</b></div>
+										<div class="attendance-compare-row is-info"><span class="n">Family</span><span class="tr"><span data-w="23"></span></span><b>23%</b></div>
+										<div class="attendance-compare-row is-violet"><span class="n">Emergency</span><span class="tr"><span data-w="12"></span></span><b>12%</b></div>
+										<div class="attendance-compare-row is-muted"><span class="n">Other</span><span class="tr"><span data-w="11"></span></span><b>11%</b></div>
+									</div>
+									<div class="row g-2 mt-3">
+										<div class="col-4"><div class="stat-fact is-late"><b><span data-count="18">0</span></b><span>Pending</span></div></div>
+										<div class="col-4"><div class="stat-fact is-present"><b><span data-count="126">0</span></b><span>Approved</span></div></div>
+										<div class="col-4"><div class="stat-fact is-absent"><b><span data-count="9">0</span></b><span>Rejected</span></div></div>
+									</div>
+								</div>
+							</div>
+
+							<div class="col-12 col-xl-4">
+								<div class="side-panel h-100">
+									<div class="side-panel-head"><b><i class="ti ti-timeline"></i>Today's Timeline</b><span class="status-chip is-live">Live</span></div>
+									<div class="timeline-rows">
+										<div class="timeline-row-item is-present"><span class="tm">07:41</span><span class="pt" aria-hidden="true"></span><div class="bd"><b>Gate check-in opened</b><p>Face recognition &#183; Gates 1 &amp; 2</p></div></div>
+										<div class="timeline-row-item is-late"><span class="tm">08:34</span><span class="pt" aria-hidden="true"></span><div class="bd"><b>5 late arrivals recorded</b><p>Route 07 delay &#183; 19 min average</p></div></div>
+										<div class="timeline-row-item is-info"><span class="tm">08:45</span><span class="pt" aria-hidden="true"></span><div class="bd"><b>Class attendance marked</b><p>42 of 42 sections &#183; period 1&#8211;2</p></div></div>
+										<div class="timeline-row-item is-violet"><span class="tm">10:05</span><span class="pt" aria-hidden="true"></span><div class="bd"><b>Medical room visit</b><p>Emeley Karen &#183; sent home at 10:40</p></div></div>
+									</div>
+								</div>
+							</div>
+						</div>
+
+						<!-- ============ AI INSIGHTS ============ -->
+						<div class="section-bar">
+							<div>
+								<span class="eyebrow-text"><i class="ti ti-sparkles"></i>Predictive</span>
+								<h3 class="section-bar-title">AI Attendance Insights</h3>
+							</div>
+							<span class="status-chip is-violet"><i class="ti ti-robot"></i>Preskool AI</span>
+						</div>
+
+						<div class="row g-3 mb-3">
+							<div class="col-xl-4 col-md-6">
+								<article class="insight-row is-absent h-100">
+									<header><span class="ic"><i class="ti ti-user-x"></i></span><b>Low Attendance Students</b><span class="status-chip is-absent">8</span></header>
+									<p><b>8 students</b> are below the 75% exam-eligibility threshold. Six of them sit in <b>Grade VI-B</b>.</p>
+									<div class="confidence-meter"><span class="tr"><span data-w="74"></span></span><b>74%</b></div>
+									<footer><span class="sub-text">Eligibility at risk</span><button type="button" class="toolbar-button toolbar-button-xs" data-att-action="risk">Open list</button></footer>
+								</article>
+							</div>
+							<div class="col-xl-4 col-md-6">
+								<article class="insight-row is-present h-100">
+									<header><span class="ic"><i class="ti ti-chart-dots"></i></span><b>Attendance Prediction</b><span class="status-chip is-present">Next week</span></header>
+									<p>Projected attendance of <b>96.2%</b> next week. Wednesday remains the weakest day at an expected 93%.</p>
+									<div class="confidence-meter"><span class="tr"><span data-w="91"></span></span><b>91%</b></div>
+									<footer><span class="sub-text">Confidence: high</span><button type="button" class="toolbar-button toolbar-button-xs" data-att-action="explain">Explain</button></footer>
+								</article>
+							</div>
+							<div class="col-xl-4 col-md-6">
+								<article class="insight-row is-late h-100">
+									<header><span class="ic"><i class="ti ti-clock-exclamation"></i></span><b>Frequent Late Arrivals</b><span class="status-chip is-late">22</span></header>
+									<p><b>Route 07</b> drives 14 of 22 late arrivals. Joann Michael has been late <b>9 times</b> this term.</p>
+									<div class="confidence-meter"><span class="tr"><span data-w="64"></span></span><b>64%</b></div>
+									<footer><span class="sub-text">Transport-linked</span><button type="button" class="toolbar-button toolbar-button-xs" data-att-action="reschedule">Adjust route</button></footer>
+								</article>
+							</div>
+							<div class="col-xl-4 col-md-6">
+								<article class="insight-row is-violet h-100">
+									<header><span class="ic"><i class="ti ti-wave-square"></i></span><b>Leave Pattern Analysis</b><span class="status-chip is-violet">Behaviour</span></header>
+									<p>Leave requests cluster on <b>Mondays and Fridays</b>, and spike the week before each exam block.</p>
+									<div class="confidence-meter"><span class="tr"><span data-w="78"></span></span><b>78%</b></div>
+									<footer><span class="sub-text">Seasonal pattern</span><button type="button" class="toolbar-button toolbar-button-xs" data-att-modal="att_leave">Review leave</button></footer>
+								</article>
+							</div>
+							<div class="col-xl-4 col-md-6">
+								<article class="insight-row is-info h-100">
+									<header><span class="ic"><i class="ti ti-bulb"></i></span><b>Improvement Suggestions</b><span class="status-chip is-info">3 actions</span></header>
+									<p>Move Route 07 pickup <b>10 minutes earlier</b>, run a Grade VI-B guardian meeting, and enable same-day SMS alerts.</p>
+									<div class="confidence-meter"><span class="tr"><span data-w="86"></span></span><b>86%</b></div>
+									<footer><span class="sub-text">Est. +2.1% attendance</span><button type="button" class="toolbar-button toolbar-button-xs" data-att-action="apply_plan">Apply plan</button></footer>
+								</article>
+							</div>
+							<div class="col-xl-4 col-md-6">
+								<article class="insight-row is-warn h-100">
+									<header><span class="ic"><i class="ti ti-message-2"></i></span><b>Parent Notification</b><span class="status-chip is-late">12 due</span></header>
+									<p><b>12 guardians</b> have not been notified of today's absence. Response rate is highest when sent before 10:00.</p>
+									<div class="confidence-meter"><span class="tr"><span data-w="58"></span></span><b>58%</b></div>
+									<footer><span class="sub-text">Send window closing</span><button type="button" class="toolbar-button toolbar-button-xs" data-att-modal="att_notify">Send now</button></footer>
+								</article>
+							</div>
+						</div>
+
+						<!-- ============ LEAVE + ACTIVITY + NOTIFICATIONS ============ -->
+						<div class="section-bar">
+							<div>
+								<span class="eyebrow-text"><i class="ti ti-inbox"></i>Operations</span>
+								<h3 class="section-bar-title">Leave &amp; Activity</h3>
+							</div>
+							<span class="sub-text">Updated a moment ago</span>
+						</div>
+
+						<div class="row g-3">
+							<div class="col-12 col-xl-4">
+								<div class="side-panel h-100">
+									<div class="side-panel-head"><b><i class="ti ti-calendar-off"></i>Leave Management</b><button type="button" class="toolbar-button toolbar-button-xs" data-att-modal="att_leave">Open</button></div>
+									<div class="view-toggle-group view-toggle-group-sm mb-3" role="group" aria-label="Leave status">
+										<button type="button" class="view-toggle is-on" data-att-leave="pending" aria-pressed="true">Pending<span>18</span></button>
+										<button type="button" class="view-toggle" data-att-leave="approved" aria-pressed="false">Approved<span>126</span></button>
+										<button type="button" class="view-toggle" data-att-leave="rejected" aria-pressed="false">Rejected<span>9</span></button>
+									</div>
+									<div class="detail-drawer-list">
+										<div class="detail-drawer-line"><img src="assets/img/students/student-05.jpg" alt=""><span><b>Emeley Karen &#183; Medical</b><em>22&#8211;24 Jul &#183; certificate attached</em></span><span class="d-flex gap-1"><button type="button" class="toolbar-icon-button is-ok" data-att-action="approve" aria-label="Approve leave"><i class="ti ti-check"></i></button><button type="button" class="toolbar-icon-button is-no" data-att-action="reject" aria-label="Reject leave"><i class="ti ti-x"></i></button></span></div>
+										<div class="detail-drawer-line"><img src="assets/img/students/student-11.jpg" alt=""><span><b>Ella Simpson &#183; Family</b><em>24 Jul &#183; wedding</em></span><span class="d-flex gap-1"><button type="button" class="toolbar-icon-button is-ok" data-att-action="approve" aria-label="Approve leave"><i class="ti ti-check"></i></button><button type="button" class="toolbar-icon-button is-no" data-att-action="reject" aria-label="Reject leave"><i class="ti ti-x"></i></button></span></div>
+										<div class="detail-drawer-line"><img src="assets/img/students/student-09.jpg" alt=""><span><b>Daniel Josh &#183; Emergency</b><em>Today &#183; no document</em></span><span class="d-flex gap-1"><button type="button" class="toolbar-icon-button is-ok" data-att-action="approve" aria-label="Approve leave"><i class="ti ti-check"></i></button><button type="button" class="toolbar-icon-button is-no" data-att-action="reject" aria-label="Reject leave"><i class="ti ti-x"></i></button></span></div>
+										<div class="detail-drawer-line"><img src="assets/img/students/student-03.jpg" alt=""><span><b>Sophia Ray &#183; Medical</b><em>25&#8211;26 Jul &#183; dental</em></span><span class="d-flex gap-1"><button type="button" class="toolbar-icon-button is-ok" data-att-action="approve" aria-label="Approve leave"><i class="ti ti-check"></i></button><button type="button" class="toolbar-icon-button is-no" data-att-action="reject" aria-label="Reject leave"><i class="ti ti-x"></i></button></span></div>
+									</div>
+								</div>
+							</div>
+
+							<div class="col-12 col-xl-4">
+								<div class="side-panel h-100">
+									<div class="side-panel-head"><b><i class="ti ti-history"></i>Recent Activity</b><button type="button" class="toolbar-button toolbar-button-xs" data-att-action="audit">Full log</button></div>
+									<div class="action-group">
+										<div class="action-link"><img src="assets/img/teachers/teacher-01.jpg" alt=""><div class="bd"><b>Ms. Teresa Susan</b> recorded attendance for <b>Grade III-A</b><em>Today &#183; 08:45</em></div><span class="status-chip is-present">Recorded</span></div>
+										<div class="action-link"><img src="assets/img/profiles/avatar-27.jpg" alt=""><div class="bd"><b>Robert Daniel</b> approved medical leave for <b>Emeley Karen</b><em>Today &#183; 13:20</em></div><span class="status-chip is-present">Approved</span></div>
+										<div class="action-link"><img src="assets/img/students/student-02.jpg" alt=""><div class="bd"><b>Joann Michael</b> marked late &#8212; <b>19 minutes</b><em>Today &#183; 08:34</em></div><span class="status-chip is-late">Late</span></div>
+										<div class="action-link"><img src="assets/img/teachers/teacher-02.jpg" alt=""><div class="bd"><b>Mr. John Doe</b> updated status for <b>Aaron Kessler</b><em>Today &#183; 09:12</em></div><span class="status-chip is-info">Updated</span></div>
+										<div class="action-link"><img src="assets/img/profiles/avatar-25.jpg" alt=""><div class="bd">SMS sent to <b>12 guardians</b> about today's absence<em>Today &#183; 09:30</em></div><span class="status-chip is-violet">Notified</span></div>
+									</div>
+								</div>
+							</div>
+
+							<div class="col-12 col-xl-4">
+								<div class="side-panel h-100">
+									<div class="side-panel-head"><b><i class="ti ti-bell"></i>Smart Notifications</b><button type="button" class="toolbar-button toolbar-button-xs" data-att-action="mark_read">Mark all read</button></div>
+									<div class="notification-row">
+										<div class="notification-group">
+											<span class="lbl">Needs attention</span>
+											<div class="note-tag is-absent"><span class="ic"><i class="ti ti-user-x"></i></span><div class="bd"><b>Low attendance alert</b><p>8 students below the 75% threshold</p></div><span class="status-chip is-absent">8</span></div>
+											<div class="note-tag is-late"><span class="ic"><i class="ti ti-clock-exclamation"></i></span><div class="bd"><b>Late arrival alert</b><p>5 students late &#183; Route 07 delay</p></div><span class="status-chip is-late">5</span></div>
+											<div class="note-tag is-warn"><span class="ic"><i class="ti ti-help-circle"></i></span><div class="bd"><b>Missing attendance</b><p>14 sections unmarked for period 3</p></div><span class="status-chip is-late">14</span></div>
+										</div>
+										<div class="notification-group">
+											<span class="lbl">Awaiting action</span>
+											<div class="note-tag is-violet"><span class="ic"><i class="ti ti-calendar-off"></i></span><div class="bd"><b>Pending leave requests</b><p>18 requests &#183; oldest waiting 3 days</p></div><span class="status-chip is-violet">18</span></div>
+											<div class="note-tag is-info"><span class="ic"><i class="ti ti-message-2"></i></span><div class="bd"><b>Parent responses</b><p>7 guardians replied to absence SMS</p></div><span class="status-chip is-info">7</span></div>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+
+					</div><!-- /att-live -->
+
+					<!-- ============ STICKY BULK TOOLBAR ============ -->
+					<div class="bulk-bar" id="attBulk" role="region" aria-label="Bulk actions" hidden>
+						<div class="bulk-bar-inner">
+							<span class="bulk-bar-count"><b id="attCount">0</b> selected</span>
+							<div class="d-flex flex-wrap gap-2">
+								<button type="button" class="toolbar-button toolbar-button-sm" data-att-action="bulk_present"><i class="ti ti-user-check"></i>Mark Present</button>
+								<button type="button" class="toolbar-button toolbar-button-sm" data-att-action="bulk_absent"><i class="ti ti-user-x"></i>Mark Absent</button>
+								<button type="button" class="toolbar-button toolbar-button-sm" data-att-action="approve"><i class="ti ti-check"></i>Approve Leave</button>
+								<button type="button" class="toolbar-button toolbar-button-sm" data-att-action="reject"><i class="ti ti-x"></i>Reject Leave</button>
+								<button type="button" class="toolbar-button toolbar-button-sm" data-att-modal="att_notify"><i class="ti ti-message"></i>Send SMS</button>
+								<button type="button" class="toolbar-button toolbar-button-sm" data-att-action="export"><i class="ti ti-download"></i>Export</button>
+								<button type="button" class="toolbar-button toolbar-button-sm" data-att-action="print"><i class="ti ti-printer"></i>Print Register</button>
+							</div>
+							<button type="button" class="bulk-bar-close" data-att-action="clear_sel" aria-label="Clear selection"><i class="ti ti-x"></i></button>
+						</div>
+					</div>
+
+					<div class="toast-stack" id="attToasts" aria-live="polite" aria-atomic="true"></div>
+				</div>
+				<!-- /Attendance Command Center -->
+			</div>
+		</div>
+		<!-- /Page Wrapper -->
+
+
+		<!-- ============ ATTENDANCE COMMAND CENTER MODALS ============ -->
+
+		<!-- Take attendance -->
+		<div class="modal fade" id="att_take" tabindex="-1" aria-hidden="true">
+			<div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+				<div class="modal-content student-attendance">
+					<div class="modal-header"><h4 class="modal-title"><i class="ti ti-clipboard-check me-2"></i>Take Attendance</h4><button type="button" class="btn-close custom-btn-close" data-bs-dismiss="modal" aria-label="Close"><i class="ti ti-x"></i></button></div>
+					<div class="modal-body">
+						<div class="row g-2 mb-3">
+							<div class="col-md-4"><label class="sub-text d-block mb-1" for="class">Class</label><select class="form-select" id="class"><option>Grade III</option><option>Grade IV</option><option>Grade VI</option></select></div>
+							<div class="col-md-4"><label class="sub-text d-block mb-1" for="section">Section</label><select class="form-select" id="section"><option>A</option><option>B</option><option>C</option></select></div>
+							<div class="col-md-4"><label class="sub-text d-block mb-1" for="session">Session</label><select class="form-select" id="session"><option>Period 3 &#183; 10:15</option><option>Post-lunch &#183; 13:00</option></select></div>
+						</div>
+						<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+							<span class="sub-text"><b>5 students</b> in this section</span>
+							<div class="d-flex gap-2">
+								<button type="button" class="toolbar-button toolbar-button-xs" data-att-action="all_present"><i class="ti ti-checks"></i>All present</button>
+								<button type="button" class="toolbar-button toolbar-button-xs" data-att-action="reset_marks"><i class="ti ti-refresh"></i>Reset</button>
+							</div>
+						</div>
+						<div class="attendance-mark">
+							<div class="attendance-mark-row"><img src="assets/img/students/student-01.jpg" alt=""><span><b>Janet Daniel</b><em>Roll 35013</em></span><div class="toggle-switch" role="group" aria-label="Status for Janet Daniel"><button type="button" class="is-on" data-mark-set="present">P</button><button type="button" data-mark-set="late">L</button><button type="button" data-mark-set="absent">A</button></div></div>
+							<div class="attendance-mark-row"><img src="assets/img/students/student-02.jpg" alt=""><span><b>Joann Michael</b><em>Roll 35014</em></span><div class="toggle-switch" role="group" aria-label="Status for Joann Michael"><button type="button" data-mark-set="present">P</button><button type="button" class="is-on" data-mark-set="late">L</button><button type="button" data-mark-set="absent">A</button></div></div>
+							<div class="attendance-mark-row"><img src="assets/img/students/student-05.jpg" alt=""><span><b>Emeley Karen</b><em>Roll 35015</em></span><div class="toggle-switch" role="group" aria-label="Status for Emeley Karen"><button type="button" data-mark-set="present">P</button><button type="button" data-mark-set="late">L</button><button type="button" class="is-on" data-mark-set="absent">A</button></div></div>
+							<div class="attendance-mark-row"><img src="assets/img/students/student-07.jpg" alt=""><span><b>Aaron Kessler</b><em>Roll 35017</em></span><div class="toggle-switch" role="group" aria-label="Status for Aaron Kessler"><button type="button" data-mark-set="present">P</button><button type="button" data-mark-set="late">L</button><button type="button" class="is-on" data-mark-set="absent">A</button></div></div>
+							<div class="attendance-mark-row"><img src="assets/img/students/student-13.jpg" alt=""><span><b>Marcus Lee</b><em>Roll 35019</em></span><div class="toggle-switch" role="group" aria-label="Status for Marcus Lee"><button type="button" class="is-on" data-mark-set="present">P</button><button type="button" data-mark-set="late">L</button><button type="button" data-mark-set="absent">A</button></div></div>
+						</div>
+						<div class="note-line is-info mt-3"><i class="ti ti-info-circle"></i><span>Guardians of absent students are notified automatically once the register is submitted.</span></div>
+					</div>
+					<div class="modal-footer"><button type="button" class="toolbar-button" data-bs-dismiss="modal">Cancel</button><button type="button" class="toolbar-button toolbar-button-primary" data-att-action="submit_register"><i class="ti ti-check"></i>Submit Register</button></div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Bulk attendance -->
+		<div class="modal fade" id="att_bulk" tabindex="-1" aria-hidden="true">
+			<div class="modal-dialog modal-dialog-centered">
+				<div class="modal-content student-attendance">
+					<div class="modal-header"><h4 class="modal-title"><i class="ti ti-users-group me-2"></i>Bulk Attendance</h4><button type="button" class="btn-close custom-btn-close" data-bs-dismiss="modal" aria-label="Close"><i class="ti ti-x"></i></button></div>
+					<div class="modal-body">
+						<form class="validated-form" novalidate>
+							<div class="row g-2">
+								<div class="col-6"><label class="sub-text d-block mb-1" for="scope">Scope</label><select class="form-select" id="scope"><option>Whole class</option><option>Whole section</option><option>Selected students</option><option>Entire school</option></select></div>
+								<div class="col-6"><label class="sub-text d-block mb-1" for="date">Date</label><input type="text" class="form-control datetimepicker" value="22-07-2025" required id="date"></div>
+								<div class="col-6"><label class="sub-text d-block mb-1" for="class-2">Class</label><select class="form-select" id="class-2"><option>Grade III</option><option>Grade IV</option><option>Grade VI</option></select></div>
+								<div class="col-6"><label class="sub-text d-block mb-1" for="section-2">Section</label><select class="form-select" id="section-2"><option>All</option><option>A</option><option>B</option></select></div>
+							</div>
+							<label class="sub-text d-block mb-1 mt-2" for="apply-status">Apply status</label>
+							<select class="form-select mb-2" id="apply-status"><option>Present</option><option>Absent</option><option>Half day</option><option>Holiday</option><option>Excused</option></select>
+							<div class="note-line is-warn"><i class="ti ti-alert-triangle"></i><span>This overwrites any status already recorded for the selected date. Existing remarks are preserved.</span></div>
+							<div class="text-end mt-3"><button type="button" class="toolbar-button me-1" data-bs-dismiss="modal">Cancel</button><button type="submit" class="toolbar-button toolbar-button-primary submit-button" data-success="Bulk attendance applied to 1,329 students."><i class="ti ti-check"></i>Apply</button></div>
+						</form>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Import -->
+		<div class="modal fade" id="att_import" tabindex="-1" aria-hidden="true">
+			<div class="modal-dialog modal-dialog-centered">
+				<div class="modal-content student-attendance">
+					<div class="modal-header"><h4 class="modal-title"><i class="ti ti-file-import me-2"></i>Import Attendance</h4><button type="button" class="btn-close custom-btn-close" data-bs-dismiss="modal" aria-label="Close"><i class="ti ti-x"></i></button></div>
+					<div class="modal-body">
+						<form class="validated-form" novalidate>
+							<div class="inline-dropdown"><i class="ti ti-cloud-upload"></i><b>Drop your CSV or biometric export here</b><span>or click to browse &#183; max 10 MB</span><input type="file" aria-label="Attendance file"></div>
+							<label class="sub-text d-block mb-1 mt-3" for="source-2">Source</label>
+							<select class="form-select mb-2" id="source-2"><option>Biometric device export</option><option>RFID gate log</option><option>Manual CSV</option></select>
+							<label class="sub-text d-block mb-1" for="on-conflict">On conflict</label>
+							<select class="form-select mb-2" id="on-conflict"><option>Keep existing record</option><option>Overwrite with imported</option><option>Flag for review</option></select>
+							<div class="note-line is-info"><i class="ti ti-download"></i><span>Need the layout? <b>Download the template</b> with all required columns and sample rows.</span></div>
+							<div class="text-end mt-3"><button type="button" class="toolbar-button me-1" data-bs-dismiss="modal">Cancel</button><button type="submit" class="toolbar-button toolbar-button-primary submit-button" data-success="File queued &#8212; 1,329 records validated."><i class="ti ti-upload"></i>Import</button></div>
+						</form>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Reports -->
+		<div class="modal fade" id="att_report" tabindex="-1" aria-hidden="true">
+			<div class="modal-dialog modal-dialog-centered">
+				<div class="modal-content student-attendance">
+					<div class="modal-header"><h4 class="modal-title"><i class="ti ti-report-analytics me-2"></i>Attendance Reports</h4><button type="button" class="btn-close custom-btn-close" data-bs-dismiss="modal" aria-label="Close"><i class="ti ti-x"></i></button></div>
+					<div class="modal-body">
+						<div class="row g-2 mb-3">
+							<div class="col-6"><button type="button" class="quick-actions is-primary w-100" data-att-action="export"><span class="ic"><i class="ti ti-calendar-stats"></i></span><b>Daily Register</b></button></div>
+							<div class="col-6"><button type="button" class="quick-actions is-present w-100" data-att-action="export"><span class="ic"><i class="ti ti-chart-bar"></i></span><b>Monthly Summary</b></button></div>
+							<div class="col-6"><button type="button" class="quick-actions is-late w-100" data-att-action="export"><span class="ic"><i class="ti ti-clock-exclamation"></i></span><b>Late Arrivals</b></button></div>
+							<div class="col-6"><button type="button" class="quick-actions is-absent w-100" data-att-action="export"><span class="ic"><i class="ti ti-user-x"></i></span><b>Defaulters</b></button></div>
+						</div>
+						<form class="validated-form" novalidate>
+							<div class="row g-2">
+								<div class="col-6"><label class="sub-text d-block mb-1" for="from">From</label><input type="text" class="form-control datetimepicker" required id="from"></div>
+								<div class="col-6"><label class="sub-text d-block mb-1" for="to">To</label><input type="text" class="form-control datetimepicker" required id="to"></div>
+							</div>
+							<label class="sub-text d-block mb-1 mt-2" for="format">Format</label>
+							<select class="form-select mb-2" id="format"><option>Excel (.xlsx)</option><option>CSV</option><option>PDF</option></select>
+							<div class="text-end mt-3"><button type="button" class="toolbar-button me-1" data-bs-dismiss="modal">Cancel</button><button type="submit" class="toolbar-button toolbar-button-primary submit-button" data-success="Report is being generated &#8212; you'll get a download link."><i class="ti ti-file-export"></i>Generate</button></div>
+						</form>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Leave requests -->
+		<div class="modal fade" id="att_leave" tabindex="-1" aria-hidden="true">
+			<div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+				<div class="modal-content student-attendance">
+					<div class="modal-header"><h4 class="modal-title"><i class="ti ti-calendar-off me-2"></i>Leave Requests</h4><button type="button" class="btn-close custom-btn-close" data-bs-dismiss="modal" aria-label="Close"><i class="ti ti-x"></i></button></div>
+					<div class="modal-body">
+						<div class="row g-2 mb-3">
+							<div class="col-4"><div class="stat-fact is-late"><b>18</b><span>Pending</span></div></div>
+							<div class="col-4"><div class="stat-fact is-present"><b>126</b><span>Approved</span></div></div>
+							<div class="col-4"><div class="stat-fact is-absent"><b>9</b><span>Rejected</span></div></div>
+						</div>
+						<div class="detail-drawer-list">
+							<div class="detail-drawer-line"><img src="assets/img/students/student-05.jpg" alt=""><span><b>Emeley Karen &#183; Grade IV-B</b><em>Medical &#183; 22&#8211;24 Jul &#183; viral fever</em></span><button type="button" class="toolbar-icon-button" data-att-action="doc" aria-label="View certificate"><i class="ti ti-paperclip"></i></button><span class="d-flex gap-1"><button type="button" class="toolbar-icon-button is-ok" data-att-action="approve" aria-label="Approve"><i class="ti ti-check"></i></button><button type="button" class="toolbar-icon-button is-no" data-att-action="reject" aria-label="Reject"><i class="ti ti-x"></i></button></span></div>
+							<div class="detail-drawer-line"><img src="assets/img/students/student-11.jpg" alt=""><span><b>Ella Simpson &#183; Grade IX-A</b><em>Family function &#183; 24 Jul</em></span><span class="d-flex gap-1"><button type="button" class="toolbar-icon-button is-ok" data-att-action="approve" aria-label="Approve"><i class="ti ti-check"></i></button><button type="button" class="toolbar-icon-button is-no" data-att-action="reject" aria-label="Reject"><i class="ti ti-x"></i></button></span></div>
+							<div class="detail-drawer-line"><img src="assets/img/students/student-09.jpg" alt=""><span><b>Daniel Josh &#183; Grade VI-B</b><em>Emergency &#183; today &#183; no document</em></span><span class="d-flex gap-1"><button type="button" class="toolbar-icon-button is-ok" data-att-action="approve" aria-label="Approve"><i class="ti ti-check"></i></button><button type="button" class="toolbar-icon-button is-no" data-att-action="reject" aria-label="Reject"><i class="ti ti-x"></i></button></span></div>
+							<div class="detail-drawer-line"><img src="assets/img/students/student-03.jpg" alt=""><span><b>Sophia Ray &#183; Grade VIII-B</b><em>Medical &#183; 25&#8211;26 Jul &#183; dental</em></span><button type="button" class="toolbar-icon-button" data-att-action="doc" aria-label="View certificate"><i class="ti ti-paperclip"></i></button><span class="d-flex gap-1"><button type="button" class="toolbar-icon-button is-ok" data-att-action="approve" aria-label="Approve"><i class="ti ti-check"></i></button><button type="button" class="toolbar-icon-button is-no" data-att-action="reject" aria-label="Reject"><i class="ti ti-x"></i></button></span></div>
+							<div class="detail-drawer-line"><img src="assets/img/students/student-13.jpg" alt=""><span><b>Marcus Lee &#183; Grade XII-A</b><em>Half day &#183; today &#183; exam counselling</em></span><span class="d-flex gap-1"><button type="button" class="toolbar-icon-button is-ok" data-att-action="approve" aria-label="Approve"><i class="ti ti-check"></i></button><button type="button" class="toolbar-icon-button is-no" data-att-action="reject" aria-label="Reject"><i class="ti ti-x"></i></button></span></div>
+						</div>
+					</div>
+					<div class="modal-footer"><button type="button" class="toolbar-button" data-bs-dismiss="modal">Close</button><button type="button" class="toolbar-button toolbar-button-primary" data-att-action="approve_all"><i class="ti ti-checks"></i>Approve All (18)</button></div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Notify guardians -->
+		<div class="modal fade" id="att_notify" tabindex="-1" aria-hidden="true">
+			<div class="modal-dialog modal-dialog-centered">
+				<div class="modal-content student-attendance">
+					<div class="modal-header"><h4 class="modal-title"><i class="ti ti-message me-2"></i>Notify Guardians</h4><button type="button" class="btn-close custom-btn-close" data-bs-dismiss="modal" aria-label="Close"><i class="ti ti-x"></i></button></div>
+					<div class="modal-body">
+						<div class="row g-2 mb-3">
+							<div class="col-4"><div class="stat-fact is-absent"><b>12</b><span>Absent</span></div></div>
+							<div class="col-4"><div class="stat-fact is-late"><b>5</b><span>Late</span></div></div>
+							<div class="col-4"><div class="stat-fact is-present"><b>7</b><span>Replied</span></div></div>
+						</div>
+						<form class="validated-form" novalidate>
+							<label class="sub-text d-block mb-1" for="audience">Audience</label>
+							<select class="form-select mb-2" id="audience"><option>Guardians of absentees (12)</option><option>Guardians of late arrivals (5)</option><option>Selected students</option></select>
+							<label class="sub-text d-block mb-1" for="channels">Channels</label>
+							<select class="form-select mb-2" id="channels"><option>SMS + Email + App</option><option>SMS only</option><option>Email only</option></select>
+							<label class="sub-text d-block mb-1" for="message">Message</label>
+							<textarea class="form-control" rows="3" required id="message">Your ward was marked absent for today's session on 22 July 2025. Please respond through the parent portal or contact the class teacher.</textarea>
+							<div class="note-line is-info mt-3"><i class="ti ti-clock"></i><span>Response rates are highest before <b>10:00</b>. Sending now reaches guardians inside that window.</span></div>
+							<div class="text-end mt-3"><button type="button" class="toolbar-button me-1" data-bs-dismiss="modal">Cancel</button><button type="submit" class="toolbar-button toolbar-button-primary submit-button" data-success="Notifications queued for 12 guardians."><i class="ti ti-send"></i>Send</button></div>
+						</form>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Advanced filters -->
+		<div class="modal fade" id="att_advanced" tabindex="-1" aria-hidden="true">
+			<div class="modal-dialog modal-dialog-centered">
+				<div class="modal-content student-attendance">
+					<div class="modal-header"><h4 class="modal-title"><i class="ti ti-adjustments-alt me-2"></i>Advanced Filters</h4><button type="button" class="btn-close custom-btn-close" data-bs-dismiss="modal" aria-label="Close"><i class="ti ti-x"></i></button></div>
+					<div class="modal-body">
+						<form class="validated-form" novalidate>
+							<div class="row g-2">
+								<div class="col-6"><label class="sub-text d-block mb-1" for="house">House</label><select class="form-select" id="house"><option>Any</option><option>Red</option><option>Blue</option><option>Green</option><option>Yellow</option></select></div>
+								<div class="col-6"><label class="sub-text d-block mb-1" for="transport">Transport</label><select class="form-select" id="transport"><option>Any</option><option>Bus users</option><option>Day scholars</option></select></div>
+								<div class="col-6"><label class="sub-text d-block mb-1" for="residence">Residence</label><select class="form-select" id="residence"><option>Any</option><option>Boarders</option><option>Day scholars</option></select></div>
+								<div class="col-6"><label class="sub-text d-block mb-1" for="attendance">Attendance %</label><select class="form-select" id="attendance"><option>Any</option><option>Below 75%</option><option>75&#8211;90%</option><option>Above 90%</option></select></div>
+								<div class="col-6"><label class="sub-text d-block mb-1" for="late-count-from">Late count from</label><input type="text" class="form-control" placeholder="0" id="late-count-from"></div>
+								<div class="col-6"><label class="sub-text d-block mb-1" for="late-count-to">Late count to</label><input type="text" class="form-control" placeholder="20" id="late-count-to"></div>
+							</div>
+							<div class="text-end mt-3"><button type="button" class="toolbar-button me-1" data-att-action="clear_filters" data-bs-dismiss="modal">Reset</button><button type="submit" class="toolbar-button toolbar-button-primary submit-button" data-success="Filters applied."><i class="ti ti-filter"></i>Apply Filters</button></div>
+						</form>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Settings -->
+		<div class="modal fade" id="att_settings" tabindex="-1" aria-hidden="true">
+			<div class="modal-dialog modal-dialog-centered">
+				<div class="modal-content student-attendance">
+					<div class="modal-header"><h4 class="modal-title"><i class="ti ti-settings me-2"></i>Attendance Settings</h4><button type="button" class="btn-close custom-btn-close" data-bs-dismiss="modal" aria-label="Close"><i class="ti ti-x"></i></button></div>
+					<div class="modal-body">
+						<form class="validated-form" novalidate>
+							<div class="row g-2">
+								<div class="col-6"><label class="sub-text d-block mb-1" for="school-start">School start</label><input type="time" class="form-control" value="08:15" required id="school-start"></div>
+								<div class="col-6"><label class="sub-text d-block mb-1" for="late-after">Late after</label><input type="time" class="form-control" value="08:30" required id="late-after"></div>
+								<div class="col-6"><label class="sub-text d-block mb-1" for="half-day-cutoff">Half-day cutoff</label><input type="time" class="form-control" value="12:00" id="half-day-cutoff"></div>
+								<div class="col-6"><label class="sub-text d-block mb-1" for="minimum-attendance">Minimum attendance %</label><input type="text" class="form-control" value="75" id="minimum-attendance"></div>
+							</div>
+							<label class="sub-text d-block mb-1 mt-2" for="auto-notify-guardians">Auto-notify guardians</label>
+							<select class="form-select mb-2" id="auto-notify-guardians"><option>On absence and late arrival</option><option>On absence only</option><option>Disabled</option></select>
+							<label class="sub-text d-block mb-1" for="attendance-mode">Attendance mode</label>
+							<select class="form-select mb-2" id="attendance-mode"><option>Session-wise</option><option>Period-wise</option><option>Daily once</option></select>
+							<div class="note-line is-info mt-2"><i class="ti ti-info-circle"></i><span>Changes apply from the next session. Historical records are never recalculated.</span></div>
+							<div class="text-end mt-3"><button type="button" class="toolbar-button me-1" data-bs-dismiss="modal">Cancel</button><button type="submit" class="toolbar-button toolbar-button-primary submit-button" data-success="Attendance settings saved."><i class="ti ti-check"></i>Save Settings</button></div>
+						</form>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+		<!-- Global Search Popup -->
+	<div class="mui-search-modal" id="muiSearchModal" role="dialog" aria-modal="true" aria-label="Search" hidden>
+		<div class="mui-search-backdrop" data-search-close></div>
+		<div class="mui-search-panel">
+			<div class="mui-search-top">
+				<i class="ti ti-search"></i>
+				<input type="text" id="muiSearchInput" placeholder="Search students, staff, classes, invoices..." autocomplete="off" aria-label="Search">
+				<span class="mui-search-esc" data-search-close>ESC</span>
+			</div>
+			<div class="mui-search-body">
+				<div class="mui-search-sec" data-search-recent>
+					<div class="mui-search-sec-hdr">Recent</div>
+					<a href="fees-master.html" class="mui-search-row"><span class="msr-ic"><i class="ti ti-clock"></i></span><span class="msr-txt">Fee collection report</span><i class="ti ti-corner-down-left msr-go"></i></a>
+					<a href="student-attendance.html" class="mui-search-row"><span class="msr-ic"><i class="ti ti-clock"></i></span><span class="msr-txt">Today's attendance</span><i class="ti ti-corner-down-left msr-go"></i></a>
+					<a href="schedule-exam.html" class="mui-search-row"><span class="msr-ic"><i class="ti ti-clock"></i></span><span class="msr-txt">Term-1 exam schedule</span><i class="ti ti-corner-down-left msr-go"></i></a>
+				</div>
+				<div class="mui-search-sec">
+					<div class="mui-search-sec-hdr">Quick links</div>
+					<a href="students.html" class="mui-search-row"><span class="msr-ic ic-blue"><i class="ti ti-users-group"></i></span><span class="msr-txt">Students</span><span class="msr-tag">Page</span></a>
+					<a href="teachers.html" class="mui-search-row"><span class="msr-ic ic-green"><i class="ti ti-chalkboard"></i></span><span class="msr-txt">Teachers</span><span class="msr-tag">Page</span></a>
+					<a href="fees-master.html" class="mui-search-row"><span class="msr-ic ic-amber"><i class="ti ti-report-money"></i></span><span class="msr-txt">Fees</span><span class="msr-tag">Page</span></a>
+					<a href="exams.html" class="mui-search-row"><span class="msr-ic ic-purple"><i class="ti ti-file-certificate"></i></span><span class="msr-txt">Examinations</span><span class="msr-tag">Page</span></a>
+					<a href="library-books.html" class="mui-search-row"><span class="msr-ic ic-teal"><i class="ti ti-books"></i></span><span class="msr-txt">Library</span><span class="msr-tag">Page</span></a>
+				</div>
+				<div class="mui-search-empty" data-search-empty><i class="ti ti-search-off"></i>No results found</div>
+			</div>
+			<div class="mui-search-foot">
+				<span><span class="mui-kbd">&#8593;</span><span class="mui-kbd">&#8595;</span>navigate</span>
+				<span><span class="mui-kbd">&#8629;</span>open</span>
+				<span><span class="mui-kbd">esc</span>close</span>
+			</div>
+		</div>
+	</div>
+
+	<!-- /Main Wrapper -->
+
+
+	<!-- Bootstrap Core JS -->
+	<script src="assets/js/bootstrap.bundle.min.js"></script>
+
+	<!-- Daterangepikcer JS -->
+
+	<!-- Feather Icon JS -->
+	<script src="assets/js/feather.min.js"></script>
+
+
+
+
+
+	<!-- Custom JS -->
+	<script src="assets/plugins/choices/choices.min.js"></script>
+	<script src="assets/plugins/flatpickr/flatpickr.min.js"></script>
+	<script src="assets/js/script.js"></script>
+
+	<!-- Attendance Command Center JS -->
+	<script src="assets/js/student-attendance.js"></script>
+
+	<h1 class="visually-hidden">Student Attendance</h1>
+
+</body>
+
+</html>

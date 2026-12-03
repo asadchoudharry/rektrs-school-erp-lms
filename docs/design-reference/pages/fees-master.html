@@ -1,0 +1,2742 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0">
+	<meta name="description" content="Preskool - Bootstrap Admin Template">
+	<meta name="keywords" content="admin, estimates, bootstrap, business, html5, responsive, Projects">
+	<meta name="author" content="Dreams technologies - Bootstrap Admin Template">
+	<meta name="robots" content="noindex, nofollow">
+	<title>Preskool Admin Template</title>
+
+	<!-- Favicon -->
+	<link rel="shortcut icon" type="image/x-icon" href="assets/img/favicon.png">
+
+	<!-- Theme Script -->
+	<script src="assets/js/theme-script.js"></script>
+
+	<!-- Bootstrap CSS -->
+	<link rel="stylesheet" href="assets/css/bootstrap.min.css">
+
+	<!-- Feather CSS -->
+	<link rel="stylesheet" href="assets/plugins/icons/feather/feather.css">
+
+	<!-- Tabler Icon CSS -->
+	<link rel="stylesheet" href="assets/plugins/tabler-icons/tabler-icons.css">
+
+	<!-- Daterangepikcer CSS -->
+
+	<!-- Fontawesome CSS -->
+	<link rel="stylesheet" href="assets/plugins/fontawesome/css/fontawesome.min.css">
+	<link rel="stylesheet" href="assets/plugins/fontawesome/css/all.min.css">
+
+
+
+
+	<!-- Main CSS -->
+	<link rel="stylesheet" href="assets/css/flatpickr-theme.css">
+	<link rel="stylesheet" href="assets/plugins/flatpickr/flatpickr.min.css">
+	<link rel="stylesheet" href="assets/css/choices-theme.css">
+	<link rel="stylesheet" href="assets/plugins/choices/choices.min.css">
+	<link rel="stylesheet" href="assets/css/style.css">
+
+</head>
+
+<body>
+
+	<!-- Main Wrapper -->
+	<div class="main-wrapper">
+
+		<!-- Header -->
+		<div class="header">
+
+			<!-- Logo -->
+			<div class="header-left active">
+				<a href="index.html" class="logo logo-normal">
+					<img src="assets/img/logo.svg" alt="Logo">
+				</a>
+				<a href="index.html" class="logo-small">
+					<img src="assets/img/logo-small.svg" alt="Logo">
+				</a>
+				<a href="index.html" class="dark-logo">
+					<img src="assets/img/logo-dark.svg" alt="Logo">
+				</a>
+				<a id="toggle_btn" href="javascript:void(0);">
+					<i class="ti ti-menu-deep"></i>
+				</a>
+			</div>
+			<!-- /Logo -->
+
+			<a id="mobile_btn" class="mobile_btn" href="#sidebar">
+				<span class="bar-icon">
+					<span></span>
+					<span></span>
+					<span></span>
+				</span>
+			</a>
+
+			<div class="header-user">
+				<div class="nav user-menu">
+
+					<!-- Search -->
+					<div class="nav-item nav-search-inputs me-auto">
+						<div class="top-nav-search">
+							<a href="javascript:void(0);" class="responsive-search">
+								<i class="fa fa-search"></i>
+							</a>
+							<form action="#" class="dropdown">
+								<div class="searchinputs" id="dropdownMenuClickable">
+									<input type="text" placeholder="Search students, staff, invoices..." aria-label="Search students, staff, invoices...">
+									<div class="search-addon">
+										<span class="mui-search-kbd"><span class="mui-kbd-key">&#8984;</span><span class="mui-kbd-key">K</span></span>
+									</div>
+								</div>
+							</form>
+						</div>
+					</div>
+					<!-- /Search -->
+
+					<div class="d-flex align-items-center">
+						<div class="dropdown me-2 mui-hide-sm d-none d-xxl-inline-flex">
+							<a href="#" class="top-year btn btn-outline-light fw-normal bg-white d-flex align-items-center p-2"
+								data-bs-toggle="dropdown" aria-expanded="false">
+								<i class="ti ti-calendar-due me-1"></i>Academic Year : 2024 / 2025
+							</a>
+							<div class="dropdown-menu dropdown-menu-end ay-menu">
+									<div class="ay-head">
+										<h6>Academic Year</h6>
+										<span class="ay-sub">Switch the active session</span>
+									</div>
+									<div class="ay-list">
+										<a href="javascript:void(0);" class="ay-item active">
+											<span class="ay-ic"><i class="ti ti-calendar-star"></i></span>
+											<span class="ay-txt"><span class="ay-yr">2024 / 2025</span><span class="ay-st">Current session</span></span>
+											<span class="ay-badge">Active</span>
+										</a>
+										<a href="javascript:void(0);" class="ay-item">
+											<span class="ay-ic"><i class="ti ti-calendar"></i></span>
+											<span class="ay-txt"><span class="ay-yr">2023 / 2024</span><span class="ay-st">Archived</span></span>
+											<i class="ti ti-chevron-right ay-arrow"></i>
+										</a>
+										<a href="javascript:void(0);" class="ay-item">
+											<span class="ay-ic"><i class="ti ti-calendar"></i></span>
+											<span class="ay-txt"><span class="ay-yr">2022 / 2023</span><span class="ay-st">Archived</span></span>
+											<i class="ti ti-chevron-right ay-arrow"></i>
+										</a>
+										<a href="javascript:void(0);" class="ay-item">
+											<span class="ay-ic"><i class="ti ti-calendar"></i></span>
+											<span class="ay-txt"><span class="ay-yr">2021 / 2022</span><span class="ay-st">Archived</span></span>
+											<i class="ti ti-chevron-right ay-arrow"></i>
+										</a>
+									</div>
+								</div>
+						</div>
+						<div class="pe-1 ms-1">
+							<div class="dropdown">
+								<a href="#"
+									class="btn btn-outline-light bg-white btn-icon d-flex align-items-center me-1 p-2"
+									data-bs-toggle="dropdown" aria-expanded="false">
+									<span class="lang-trigger-flag"><img src="assets/img/flags/us.png" alt="Language"></span>
+								</a>
+								<div class="dropdown-menu dropdown-menu-end lang-menu">
+										<div class="lang-head">
+											<h6>Language</h6>
+											<span class="lang-sub">Choose your language</span>
+										</div>
+										<div class="lang-list">
+											<a href="javascript:void(0);" class="lang-item active">
+												<span class="lang-flag"><img src="assets/img/flags/us.png" alt="English"></span>
+												<span class="lang-txt"><span class="lang-name">English</span><span class="lang-native">United States</span></span>
+												<i class="ti ti-check lang-check"></i>
+											</a>
+											<a href="javascript:void(0);" class="lang-item">
+												<span class="lang-flag"><img src="assets/img/flags/fr.png" alt="French"></span>
+												<span class="lang-txt"><span class="lang-name">French</span><span class="lang-native">France</span></span>
+												<i class="ti ti-check lang-check"></i>
+											</a>
+											<a href="javascript:void(0);" class="lang-item">
+												<span class="lang-flag"><img src="assets/img/flags/es.png" alt="Spanish"></span>
+												<span class="lang-txt"><span class="lang-name">Spanish</span><span class="lang-native">España</span></span>
+												<i class="ti ti-check lang-check"></i>
+											</a>
+											<a href="javascript:void(0);" class="lang-item">
+												<span class="lang-flag"><img src="assets/img/flags/de.png" alt="German"></span>
+												<span class="lang-txt"><span class="lang-name">German</span><span class="lang-native">Deutschland</span></span>
+												<i class="ti ti-check lang-check"></i>
+											</a>
+										</div>
+									</div>
+							</div>
+						</div>
+						<div class="pe-1">
+							<div class="dropdown">
+								<a href="#" class="btn btn-outline-light bg-white btn-icon me-1"
+									data-bs-toggle="dropdown" aria-expanded="false">
+									<i class="ti ti-square-rounded-plus"></i>
+								</a>
+								<div class="dropdown-menu dropdown-menu-right anew-menu">
+										<div class="anew-head">
+											<div>
+												<h6>Add New</h6>
+												<span class="anew-sub">Quickly create a record</span>
+											</div>
+											<span class="anew-badge"><i class="ti ti-bolt"></i></span>
+										</div>
+										<div class="anew-list">
+											<a href="add-student.html" class="anew-item">
+												<span class="anew-ic anew-blue"><i class="ti ti-school"></i></span>
+												<span class="anew-txt"><span class="anew-t">New Student</span><span class="anew-s">Admit &amp; assign to a class</span></span>
+												<i class="ti ti-chevron-right anew-arrow"></i>
+											</a>
+											<a href="add-teacher.html" class="anew-item">
+												<span class="anew-ic anew-green"><i class="ti ti-users"></i></span>
+												<span class="anew-txt"><span class="anew-t">New Teacher</span><span class="anew-s">Add faculty &amp; subjects</span></span>
+												<i class="ti ti-chevron-right anew-arrow"></i>
+											</a>
+											<a href="add-staff.html" class="anew-item">
+												<span class="anew-ic anew-amber"><i class="ti ti-users-group"></i></span>
+												<span class="anew-txt"><span class="anew-t">New Staff</span><span class="anew-s">Onboard a staff member</span></span>
+												<i class="ti ti-chevron-right anew-arrow"></i>
+											</a>
+											<a href="schedule-exam.html" class="anew-item">
+												<span class="anew-ic anew-purple"><i class="ti ti-file-certificate"></i></span>
+												<span class="anew-txt"><span class="anew-t">Create Exam</span><span class="anew-s">Schedule a new examination</span></span>
+												<i class="ti ti-chevron-right anew-arrow"></i>
+											</a>
+											<a href="collect-fees.html" class="anew-item">
+												<span class="anew-ic anew-cyan"><i class="ti ti-cash"></i></span>
+												<span class="anew-txt"><span class="anew-t">Collect Fee</span><span class="anew-s">Record a fee payment</span></span>
+												<i class="ti ti-chevron-right anew-arrow"></i>
+											</a>
+											<a href="add-invoice.html" class="anew-item">
+												<span class="anew-ic anew-pink"><i class="ti ti-license"></i></span>
+												<span class="anew-txt"><span class="anew-t">New Invoice</span><span class="anew-s">Generate a billing invoice</span></span>
+												<i class="ti ti-chevron-right anew-arrow"></i>
+											</a>
+										</div>
+										<div class="anew-foot">
+											<a href="javascript:void(0);">View all options <i class="ti ti-arrow-right"></i></a>
+										</div>
+									</div>
+							</div>
+						</div>
+						<div class="pe-1">
+							<a href="#" id="dark-mode-toggle"
+								class="dark-mode-toggle activate btn btn-outline-light bg-white btn-icon me-1">
+								<i class="ti ti-moon"></i>
+							</a>
+							<a href="#" id="light-mode-toggle"
+								class="dark-mode-toggle btn btn-outline-light bg-white btn-icon me-1">
+								<i class="ti ti-brightness-up"></i>
+							</a>
+						</div>
+						<div class="pe-1" id="notification_item">
+							<a href="#" class="btn btn-outline-light bg-white btn-icon position-relative me-1"
+								id="notification_popup">
+								<i class="ti ti-bell"></i>
+								<span class="notification-status-dot"></span>
+								<span class="mui-count">3</span>
+							</a>
+							<div class="dropdown-menu dropdown-menu-end notification-dropdown ntf-panel">
+									<div class="ntf-head">
+										<div class="ntf-head-top">
+											<div>
+												<h6>Notifications</h6>
+												<span class="ntf-sub">You have 3 unread messages</span>
+											</div>
+											<a href="javascript:void(0);" class="ntf-readall" title="Mark all as read"><i class="ti ti-checks"></i></a>
+										</div>
+										<div class="ntf-tabs">
+											<button type="button" class="ntf-tab active">All</button>
+											<button type="button" class="ntf-tab">Unread <span>3</span></button>
+											<button type="button" class="ntf-tab">Alerts</button>
+										</div>
+									</div>
+									<div class="noti-content ntf-list">
+										<a href="activities.html" class="ntf-item unread">
+											<span class="avatar avatar-42 avatar-rounded"><img src="assets/img/profiles/avatar-27.jpg" alt="Profile"><span class="ntf-badge nb-red"><i class="ti ti-alert-triangle"></i></span></span>
+											<div class="ntf-body"><p><b>Shawn</b>'s performance in Math is below the threshold.</p><span class="ntf-time"><i class="ti ti-clock"></i>Just now</span></div>
+											<span class="ntf-dot"></span>
+										</a>
+										<a href="activities.html" class="ntf-item unread">
+											<span class="avatar avatar-42 avatar-rounded"><img src="assets/img/profiles/avatar-23.jpg" alt="Profile"><span class="ntf-badge nb-blue"><i class="ti ti-calendar-event"></i></span></span>
+											<div class="ntf-body"><p><b>Sylvia</b> requested an appointment at 02:00 PM.</p><span class="ntf-time"><i class="ti ti-clock"></i>10 mins ago</span>
+												<div class="ntf-actions"><span class="btn btn-light btn-sm">Deny</span><span class="btn btn-primary btn-sm">Approve</span></div>
+											</div>
+											<span class="ntf-dot"></span>
+										</a>
+										<a href="activities.html" class="ntf-item unread">
+											<span class="avatar avatar-42 avatar-rounded"><img src="assets/img/profiles/avatar-25.jpg" alt="Profile"><span class="ntf-badge nb-green"><i class="ti ti-user-plus"></i></span></span>
+											<div class="ntf-body"><p>New student record <b>George</b> was created by <b>Teressa</b>.</p><span class="ntf-time"><i class="ti ti-clock"></i>2 hrs ago</span></div>
+											<span class="ntf-dot"></span>
+										</a>
+										<a href="activities.html" class="ntf-item">
+											<span class="avatar avatar-42 avatar-rounded"><img src="assets/img/profiles/avatar-01.jpg" alt="Profile"><span class="ntf-badge nb-purple"><i class="ti ti-chalkboard"></i></span></span>
+											<div class="ntf-body"><p>A new teacher record for <b>Elisa</b> was added.</p><span class="ntf-time"><i class="ti ti-clock"></i>09:45 AM</span></div>
+											<span class="ntf-dot"></span>
+										</a>
+									</div>
+									<div class="ntf-foot">
+										<a href="activities.html">View all notifications <i class="ti ti-arrow-right"></i></a>
+									</div>
+								</div>
+						</div>
+						<!-- Messages -->
+						<div class="pe-1">
+							<div class="dropdown">
+								<a href="javascript:void(0);" class="btn btn-outline-light bg-white btn-icon position-relative me-1" data-bs-toggle="dropdown" aria-expanded="false">
+									<i class="ti ti-brand-hipchat"></i>
+									<span class="chat-status-dot"></span>
+									<span class="mui-count">5</span>
+								</a>
+								<div class="dropdown-menu dropdown-menu-end msg-panel">
+										<div class="msg-head">
+											<div class="msg-head-top">
+												<div>
+													<h6>Messages</h6>
+													<span class="msg-sub">5 unread conversations</span>
+												</div>
+												<a href="chat.html" class="msg-compose" title="New message"><i class="ti ti-pencil-plus"></i></a>
+											</div>
+											<div class="msg-search"><i class="ti ti-search"></i><input type="text" placeholder="Search messages..." aria-label="Search messages..."></div>
+										</div>
+										<div class="noti-content msg-list">
+											<a href="chat.html" class="msg-item unread">
+												<span class="avatar avatar-44 avatar-rounded"><img src="assets/img/profiles/avatar-23.jpg" alt=""><span class="avatar-status avatar-status-sm avatar-status-inset is-online"></span></span>
+												<div class="msg-body"><div class="msg-row1"><span class="msg-name">Sylvia</span><span class="msg-time">2m</span></div><p class="msg-prev">Can we reschedule the meeting?</p></div>
+												<span class="msg-unread">2</span>
+											</a>
+											<a href="chat.html" class="msg-item unread">
+												<span class="avatar avatar-44 avatar-rounded"><img src="assets/img/profiles/avatar-25.jpg" alt=""><span class="avatar-status avatar-status-sm avatar-status-inset is-idle"></span></span>
+												<div class="msg-body"><div class="msg-row1"><span class="msg-name">George</span><span class="msg-time">18m</span></div><p class="msg-prev">Shared the exam results file.</p></div>
+												<span class="msg-unread">1</span>
+											</a>
+											<a href="chat.html" class="msg-item">
+												<span class="avatar avatar-44 avatar-rounded"><img src="assets/img/profiles/avatar-01.jpg" alt=""><span class="avatar-status avatar-status-sm avatar-status-inset is-online"></span></span>
+												<div class="msg-body"><div class="msg-row1"><span class="msg-name">Elisa</span><span class="msg-time">1h</span></div><p class="msg-prev">Thanks for the update!</p></div>
+											</a>
+											<a href="chat.html" class="msg-item">
+												<span class="avatar avatar-44 avatar-rounded"><img src="assets/img/profiles/avatar-05.jpg" alt=""><span class="avatar-status avatar-status-sm avatar-status-inset is-idle"></span></span>
+												<div class="msg-body"><div class="msg-row1"><span class="msg-name">Marcus</span><span class="msg-time">3h</span></div><p class="msg-prev">The transport route has been updated.</p></div>
+											</a>
+										</div>
+										<div class="msg-foot">
+											<a href="chat.html" class="btn btn-primary w-100">Open Inbox</a>
+										</div>
+									</div>
+							</div>
+						</div>
+						<!-- Apps Launcher -->
+						<div class="pe-1 mui-hide-sm">
+							<div class="dropdown">
+								<a href="javascript:void(0);" class="btn btn-outline-light bg-white btn-icon me-1" data-bs-toggle="dropdown" aria-expanded="false" title="Apps">
+									<i class="ti ti-layout-grid"></i>
+								</a>
+								<div class="dropdown-menu dropdown-menu-end apps-panel">
+										<div class="apps-head">
+											<div>
+												<h6>Apps</h6>
+												<span class="apps-sub">Jump to a workspace app</span>
+											</div>
+											<a href="javascript:void(0);" class="apps-custom" title="Customize"><i class="ti ti-settings"></i></a>
+										</div>
+										<div class="apps-grid">
+											<a href="calendar.html" class="apps-tile"><span class="apps-ic ai-blue"><i class="ti ti-calendar"></i></span><span class="apps-lbl">Calendar</span></a>
+											<a href="email.html" class="apps-tile"><span class="apps-ic ai-green"><i class="ti ti-mail"></i></span><span class="apps-lbl">Email</span></a>
+											<a href="chat.html" class="apps-tile"><span class="apps-ic ai-cyan"><i class="ti ti-message"></i></span><span class="apps-lbl">Chat</span></a>
+											<a href="todo.html" class="apps-tile"><span class="apps-ic ai-amber"><i class="ti ti-checklist"></i></span><span class="apps-lbl">To Do</span></a>
+											<a href="file-manager.html" class="apps-tile"><span class="apps-ic ai-red"><i class="ti ti-folder"></i></span><span class="apps-lbl">Files</span></a>
+											<a href="notes.html" class="apps-tile"><span class="apps-ic ai-indigo"><i class="ti ti-notes"></i></span><span class="apps-lbl">Notes</span></a>
+											<a href="call.html" class="apps-tile"><span class="apps-ic ai-purple"><i class="ti ti-phone"></i></span><span class="apps-lbl">Call</span></a>
+											<a href="invoices.html" class="apps-tile"><span class="apps-ic ai-teal"><i class="ti ti-file-invoice"></i></span><span class="apps-lbl">Invoices</span></a>
+											<a href="tickets.html" class="apps-tile"><span class="apps-ic ai-pink"><i class="ti ti-ticket"></i></span><span class="apps-lbl">Tickets</span></a>
+										</div>
+										<div class="apps-foot">
+											<a href="javascript:void(0);">Browse all apps <i class="ti ti-arrow-right"></i></a>
+										</div>
+									</div>
+							</div>
+						</div>
+						<div class="dropdown ms-1">
+							<a href="javascript:void(0);" class="dropdown-toggle mui-profile-toggle d-flex align-items-center"
+								data-bs-toggle="dropdown">
+								<span class="avatar avatar-md rounded online">
+									<img src="assets/img/profiles/avatar-27.jpg" alt="Img" class="img-fluid">
+								</span>
+							</a>
+							<div class="dropdown-menu mui-profile-drop p-0" style="min-width:288px;">
+								<div class="mui-profile-head">
+									<span class="avatar avatar-md online avatar-rounded">
+										<img src="assets/img/profiles/avatar-27.jpg" alt="img">
+									</span>
+									<div class="mui-profile-id">
+										<h6 class="mb-0">Kevin Larry</h6>
+										<span class="mui-profile-mail">kevin.larry@preskool.com</span>
+									</div>
+									<span class="mui-profile-role">Admin</span>
+								</div>
+								<div class="mui-profile-body">
+									<a class="dropdown-item" href="profile.html"><i class="ti ti-user-circle"></i>My Profile</a>
+									<a class="dropdown-item" href="profile-settings.html"><i class="ti ti-settings"></i>Settings</a>
+									<a class="dropdown-item" href="activities.html"><i class="ti ti-activity"></i>Activity<span class="badge bg-primary rounded-pill ms-auto">3</span></a>
+									<a class="dropdown-item" href="membership-transactions.html"><i class="ti ti-wallet"></i>Billing</a>
+									<a class="dropdown-item" href="roles-permission.html"><i class="ti ti-shield-lock"></i>Privacy &amp; Security</a>
+									<hr class="my-2">
+									<a class="dropdown-item" href="https://preschool.dreamstechnologies.com/documentation/index.html"><i class="ti ti-help-circle"></i>Help Center</a>
+									<a class="dropdown-item text-danger" href="login.html"><i class="ti ti-login"></i>Logout</a>
+								</div>
+							</div>
+						</div>
+					</div>
+
+				</div>
+			</div>
+
+			<!-- Mobile Menu -->
+			<div class="dropdown mobile-user-menu">
+				<a href="javascript:void(0);" class="nav-link dropdown-toggle" data-bs-toggle="dropdown"
+					aria-expanded="false"><i class="fa fa-ellipsis-v"></i></a>
+				<div class="dropdown-menu dropdown-menu-end">
+					<a class="dropdown-item" href="profile.html">My Profile</a>
+					<a class="dropdown-item" href="profile-settings.html">Settings</a>
+					<a class="dropdown-item" href="login.html">Logout</a>
+				</div>
+			</div>
+			<!-- /Mobile Menu -->
+
+		</div>
+		<!-- /Header -->
+
+		<!-- Sidebar -->
+		<div class="sidebar" id="sidebar">
+			<div class="sidebar-inner mui-native-scroll">
+				<div id="sidebar-menu" class="sidebar-menu">
+
+					<!-- School workspace -->
+					<div class="mui-side-brand dropdown">
+						<button type="button" class="mui-brand-card dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Switch school">
+							<span class="mui-brand-logo"><img src="assets/img/icons/global-img.svg" alt="School"></span>
+							<span class="mui-brand-meta d-flex flex-column gap-1">
+								<span class="mui-brand-name">Global International</span>
+								<span class="mui-brand-sub">School Management</span>
+							</span>
+							<i class="ti ti-selector mui-brand-caret"></i>
+						</button>
+						<div class="dropdown-menu mui-brand-menu">
+							<div class="mui-brand-head">Switch School</div>
+							<a href="index.html" class="mui-brand-item active">
+								<span class="mui-bi-logo"><img src="assets/img/icons/global-img.svg" alt=""></span>
+								<span class="mui-bi-meta"><b>Global International</b><small>Primary campus</small></span>
+								<i class="ti ti-check mui-bi-check"></i>
+							</a>
+							<a href="javascript:void(0);" class="mui-brand-item">
+								<span class="mui-bi-logo mui-bi-letter" style="--bl:#0ca678">S</span>
+								<span class="mui-bi-meta"><b>Sunrise Public School</b><small>North branch</small></span>
+							</a>
+							<a href="javascript:void(0);" class="mui-brand-item">
+								<span class="mui-bi-logo mui-bi-letter" style="--bl:#f39c12">R</span>
+								<span class="mui-bi-meta"><b>Riverside Academy</b><small>West branch</small></span>
+							</a>
+							<div class="mui-brand-divider"></div>
+							<a href="javascript:void(0);" class="mui-brand-add">
+								<span class="mui-bi-add"><i class="ti ti-plus"></i></span>Add new school
+							</a>
+						</div>
+					</div>
+
+					<nav aria-label="Main">
+						<ul>
+							<li>
+								<h6 class="submenu-hdr"><span>Main</span></h6>
+								<ul>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-layout-dashboard"></i><span>Dashboard</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="index.html">Admin Dashboard</a></li>
+											<li><a href="teacher-dashboard.html">Teacher Dashboard</a></li>
+											<li><a href="student-dashboard.html">Student Dashboard</a></li>
+											<li><a href="parent-dashboard.html">Parent Dashboard</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-layout-list"></i><span>Application</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="chat.html">Chat</a></li>
+											<li><a href="call.html">Call</a></li>
+											<li><a href="calendar.html">Calendar</a></li>
+											<li><a href="email.html">Email</a></li>
+											<li><a href="todo.html">To Do</a></li>
+											<li><a href="notes.html">Notes</a></li>
+											<li><a href="file-manager.html">File Manager</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-layout-dashboard"></i><span>Layouts</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="layout-default.html"><i class="ti ti-layout-sidebar"></i><span>Default</span></a></li>
+											<li><a href="layout-mini.html"><i class="ti ti-layout-align-left"></i><span>Mini</span></a></li>
+											<li><a href="layout-rtl.html"><i class="ti ti-text-direction-rtl"></i><span>RTL</span></a></li>
+											<li><a href="layout-box.html"><i class="ti ti-layout-distribute-vertical"></i><span>Box</span></a></li>
+											<li><a href="layout-dark.html"><i class="ti ti-moon"></i><span>Dark</span></a></li>
+										</ul>
+									</li>
+								</ul>
+							</li>
+							<li>
+								<h6 class="submenu-hdr"><span>People &amp; Admission</span></h6>
+								<ul>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-school"></i><span>Students</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="students.html">Students</a></li>
+											<li><a href="student-details.html">Student Profile</a></li>
+											<li><a href="admissions.html">Admissions</a></li>
+											<li><a href="student-promotion.html">Student Promotion</a></li>
+											<li><a href="alumni.html">Alumni</a></li>
+											<li><a href="student-attendance-history.html">Student Attendance History</a></li>
+											<li><a href="student-documents.html">Student Documents</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-users"></i><span>Teachers</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="teachers.html">Teachers</a></li>
+											<li><a href="add-teacher.html">Add Teacher</a></li>
+											<li><a href="teacher-details.html">Teacher Profile</a></li>
+											<li><a href="routine-teachers.html">Routine</a></li>
+										</ul>
+									</li>
+									<li>
+										<a href="parent-grid.html"><i class="ti ti-users-group"></i><span>Parents</span></a>
+									</li>
+									<li>
+										<a href="guardian-grid.html"><i class="ti ti-user-heart"></i><span>Guardians</span></a>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-user-cog"></i><span>Staff</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="staffs.html">Staff List</a></li>
+											<li><a href="departments.html">Departments</a></li>
+											<li><a href="designation.html">Designation</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-users-minus"></i><span>Users</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="users.html">Users</a></li>
+											<li><a href="roles-permission.html">Roles &amp; Permissions</a></li>
+											<li><a href="delete-account.html"><span>Delete Account Request</span></a></li>
+										</ul>
+									</li>
+								</ul>
+							</li>
+							<li>
+								<h6 class="submenu-hdr"><span>Academic</span></h6>
+								<ul>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-school-bell"></i><span>Classes &amp; Sections</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="classes.html">Classes</a></li>
+											<li><a href="classrooms.html">Classrooms</a></li>
+											<li><a href="class-section.html">Sections</a></li>
+											<li><a href="class-routine.html">Class Routine</a></li>
+											<li><a href="class-schedule.html">Class Schedule</a></li>
+											<li><a href="academic-calendar.html">Academic Calendar</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-book"></i><span>Subjects &amp; Curriculum</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="class-subject.html">Subjects</a></li>
+											<li><a href="curriculum.html">Curriculum</a></li>
+											<li><a href="class-syllabus.html">Syllabus Tracking</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-table"></i><span>Timetable</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="class-time-table.html">Class Timetable</a></li>
+											<li><a href="teacher-time-table.html">Teacher Timetable</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-book-2"></i><span>Learning</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="lesson-planning.html">Lesson Planning</a></li>
+											<li><a href="study-materials.html">Study Materials</a></li>
+											<li><a href="homework.html">Homework</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-certificate"></i>
+											<span>Examination</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="exams.html">Exams</a></li>
+											<li><a href="exam-types.html">Exam Types</a></li>
+											<li><a href="schedule-exam.html">Schedule Exam</a></li>
+											<li><a href="admit-card.html">Admit Card</a></li>
+											<li><a href="marks-entry.html">Marks Entry</a></li>
+											<li><a href="grade-setup.html">Grade Setup</a></li>
+											<li><a href="exam-attendance.html">Exam Attendance</a></li>
+											<li><a href="exam-results.html">Exam Results</a></li>
+											<li><a href="report-cards.html">Report Cards</a></li>
+											<li><a href="performance-analytics.html">Performance Analytics</a></li>
+											<li><a href="subject-performance.html">Subject Performance</a></li>
+											<li><a href="progress-reports.html">Progress Reports</a></li>
+											<li><a href="ranking-system.html">Ranking System</a></li>
+										</ul>
+									</li>
+								</ul>
+							</li>
+
+							<li>
+								<h6 class="submenu-hdr"><span>HRM</span></h6>
+								<ul>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-briefcase"></i>
+											<span>HR &amp; Payroll</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="employee-payroll.html">Employee Payroll</a></li>
+											<li><a href="salary-structure.html">Salary Structure</a></li>
+											<li><a href="payslips.html">Payslips</a></li>
+											<li><a href="leave-policies.html">Leave Policies</a></li>
+											<li><a href="attendance-rules.html">Attendance Rules</a></li>
+										</ul>
+									</li>
+									<li><a href="holidays.html"><i class="ti ti-calendar-event"></i><span>Holidays</span></a></li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-calendar-check"></i>
+											<span>Attendance</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="student-attendance.html">Student Attendance</a></li>
+											<li><a href="teacher-attendance.html">Teacher Attendance</a></li>
+											<li><a href="staff-attendance.html">Staff Attendance</a></li>
+											<li><a href="biometric-rfid.html">Biometric / RFID</a></li>
+											<li><a href="leave-list.html">Leave List</a></li>
+										</ul>
+									</li>
+								</ul>
+							</li>
+							<li>
+								<h6 class="submenu-hdr"><span>Finance &amp; Accounts</span></h6>
+								<ul>
+									<li class="submenu">
+										<a class="subdrop active" href="javascript:void(0);"><i class="ti ti-report-money"></i><span>Fees</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="fees-master.html" class="active" aria-current="page">Fee Structure</a></li>
+											<li><a href="fees-assign.html">Fees Assign</a></li>
+											<li><a href="collect-fees.html">Fee Collection</a></li>
+											<li><a href="fees-type.html">Fees Type (Fee Categories)</a></li>
+											<li><a href="fees-group.html">Fee Groups</a></li>
+											<li><a href="fine-management.html">Fine Management</a></li>
+											<li><a href="scholarships.html">Scholarships</a></li>
+											<li><a href="due-reports.html">Due Reports</a></li>
+											<li><a href="receipts.html">Receipts</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-file-invoice"></i><span>Billing</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="invoices.html">Invoices</a></li>
+											<li><a href="invoice-details.html">Invoice Details</a></li>
+											<li><a href="bank-transactions.html">Bank Transactions</a></li>
+											<li><a href="online-payments.html">Online Payments</a></li>
+											<li><a href="payment-history.html">Payment History</a></li>
+											<li><a href="refunds.html">Refunds</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-receipt-2"></i><span>Accounts</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="expenses.html">Expenses</a></li>
+											<li><a href="expenses-category.html">Expense Category</a></li>
+											<li><a href="accounts-income.html">Income</a></li>
+											<li><a href="ledger.html">Ledger</a></li>
+											<li><a href="financial-reports.html">Financial Reports</a></li>
+											<li><a href="tax-reports.html">Tax Reports</a></li>
+										</ul>
+									</li>
+								</ul>
+							</li>
+
+							<li>
+								<h6 class="submenu-hdr"><span>Campus Operations</span></h6>
+								<ul>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-books"></i>
+											<span>Library</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="library-books.html">Books</a></li>
+											<li><a href="library-categories.html">Categories</a></li>
+											<li><a href="library-issue-book.html">Issue Books</a></li>
+											<li><a href="library-return.html">Return Books</a></li>
+											<li><a href="library-members.html">Members</a></li>
+											<li><a href="library-reports.html">Reports</a></li>
+											<li><a href="library-reservations.html">Reservations</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-bus"></i>
+											<span>Transport</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="transport-routes.html">Routes</a></li>
+											<li><a href="transport-pickup-points.html">Pickup Points</a></li>
+											<li><a href="transport-vehicles.html">Vehicles</a></li>
+											<li><a href="transport-drivers.html">Drivers</a></li>
+											<li><a href="transport-assign-vehicle.html">Assign Vehicle</a></li>
+											<li><a href="transport-assign-students.html">Assign Students</a></li>
+											<li><a href="transport-gps-tracking.html">GPS Tracking</a></li>
+											<li><a href="transport-route-scheduling.html">Route Scheduling</a></li>
+										</ul>
+									</li>
+
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-run"></i><span>Sports</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="sports.html">Sports</a></li>
+											<li><a href="players.html">Players</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-building-fortress"></i><span>Hostel</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="hostel-list.html">Hostel List</a></li>
+											<li><a href="hostel-rooms.html">Hostel Rooms</a></li>
+											<li><a href="hostel-room-type.html">Room Types</a></li>
+											<li><a href="room-allocation.html">Allocation</a></li>
+											<li><a href="hostel-fees.html">Fees</a></li>
+											<li><a href="wardens.html">Wardens</a></li>
+											<li><a href="hostel-visitor-log.html">Visitor Log</a></li>
+										</ul>
+									</li>
+									<!-- Cafeteria -->
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-chef-hat"></i>
+											<span>Cafeteria</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="cafeteria-menu.html">Menu Management</a></li>
+											<li><a href="meal-plans.html">Meal Plans</a></li>
+											<li><a href="cafeteria-orders.html">Orders</a></li>
+											<li><a href="cafeteria-billing.html">Billing</a></li>
+										</ul>
+									</li>
+
+									<!-- Assets -->
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-package"></i>
+											<span>Assets</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="assets.html">Assets</a></li>
+											<li><a href="asset-allocation.html">Asset Allocation</a></li>
+											<li><a href="asset-maintenance.html">Asset Maintenance</a></li>
+											<li><a href="stock-management.html">Stock Management</a></li>
+										</ul>
+									</li>
+
+									<!-- Security -->
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-shield-lock"></i>
+											<span>Security</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="gate-entry.html">Gate Entry</a></li>
+											<li><a href="exit-pass.html">Exit Pass</a></li>
+											<li><a href="staff-entry.html">Staff Entry</a></li>
+											<li><a href="visitor-verification.html">Visitor Verification</a></li>
+											<li><a href="visitor-log.html">Visitor Log</a></li>
+											<li><a href="gate-pass.html">Gate Pass</a></li>
+											<li><a href="appointment-requests.html">Appointment Requests</a></li>
+										</ul>
+									</li>
+
+									<!-- Medical -->
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-first-aid-kit"></i>
+											<span>Medical</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="sick-room-log.html">Sick Room Log</a></li>
+											<li><a href="medical-visits.html">Medical Visits</a></li>
+											<li><a href="health-alerts.html">Health Alerts</a></li>
+										</ul>
+									</li>
+								</ul>
+
+							</li>
+							<li>
+								<h6 class="submenu-hdr"><span>Communication</span></h6>
+								<ul>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-speakerphone"></i>
+											<span>Broadcast</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="announcements.html">Announcements</a></li>
+											<li><a href="notice-board.html">Notice Board</a></li>
+											<li><a href="broadcast-scheduler.html">Broadcast Scheduler</a></li>
+										</ul>
+									</li>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-message-2"></i>
+											<span>SMS</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="send-sms.html">Send SMS</a></li>
+											<li><a href="bulk-sms.html">Bulk SMS</a></li>
+											<li><a href="sms-templates.html">Templates</a></li>
+											<li><a href="sms-logs.html">Logs</a></li>
+										</ul>
+									</li>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-brand-whatsapp"></i>
+											<span>WhatsApp</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="send-whatsapp.html">Send Message</a></li>
+											<li><a href="bulk-whatsapp.html">Bulk Messaging</a></li>
+											<li><a href="whatsapp-templates.html">Templates</a></li>
+											<li><a href="chat-inbox.html">Chat Inbox</a></li>
+										</ul>
+									</li>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-bell-ringing"></i>
+											<span>Notifications</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="email-notifications.html">Email Notifications</a></li>
+											<li><a href="push-notifications.html">Push Notifications</a></li>
+											<li><a href="parent-communication.html">Parent Communication</a></li>
+										</ul>
+									</li>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-bolt"></i>
+											<span>Automation</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="workflow-rules.html">Workflow Rules</a></li>
+											<li><a href="trigger-actions.html">Trigger Actions</a></li>
+											<li><a href="scheduled-tasks.html">Scheduled Tasks</a></li>
+										</ul>
+									</li>
+								</ul>
+							</li>
+
+							<li>
+								<h6 class="submenu-hdr"><span>Reports</span></h6>
+								<ul>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-chart-infographic"></i>
+											<span>Reports &amp; Analytics</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="attendance-reports.html">Attendance Reports</a></li>
+											<li><a href="academic-reports.html">Academic Reports</a></li>
+											<li><a href="student-performance.html">Student Performance</a></li>
+											<li><a href="class-analytics.html">Class Analytics</a></li>
+											<li><a href="grade-reports.html">Grade Reports</a></li>
+											<li><a href="fee-collection-report.html">Fee Collection</a></li>
+											<li><a href="teacher-performance.html">Teacher Performance</a></li>
+											<li><a href="custom-reports.html">Custom Reports</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-sparkles"></i><span>AI Insights</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="ai-command-center.html">AI Command Center</a></li>
+											<li><a href="ai-attendance-predictor.html">Attendance Predictor</a></li>
+											<li><a href="ai-risk-detection.html">Risk Detection</a></li>
+											<li><a href="ai-student-intelligence.html">Student Intelligence</a></li>
+											<li><a href="ai-report-generator.html">Report Generator</a></li>
+											<li><a href="ai-timetable-optimizer.html">Timetable Optimizer</a></li>
+											<li><a href="ai-homework-evaluation.html">Homework Evaluation</a></li>
+											<li><a href="ai-teacher-productivity.html">Teacher Productivity</a></li>
+											<li><a href="ai-parent-insights.html">Parent Insights</a></li>
+											<li><a href="ai-fee-forecast.html">Fee Forecast</a></li>
+											<li><a href="ai-student-assistant.html">Student Assistant</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-trophy"></i>
+											<span>Achievements</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="student-awards.html">Student Awards</a></li>
+											<li><a href="competitions.html">Competitions</a></li>
+											<li><a href="certificate-records.html">Certificate Records</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-certificate"></i>
+											<span>Certificates</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="generate-certificates.html">Generate Certificates</a></li>
+											<li><a href="student-id-cards.html">Student ID Cards</a></li>
+											<li><a href="bonafide-certificate.html">Bonafide Certificate</a></li>
+											<li><a href="transfer-certificate.html">Transfer Certificate</a></li>
+											<li><a href="id-card-templates.html">ID Card Templates</a></li>
+										</ul>
+									</li>
+								</ul>
+							</li>
+
+
+							<li>
+								<h6 class="submenu-hdr"><span>Administration</span></h6>
+								<ul>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-calendar-event"></i>
+											<span>Events</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="events.html">Events</a></li>
+											<li><a href="activities.html">Activities</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-building-community"></i>
+											<span>Multi School</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="tenant-settings.html">Tenant Settings</a></li>
+											<li><a href="subscription-plans.html">Subscription Plans</a></li>
+											<li><a href="plan-features.html">Plan Features</a></li>
+											<li><a href="usage-limits.html">Usage Limits</a></li>
+											<li><a href="branch-management.html">Branch Management</a></li>
+											<li><a href="franchise-setup.html">Franchise Setup</a></li>
+											<li><a href="central-dashboard.html">Central Dashboard</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-device-mobile"></i>
+											<span>Mobile App</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="app-settings.html">App Settings</a></li>
+											<li><a href="api-keys.html">API Keys</a></li>
+											<li><a href="push-configurations.html">Push Configurations</a></li>
+										</ul>
+									</li>
+								</ul>
+							</li>
+
+
+
+							<li>
+								<h6 class="submenu-hdr"><span>Settings</span></h6>
+								<ul>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-settings"></i>
+											<span>General</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="school-profile.html">School Profile</a></li>
+											<li><a href="academic-year.html">Academic Year</a></li>
+											<li><a href="preferences.html">Preferences</a></li>
+										</ul>
+									</li>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-shield-lock"></i>
+											<span>Account &amp; Security</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="profile-settings.html">Profile</a></li>
+											<li><a href="security-settings.html">Security</a></li>
+											<li><a href="otp-settings.html">OTP</a></li>
+											<li><a href="social-authentication.html">Social Authentication</a></li>
+											<li><a href="session-management.html">Session Management</a></li>
+											<li><a href="login-activity.html">Login Activity</a></li>
+											<li><a href="activity-logs.html">Activity Logs</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-school"></i>
+											<span>Academic</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="school-settings.html">School Settings</a></li>
+											<li><a href="class-settings.html">Class Settings</a></li>
+											<li><a href="subject-settings.html">Subject Settings</a></li>
+											<li><a href="grading-rules.html">Grading Rules</a></li>
+											<li><a href="academic-settings.html">Academic Settings</a></li>
+											<li><a href="religion.html">Religion</a></li>
+											<li><a href="section-settings.html">Section Settings</a></li>
+											<li><a href="timetable-settings.html">Timetable Settings</a></li>
+											<li><a href="exam-settings.html">Exam Settings</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-zoom-money"></i>
+											<span>Financial Settings</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="payment-settings.html">Payment Settings</a></li>
+											<li><a href="payment-gateways.html">Payment Gateways</a></li>
+											<li><a href="tax-rates.html">Tax Rates</a></li>
+											<li><a href="invoice-settings.html">Invoice Settings</a></li>
+											<li><a href="fee-rules.html">Fee Rules</a></li>
+											<li><a href="discount-rules.html">Discount Rules</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-file-symlink"></i><span>Communication</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="email-settings.html">Email Settings</a></li>
+											<li><a href="email-templates.html">Email Templates</a></li>
+											<li><a href="sms-settings.html">SMS Settings</a></li>
+											<li><a href="otp-settings.html">OTP</a></li>
+											<li><a href="gdpr-cookies.html">GDPR Cookies</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-world"></i>
+											<span>Localization</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="language.html">Language</a></li>
+											<li><a href="localization.html">Localization</a></li>
+											<li><a href="prefixes.html">Prefixes</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-plug-connected"></i>
+											<span>Integrations</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="connected-apps.html">Connected Apps</a></li>
+											<li><a href="api-keys.html">API Keys</a></li>
+											<li><a href="webhooks.html">Webhooks</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-palette"></i>
+											<span>Appearance</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="theme-settings.html">Theme Settings</a></li>
+											<li><a href="custom-fields.html">Custom Fields</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-server-cog"></i>
+											<span>System</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="backup-restore.html">Backup &amp; Restore</a></li>
+											<li><a href="storage.html">Storage</a></li>
+											<li><a href="ban-ip.html">Ban IP</a></li>
+											<li><a href="gdpr.html">GDPR</a></li>
+											<li><a href="system-logs.html">Logs</a></li>
+											<li><a href="cache.html">Cache</a></li>
+											<li><a href="maintenance-mode.html">Maintenance Mode</a></li>
+										</ul>
+									</li>
+
+								</ul>
+							</li>
+							<li>
+								<h6 class="submenu-hdr"><span>CMS &amp; Pages</span></h6>
+								<ul>
+
+									<li><a href="pages.html"><i class="ti ti-page-break"></i><span>Pages</span></a></li>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-brand-blogger"></i>
+											<span>Blog</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="blog.html">All Blogs</a></li>
+											<li><a href="blog-categories.html">Categories</a></li>
+											<li><a href="blog-comments.html">Comments</a></li>
+											<li><a href="blog-tags.html">Tags</a></li>
+										</ul>
+									</li>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-map-pin-search"></i>
+											<span>Location</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="countries.html">Countries</a></li>
+											<li><a href="states.html">States</a></li>
+											<li><a href="cities.html">Cities</a></li>
+										</ul>
+									</li>
+
+									<li><a href="testimonials.html"><i class="ti ti-quote"></i><span>Testimonials</span></a></li>
+									<li><a href="faq.html"><i class="ti ti-help-circle"></i><span>FAQ</span></a></li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-lifebuoy"></i>
+											<span>Support</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li>
+												<a href="contact-messages.html">
+													<i class="ti ti-message"></i>
+													<span>Contact Messages</span>
+												</a>
+											</li>
+											<li>
+												<a href="tickets.html">
+													<i class="ti ti-ticket"></i>
+													<span>Tickets</span>
+												</a>
+											</li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-user"></i>
+											<span>Profile</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="profile.html">User Profile</a></li>
+											<li><a href="blank-page.html">Blank Page</a></li>
+										</ul>
+									</li>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-lock-open"></i>
+											<span>Authentication</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li class="submenu submenu-two">
+												<a href="javascript:void(0);">Login<span class="menu-arrow inside-submenu"></span></a>
+												<ul>
+													<li><a href="login.html">Cover</a></li>
+													<li><a href="login-2.html">Illustration</a></li>
+													<li><a href="login-3.html">Basic</a></li>
+												</ul>
+											</li>
+
+											<li class="submenu submenu-two">
+												<a href="javascript:void(0);">Register<span class="menu-arrow inside-submenu"></span></a>
+												<ul>
+													<li><a href="register.html">Cover</a></li>
+													<li><a href="register-2.html">Illustration</a></li>
+													<li><a href="register-3.html">Basic</a></li>
+												</ul>
+											</li>
+
+											<li class="submenu submenu-two">
+												<a href="javascript:void(0);">Forgot Password<span class="menu-arrow inside-submenu"></span></a>
+												<ul>
+													<li><a href="forgot-password.html">Cover</a></li>
+													<li><a href="forgot-password-2.html">Illustration</a></li>
+													<li><a href="forgot-password-3.html">Basic</a></li>
+												</ul>
+											</li>
+
+											<li class="submenu submenu-two">
+												<a href="javascript:void(0);">Reset Password<span class="menu-arrow inside-submenu"></span></a>
+												<ul>
+													<li><a href="reset-password.html">Cover</a></li>
+													<li><a href="reset-password-2.html">Illustration</a></li>
+													<li><a href="reset-password-3.html">Basic</a></li>
+												</ul>
+											</li>
+
+											<li class="submenu submenu-two">
+												<a href="javascript:void(0);">Email Verification<span class="menu-arrow inside-submenu"></span></a>
+												<ul>
+													<li><a href="email-verification.html">Cover</a></li>
+													<li><a href="email-verification-2.html">Illustration</a></li>
+													<li><a href="email-verification-3.html">Basic</a></li>
+												</ul>
+											</li>
+
+											<li class="submenu submenu-two">
+												<a href="javascript:void(0);">2 Step Verification<span class="menu-arrow inside-submenu"></span></a>
+												<ul>
+													<li><a href="two-step-verification.html">Cover</a></li>
+													<li><a href="two-step-verification-2.html">Illustration</a></li>
+													<li><a href="two-step-verification-3.html">Basic</a></li>
+												</ul>
+											</li>
+
+											<li><a href="lock-screen.html">Lock Screen</a></li>
+										</ul>
+									</li>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-error-404"></i>
+											<span>Error Pages</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="404-error.html">404 Error</a></li>
+											<li><a href="500-error.html">500 Error</a></li>
+											<li><a href="coming-soon.html">Coming Soon</a></li>
+											<li><a href="under-maintenance.html">Under Maintenance</a></li>
+										</ul>
+									</li>
+
+								</ul>
+							</li>
+							<li>
+								<h6 class="submenu-hdr"><span>UI Interface</span></h6>
+								<ul>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-hierarchy-2"></i><span>Base UI</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="ui-alerts.html">Alerts</a></li>
+											<li><a href="ui-accordion.html">Accordion</a></li>
+											<li><a href="ui-avatar.html">Avatar</a></li>
+											<li><a href="ui-badges.html">Badges</a></li>
+											<li><a href="ui-buttons.html">Buttons</a></li>
+											<li><a href="ui-buttons-group.html">Button Group</a></li>
+											<li><a href="ui-breadcrumb.html">Breadcrumb</a></li>
+											<li><a href="ui-cards.html">Card</a></li>
+											<li><a href="ui-carousel.html">Carousel</a></li>
+											<li><a href="ui-collapse.html">Collapse</a></li>
+											<li><a href="ui-dropdowns.html">Dropdowns</a></li>
+											<li><a href="ui-grid.html">Grid</a></li>
+											<li><a href="ui-images.html">Images</a></li>
+											<li><a href="ui-links.html">Links</a></li>
+											<li><a href="ui-list-group.html">List Group</a></li>
+											<li><a href="ui-modals.html">Modals</a></li>
+											<li><a href="ui-offcanvas.html">Offcanvas</a></li>
+											<li><a href="ui-pagination.html">Pagination</a></li>
+											<li><a href="ui-popovers.html">Popovers</a></li>
+											<li><a href="ui-progress.html">Progress</a></li>
+											<li><a href="ui-placeholders.html">Placeholders</a></li>
+											<li><a href="ui-workspace.html">Workspace</a></li>
+											<li><a href="ui-attendance.html">Attendance</a></li>
+											<li><a href="ui-spinner.html">Spinner</a></li>
+											<li><a href="ui-nav-tabs.html">Tabs</a></li>
+											<li><a href="ui-tooltips.html">Tooltips</a></li>
+											<li><a href="ui-typography.html">Typography</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-layout-dashboard"></i><span>Dashboard UI</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="ui-statistics.html">Statistics</a></li>
+											<li><a href="ui-widgets.html">Widgets</a></li>
+											<li><a href="ui-lists.html">Lists</a></li>
+											<li><a href="ui-activity.html">Activity</a></li>
+											<li><a href="ui-analytics.html">Analytics</a></li>
+											<li><a href="ui-insights.html">Insights</a></li>
+											<li><a href="ui-actions.html">Actions</a></li>
+											<li><a href="ui-dashboard-cards.html">Dashboard Cards</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-hierarchy-3"></i><span>Advanced UI</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="ui-clipboard.html">Clipboard</a></li>
+											<li><a href="ui-drag-drop.html">Drag &amp; Drop</a></li>
+											<li><a href="ui-scrollbar.html">Scrollbar</a></li>
+											<li><a href="ui-sweetalerts.html">Sweet Alerts</a></li>
+											<li><a href="ui-lightbox.html">Lightbox</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-chart-line"></i>
+											<span>Charts</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="chart-apex.html">Apex Charts</a></li>
+											<li><a href="chart-c3.html">Chart C3</a></li>
+											<li><a href="chart-js.html">Chart Js</a></li>
+											<li><a href="chart-morris.html">Morris Charts</a></li>
+											<li><a href="chart-flot.html">Flot Charts</a></li>
+											<li><a href="chart-peity.html">Peity Charts</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-icons"></i>
+											<span>Icons</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="icon-fontawesome.html">Fontawesome Icons</a></li>
+											<li><a href="icon-feather.html">Feather Icons</a></li>
+											<li><a href="icon-ionic.html">Ionic Icons</a></li>
+											<li><a href="icon-material.html">Material Icons</a></li>
+											<li><a href="icon-pe7.html">Pe7 Icons</a></li>
+											<li><a href="icon-simpleline.html">Simpleline Icons</a></li>
+											<li><a href="icon-themify.html">Themify Icons</a></li>
+											<li><a href="icon-weather.html">Weather Icons</a></li>
+											<li><a href="icon-typicon.html">Typicon Icons</a></li>
+											<li><a href="icon-flag.html">Flag Icons</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-input-search"></i><span>Forms</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li class="submenu submenu-two">
+												<a href="javascript:void(0);">Form Elements<span class="menu-arrow inside-submenu"></span></a>
+												<ul>
+													<li><a href="form-basic-inputs.html">Basic Inputs</a></li>
+													<li><a href="form-checkbox-radios.html">Checkbox &amp; Radios</a></li>
+													<li><a href="form-input-groups.html">Input Groups</a></li>
+													<li><a href="form-grid-gutters.html">Grid &amp; Gutters</a></li>
+													<li><a href="form-select.html">Form Select</a></li>
+													<li><a href="form-mask.html">Input Masks</a></li>
+													<li><a href="form-fileupload.html">File Uploads</a></li>
+												</ul>
+											</li>
+											<li class="submenu submenu-two">
+												<a href="javascript:void(0);">Layouts<span class="menu-arrow inside-submenu"></span></a>
+												<ul>
+													<li><a href="form-horizontal.html">Horizontal Form</a></li>
+													<li><a href="form-vertical.html">Vertical Form</a></li>
+													<li><a href="form-floating-labels.html">Floating Labels</a></li>
+												</ul>
+											</li>
+											<li><a href="form-validation.html">Form Validation</a></li>
+											<li><a href="form-select2.html">Select2</a></li>
+											<li><a href="form-wizard.html">Form Wizard</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-table-plus"></i><span>Tables</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="tables-basic.html">Basic Tables </a></li>
+											<li><a href="data-tables.html">Data Table </a></li>
+										</ul>
+									</li>
+								</ul>
+							</li>
+							<li>
+								<h6 class="submenu-hdr"><span>Help</span></h6>
+								<ul>
+									<li><a href="https://preschool.dreamstechnologies.com/documentation/index.html"><i class="ti ti-file-text"></i><span>Documentation</span></a></li>
+									<li><a href="https://preschool.dreamstechnologies.com/documentation/changelog.html"><i class="ti ti-exchange"></i><span>Changelog</span><span class="badge-soft-bordered ms-auto">v2.0</span></a></li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-menu-2"></i><span>Multi Level</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="javascript:void(0);">Multilevel 1</a></li>
+											<li class="submenu submenu-two"><a href="javascript:void(0);">Multilevel 2<span class="menu-arrow inside-submenu"></span></a>
+												<ul>
+													<li><a href="javascript:void(0);">Multilevel 2.1</a></li>
+													<li class="submenu submenu-two submenu-three"><a href="javascript:void(0);">Multilevel 2.2<span class="menu-arrow inside-submenu inside-submenu-two"></span></a>
+														<ul>
+															<li><a href="javascript:void(0);">Multilevel 2.2.1</a></li>
+															<li><a href="javascript:void(0);">Multilevel 2.2.2</a></li>
+														</ul>
+													</li>
+												</ul>
+											</li>
+											<li><a href="javascript:void(0);">Multilevel 3</a></li>
+										</ul>
+									</li>
+								</ul>
+							</li>
+						</ul>
+					</nav>
+				</div>
+			</div>
+
+			<!-- Sidebar Footer — user profile -->
+			<div class="mui-side-footer">
+				<div class="dropdown">
+					<button type="button" class="mui-side-user dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account menu">
+						<img src="assets/img/profiles/avatar-27.jpg" alt="User avatar">
+						<span class="mui-su-meta">
+							<span class="mui-su-name">Kevin Larry</span>
+							<span class="mui-su-role">Administrator</span>
+						</span>
+						<i class="ti ti-selector mui-su-caret"></i>
+					</button>
+					<div class="dropdown-menu dropdown-menu-end p-2" style="min-width:220px;">
+						<a class="dropdown-item rounded-2 d-flex align-items-center" href="profile.html"><i class="ti ti-user-circle me-2"></i>My Profile</a>
+						<a class="dropdown-item rounded-2 d-flex align-items-center" href="profile-settings.html"><i class="ti ti-settings me-2"></i>Settings</a>
+						<hr class="my-2">
+						<a class="dropdown-item rounded-2 d-flex align-items-center text-danger" href="login.html"><i class="ti ti-logout me-2"></i>Logout</a>
+					</div>
+				</div>
+			</div>
+		</div>
+		<!-- /Sidebar -->
+
+		<!-- Page Wrapper -->
+		<div class="page-wrapper">
+			<div class="content content-two">
+
+				<!-- Page Header -->
+				<div class="d-md-flex d-block align-items-center justify-content-between flex-wrap gap-2 mb-3">
+					<div class="my-auto mb-2">
+						<h3 class="page-title mb-1">Fees Collection</h3>
+						<nav>
+							<ol class="breadcrumb mb-0">
+								<li class="breadcrumb-item">
+									<a href="index.html">Dashboard</a>
+								</li>
+								<li class="breadcrumb-item">
+									<a href="javascript:void(0);">Fees Collection
+									</a>
+								</li>
+								<li class="breadcrumb-item active" aria-current="page">Fees Master</li>
+							</ol>
+						</nav>
+					</div>
+					<div class="d-flex my-xl-auto right-content align-items-center flex-wrap">
+						<div class="pe-1 mb-2">
+							<a href="#" class="btn btn-outline-light bg-white btn-icon me-1" data-bs-toggle="tooltip"
+								data-bs-placement="top" aria-label="Refresh" data-bs-original-title="Refresh">
+								<i class="ti ti-refresh"></i>
+							</a>
+						</div>
+						<div class="pe-1 mb-2">
+							<button type="button" class="btn btn-outline-light bg-white btn-icon me-1"
+								data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Print"
+								data-bs-original-title="Print">
+								<i class="ti ti-printer"></i>
+							</button>
+						</div>
+						<div class="dropdown me-2 mb-2">
+							<a href="javascript:void(0);"
+								class="dropdown-toggle btn btn-light fw-medium d-inline-flex align-items-center"
+								data-bs-toggle="dropdown">
+								<i class="ti ti-file-export me-2"></i>Export
+							</a>
+							<ul class="dropdown-menu dropdown-menu-end p-3">
+								<li>
+									<a href="javascript:void(0);" class="dropdown-item rounded-1"><i
+											class="ti ti-file-type-pdf me-1"></i>Export as PDF</a>
+								</li>
+								<li>
+									<a href="javascript:void(0);" class="dropdown-item rounded-1"><i
+											class="ti ti-file-type-xls me-1"></i>Export as Excel </a>
+								</li>
+							</ul>
+						</div>
+						<div class="mb-2">
+
+							<a href="#" class="btn btn-primary d-flex align-items-center" data-bs-toggle="modal"
+								data-bs-target="#add_fees_master"><i class="ti ti-square-rounded-plus me-2"></i>Add
+								Fees Master</a>
+						</div>
+					</div>
+				</div>
+				<!-- /Page Header -->
+
+				<!-- ===== FINANCE COMMAND CENTER ===== -->
+				<div class="fee-collection loading" id="feeCommand">
+
+					<!-- Skeleton -->
+					<div class="skeleton-loader" aria-hidden="true">
+						<div class="skeleton skeleton-hero"></div>
+						<div class="skeleton skeleton-filters"></div>
+						<div class="skeleton-cards"><div class="skeleton skeleton-card"></div><div class="skeleton skeleton-card"></div><div class="skeleton skeleton-card"></div></div>
+						<div class="skeleton skeleton-grid"></div>
+						<div class="skeleton-split"><div class="skeleton skeleton-tline"></div><div class="skeleton skeleton-tline"></div></div>
+					</div>
+
+					<div class="live-flag">
+
+						<!-- ============ COMMAND HERO ============ -->
+						<section class="command-bar" aria-label="Finance command center">
+							<div class="command-bar-main">
+								<div class="command-bar-head">
+									<div>
+										<span class="eyebrow-text"><i class="ti ti-building-bank"></i>Finance Command Center</span>
+										<h3 class="command-bar-title">Fees Master</h3>
+										<div class="command-bar-meta">
+											<span class="choice-chip"><i class="ti ti-calendar"></i>AY 2024&#8211;2025</span>
+											<span class="choice-chip"><i class="ti ti-category"></i>12 Fee Categories</span>
+											<span class="choice-chip"><i class="ti ti-stack-2"></i>28 Active Structures</span>
+											<span class="choice-chip warn"><i class="ti ti-clock-hour-4"></i>32 Pending Approvals</span>
+										</div>
+									</div>
+									<div class="command-bar-today">
+										<span class="live-flag-dot"></span>
+										<div>
+											<b>&#8377;<span data-count="86400">0</span></b>
+											<span>Collected today &#183; 41 receipts</span>
+										</div>
+									</div>
+								</div>
+
+								<!-- collection progress rail -->
+								<div class="summary-rail">
+									<div class="summary-rail-top">
+										<span>Collection vs target &#183; this month</span>
+										<b><span data-count="96">0</span>%</b>
+									</div>
+									<div class="summary-rail-bar">
+										<span class="seg a" data-w="72" title="Collected"></span>
+										<span class="seg b" data-w="18" title="Partially paid"></span>
+										<span class="seg c" data-w="6" title="Overdue"></span>
+										<i class="mk" data-at="96" title="Target 96%"></i>
+									</div>
+									<div class="summary-rail-keys">
+										<span class="a"><i></i>Collected &#8377;24.1L</span>
+										<span class="b"><i></i>Partially paid &#8377;6.0L</span>
+										<span class="c"><i></i>Overdue &#8377;2.0L</span>
+										<span class="d"><i></i>Not raised &#8377;1.3L</span>
+									</div>
+								</div>
+
+								<!-- AI summary -->
+								<div class="ai-panel">
+									<span class="ai-panel-orb"><i class="ti ti-sparkles"></i></span>
+									<div class="ai-panel-body">
+										<div class="ai-panel-top"><b>AI Financial Summary</b><span class="status-chip live">Live</span></div>
+										<p><mark>&#8377;2.4M</mark> in fees collected this month across 1,284 invoices. <mark>184 invoices</mark> remain pending and <mark>32 concessions</mark> await approval. Collection performance is at <mark>96% of target</mark> &#8212; Grade VI-B and IX-A are the two classes dragging the average down.</p>
+										<div class="ai-panel-actions">
+											<button type="button" class="toolbar-button toolbar-button-xs" data-modal="fcc_remind"><i class="ti ti-bell"></i>Chase 184 invoices</button>
+											<button type="button" class="toolbar-button toolbar-button-xs" data-modal="fcc_approvals"><i class="ti ti-checks"></i>Review 32 concessions</button>
+											<button type="button" class="toolbar-button toolbar-button-xs" data-action="forecast"><i class="ti ti-chart-dots"></i>Explain forecast</button>
+										</div>
+									</div>
+								</div>
+							</div>
+
+							<!-- side: upcoming + quick actions -->
+							<aside class="command-bar-side">
+								<div class="upload-block">
+									<div class="upload-block-head"><b>Upcoming Collections</b><span>Next 30 days</span></div>
+									<div class="upload-block-row accent-danger"><span class="d"><b>25</b><span>Dec</span></span><div class="t"><b>Term II Tuition</b><span>Grades I&#8211;X &#183; 1,240 students</span></div><b class="v">&#8377;18.6L</b></div>
+									<div class="upload-block-row accent-warning"><span class="d"><b>05</b><span>Jan</span></span><div class="t"><b>Transport Q4</b><span>8 routes &#183; 486 students</span></div><b class="v">&#8377;4.2L</b></div>
+									<div class="upload-block-row accent-info"><span class="d"><b>12</b><span>Jan</span></span><div class="t"><b>Hostel Term II</b><span>Block A&#8211;C &#183; 210 students</span></div><b class="v">&#8377;9.8L</b></div>
+									<div class="upload-block-row accent-purple"><span class="d"><b>20</b><span>Jan</span></span><div class="t"><b>Lab &amp; Activity Fee</b><span>Grades VI&#8211;XII &#183; 720 students</span></div><b class="v">&#8377;2.9L</b></div>
+								</div>
+
+								<div class="quick-actions">
+									<div class="quick-action-head"><b>Quick Actions</b></div>
+									<div class="quick-action-grid">
+										<button type="button" class="quick-action-item accent-primary" data-modal="fcc_structure"><span class="ic"><i class="ti ti-layout-grid-add"></i></span><b>Create Structure</b></button>
+										<button type="button" class="quick-action-item accent-success" data-modal="fcc_invoice"><span class="ic"><i class="ti ti-file-invoice"></i></span><b>Generate Invoices</b></button>
+										<button type="button" class="quick-action-item accent-info" data-modal="fcc_collect"><span class="ic"><i class="ti ti-cash-register"></i></span><b>Collect Payment</b></button>
+										<button type="button" class="quick-action-item accent-purple" data-modal="fcc_assign"><span class="ic"><i class="ti ti-users-plus"></i></span><b>Bulk Assign</b></button>
+										<button type="button" class="quick-action-item accent-warning" data-modal="fcc_import"><span class="ic"><i class="ti ti-file-import"></i></span><b>Import Structure</b></button>
+										<button type="button" class="quick-action-item accent-teal" data-action="export"><span class="ic"><i class="ti ti-file-export"></i></span><b>Export Reports</b></button>
+									</div>
+								</div>
+							</aside>
+						</section>
+
+						<!-- ============ SMART FILTER BAR ============ -->
+						<section class="filter-bar" aria-label="Filters">
+							<div class="view-toggle-group" role="group" aria-label="Saved views">
+								<button type="button" class="view-toggle on" data-view="all" aria-pressed="true"><i class="ti ti-layout-list"></i>All Structures<span>28</span></button>
+								<button type="button" class="view-toggle" data-view="due" aria-pressed="false"><i class="ti ti-alarm"></i>Due This Month<span>7</span></button>
+								<button type="button" class="view-toggle" data-view="risk" aria-pressed="false"><i class="ti ti-alert-triangle"></i>At Risk<span>4</span></button>
+								<button type="button" class="view-toggle" data-view="draft" aria-pressed="false"><i class="ti ti-pencil"></i>Drafts<span>3</span></button>
+								<button type="button" class="view-toggle" data-view="archive" aria-pressed="false"><i class="ti ti-archive"></i>Archived<span>11</span></button>
+								<button type="button" class="view-toggle add" data-action="save_view"><i class="ti ti-plus"></i>Save current view</button>
+							</div>
+
+							<div class="filter-row">
+								<div class="search-field">
+									<i class="ti ti-search"></i>
+									<input type="search" id="fccSearch" placeholder="Search fee structures, categories, classes&#8230;" aria-label="Search fee structures">
+									<kbd>/</kbd>
+								</div>
+								<div class="select-group">
+									<label class="select-field"><span>Year</span><select aria-label="Academic year"><option>2024&#8211;2025</option><option>2023&#8211;2024</option></select></label>
+									<label class="select-field"><span>Category</span><select aria-label="Fee category"><option>All categories</option><option>Tuition</option><option>Transport</option><option>Hostel</option><option>Exam</option><option>Activity</option></select></label>
+									<label class="select-field"><span>Class</span><select aria-label="Class"><option>All classes</option><option>Grade I&#8211;V</option><option>Grade VI&#8211;X</option><option>Grade XI&#8211;XII</option></select></label>
+									<label class="select-field"><span>Section</span><select aria-label="Section"><option>All</option><option>A</option><option>B</option><option>C</option></select></label>
+									<label class="select-field"><span>Frequency</span><select aria-label="Frequency"><option>Any</option><option>One-time</option><option>Monthly</option><option>Quarterly</option><option>Term-wise</option><option>Annual</option></select></label>
+									<label class="select-field"><span>Status</span><select aria-label="Status"><option>Any status</option><option>Active</option><option>Draft</option><option>Paused</option><option>Archived</option></select></label>
+									<label class="select-field"><span>Mode</span><select aria-label="Payment mode"><option>All modes</option><option>Online</option><option>Cash</option><option>Cheque</option><option>UPI</option></select></label>
+									<button type="button" class="toolbar-button toolbar-button-sm" data-modal="fcc_advanced"><i class="ti ti-adjustments-alt"></i>More</button>
+								</div>
+							</div>
+
+							<div class="chip-row">
+								<span class="sub-text">Applied</span>
+								<button type="button" class="filter-tag" data-action="chip">Scholarship: Included<i class="ti ti-x"></i></button>
+								<button type="button" class="filter-tag" data-action="chip">Transport: Route 1&#8211;8<i class="ti ti-x"></i></button>
+								<button type="button" class="filter-tag" data-action="chip">Hostel: Block A<i class="ti ti-x"></i></button>
+								<button type="button" class="filter-tag" data-action="chip">Due: This month<i class="ti ti-x"></i></button>
+								<button type="button" class="clear-button" data-action="clear_filters">Clear all</button>
+							</div>
+						</section>
+
+						<!-- ============ FEE STRUCTURE WORKSPACE ============ -->
+						<div class="section-bar">
+							<div><span class="eyebrow-text"><i class="ti ti-stack-2"></i>Workspace</span><h3 class="section-bar-title">Fee Structures</h3></div>
+							<span class="sub-text">Hover a card for actions</span>
+						</div>
+
+						<section class="card-grid" aria-label="Fee structures">
+
+							<article class="fee-record accent-primary">
+								<header class="fee-record-top">
+									<span class="avatar avatar-icon avatar-md avatar-accent-soft"><i class="ti ti-school"></i></span>
+									<div class="fee-record-id">
+										<b>Term II Tuition Fee</b>
+										<span>Tuition &#183; Grades I&#8211;X &#183; Sections A&#8211;C</span>
+									</div>
+									<span class="status-chip ok">Active</span>
+								</header>
+								<div class="fee-record-amount">
+									<b>&#8377;15,000</b><span>per student &#183; term-wise</span>
+									<span class="status-chip soft">3 installments</span>
+								</div>
+								<dl class="fee-record-meta">
+									<div><dt>Due date</dt><dd>25 Dec 2024</dd></div>
+									<div><dt>Late fee</dt><dd>&#8377;50 / day &#183; cap &#8377;1,500</dd></div>
+									<div><dt>Assigned</dt><dd>1,240 students</dd></div>
+									<div><dt>Concessions</dt><dd>86 students</dd></div>
+								</dl>
+								<div class="fee-record-progress">
+									<div class="fee-record-progress-top"><span>Collection</span><b>82%</b></div>
+									<div class="meter-bar"><span data-w="82"></span></div>
+									<div class="fee-record-progress-foot"><span>&#8377;15.2L collected</span><span>&#8377;3.4L pending</span></div>
+								</div>
+								<footer class="fee-record-actions">
+									<button type="button" class="toolbar-icon-button" data-modal="fcc_structure" aria-label="Edit structure" title="Edit"><i class="ti ti-edit"></i></button>
+									<button type="button" class="toolbar-icon-button" data-modal="fcc_invoice" aria-label="Generate invoices" title="Generate invoices"><i class="ti ti-file-invoice"></i></button>
+									<button type="button" class="toolbar-icon-button" data-modal="fcc_assign" aria-label="Assign students" title="Assign students"><i class="ti ti-users-plus"></i></button>
+									<button type="button" class="toolbar-icon-button" data-action="duplicate" aria-label="Duplicate" title="Duplicate"><i class="ti ti-copy"></i></button>
+									<button type="button" class="toolbar-button toolbar-button-xs ms-auto" data-action="open_structure">Open<i class="ti ti-chevron-right"></i></button>
+								</footer>
+							</article>
+
+							<article class="fee-record accent-warning">
+								<header class="fee-record-top">
+									<span class="avatar avatar-icon avatar-md avatar-accent-soft"><i class="ti ti-bus"></i></span>
+									<div class="fee-record-id">
+										<b>Transport Fee &#8212; Q4</b>
+										<span>Transport &#183; Routes 1&#8211;8 &#183; All grades</span>
+									</div>
+									<span class="status-chip warn">Due soon</span>
+								</header>
+								<div class="fee-record-amount">
+									<b>&#8377;8,600</b><span>per student &#183; quarterly</span>
+									<span class="status-chip soft">1 installment</span>
+								</div>
+								<dl class="fee-record-meta">
+									<div><dt>Due date</dt><dd>05 Jan 2025</dd></div>
+									<div><dt>Late fee</dt><dd>&#8377;25 / day &#183; cap &#8377;600</dd></div>
+									<div><dt>Assigned</dt><dd>486 students</dd></div>
+									<div><dt>Concessions</dt><dd>12 students</dd></div>
+								</dl>
+								<div class="fee-record-progress">
+									<div class="fee-record-progress-top"><span>Collection</span><b>54%</b></div>
+									<div class="meter-bar"><span data-w="54"></span></div>
+									<div class="fee-record-progress-foot"><span>&#8377;2.2L collected</span><span>&#8377;1.9L pending</span></div>
+								</div>
+								<footer class="fee-record-actions">
+									<button type="button" class="toolbar-icon-button" data-modal="fcc_structure" aria-label="Edit structure" title="Edit"><i class="ti ti-edit"></i></button>
+									<button type="button" class="toolbar-icon-button" data-modal="fcc_invoice" aria-label="Generate invoices" title="Generate invoices"><i class="ti ti-file-invoice"></i></button>
+									<button type="button" class="toolbar-icon-button" data-modal="fcc_remind" aria-label="Send reminders" title="Send reminders"><i class="ti ti-bell"></i></button>
+									<button type="button" class="toolbar-icon-button" data-action="duplicate" aria-label="Duplicate" title="Duplicate"><i class="ti ti-copy"></i></button>
+									<button type="button" class="toolbar-button toolbar-button-xs ms-auto" data-action="open_structure">Open<i class="ti ti-chevron-right"></i></button>
+								</footer>
+							</article>
+
+							<article class="fee-record accent-info">
+								<header class="fee-record-top">
+									<span class="avatar avatar-icon avatar-md avatar-accent-soft"><i class="ti ti-building-community"></i></span>
+									<div class="fee-record-id">
+										<b>Hostel Fee &#8212; Term II</b>
+										<span>Hostel &#183; Blocks A&#8211;C &#183; Grades VI&#8211;XII</span>
+									</div>
+									<span class="status-chip ok">Active</span>
+								</header>
+								<div class="fee-record-amount">
+									<b>&#8377;46,500</b><span>per student &#183; term-wise</span>
+									<span class="status-chip soft">2 installments</span>
+								</div>
+								<dl class="fee-record-meta">
+									<div><dt>Due date</dt><dd>12 Jan 2025</dd></div>
+									<div><dt>Late fee</dt><dd>&#8377;100 / day &#183; cap &#8377;3,000</dd></div>
+									<div><dt>Assigned</dt><dd>210 students</dd></div>
+									<div><dt>Concessions</dt><dd>9 students</dd></div>
+								</dl>
+								<div class="fee-record-progress">
+									<div class="fee-record-progress-top"><span>Collection</span><b>91%</b></div>
+									<div class="meter-bar"><span data-w="91"></span></div>
+									<div class="fee-record-progress-foot"><span>&#8377;8.9L collected</span><span>&#8377;0.9L pending</span></div>
+								</div>
+								<footer class="fee-record-actions">
+									<button type="button" class="toolbar-icon-button" data-modal="fcc_structure" aria-label="Edit structure" title="Edit"><i class="ti ti-edit"></i></button>
+									<button type="button" class="toolbar-icon-button" data-modal="fcc_invoice" aria-label="Generate invoices" title="Generate invoices"><i class="ti ti-file-invoice"></i></button>
+									<button type="button" class="toolbar-icon-button" data-modal="fcc_assign" aria-label="Assign students" title="Assign students"><i class="ti ti-users-plus"></i></button>
+									<button type="button" class="toolbar-icon-button" data-action="duplicate" aria-label="Duplicate" title="Duplicate"><i class="ti ti-copy"></i></button>
+									<button type="button" class="toolbar-button toolbar-button-xs ms-auto" data-action="open_structure">Open<i class="ti ti-chevron-right"></i></button>
+								</footer>
+							</article>
+
+							<article class="fee-record accent-purple">
+								<header class="fee-record-top">
+									<span class="avatar avatar-icon avatar-md avatar-accent-soft"><i class="ti ti-flask"></i></span>
+									<div class="fee-record-id">
+										<b>Lab &amp; Activity Fee</b>
+										<span>Activity &#183; Grades VI&#8211;XII &#183; All sections</span>
+									</div>
+									<span class="status-chip draft">Draft</span>
+								</header>
+								<div class="fee-record-amount">
+									<b>&#8377;4,000</b><span>per student &#183; annual</span>
+									<span class="status-chip soft">1 installment</span>
+								</div>
+								<dl class="fee-record-meta">
+									<div><dt>Due date</dt><dd>20 Jan 2025</dd></div>
+									<div><dt>Late fee</dt><dd>Not applicable</dd></div>
+									<div><dt>Assigned</dt><dd>720 students</dd></div>
+									<div><dt>Concessions</dt><dd>&#8212;</dd></div>
+								</dl>
+								<div class="fee-record-progress">
+									<div class="fee-record-progress-top"><span>Collection</span><b>0%</b></div>
+									<div class="meter-bar"><span data-w="0"></span></div>
+									<div class="fee-record-progress-foot"><span>Not yet published</span><span>&#8377;2.9L expected</span></div>
+								</div>
+								<footer class="fee-record-actions">
+									<button type="button" class="toolbar-icon-button" data-modal="fcc_structure" aria-label="Edit structure" title="Edit"><i class="ti ti-edit"></i></button>
+									<button type="button" class="toolbar-icon-button" data-action="publish" aria-label="Publish" title="Publish"><i class="ti ti-rocket"></i></button>
+									<button type="button" class="toolbar-icon-button" data-modal="fcc_assign" aria-label="Assign students" title="Assign students"><i class="ti ti-users-plus"></i></button>
+									<button type="button" class="toolbar-icon-button" data-action="duplicate" aria-label="Duplicate" title="Duplicate"><i class="ti ti-copy"></i></button>
+									<button type="button" class="toolbar-button toolbar-button-xs ms-auto" data-action="open_structure">Open<i class="ti ti-chevron-right"></i></button>
+								</footer>
+							</article>
+
+						</section>
+
+						<!-- ============ COLLECTION ANALYTICS ============ -->
+						<div class="section-bar">
+							<div><span class="eyebrow-text"><i class="ti ti-chart-histogram"></i>Analytics</span><h3 class="section-bar-title">Collection Performance</h3></div>
+							<div class="segmented-control" role="group" aria-label="Range">
+								<button type="button" class="on" data-range="6m">6M</button>
+								<button type="button" data-range="ytd">YTD</button>
+								<button type="button" data-range="1y">1Y</button>
+							</div>
+						</div>
+
+						<section class="analytics-grid">
+							<div class="chart-block">
+								<div class="chart-block-head">
+									<div>
+										<span class="sub-text">Expected vs collected</span>
+										<b>&#8377;<span data-count="24.1">0</span>L <small>of &#8377;33.4L</small></b>
+									</div>
+									<div class="chart-legend-row">
+										<span class="a"><i></i>Collected</span>
+										<span class="b"><i></i>Expected</span>
+									</div>
+								</div>
+								<svg class="chart-area" viewBox="0 0 640 200" preserveAspectRatio="none" role="img" aria-label="Collection trend, Jul to Dec">
+									<defs>
+										<linearGradient id="fccFill" x1="0" y1="0" x2="0" y2="1">
+											<stop offset="0%" stop-color="var(--fcc-primary)" stop-opacity=".26"></stop>
+											<stop offset="100%" stop-color="var(--fcc-primary)" stop-opacity="0"></stop>
+										</linearGradient>
+									</defs>
+									<g class="grid"><path d="M0,40 H640 M0,80 H640 M0,120 H640 M0,160 H640"></path></g>
+									<path class="exp" d="M0,132 L128,120 L256,104 L384,86 L512,66 L640,44"></path>
+									<path class="fill" d="M0,150 L128,138 L256,116 L384,102 L512,74 L640,56 L640,200 L0,200 Z"></path>
+									<path class="ln" d="M0,150 L128,138 L256,116 L384,102 L512,74 L640,56"></path>
+									<g class="dots"><circle cx="0" cy="150" r="4"></circle><circle cx="128" cy="138" r="4"></circle><circle cx="256" cy="116" r="4"></circle><circle cx="384" cy="102" r="4"></circle><circle cx="512" cy="74" r="4"></circle><circle cx="640" cy="56" r="5" class="last"></circle></g>
+								</svg>
+								<div class="chart-axis"><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span></div>
+							</div>
+
+							<div class="figure-grid">
+								<div class="figure-tile accent-success"><span class="k">Collected</span><b>&#8377;24.1L</b><span class="d up"><i class="ti ti-arrow-up"></i>12.4% vs Nov</span><svg class="chart-spark" viewBox="0 0 120 30" preserveAspectRatio="none" aria-hidden="true"><path class="ln" d="M0,24 L24,20 L48,16 L72,13 L96,8 L120,4"></path></svg></div>
+								<div class="figure-tile accent-primary"><span class="k">Expected</span><b>&#8377;33.4L</b><span class="d flat"><i class="ti ti-minus"></i>Target unchanged</span><svg class="chart-spark" viewBox="0 0 120 30" preserveAspectRatio="none" aria-hidden="true"><path class="ln" d="M0,18 L24,17 L48,17 L72,16 L96,15 L120,15"></path></svg></div>
+								<div class="figure-tile accent-danger"><span class="k">Outstanding</span><b>&#8377;7.3L</b><span class="d down"><i class="ti ti-arrow-down"></i>3.1% vs Nov</span><svg class="chart-spark" viewBox="0 0 120 30" preserveAspectRatio="none" aria-hidden="true"><path class="ln" d="M0,8 L24,10 L48,9 L72,14 L96,17 L120,20"></path></svg></div>
+								<div class="figure-tile accent-purple"><span class="k">Concessions</span><b>&#8377;3.8L</b><span class="d up"><i class="ti ti-arrow-up"></i>18 new this month</span><svg class="chart-spark" viewBox="0 0 120 30" preserveAspectRatio="none" aria-hidden="true"><path class="ln" d="M0,22 L24,20 L48,18 L72,15 L96,12 L120,10"></path></svg></div>
+								<div class="figure-tile accent-warning"><span class="k">Late payments</span><b>&#8377;1.1L</b><span class="d down"><i class="ti ti-arrow-down"></i>26 accounts</span><svg class="chart-spark" viewBox="0 0 120 30" preserveAspectRatio="none" aria-hidden="true"><path class="ln" d="M0,12 L24,14 L48,11 L72,16 L96,18 L120,22"></path></svg></div>
+								<div class="figure-tile accent-info"><span class="k">Forecast &#183; Jan</span><b>&#8377;29.7L</b><span class="d up"><i class="ti ti-sparkles"></i>AI projection 89%</span><svg class="chart-spark" viewBox="0 0 120 30" preserveAspectRatio="none" aria-hidden="true"><path class="ln dash" d="M0,20 L24,17 L48,15 L72,11 L96,9 L120,5"></path></svg></div>
+							</div>
+
+							<div class="instalment-row">
+								<div class="instalment-head"><b>Installment Progress</b><span class="sub-text">Term II Tuition &#183; 3 of 3</span></div>
+								<ol class="step-list">
+									<li class="done"><span class="n"><i class="ti ti-check"></i></span><b>Installment I</b><span>Due 10 Oct &#183; &#8377;5,000</span><span class="status-chip ok">100% collected</span></li>
+									<li class="done"><span class="n"><i class="ti ti-check"></i></span><b>Installment II</b><span>Due 15 Nov &#183; &#8377;5,000</span><span class="status-chip ok">94% collected</span></li>
+									<li class="now"><span class="n">3</span><b>Installment III</b><span>Due 25 Dec &#183; &#8377;5,000</span><span class="status-chip warn">52% collected</span></li>
+								</ol>
+							</div>
+						</section>
+
+						<!-- ============ AI FINANCIAL INSIGHTS ============ -->
+						<div class="section-bar">
+							<div><span class="eyebrow-text"><i class="ti ti-sparkles"></i>Predictive</span><h3 class="section-bar-title">AI Financial Insights</h3></div>
+							<span class="status-chip ai"><i class="ti ti-robot"></i>Preskool AI</span>
+						</div>
+
+						<section class="insight-list">
+							<article class="insight-row accent-success">
+								<header><span class="ic"><i class="ti ti-trending-up"></i></span><b>High Collection Rate</b><span class="status-chip ok">Healthy</span></header>
+								<p>Grades I&#8211;V are at <b>94% collection</b>, 11 points above school average. Online payments drive 78% of this.</p>
+								<div class="confidence-meter"><span class="confidence-bar"><span data-w="94"></span></span><b>94%</b></div>
+								<footer><span class="sub-text">No action needed</span><button type="button" class="toolbar-button toolbar-button-xs" data-action="view_classes">View classes</button></footer>
+							</article>
+
+							<article class="insight-row accent-danger">
+								<header><span class="ic"><i class="ti ti-alert-triangle"></i></span><b>Low Collection Classes</b><span class="status-chip bad">Act now</span></header>
+								<p><b>Grade VI-B (58%)</b> and <b>Grade IX-A (61%)</b> are dragging the monthly average down by 4 points.</p>
+								<div class="confidence-meter"><span class="confidence-bar"><span data-w="59"></span></span><b>59%</b></div>
+								<footer><span class="sub-text">124 invoices pending</span><button type="button" class="toolbar-button toolbar-button-xs" data-modal="fcc_remind">Send reminders</button></footer>
+							</article>
+
+							<article class="insight-row accent-warning">
+								<header><span class="ic"><i class="ti ti-user-exclamation"></i></span><b>Fee Defaulters</b><span class="status-chip warn">32 accounts</span></header>
+								<p><b>32 students</b> are overdue by more than 30 days, totalling <b>&#8377;4.6L</b>. 9 are repeat defaulters.</p>
+								<div class="confidence-meter"><span class="confidence-bar"><span data-w="38"></span></span><b>38%</b></div>
+								<footer><span class="sub-text">Escalation suggested</span><button type="button" class="toolbar-button toolbar-button-xs" data-action="defaulters">Open list</button></footer>
+							</article>
+
+							<article class="insight-row accent-primary">
+								<header><span class="ic"><i class="ti ti-chart-dots"></i></span><b>Revenue Prediction</b><span class="status-chip info">Jan 2025</span></header>
+								<p>Projected collection of <b>&#8377;29.7L</b> next month &#8212; 89% of expected, assuming current payment velocity holds.</p>
+								<div class="confidence-meter"><span class="confidence-bar"><span data-w="89"></span></span><b>89%</b></div>
+								<footer><span class="sub-text">Confidence: high</span><button type="button" class="toolbar-button toolbar-button-xs" data-action="forecast">Explain</button></footer>
+							</article>
+
+							<article class="insight-row accent-info">
+								<header><span class="ic"><i class="ti ti-calendar-due"></i></span><b>Upcoming Due Dates</b><span class="status-chip info">4 windows</span></header>
+								<p><b>&#8377;35.5L</b> falls due across 4 structures in the next 30 days. The 25 Dec window alone is &#8377;18.6L.</p>
+								<div class="confidence-meter"><span class="confidence-bar"><span data-w="72"></span></span><b>72%</b></div>
+								<footer><span class="sub-text">Prepare capacity</span><button type="button" class="toolbar-button toolbar-button-xs" data-modal="fcc_invoice">Pre-generate</button></footer>
+							</article>
+
+							<article class="insight-row accent-purple">
+								<header><span class="ic"><i class="ti ti-wave-square"></i></span><b>Payment Pattern</b><span class="status-chip soft">Behaviour</span></header>
+								<p>Payments spike <b>2 days after</b> each reminder and on the <b>1st&#8211;5th</b> of every month. Schedule reminders on the 28th.</p>
+								<div class="confidence-meter"><span class="confidence-bar"><span data-w="81"></span></span><b>81%</b></div>
+								<footer><span class="sub-text">Recommended action</span><button type="button" class="toolbar-button toolbar-button-xs" data-action="schedule_reminders">Automate</button></footer>
+							</article>
+						</section>
+
+						<!-- ============ ENTERPRISE DATA GRID ============ -->
+						<div class="section-bar">
+							<div><span class="eyebrow-text"><i class="ti ti-table"></i>Data grid</span><h3 class="section-bar-title">All Fee Structures</h3></div>
+							<div class="record-grid-tools">
+								<div class="inline-search">
+									<i class="ti ti-search"></i>
+									<input type="search" id="fccGridSearch" placeholder="Filter rows&#8230;" aria-label="Filter rows in the grid">
+								</div>
+								<button type="button" class="toolbar-button toolbar-button-sm" data-action="columns" aria-haspopup="true"><i class="ti ti-columns-3"></i>Columns</button>
+								<button type="button" class="toolbar-button toolbar-button-sm" data-action="density"><i class="ti ti-baseline-density-medium"></i>Density</button>
+								<button type="button" class="toolbar-button toolbar-button-sm" data-action="export"><i class="ti ti-download"></i>Export</button>
+							</div>
+						</div>
+
+						<section class="record-grid-wrap">
+							<div class="record-grid-scroll">
+								<table class="record-grid" id="fccGrid">
+									<caption class="visually-hidden">Fee structures with amounts, assignment counts, collection status and actions</caption>
+									<thead>
+										<tr>
+											<th class="pin col-check" scope="col"><label class="row-check"><input type="checkbox" id="fccAll" aria-label="Select all rows"><span></span></label></th>
+											<th class="pin col-name" scope="col"><button type="button" class="column-sort" data-sort="name">Fee Structure<i class="ti ti-arrows-sort"></i></button><span class="column-resize" aria-hidden="true"></span></th>
+											<th scope="col"><button type="button" class="column-sort" data-sort="cat">Category<i class="ti ti-arrows-sort"></i></button><span class="column-resize" aria-hidden="true"></span></th>
+											<th scope="col">Applicable Classes<span class="column-resize" aria-hidden="true"></span></th>
+											<th class="num" scope="col">Inst.</th>
+											<th class="num" scope="col"><button type="button" class="column-sort" data-sort="amt">Amount<i class="ti ti-arrows-sort"></i></button></th>
+											<th class="num" scope="col">Students</th>
+											<th class="num" scope="col"><button type="button" class="column-sort" data-sort="coll">Collected<i class="ti ti-arrows-sort"></i></button></th>
+											<th class="num" scope="col">Pending</th>
+											<th scope="col"><button type="button" class="column-sort" data-sort="due">Due Date<i class="ti ti-arrows-sort"></i></button></th>
+											<th scope="col">Status</th>
+											<th class="pin-end col-act" scope="col"><span class="visually-hidden">Actions</span></th>
+										</tr>
+									</thead>
+									<tbody id="fccBody">
+
+										<tr class="record-row" data-row="1">
+											<td class="pin col-check"><label class="row-check"><input type="checkbox" class="record-row-check" aria-label="Select Term II Tuition Fee"><span></span></label></td>
+											<td class="pin col-name">
+												<button type="button" class="row-expander" data-expand="1" aria-expanded="false" aria-controls="fccX1" aria-label="Expand Term II Tuition Fee"><i class="ti ti-chevron-right"></i></button>
+												<span class="legend-dot accent-primary" aria-hidden="true"></span>
+												<span class="record-cell-main"><b>Term II Tuition Fee</b><span>FS-2024-014 &#183; term-wise</span></span>
+											</td>
+											<td><span class="meta-tag accent-primary">Tuition</span></td>
+											<td><span class="class-list">Grade I&#8211;X<em>+3 sections</em></span></td>
+											<td class="num">3</td>
+											<td class="num"><b>&#8377;15,000</b></td>
+											<td class="num">1,240</td>
+											<td class="num"><b class="pos">&#8377;15.2L</b></td>
+											<td class="num"><b class="neg">&#8377;3.4L</b></td>
+											<td><span class="due-value">25 Dec 2024<em>in 3 days</em></span></td>
+											<td><span class="status-chip ok">Active</span></td>
+											<td class="pin-end col-act">
+												<div class="record-row-actions">
+													<button type="button" class="toolbar-icon-button" data-modal="fcc_structure" aria-label="Edit" title="Edit"><i class="ti ti-edit"></i></button>
+													<button type="button" class="toolbar-icon-button" data-modal="fcc_invoice" aria-label="Invoices" title="Invoices"><i class="ti ti-file-invoice"></i></button>
+													<button type="button" class="toolbar-icon-button" data-action="more" aria-label="More actions" title="More"><i class="ti ti-dots-vertical"></i></button>
+												</div>
+											</td>
+										</tr>
+										<tr class="detail-drawer-row" id="fccX1" hidden>
+											<td colspan="12">
+												<div class="detail-drawer">
+													<div class="detail-drawer-col">
+														<h4 class="detail-drawer-heading"><i class="ti ti-list-numbers"></i>Installment Schedule</h4>
+														<ol class="detail-drawer-instalments">
+															<li class="done"><span>I</span><div><b>&#8377;5,000</b><em>Due 10 Oct 2024</em></div><span class="status-chip ok">Collected</span></li>
+															<li class="done"><span>II</span><div><b>&#8377;5,000</b><em>Due 15 Nov 2024</em></div><span class="status-chip ok">94%</span></li>
+															<li class="now"><span>III</span><div><b>&#8377;5,000</b><em>Due 25 Dec 2024</em></div><span class="status-chip warn">52%</span></li>
+														</ol>
+														<h4 class="detail-drawer-heading mt"><i class="ti ti-alarm"></i>Late Fee Rules</h4>
+														<ul class="detail-drawer-rules">
+															<li><i class="ti ti-point"></i>Grace period of <b>5 days</b> after due date</li>
+															<li><i class="ti ti-point"></i><b>&#8377;50 per day</b> thereafter, capped at &#8377;1,500</li>
+															<li><i class="ti ti-point"></i>Waived automatically for scholarship holders</li>
+														</ul>
+													</div>
+													<div class="detail-drawer-col">
+														<h4 class="detail-drawer-heading"><i class="ti ti-school"></i>Applicable Classes</h4>
+														<div class="detail-drawer-chips">
+															<span class="meta-tag">Grade I</span><span class="meta-tag">Grade II</span><span class="meta-tag">Grade III</span><span class="meta-tag">Grade IV</span><span class="meta-tag">Grade V</span><span class="meta-tag">Grade VI</span><span class="meta-tag">Grade VII</span><span class="meta-tag">Grade VIII</span><span class="meta-tag">Grade IX</span><span class="meta-tag">Grade X</span>
+														</div>
+														<h4 class="detail-drawer-heading mt"><i class="ti ti-discount-2"></i>Discount &amp; Scholarship Rules</h4>
+														<ul class="detail-drawer-rules">
+															<li><i class="ti ti-point"></i><b>Sibling discount</b> &#8212; 5% from the second child</li>
+															<li><i class="ti ti-point"></i><b>Merit scholarship</b> &#8212; 15% above 90% aggregate</li>
+															<li><i class="ti ti-point"></i><b>Staff ward</b> &#8212; 25% flat concession</li>
+															<li><i class="ti ti-point"></i><b>Early payment</b> &#8212; 2% if paid 10 days early</li>
+														</ul>
+													</div>
+													<div class="detail-drawer-col">
+														<h4 class="detail-drawer-heading"><i class="ti ti-timeline"></i>Collection Timeline</h4>
+														<div class="detail-drawer-timeline">
+															<div class="it accent-success"><b>&#8377;15.2L collected</b><em>1,043 of 1,240 students paid</em></div>
+															<div class="it accent-warning"><b>&#8377;3.4L pending</b><em>197 invoices outstanding</em></div>
+															<div class="it accent-danger"><b>&#8377;0.6L overdue</b><em>32 accounts past grace period</em></div>
+														</div>
+														<h4 class="detail-drawer-heading mt"><i class="ti ti-receipt"></i>Recent Payments</h4>
+														<div class="detail-drawer-payments">
+															<div><img src="assets/img/students/student-01.jpg" alt=""><span><b>Janet Daniel</b><em>Grade III-A &#183; UPI</em></span><b class="v">&#8377;5,000</b></div>
+															<div><img src="assets/img/students/student-02.jpg" alt=""><span><b>Joann Michael</b><em>Grade III-A &#183; Card</em></span><b class="v">&#8377;5,000</b></div>
+															<div><img src="assets/img/students/student-05.jpg" alt=""><span><b>Emeley Karen</b><em>Grade IV-B &#183; Net banking</em></span><b class="v">&#8377;2,500</b></div>
+														</div>
+														<div class="detail-drawer-foot">
+															<button type="button" class="toolbar-button toolbar-button-xs" data-modal="fcc_assign"><i class="ti ti-users-plus"></i>Assigned students (1,240)</button>
+															<button type="button" class="toolbar-button toolbar-button-xs" data-modal="fcc_remind"><i class="ti ti-bell"></i>Remind 197</button>
+														</div>
+													</div>
+												</div>
+											</td>
+										</tr>
+
+										<tr class="record-row" data-row="2">
+											<td class="pin col-check"><label class="row-check"><input type="checkbox" class="record-row-check" aria-label="Select Transport Fee Q4"><span></span></label></td>
+											<td class="pin col-name">
+												<button type="button" class="row-expander" data-expand="2" aria-expanded="false" aria-controls="fccX2" aria-label="Expand Transport Fee Q4"><i class="ti ti-chevron-right"></i></button>
+												<span class="legend-dot accent-warning" aria-hidden="true"></span>
+												<span class="record-cell-main"><b>Transport Fee &#8212; Q4</b><span>FS-2024-021 &#183; quarterly</span></span>
+											</td>
+											<td><span class="meta-tag accent-warning">Transport</span></td>
+											<td><span class="class-list">All grades<em>routes 1&#8211;8</em></span></td>
+											<td class="num">1</td>
+											<td class="num"><b>&#8377;8,600</b></td>
+											<td class="num">486</td>
+											<td class="num"><b class="pos">&#8377;2.2L</b></td>
+											<td class="num"><b class="neg">&#8377;1.9L</b></td>
+											<td><span class="due-value">05 Jan 2025<em>in 14 days</em></span></td>
+											<td><span class="status-chip warn">Due soon</span></td>
+											<td class="pin-end col-act">
+												<div class="record-row-actions">
+													<button type="button" class="toolbar-icon-button" data-modal="fcc_structure" aria-label="Edit" title="Edit"><i class="ti ti-edit"></i></button>
+													<button type="button" class="toolbar-icon-button" data-modal="fcc_invoice" aria-label="Invoices" title="Invoices"><i class="ti ti-file-invoice"></i></button>
+													<button type="button" class="toolbar-icon-button" data-action="more" aria-label="More actions" title="More"><i class="ti ti-dots-vertical"></i></button>
+												</div>
+											</td>
+										</tr>
+										<tr class="detail-drawer-row" id="fccX2" hidden>
+											<td colspan="12">
+												<div class="detail-drawer">
+													<div class="detail-drawer-col">
+														<h4 class="detail-drawer-heading"><i class="ti ti-list-numbers"></i>Installment Schedule</h4>
+														<ol class="detail-drawer-instalments">
+															<li class="now"><span>I</span><div><b>&#8377;8,600</b><em>Due 05 Jan 2025</em></div><span class="status-chip warn">54%</span></li>
+														</ol>
+														<h4 class="detail-drawer-heading mt"><i class="ti ti-alarm"></i>Late Fee Rules</h4>
+														<ul class="detail-drawer-rules">
+															<li><i class="ti ti-point"></i>Grace period of <b>3 days</b></li>
+															<li><i class="ti ti-point"></i><b>&#8377;25 per day</b>, capped at &#8377;600</li>
+															<li><i class="ti ti-point"></i>Route suspension after 30 days overdue</li>
+														</ul>
+													</div>
+													<div class="detail-drawer-col">
+														<h4 class="detail-drawer-heading"><i class="ti ti-route"></i>Applicable Routes</h4>
+														<div class="detail-drawer-chips">
+															<span class="meta-tag">Route 1</span><span class="meta-tag">Route 2</span><span class="meta-tag">Route 3</span><span class="meta-tag">Route 4</span><span class="meta-tag">Route 5</span><span class="meta-tag">Route 6</span><span class="meta-tag">Route 7</span><span class="meta-tag">Route 8</span>
+														</div>
+														<h4 class="detail-drawer-heading mt"><i class="ti ti-discount-2"></i>Discount Rules</h4>
+														<ul class="detail-drawer-rules">
+															<li><i class="ti ti-point"></i><b>Sibling discount</b> &#8212; 10% on the second child</li>
+															<li><i class="ti ti-point"></i><b>Short route</b> &#8212; 20% under 4 km</li>
+															<li><i class="ti ti-point"></i>No scholarship applies to transport</li>
+														</ul>
+													</div>
+													<div class="detail-drawer-col">
+														<h4 class="detail-drawer-heading"><i class="ti ti-timeline"></i>Collection Timeline</h4>
+														<div class="detail-drawer-timeline">
+															<div class="it accent-success"><b>&#8377;2.2L collected</b><em>262 of 486 students paid</em></div>
+															<div class="it accent-warning"><b>&#8377;1.9L pending</b><em>224 invoices outstanding</em></div>
+															<div class="it accent-danger"><b>&#8377;0.2L overdue</b><em>18 accounts past grace period</em></div>
+														</div>
+														<h4 class="detail-drawer-heading mt"><i class="ti ti-receipt"></i>Recent Payments</h4>
+														<div class="detail-drawer-payments">
+															<div><img src="assets/img/students/student-07.jpg" alt=""><span><b>Aaron Kessler</b><em>Route 3 &#183; UPI</em></span><b class="v">&#8377;8,600</b></div>
+															<div><img src="assets/img/students/student-09.jpg" alt=""><span><b>Daniel Josh</b><em>Route 5 &#183; Cash</em></span><b class="v">&#8377;8,600</b></div>
+															<div><img src="assets/img/students/student-11.jpg" alt=""><span><b>Ella Simpson</b><em>Route 1 &#183; Card</em></span><b class="v">&#8377;6,880</b></div>
+														</div>
+														<div class="detail-drawer-foot">
+															<button type="button" class="toolbar-button toolbar-button-xs" data-modal="fcc_assign"><i class="ti ti-users-plus"></i>Assigned students (486)</button>
+															<button type="button" class="toolbar-button toolbar-button-xs" data-modal="fcc_remind"><i class="ti ti-bell"></i>Remind 224</button>
+														</div>
+													</div>
+												</div>
+											</td>
+										</tr>
+
+										<tr class="record-row" data-row="3">
+											<td class="pin col-check"><label class="row-check"><input type="checkbox" class="record-row-check" aria-label="Select Hostel Fee Term II"><span></span></label></td>
+											<td class="pin col-name">
+												<button type="button" class="row-expander" data-expand="3" aria-expanded="false" aria-controls="fccX3" aria-label="Expand Hostel Fee Term II"><i class="ti ti-chevron-right"></i></button>
+												<span class="legend-dot accent-info" aria-hidden="true"></span>
+												<span class="record-cell-main"><b>Hostel Fee &#8212; Term II</b><span>FS-2024-009 &#183; term-wise</span></span>
+											</td>
+											<td><span class="meta-tag accent-info">Hostel</span></td>
+											<td><span class="class-list">Grade VI&#8211;XII<em>blocks A&#8211;C</em></span></td>
+											<td class="num">2</td>
+											<td class="num"><b>&#8377;46,500</b></td>
+											<td class="num">210</td>
+											<td class="num"><b class="pos">&#8377;8.9L</b></td>
+											<td class="num"><b class="neg">&#8377;0.9L</b></td>
+											<td><span class="due-value">12 Jan 2025<em>in 21 days</em></span></td>
+											<td><span class="status-chip ok">Active</span></td>
+											<td class="pin-end col-act">
+												<div class="record-row-actions">
+													<button type="button" class="toolbar-icon-button" data-modal="fcc_structure" aria-label="Edit" title="Edit"><i class="ti ti-edit"></i></button>
+													<button type="button" class="toolbar-icon-button" data-modal="fcc_invoice" aria-label="Invoices" title="Invoices"><i class="ti ti-file-invoice"></i></button>
+													<button type="button" class="toolbar-icon-button" data-action="more" aria-label="More actions" title="More"><i class="ti ti-dots-vertical"></i></button>
+												</div>
+											</td>
+										</tr>
+										<tr class="detail-drawer-row" id="fccX3" hidden>
+											<td colspan="12">
+												<div class="detail-drawer">
+													<div class="detail-drawer-col">
+														<h4 class="detail-drawer-heading"><i class="ti ti-list-numbers"></i>Installment Schedule</h4>
+														<ol class="detail-drawer-instalments">
+															<li class="done"><span>I</span><div><b>&#8377;23,250</b><em>Due 15 Oct 2024</em></div><span class="status-chip ok">Collected</span></li>
+															<li class="now"><span>II</span><div><b>&#8377;23,250</b><em>Due 12 Jan 2025</em></div><span class="status-chip warn">82%</span></li>
+														</ol>
+														<h4 class="detail-drawer-heading mt"><i class="ti ti-alarm"></i>Late Fee Rules</h4>
+														<ul class="detail-drawer-rules">
+															<li><i class="ti ti-point"></i>Grace period of <b>7 days</b></li>
+															<li><i class="ti ti-point"></i><b>&#8377;100 per day</b>, capped at &#8377;3,000</li>
+															<li><i class="ti ti-point"></i>Mess charges billed separately</li>
+														</ul>
+													</div>
+													<div class="detail-drawer-col">
+														<h4 class="detail-drawer-heading"><i class="ti ti-building-community"></i>Applicable Blocks</h4>
+														<div class="detail-drawer-chips">
+															<span class="meta-tag">Block A &#183; Boys</span><span class="meta-tag">Block B &#183; Girls</span><span class="meta-tag">Block C &#183; Senior</span><span class="meta-tag">AC rooms</span><span class="meta-tag">Non-AC rooms</span>
+														</div>
+														<h4 class="detail-drawer-heading mt"><i class="ti ti-discount-2"></i>Scholarship Rules</h4>
+														<ul class="detail-drawer-rules">
+															<li><i class="ti ti-point"></i><b>Merit boarders</b> &#8212; 20% concession</li>
+															<li><i class="ti ti-point"></i><b>Sports quota</b> &#8212; 30% concession</li>
+															<li><i class="ti ti-point"></i><b>Sibling sharing</b> &#8212; 8% on room rent</li>
+														</ul>
+													</div>
+													<div class="detail-drawer-col">
+														<h4 class="detail-drawer-heading"><i class="ti ti-timeline"></i>Collection Timeline</h4>
+														<div class="detail-drawer-timeline">
+															<div class="it accent-success"><b>&#8377;8.9L collected</b><em>191 of 210 students paid</em></div>
+															<div class="it accent-warning"><b>&#8377;0.9L pending</b><em>19 invoices outstanding</em></div>
+															<div class="it accent-danger"><b>&#8377;0.1L overdue</b><em>3 accounts past grace period</em></div>
+														</div>
+														<h4 class="detail-drawer-heading mt"><i class="ti ti-receipt"></i>Recent Payments</h4>
+														<div class="detail-drawer-payments">
+															<div><img src="assets/img/students/student-13.jpg" alt=""><span><b>Marcus Lee</b><em>Block C &#183; Net banking</em></span><b class="v">&#8377;23,250</b></div>
+															<div><img src="assets/img/students/student-03.jpg" alt=""><span><b>Sophia Ray</b><em>Block B &#183; Cheque</em></span><b class="v">&#8377;23,250</b></div>
+															<div><img src="assets/img/students/student-05.jpg" alt=""><span><b>Emeley Karen</b><em>Block B &#183; UPI</em></span><b class="v">&#8377;18,600</b></div>
+														</div>
+														<div class="detail-drawer-foot">
+															<button type="button" class="toolbar-button toolbar-button-xs" data-modal="fcc_assign"><i class="ti ti-users-plus"></i>Assigned students (210)</button>
+															<button type="button" class="toolbar-button toolbar-button-xs" data-modal="fcc_remind"><i class="ti ti-bell"></i>Remind 19</button>
+														</div>
+													</div>
+												</div>
+											</td>
+										</tr>
+
+										<tr class="record-row" data-row="4">
+											<td class="pin col-check"><label class="row-check"><input type="checkbox" class="record-row-check" aria-label="Select Exam Fee"><span></span></label></td>
+											<td class="pin col-name">
+												<button type="button" class="row-expander" data-expand="4" aria-expanded="false" aria-controls="fccX4" aria-label="Expand Exam Fee"><i class="ti ti-chevron-right"></i></button>
+												<span class="legend-dot accent-success" aria-hidden="true"></span>
+												<span class="record-cell-main"><b>Board Exam Fee</b><span>FS-2024-030 &#183; one-time</span></span>
+											</td>
+											<td><span class="meta-tag accent-success">Exam</span></td>
+											<td><span class="class-list">Grade X &amp; XII<em>2 sections</em></span></td>
+											<td class="num">1</td>
+											<td class="num"><b>&#8377;3,200</b></td>
+											<td class="num">318</td>
+											<td class="num"><b class="pos">&#8377;9.6L</b></td>
+											<td class="num"><b class="neg">&#8377;0.2L</b></td>
+											<td><span class="due-value">30 Nov 2024<em>closed</em></span></td>
+											<td><span class="status-chip ok">Completed</span></td>
+											<td class="pin-end col-act">
+												<div class="record-row-actions">
+													<button type="button" class="toolbar-icon-button" data-modal="fcc_structure" aria-label="Edit" title="Edit"><i class="ti ti-edit"></i></button>
+													<button type="button" class="toolbar-icon-button" data-action="export" aria-label="Export" title="Export"><i class="ti ti-download"></i></button>
+													<button type="button" class="toolbar-icon-button" data-action="more" aria-label="More actions" title="More"><i class="ti ti-dots-vertical"></i></button>
+												</div>
+											</td>
+										</tr>
+										<tr class="detail-drawer-row" id="fccX4" hidden>
+											<td colspan="12">
+												<div class="detail-drawer">
+													<div class="detail-drawer-col">
+														<h4 class="detail-drawer-heading"><i class="ti ti-list-numbers"></i>Installment Schedule</h4>
+														<ol class="detail-drawer-instalments">
+															<li class="done"><span>I</span><div><b>&#8377;3,200</b><em>Due 30 Nov 2024</em></div><span class="status-chip ok">98%</span></li>
+														</ol>
+														<h4 class="detail-drawer-heading mt"><i class="ti ti-alarm"></i>Late Fee Rules</h4>
+														<ul class="detail-drawer-rules">
+															<li><i class="ti ti-point"></i><b>&#8377;500 flat</b> board late-submission charge</li>
+															<li><i class="ti ti-point"></i>Registration blocked after 15 days</li>
+														</ul>
+													</div>
+													<div class="detail-drawer-col">
+														<h4 class="detail-drawer-heading"><i class="ti ti-school"></i>Applicable Classes</h4>
+														<div class="detail-drawer-chips"><span class="meta-tag">Grade X-A</span><span class="meta-tag">Grade X-B</span><span class="meta-tag">Grade XII-A</span><span class="meta-tag">Grade XII-B</span></div>
+														<h4 class="detail-drawer-heading mt"><i class="ti ti-discount-2"></i>Concession Rules</h4>
+														<ul class="detail-drawer-rules">
+															<li><i class="ti ti-point"></i><b>Government quota</b> &#8212; fully waived</li>
+															<li><i class="ti ti-point"></i><b>Staff ward</b> &#8212; 25% concession</li>
+														</ul>
+													</div>
+													<div class="detail-drawer-col">
+														<h4 class="detail-drawer-heading"><i class="ti ti-timeline"></i>Collection Timeline</h4>
+														<div class="detail-drawer-timeline">
+															<div class="it accent-success"><b>&#8377;9.6L collected</b><em>312 of 318 students paid</em></div>
+															<div class="it accent-warning"><b>&#8377;0.2L pending</b><em>6 invoices outstanding</em></div>
+															<div class="it accent-info"><b>Cycle closed</b><em>Reconciled on 05 Dec 2024</em></div>
+														</div>
+														<h4 class="detail-drawer-heading mt"><i class="ti ti-receipt"></i>Recent Payments</h4>
+														<div class="detail-drawer-payments">
+															<div><img src="assets/img/students/student-01.jpg" alt=""><span><b>Janet Daniel</b><em>Grade X-A &#183; UPI</em></span><b class="v">&#8377;3,200</b></div>
+															<div><img src="assets/img/students/student-13.jpg" alt=""><span><b>Marcus Lee</b><em>Grade XII-A &#183; Card</em></span><b class="v">&#8377;3,200</b></div>
+															<div><img src="assets/img/students/student-02.jpg" alt=""><span><b>Joann Michael</b><em>Grade X-B &#183; Cash</em></span><b class="v">&#8377;3,200</b></div>
+														</div>
+														<div class="detail-drawer-foot">
+															<button type="button" class="toolbar-button toolbar-button-xs" data-action="export"><i class="ti ti-download"></i>Download reconciliation</button>
+														</div>
+													</div>
+												</div>
+											</td>
+										</tr>
+
+									</tbody>
+								</table>
+							</div>
+
+							<div class="pager-bar">
+								<span class="sub-text">Showing <b>1&#8211;4</b> of <b>28</b> structures</span>
+								<div class="pager-pages">
+									<button type="button" class="pager-page" data-action="page" aria-label="Previous page" disabled><i class="ti ti-chevron-left"></i></button>
+									<button type="button" class="pager-page on" data-action="page" aria-current="page">1</button>
+									<button type="button" class="pager-page" data-action="page">2</button>
+									<button type="button" class="pager-page" data-action="page">3</button>
+									<span class="pager-gap">&#8230;</span>
+									<button type="button" class="pager-page" data-action="page">7</button>
+									<button type="button" class="pager-page" data-action="page" aria-label="Next page"><i class="ti ti-chevron-right"></i></button>
+								</div>
+								<label class="select-field sm"><span>Rows</span><select aria-label="Rows per page"><option>4</option><option>10</option><option>25</option><option>50</option></select></label>
+							</div>
+						</section>
+
+						<!-- ============ TIMELINE + ACTIVITY + NOTIFICATIONS ============ -->
+						<div class="section-bar">
+							<div><span class="eyebrow-text"><i class="ti ti-activity"></i>Operations</span><h3 class="section-bar-title">Live Finance Feed</h3></div>
+							<span class="sub-text">Updated a moment ago</span>
+						</div>
+
+						<section class="feed-list">
+
+							<div class="side-panel">
+								<div class="side-panel-head"><b><i class="ti ti-timeline"></i>Payment Timeline</b><button type="button" class="toolbar-button toolbar-button-xs" data-action="export">Export</button></div>
+								<div class="timeline-rows">
+									<div class="timeline-row-item accent-success"><span class="tm">10:42</span><span class="pt"></span><div class="bd"><b>Payment received &#183; &#8377;15,000</b><p>Janet Daniel &#183; Grade III-A &#183; UPI &#183; receipt RC-88421</p></div></div>
+									<div class="timeline-row-item accent-primary"><span class="tm">10:15</span><span class="pt"></span><div class="bd"><b>Invoice generated &#183; 240 students</b><p>Term II Tuition &#183; batch INV-2024-0912</p></div></div>
+									<div class="timeline-row-item accent-info"><span class="tm">09:38</span><span class="pt"></span><div class="bd"><b>Reminder sent &#183; 197 guardians</b><p>SMS + email &#183; Term II Tuition installment III</p></div></div>
+									<div class="timeline-row-item accent-warning"><span class="tm">09:02</span><span class="pt"></span><div class="bd"><b>Late fee applied &#183; &#8377;12,400</b><p>32 accounts past the 5-day grace period</p></div></div>
+									<div class="timeline-row-item accent-purple"><span class="tm">Yst</span><span class="pt"></span><div class="bd"><b>Scholarship approved &#183; 15%</b><p>Marcus Lee &#183; Grade XII-A &#183; merit scholarship</p></div></div>
+									<div class="timeline-row-item accent-danger"><span class="tm">Yst</span><span class="pt"></span><div class="bd"><b>Refund processed &#183; &#8377;8,600</b><p>Aaron Kessler &#183; transport route change</p></div></div>
+								</div>
+							</div>
+
+							<div class="side-panel">
+								<div class="side-panel-head"><b><i class="ti ti-history"></i>Recent Activity</b><button type="button" class="toolbar-button toolbar-button-xs" data-action="audit">Full log</button></div>
+								<div class="action-group">
+									<div class="action-link"><img src="assets/img/profiles/avatar-27.jpg" alt=""><div class="bd"><b>Robert Daniel</b> created fee structure <b>Lab &amp; Activity Fee</b><em>Today &#183; 11:04</em></div><span class="status-chip soft">Created</span></div>
+									<div class="action-link"><img src="assets/img/profiles/avatar-23.jpg" alt=""><div class="bd"><b>Sarah Michael</b> updated amount on <b>Transport Fee Q4</b><em>Today &#183; 10:20</em></div><span class="status-chip info">Updated</span></div>
+									<div class="action-link"><img src="assets/img/profiles/avatar-25.jpg" alt=""><div class="bd"><b>David Karen</b> generated <b>240 invoices</b> for Term II Tuition<em>Today &#183; 10:15</em></div><span class="status-chip ok">Invoiced</span></div>
+									<div class="action-link"><img src="assets/img/profiles/avatar-19.jpg" alt=""><div class="bd"><b>Linda Kessler</b> approved a <b>25% staff-ward discount</b><em>Today &#183; 09:47</em></div><span class="status-chip ok">Approved</span></div>
+								</div>
+							</div>
+
+							<div class="side-panel">
+								<div class="side-panel-head"><b><i class="ti ti-bell"></i>Smart Notifications</b><button type="button" class="toolbar-button toolbar-button-xs" data-action="mark_read">Mark all read</button></div>
+								<div class="notification-row mb-0">
+									<div class="notification-group">
+										<span class="lbl">Due today</span>
+										<div class="note-tag accent-danger"><span class="ic"><i class="ti ti-calendar-due"></i></span><div class="bd"><b>Term II Tuition &#8212; installment III</b><p>&#8377;18.6L across 1,240 students</p></div><span class="status-chip bad">Today</span></div>
+									</div>
+									<div class="notification-group">
+										<span class="lbl">Pending approval</span>
+										<div class="note-tag accent-purple"><span class="ic"><i class="ti ti-discount-2"></i></span><div class="bd"><b>32 concession requests</b><p>&#8377;3.8L total &#183; oldest waiting 6 days</p></div><span class="status-chip warn">Review</span></div>
+										<div class="note-tag accent-info"><span class="ic"><i class="ti ti-award"></i></span><div class="bd"><b>9 scholarship renewals</b><p>Merit quota &#183; Grades XI&#8211;XII</p></div><span class="status-chip info">9</span></div>
+									</div>
+									<div class="notification-group">
+										<span class="lbl">Alerts</span>
+										<div class="note-tag accent-warning"><span class="ic"><i class="ti ti-credit-card-off"></i></span><div class="bd"><b>4 payments failed</b><p>Gateway timeout &#183; auto-retry scheduled</p></div><span class="status-chip warn">Retry</span></div>
+									</div>
+								</div>
+							</div>
+
+						</section>
+
+					</div><!-- /fcc-live -->
+
+					<!-- ============ STICKY BULK TOOLBAR ============ -->
+					<div class="bulk-bar" id="fccBulk" role="region" aria-label="Bulk actions" hidden>
+						<div class="bulk-bar-inner">
+							<span class="bulk-bar-count"><b id="fccCount">0</b> selected</span>
+							<div class="bulk-bar-actions">
+								<button type="button" class="toolbar-button toolbar-button-sm" data-modal="fcc_assign"><i class="ti ti-users-plus"></i>Assign Fees</button>
+								<button type="button" class="toolbar-button toolbar-button-sm" data-modal="fcc_bulkamount"><i class="ti ti-currency-rupee"></i>Update Amount</button>
+								<button type="button" class="toolbar-button toolbar-button-sm" data-modal="fcc_invoice"><i class="ti ti-file-invoice"></i>Generate Invoices</button>
+								<button type="button" class="toolbar-button toolbar-button-sm" data-modal="fcc_remind"><i class="ti ti-bell"></i>Notify</button>
+								<button type="button" class="toolbar-button toolbar-button-sm" data-action="export"><i class="ti ti-download"></i>Export</button>
+								<button type="button" class="toolbar-button toolbar-button-sm" data-action="archive"><i class="ti ti-archive"></i>Archive</button>
+								<button type="button" class="toolbar-button toolbar-button-sm danger" data-action="delete"><i class="ti ti-trash"></i>Delete</button>
+							</div>
+							<button type="button" class="bulk-bar-close" data-action="clear_sel" aria-label="Clear selection"><i class="ti ti-x"></i></button>
+						</div>
+					</div>
+
+					<div class="toast-stack" id="fccToasts" aria-live="polite" aria-atomic="true"></div>
+				</div>
+				<!-- /Finance Command Center -->
+			</div>
+		</div>
+		<!-- /Page Wrapper -->
+
+
+		<!-- ============ FINANCE COMMAND CENTER MODALS ============ -->
+
+		<!-- Create / edit fee structure -->
+		<div class="modal fade" id="fcc_structure" tabindex="-1" aria-hidden="true">
+			<div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+				<div class="modal-content fee-collection">
+					<div class="modal-header"><h4 class="modal-title"><i class="ti ti-layout-grid-add me-2"></i>Fee Structure</h4><button type="button" class="btn-close custom-btn-close" data-bs-dismiss="modal" aria-label="Close"><i class="ti ti-x"></i></button></div>
+					<div class="modal-body">
+						<form class="validated-form" novalidate>
+							<div class="row g-2">
+								<div class="col-md-7"><label class="sub-text d-block mb-1" for="fccStructName">Structure Name</label><input type="text" id="fccStructName" class="form-control" placeholder="e.g. Term II Tuition Fee" required></div>
+								<div class="col-md-5"><label class="sub-text d-block mb-1" for="fccStructCategory">Category</label><select id="fccStructCategory" class="form-select"><option>Tuition</option><option>Transport</option><option>Hostel</option><option>Exam</option><option>Activity</option></select></div>
+								<div class="col-md-4"><label class="sub-text d-block mb-1" for="fccStructAmount">Amount (&#8377;)</label><input type="text" id="fccStructAmount" class="form-control" inputmode="numeric" placeholder="15000" required></div>
+								<div class="col-md-4"><label class="sub-text d-block mb-1" for="fccStructFrequency">Frequency</label><select id="fccStructFrequency" class="form-select"><option>Term-wise</option><option>One-time</option><option>Monthly</option><option>Quarterly</option><option>Annual</option></select></div>
+								<div class="col-md-4"><label class="sub-text d-block mb-1" for="fccStructInstallments">Installments</label><select id="fccStructInstallments" class="form-select"><option>1</option><option selected>3</option><option>4</option><option>12</option></select></div>
+								<div class="col-md-6"><label class="sub-text d-block mb-1" for="fccStructClasses">Applicable Classes</label><select id="fccStructClasses" class="form-select"><option>Grade I&#8211;X</option><option>Grade VI&#8211;XII</option><option>Grade X &amp; XII</option><option>All grades</option></select></div>
+								<div class="col-md-6"><label class="sub-text d-block mb-1" for="fccStructDue">Due Date</label><input type="text" id="fccStructDue" class="form-control datetimepicker" required></div>
+							</div>
+							<h5 class="detail-drawer-heading mt"><i class="ti ti-alarm"></i>Late Fee Rule</h5>
+							<div class="row g-2">
+								<div class="col-md-4"><label class="sub-text d-block mb-1" for="fccStructGrace">Grace (days)</label><input type="text" id="fccStructGrace" class="form-control" placeholder="5"></div>
+								<div class="col-md-4"><label class="sub-text d-block mb-1" for="fccStructPerDay">Per day (&#8377;)</label><input type="text" id="fccStructPerDay" class="form-control" placeholder="50"></div>
+								<div class="col-md-4"><label class="sub-text d-block mb-1" for="fccStructCap">Cap (&#8377;)</label><input type="text" id="fccStructCap" class="form-control" placeholder="1500"></div>
+							</div>
+							<div class="note-line accent-primary mt-3"><i class="ti ti-info-circle"></i><span>Concession and scholarship rules stay inherited from the academic-year policy unless you override them here.</span></div>
+							<div class="text-end mt-3"><button type="button" class="toolbar-button me-1" data-bs-dismiss="modal">Cancel</button><button type="submit" class="toolbar-button toolbar-button-primary submit-button" data-success="Fee structure saved."><i class="ti ti-check"></i>Save Structure</button></div>
+						</form>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Generate invoices -->
+		<div class="modal fade" id="fcc_invoice" tabindex="-1" aria-hidden="true">
+			<div class="modal-dialog modal-dialog-centered">
+				<div class="modal-content fee-collection">
+					<div class="modal-header"><h4 class="modal-title"><i class="ti ti-file-invoice me-2"></i>Generate Invoices</h4><button type="button" class="btn-close custom-btn-close" data-bs-dismiss="modal" aria-label="Close"><i class="ti ti-x"></i></button></div>
+					<div class="modal-body">
+						<div class="note-line accent-warning mb-3"><i class="ti ti-file-invoice"></i><span><b>1,240 invoices</b> will be raised for Term II Tuition &#8212; installment III, totalling <b>&#8377;18.6L</b>.</span></div>
+						<form class="validated-form" novalidate>
+							<label class="sub-text d-block mb-1" for="fccInvStructure">Fee Structure</label>
+							<select id="fccInvStructure" class="form-select mb-2"><option>Term II Tuition Fee</option><option>Transport Fee &#8212; Q4</option><option>Hostel Fee &#8212; Term II</option></select>
+							<div class="row g-2">
+								<div class="col-6"><label class="sub-text d-block mb-1" for="fccInvDate">Invoice Date</label><input type="text" id="fccInvDate" class="form-control datetimepicker" required></div>
+								<div class="col-6"><label class="sub-text d-block mb-1" for="fccInvDue">Due Date</label><input type="text" id="fccInvDue" class="form-control datetimepicker" required></div>
+							</div>
+							<label class="sub-text d-block mb-1 mt-2" for="fccInvDelivery">Delivery</label>
+							<select id="fccInvDelivery" class="form-select mb-2"><option>Email + SMS</option><option>Email only</option><option>SMS only</option><option>Do not notify</option></select>
+							<div class="text-end mt-3"><button type="button" class="toolbar-button me-1" data-bs-dismiss="modal">Cancel</button><button type="submit" class="toolbar-button toolbar-button-primary submit-button" data-success="1,240 invoices queued for generation."><i class="ti ti-send"></i>Generate</button></div>
+						</form>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Collect payment -->
+		<div class="modal fade" id="fcc_collect" tabindex="-1" aria-hidden="true">
+			<div class="modal-dialog modal-dialog-centered">
+				<div class="modal-content fee-collection">
+					<div class="modal-header"><h4 class="modal-title"><i class="ti ti-cash-register me-2"></i>Collect Payment</h4><button type="button" class="btn-close custom-btn-close" data-bs-dismiss="modal" aria-label="Close"><i class="ti ti-x"></i></button></div>
+					<div class="modal-body">
+						<form class="validated-form" novalidate>
+							<label class="sub-text d-block mb-1" for="fccCollectStudent">Student</label>
+							<input type="text" id="fccCollectStudent" class="form-control mb-2" placeholder="Search by name or admission no." required>
+							<span class="sub-text d-block mb-1">Outstanding Invoices</span>
+							<div class="picker-field mb-2">
+								<label><input type="checkbox" checked><span><b>Term II Tuition &#183; Inst. III</b><em>Due 25 Dec 2024</em></span><b class="v">&#8377;5,000</b></label>
+								<label><input type="checkbox"><span><b>Transport Fee &#183; Q4</b><em>Due 05 Jan 2025</em></span><b class="v">&#8377;8,600</b></label>
+								<label><input type="checkbox"><span><b>Lab &amp; Activity Fee</b><em>Due 20 Jan 2025</em></span><b class="v">&#8377;4,000</b></label>
+							</div>
+							<div class="row g-2">
+								<div class="col-6"><label class="sub-text d-block mb-1" for="fccCollectMode">Payment Mode</label><select id="fccCollectMode" class="form-select"><option>UPI</option><option>Card</option><option>Net banking</option><option>Cash</option><option>Cheque</option></select></div>
+								<div class="col-6"><label class="sub-text d-block mb-1" for="fccCollectAmount">Amount (&#8377;)</label><input type="text" id="fccCollectAmount" class="form-control" value="5,000" required></div>
+							</div>
+							<div class="note-line accent-success mt-3"><i class="ti ti-shield-check"></i><span>A receipt is issued instantly and the guardian is notified by email and SMS.</span></div>
+							<div class="text-end mt-3"><button type="button" class="toolbar-button me-1" data-bs-dismiss="modal">Cancel</button><button type="submit" class="toolbar-button toolbar-button-primary submit-button" data-success="Payment recorded &#8212; receipt RC-88422 issued."><i class="ti ti-check"></i>Record Payment</button></div>
+						</form>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Bulk assign -->
+		<div class="modal fade" id="fcc_assign" tabindex="-1" aria-hidden="true">
+			<div class="modal-dialog modal-dialog-centered">
+				<div class="modal-content fee-collection">
+					<div class="modal-header"><h4 class="modal-title"><i class="ti ti-users-plus me-2"></i>Bulk Assign Fees</h4><button type="button" class="btn-close custom-btn-close" data-bs-dismiss="modal" aria-label="Close"><i class="ti ti-x"></i></button></div>
+					<div class="modal-body">
+						<form class="validated-form" novalidate>
+							<label class="sub-text d-block mb-1" for="fccAssignStructure">Fee Structure</label>
+							<select id="fccAssignStructure" class="form-select mb-2"><option>Term II Tuition Fee</option><option>Transport Fee &#8212; Q4</option><option>Hostel Fee &#8212; Term II</option></select>
+							<div class="row g-2">
+								<div class="col-6"><label class="sub-text d-block mb-1" for="fccAssignClass">Class</label><select id="fccAssignClass" class="form-select"><option>All classes</option><option>Grade I&#8211;V</option><option>Grade VI&#8211;X</option></select></div>
+								<div class="col-6"><label class="sub-text d-block mb-1" for="fccAssignSection">Section</label><select id="fccAssignSection" class="form-select"><option>All sections</option><option>A</option><option>B</option><option>C</option></select></div>
+							</div>
+							<label class="sub-text d-block mb-1 mt-2" for="fccAssignConcessions">Apply concessions</label>
+							<select id="fccAssignConcessions" class="form-select mb-2"><option>Inherit from student profile</option><option>Ignore concessions</option><option>Apply flat 10%</option></select>
+							<div class="note-line accent-purple"><i class="ti ti-users"></i><span><b>1,240 students</b> match this selection. <b>86</b> already have an active concession that will be honoured.</span></div>
+							<div class="text-end mt-3"><button type="button" class="toolbar-button me-1" data-bs-dismiss="modal">Cancel</button><button type="submit" class="toolbar-button toolbar-button-primary submit-button" data-success="Fees assigned to 1,240 students."><i class="ti ti-check"></i>Assign</button></div>
+						</form>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Bulk amount update -->
+		<div class="modal fade" id="fcc_bulkamount" tabindex="-1" aria-hidden="true">
+			<div class="modal-dialog modal-dialog-centered">
+				<div class="modal-content fee-collection">
+					<div class="modal-header"><h4 class="modal-title"><i class="ti ti-currency-rupee me-2"></i>Bulk Update Amount</h4><button type="button" class="btn-close custom-btn-close" data-bs-dismiss="modal" aria-label="Close"><i class="ti ti-x"></i></button></div>
+					<div class="modal-body">
+						<form class="validated-form" novalidate>
+							<label class="sub-text d-block mb-1" for="fccBulkAdjType">Adjustment Type</label>
+							<select id="fccBulkAdjType" class="form-select mb-2"><option>Increase by percentage</option><option>Decrease by percentage</option><option>Set fixed amount</option></select>
+							<label class="sub-text d-block mb-1" for="fccBulkValue">Value</label>
+							<input type="text" id="fccBulkValue" class="form-control mb-2" placeholder="5" required>
+							<label class="sub-text d-block mb-1" for="fccBulkEffective">Effective From</label>
+							<input type="text" id="fccBulkEffective" class="form-control datetimepicker" required>
+							<div class="note-line accent-warning mt-3"><i class="ti ti-alert-triangle"></i><span>Invoices already generated are not changed. Only future invoices use the new amount.</span></div>
+							<div class="text-end mt-3"><button type="button" class="toolbar-button me-1" data-bs-dismiss="modal">Cancel</button><button type="submit" class="toolbar-button toolbar-button-primary submit-button" data-success="Amounts updated on the selected structures."><i class="ti ti-check"></i>Apply Update</button></div>
+						</form>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Reminders -->
+		<div class="modal fade" id="fcc_remind" tabindex="-1" aria-hidden="true">
+			<div class="modal-dialog modal-dialog-centered">
+				<div class="modal-content fee-collection">
+					<div class="modal-header"><h4 class="modal-title"><i class="ti ti-bell me-2"></i>Send Payment Reminders</h4><button type="button" class="btn-close custom-btn-close" data-bs-dismiss="modal" aria-label="Close"><i class="ti ti-x"></i></button></div>
+					<div class="modal-body">
+						<div class="row g-2 mb-3">
+							<div class="col-4"><div class="mini-stat accent-danger"><b>184</b><span>Pending</span></div></div>
+							<div class="col-4"><div class="mini-stat accent-warning"><b>32</b><span>Overdue</span></div></div>
+							<div class="col-4"><div class="mini-stat accent-success"><b>&#8377;7.3L</b><span>Recoverable</span></div></div>
+						</div>
+						<form class="validated-form" novalidate>
+							<label class="sub-text d-block mb-1" for="fccRemindAudience">Audience</label>
+							<select id="fccRemindAudience" class="form-select mb-2"><option>All pending invoices (184)</option><option>Overdue only (32)</option><option>Selected structures</option></select>
+							<label class="sub-text d-block mb-1" for="fccRemindChannels">Channels</label>
+							<select id="fccRemindChannels" class="form-select mb-2"><option>Email + SMS + App</option><option>Email only</option><option>SMS only</option></select>
+							<label class="sub-text d-block mb-1" for="fccRemindMessage">Message</label>
+							<textarea id="fccRemindMessage" class="form-control" rows="3" required>Gentle reminder: the Term II tuition installment of &#8377;5,000 is due on 25 Dec 2024. Pay online from the parent portal to avoid a late fee.</textarea>
+							<div class="text-end mt-3"><button type="button" class="toolbar-button me-1" data-bs-dismiss="modal">Cancel</button><button type="submit" class="toolbar-button toolbar-button-primary submit-button" data-success="Reminders queued for 184 guardians."><i class="ti ti-send"></i>Send Reminders</button></div>
+						</form>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Approvals -->
+		<div class="modal fade" id="fcc_approvals" tabindex="-1" aria-hidden="true">
+			<div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+				<div class="modal-content fee-collection">
+					<div class="modal-header"><h4 class="modal-title"><i class="ti ti-checks me-2"></i>Pending Concession Approvals</h4><button type="button" class="btn-close custom-btn-close" data-bs-dismiss="modal" aria-label="Close"><i class="ti ti-x"></i></button></div>
+					<div class="modal-body">
+						<div class="note-line accent-purple mb-3"><i class="ti ti-discount-2"></i><span><b>32 requests</b> worth <b>&#8377;3.8L</b> are waiting. The oldest has been pending for 6 days.</span></div>
+						<div class="approval-list">
+							<div class="approval-row"><img src="assets/img/students/student-01.jpg" alt=""><div class="bd"><b>Janet Daniel &#183; Grade III-A</b><em>Merit scholarship &#183; 15% on tuition &#183; &#8377;2,250</em></div><div class="ac"><button type="button" class="toolbar-icon-button ok" data-action="approve" aria-label="Approve"><i class="ti ti-check"></i></button><button type="button" class="toolbar-icon-button no" data-action="reject" aria-label="Reject"><i class="ti ti-x"></i></button></div></div>
+							<div class="approval-row"><img src="assets/img/students/student-07.jpg" alt=""><div class="bd"><b>Aaron Kessler &#183; Grade IV-B</b><em>Staff ward &#183; 25% on tuition &#183; &#8377;3,750</em></div><div class="ac"><button type="button" class="toolbar-icon-button ok" data-action="approve" aria-label="Approve"><i class="ti ti-check"></i></button><button type="button" class="toolbar-icon-button no" data-action="reject" aria-label="Reject"><i class="ti ti-x"></i></button></div></div>
+							<div class="approval-row"><img src="assets/img/students/student-13.jpg" alt=""><div class="bd"><b>Marcus Lee &#183; Grade XII-A</b><em>Sports quota &#183; 30% on hostel &#183; &#8377;13,950</em></div><div class="ac"><button type="button" class="toolbar-icon-button ok" data-action="approve" aria-label="Approve"><i class="ti ti-check"></i></button><button type="button" class="toolbar-icon-button no" data-action="reject" aria-label="Reject"><i class="ti ti-x"></i></button></div></div>
+							<div class="approval-row"><img src="assets/img/students/student-03.jpg" alt=""><div class="bd"><b>Sophia Ray &#183; Grade VIII-B</b><em>Sibling discount &#183; 5% on tuition &#183; &#8377;750</em></div><div class="ac"><button type="button" class="toolbar-icon-button ok" data-action="approve" aria-label="Approve"><i class="ti ti-check"></i></button><button type="button" class="toolbar-icon-button no" data-action="reject" aria-label="Reject"><i class="ti ti-x"></i></button></div></div>
+							<div class="approval-row"><img src="assets/img/students/student-09.jpg" alt=""><div class="bd"><b>Daniel Josh &#183; Grade VI-B</b><em>Financial aid &#183; 40% on tuition &#183; &#8377;6,000</em></div><div class="ac"><button type="button" class="toolbar-icon-button ok" data-action="approve" aria-label="Approve"><i class="ti ti-check"></i></button><button type="button" class="toolbar-icon-button no" data-action="reject" aria-label="Reject"><i class="ti ti-x"></i></button></div></div>
+						</div>
+					</div>
+					<div class="modal-footer"><button type="button" class="toolbar-button" data-bs-dismiss="modal">Close</button><button type="button" class="toolbar-button toolbar-button-primary" data-action="approve_all"><i class="ti ti-checks"></i>Approve All (32)</button></div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Import -->
+		<div class="modal fade" id="fcc_import" tabindex="-1" aria-hidden="true">
+			<div class="modal-dialog modal-dialog-centered">
+				<div class="modal-content fee-collection">
+					<div class="modal-header"><h4 class="modal-title"><i class="ti ti-file-import me-2"></i>Import Fee Structure</h4><button type="button" class="btn-close custom-btn-close" data-bs-dismiss="modal" aria-label="Close"><i class="ti ti-x"></i></button></div>
+					<div class="modal-body">
+						<form class="validated-form" novalidate>
+							<div class="inline-dropdown"><i class="ti ti-cloud-upload"></i><b>Drop your CSV or Excel file here</b><span>or click to browse &#183; max 10 MB</span><input type="file" aria-label="Fee structure file"></div>
+							<label class="sub-text d-block mb-1 mt-3" for="fccImportMode">Import Mode</label>
+							<select id="fccImportMode" class="form-select mb-2"><option>Create new structures</option><option>Update existing by code</option><option>Create and update</option></select>
+							<div class="note-line accent-primary"><i class="ti ti-download"></i><span>Not sure about the format? <b>Download the template</b> with all required columns and sample rows.</span></div>
+							<div class="text-end mt-3"><button type="button" class="toolbar-button me-1" data-bs-dismiss="modal">Cancel</button><button type="submit" class="toolbar-button toolbar-button-primary submit-button" data-success="File queued &#8212; 28 rows validated."><i class="ti ti-upload"></i>Import</button></div>
+						</form>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Advanced filters -->
+		<div class="modal fade" id="fcc_advanced" tabindex="-1" aria-hidden="true">
+			<div class="modal-dialog modal-dialog-centered">
+				<div class="modal-content fee-collection">
+					<div class="modal-header"><h4 class="modal-title"><i class="ti ti-adjustments-alt me-2"></i>Advanced Filters</h4><button type="button" class="btn-close custom-btn-close" data-bs-dismiss="modal" aria-label="Close"><i class="ti ti-x"></i></button></div>
+					<div class="modal-body">
+						<form class="validated-form" novalidate>
+							<div class="row g-2">
+								<div class="col-6"><label class="sub-text d-block mb-1" for="fccAdvScholarship">Scholarship</label><select id="fccAdvScholarship" class="form-select"><option>Any</option><option>With scholarship</option><option>Without scholarship</option></select></div>
+								<div class="col-6"><label class="sub-text d-block mb-1" for="fccAdvTransport">Transport</label><select id="fccAdvTransport" class="form-select"><option>Any</option><option>Transport users</option><option>Non-transport</option></select></div>
+								<div class="col-6"><label class="sub-text d-block mb-1" for="fccAdvHostel">Hostel</label><select id="fccAdvHostel" class="form-select"><option>Any</option><option>Boarders</option><option>Day scholars</option></select></div>
+								<div class="col-6"><label class="sub-text d-block mb-1" for="fccAdvCollection">Collection %</label><select id="fccAdvCollection" class="form-select"><option>Any</option><option>Below 60%</option><option>60&#8211;85%</option><option>Above 85%</option></select></div>
+								<div class="col-6"><label class="sub-text d-block mb-1" for="fccAdvAmtFrom">Amount from (&#8377;)</label><input type="text" id="fccAdvAmtFrom" class="form-control" placeholder="0"></div>
+								<div class="col-6"><label class="sub-text d-block mb-1" for="fccAdvAmtTo">Amount to (&#8377;)</label><input type="text" id="fccAdvAmtTo" class="form-control" placeholder="50000"></div>
+							</div>
+							<div class="text-end mt-3"><button type="button" class="toolbar-button me-1" data-action="clear_filters" data-bs-dismiss="modal">Reset</button><button type="submit" class="toolbar-button toolbar-button-primary submit-button" data-success="Filters applied."><i class="ti ti-filter"></i>Apply Filters</button></div>
+						</form>
+					</div>
+				</div>
+			</div>
+		</div>
+		<!-- Add Fees Master -->
+		<div class="modal fade" id="add_fees_master">
+			<div class="modal-dialog modal-dialog-centered">
+				<div class="modal-content">
+					<div class="modal-header">
+						<div class="d-flex align-items-center">
+							<h4 class="modal-title">Add Fees Master</h4>
+							<span class="badge bg-soft-info ms-2">2024 - 2025</span>
+						</div>
+						<button type="button" class="btn-close custom-btn-close" data-bs-dismiss="modal"
+							aria-label="Close">
+							<i class="ti ti-x"></i>
+						</button>
+					</div>
+					<form action="fees-master.html">
+						<div class="modal-body">
+							<div class="row">
+								<div class="col-md-12">
+									<div class="mb-3">
+										<label class="form-label" for="afmFeesGroup">Fees Group</label>
+										<select class="select" id="afmFeesGroup">
+											<option>Select</option>
+											<option>Admission-Fees</option>
+											<option>Class 1 General</option>
+											<option>Monthly Fees</option>
+											<option>Class 1 Lump Sum</option>
+										</select>
+									</div>
+									<div class="mb-3">
+										<label class="form-label" for="afmFeesType">Fees Type</label>
+										<select class="select" id="afmFeesType">
+											<option>Select</option>
+											<option>Tuition Fees</option>
+											<option>Monthly Fees</option>
+											<option>Admission Fees</option>
+											<option>Bus Fees</option>
+										</select>
+									</div>
+								</div>
+								<div class="col-md-12">
+									<div class="row">
+										<div class="col-md-6">
+											<div class="mb-3">
+												<label class="form-label" for="afmDueDate">Due Date</label>
+												<div class="date-pic">
+													<input type="text" class="form-control datetimepicker" id="afmDueDate"
+														placeholder="Select">
+													<span class="cal-icon"><i class="ti ti-calendar"></i></span>
+												</div>
+											</div>
+										</div>
+										<div class="col-md-6">
+											<div class="mb-3">
+												<label class="form-label" for="afmAmount">Amount</label>
+												<input type="text" class="form-control" id="afmAmount">
+											</div>
+										</div>
+									</div>
+									<div class="mb-3">
+										<span class="form-label">Fine Type</span>
+										<div class="d-flex align-items-center check-radio-group">
+											<label class="custom-radio">
+												<input type="radio" name="radio" checked>
+												<span class="checkmark"></span>
+												None
+											</label>
+											<label class="custom-radio percentage-radio">
+												<input type="radio" name="radio">
+												<span class="checkmark"></span>
+												Percentage
+											</label>
+											<label class="custom-radio fixed-radio">
+												<input type="radio" name="radio">
+												<span class="checkmark"></span>
+												Fixed
+											</label>
+										</div>
+									</div>
+									<div class="percentage-field">
+										<div class="row">
+											<div class="col-12 col-lg-6">
+												<div class="mb-3">
+													<label class="form-label" for="afmPercentage">Percentage</label>
+													<input type="text" class="form-control" id="afmPercentage" placeholder="%">
+												</div>
+											</div>
+											<div class="col-12 col-lg-6">
+												<div class="mb-3">
+													<label class="form-label" for="afmPercentageAmount">Amount ($)</label>
+													<input type="text" class="form-control" id="afmPercentageAmount" placeholder="$">
+												</div>
+											</div>
+										</div>
+									</div>
+									<div class="fixed-field">
+										<div class="row">
+											<div class="col-12 col-lg-12">
+												<div class="mb-3">
+													<label class="form-label" for="afmFixedAmount">Amount ($)</label>
+													<input type="text" class="form-control" id="afmFixedAmount" placeholder="$">
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+								<div class="d-flex align-items-center justify-content-between">
+									<div class="status-title">
+										<h5>Status</h5>
+										<p>Change the Status by toggle </p>
+									</div>
+									<div class="form-check form-switch">
+										<input class="form-check-input" type="checkbox" role="switch" id="switch-sm" aria-label="Toggle status">
+									</div>
+								</div>
+							</div>
+						</div>
+						<div class="modal-footer">
+							<a href="#" class="btn btn-light me-2" data-bs-dismiss="modal">Cancel</a>
+							<button type="submit" class="btn btn-primary">Add Fees Master</button>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+		<!-- Add Fees Master-->
+		<!-- Delete Modal -->
+		<div class="modal fade" id="delete-modal">
+			<div class="modal-dialog modal-dialog-centered">
+				<div class="modal-content">
+					<form action="fees-master.html">
+						<div class="modal-body text-center">
+							<span class="delete-icon">
+								<i class="ti ti-trash-x"></i>
+							</span>
+							<h4>Confirm Deletion</h4>
+							<p>You want to delete all the marked items, this cant be undone once you delete.</p>
+							<div class="d-flex justify-content-center">
+								<a href="javascript:void(0);" class="btn btn-light me-3"
+									data-bs-dismiss="modal">Cancel</a>
+								<button type="submit" class="btn btn-danger" data-action="confirm_delete">Yes, Delete</button>
+							</div>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+		<!-- /Delete Modal -->
+
+	</div>
+		<!-- Global Search Popup -->
+	<div class="mui-search-modal" id="muiSearchModal" role="dialog" aria-modal="true" aria-label="Search" hidden>
+		<div class="mui-search-backdrop" data-search-close></div>
+		<div class="mui-search-panel">
+			<div class="mui-search-top">
+				<i class="ti ti-search"></i>
+				<input type="text" id="muiSearchInput" placeholder="Search students, staff, classes, invoices..." autocomplete="off" aria-label="Search">
+				<span class="mui-search-esc" data-search-close>ESC</span>
+			</div>
+			<div class="mui-search-body">
+				<div class="mui-search-sec" data-search-recent>
+					<div class="mui-search-sec-hdr">Recent</div>
+					<a href="fees-master.html" class="mui-search-row"><span class="msr-ic"><i class="ti ti-clock"></i></span><span class="msr-txt">Fee collection report</span><i class="ti ti-corner-down-left msr-go"></i></a>
+					<a href="student-attendance.html" class="mui-search-row"><span class="msr-ic"><i class="ti ti-clock"></i></span><span class="msr-txt">Today's attendance</span><i class="ti ti-corner-down-left msr-go"></i></a>
+					<a href="schedule-exam.html" class="mui-search-row"><span class="msr-ic"><i class="ti ti-clock"></i></span><span class="msr-txt">Term-1 exam schedule</span><i class="ti ti-corner-down-left msr-go"></i></a>
+				</div>
+				<div class="mui-search-sec">
+					<div class="mui-search-sec-hdr">Quick links</div>
+					<a href="students.html" class="mui-search-row"><span class="msr-ic ic-blue"><i class="ti ti-users-group"></i></span><span class="msr-txt">Students</span><span class="msr-tag">Page</span></a>
+					<a href="teachers.html" class="mui-search-row"><span class="msr-ic ic-green"><i class="ti ti-chalkboard"></i></span><span class="msr-txt">Teachers</span><span class="msr-tag">Page</span></a>
+					<a href="fees-master.html" class="mui-search-row"><span class="msr-ic ic-amber"><i class="ti ti-report-money"></i></span><span class="msr-txt">Fees</span><span class="msr-tag">Page</span></a>
+					<a href="exams.html" class="mui-search-row"><span class="msr-ic ic-purple"><i class="ti ti-file-certificate"></i></span><span class="msr-txt">Examinations</span><span class="msr-tag">Page</span></a>
+					<a href="library-books.html" class="mui-search-row"><span class="msr-ic ic-teal"><i class="ti ti-books"></i></span><span class="msr-txt">Library</span><span class="msr-tag">Page</span></a>
+				</div>
+				<div class="mui-search-empty" data-search-empty><i class="ti ti-search-off"></i>No results found</div>
+			</div>
+			<div class="mui-search-foot">
+				<span><span class="mui-kbd">&#8593;</span><span class="mui-kbd">&#8595;</span>navigate</span>
+				<span><span class="mui-kbd">&#8629;</span>open</span>
+				<span><span class="mui-kbd">esc</span>close</span>
+			</div>
+		</div>
+	</div>
+
+	<!-- /Main Wrapper -->
+
+
+	<!-- Bootstrap Core JS -->
+	<script src="assets/js/bootstrap.bundle.min.js"></script>
+
+	<!-- Daterangepikcer JS -->
+
+	<!-- Feather Icon JS -->
+	<script src="assets/js/feather.min.js"></script>
+
+
+
+
+
+
+	<!-- Custom JS -->
+	<script src="assets/plugins/flatpickr/flatpickr.min.js"></script>
+	<script src="assets/plugins/choices/choices.min.js"></script>
+	<script src="assets/js/script.js"></script>
+
+	<!-- Finance Command Center JS -->
+	<script src="assets/js/fees-master.js"></script>
+
+	<h1 class="visually-hidden">Fees Master</h1>
+
+</body>
+
+</html>
