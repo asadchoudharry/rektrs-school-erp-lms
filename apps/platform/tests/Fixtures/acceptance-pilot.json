@@ -11,12 +11,28 @@
     {
       "id": "G02",
       "title": "Fresh tenant and native journeys",
-      "required": true
+      "required": true,
+      "checks": [
+        "fresh-empty-native-provisioning",
+        "real-role-authentication",
+        "native-writes-and-negative-paths",
+        "independent-domain-reconciliation",
+        "finance-minor-units",
+        "no-legacy-import"
+      ]
     },
     {
       "id": "G03",
       "title": "Required providers",
-      "required": true
+      "required": true,
+      "checks": [
+        "tenant-owned-sendqon",
+        "real-campaign-delivery",
+        "real-fee-reminder-delivery",
+        "provider-receipt-reconciliation",
+        "receipt-document-rendering",
+        "provider-failure-and-replay"
+      ]
     },
     {
       "id": "G04",
@@ -26,123 +42,273 @@
     {
       "id": "G05",
       "title": "Security and quality",
-      "required": true
+      "required": true,
+      "checks": [
+        "two-tenant-read-write-denial",
+        "missing-context-and-connection-reuse",
+        "role-portal-and-worker-isolation",
+        "concurrency-replay",
+        "security-scans",
+        "accessibility-and-load"
+      ]
     },
     {
       "id": "G06",
       "title": "Backup and restore",
-      "required": true
+      "required": true,
+      "checks": [
+        "synthetic-only-backup",
+        "source-reconciliation",
+        "restored-role-smoke",
+        "recovery-objectives"
+      ]
     },
     {
       "id": "G07",
       "title": "Authenticated UAT",
-      "required": true
+      "required": true,
+      "checks": [
+        "real-role-browser",
+        "pre-skool-reference-comparison",
+        "owner-signed-in-approval",
+        "release-identity"
+      ]
     }
   ],
   "journeys": [
     {
       "id": "J01",
-      "title": "Fresh tenant provisioning"
+      "title": "Fresh tenant provisioning",
+      "actor": "platform operator",
+      "gates": [
+        "G02",
+        "G07"
+      ]
     },
     {
       "id": "J02",
-      "title": "Owner claim and authentication"
+      "title": "Owner claim and authentication",
+      "actor": "owner",
+      "gates": [
+        "G02",
+        "G07"
+      ]
     },
     {
       "id": "J03",
-      "title": "Academic setup"
+      "title": "Academic setup",
+      "actor": "owner",
+      "gates": [
+        "G02",
+        "G07"
+      ]
     },
     {
       "id": "J04",
-      "title": "Staff invitation and account creation"
+      "title": "Staff invitation and account creation",
+      "actor": "owner and invited staff",
+      "gates": [
+        "G02",
+        "G07"
+      ]
     },
     {
       "id": "J05",
-      "title": "Roles and permissions"
+      "title": "Roles and permissions",
+      "actor": "administrator",
+      "gates": [
+        "G02",
+        "G07"
+      ]
     },
     {
       "id": "J06",
-      "title": "Student admission"
+      "title": "Student admission",
+      "actor": "admissions officer",
+      "gates": [
+        "G02",
+        "G07"
+      ]
     },
     {
       "id": "J07",
-      "title": "Enrollment"
+      "title": "Enrollment",
+      "actor": "admissions officer",
+      "gates": [
+        "G02",
+        "G07"
+      ]
     },
     {
       "id": "J08",
-      "title": "Subject creation"
+      "title": "Subject creation",
+      "actor": "academic administrator",
+      "gates": [
+        "G02",
+        "G07"
+      ]
     },
     {
       "id": "J09",
-      "title": "Subject offering"
+      "title": "Subject offering",
+      "actor": "academic administrator",
+      "gates": [
+        "G02",
+        "G07"
+      ]
     },
     {
       "id": "J10",
-      "title": "Timetable"
+      "title": "Timetable",
+      "actor": "academic administrator",
+      "gates": [
+        "G02",
+        "G07"
+      ]
     },
     {
       "id": "J11",
-      "title": "Student attendance"
+      "title": "Student attendance",
+      "actor": "teacher",
+      "gates": [
+        "G02",
+        "G07"
+      ]
     },
     {
       "id": "J12",
-      "title": "Attendance correction"
+      "title": "Attendance correction",
+      "actor": "teacher and checker",
+      "gates": [
+        "G02",
+        "G07"
+      ]
     },
     {
       "id": "J13",
-      "title": "Examination setup"
+      "title": "Examination setup",
+      "actor": "academic administrator",
+      "gates": [
+        "G02",
+        "G07"
+      ]
     },
     {
       "id": "J14",
-      "title": "Marks and result publication"
+      "title": "Marks and result publication",
+      "actor": "teacher and publisher",
+      "gates": [
+        "G02",
+        "G07"
+      ]
     },
     {
       "id": "J15",
-      "title": "Fee-plan creation and publication"
+      "title": "Fee-plan creation and publication",
+      "actor": "finance maker and checker",
+      "gates": [
+        "G02",
+        "G07"
+      ]
     },
     {
       "id": "J16",
-      "title": "Family account and invoice"
+      "title": "Family account and invoice",
+      "actor": "accountant",
+      "gates": [
+        "G02",
+        "G07"
+      ]
     },
     {
       "id": "J17",
-      "title": "Fee collection and receipt"
+      "title": "Fee collection and receipt",
+      "actor": "accountant",
+      "gates": [
+        "G02",
+        "G07"
+      ]
     },
     {
       "id": "J18",
-      "title": "Employee and leave"
+      "title": "Employee and leave",
+      "actor": "HR officer and checker",
+      "gates": [
+        "G02",
+        "G07"
+      ]
     },
     {
       "id": "J19",
-      "title": "Payroll"
+      "title": "Payroll",
+      "actor": "payroll maker and checker",
+      "gates": [
+        "G02",
+        "G07"
+      ]
     },
     {
       "id": "J20",
-      "title": "Library issue and return"
+      "title": "Library issue and return",
+      "actor": "librarian",
+      "gates": [
+        "G02",
+        "G07"
+      ]
     },
     {
       "id": "J21",
-      "title": "Inventory movement"
+      "title": "Inventory movement",
+      "actor": "inventory officer",
+      "gates": [
+        "G02",
+        "G07"
+      ]
     },
     {
       "id": "J22",
-      "title": "Settings and configuration"
+      "title": "Settings and configuration",
+      "actor": "administrator",
+      "gates": [
+        "G02",
+        "G07"
+      ]
     },
     {
       "id": "J23",
-      "title": "Communication campaign"
+      "title": "Communication campaign",
+      "actor": "communications maker and checker",
+      "gates": [
+        "G03",
+        "G07"
+      ]
     },
     {
       "id": "J24",
-      "title": "Fee reminder"
+      "title": "Fee reminder",
+      "actor": "accountant and communications checker",
+      "gates": [
+        "G03",
+        "G07"
+      ]
     },
     {
       "id": "J25",
-      "title": "Parent portal"
+      "title": "Parent portal",
+      "actor": "guardian",
+      "gates": [
+        "G02",
+        "G07"
+      ]
     },
     {
       "id": "J26",
-      "title": "Student portal"
+      "title": "Student portal",
+      "actor": "student",
+      "gates": [
+        "G02",
+        "G07"
+      ]
     }
   ]
 }

@@ -1,4 +1,3 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
-printf '%s\n' 'BLOCKED: isolated restore adapter is not implemented in slice 1; no database action performed.' >&2
-exit 2
+exec bash "$(dirname "${BASH_SOURCE[0]}")/run.sh" --profile pilot --gate G06 "$@"
