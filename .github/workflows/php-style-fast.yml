@@ -13,6 +13,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: php-style-fast-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   php-style:
     runs-on: ubuntu-24.04

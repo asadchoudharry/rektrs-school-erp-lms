@@ -36,3 +36,21 @@ gates explicit and fail closed.
 - The main agent is the sole source editor unless the user explicitly requests delegation.
 
 
+
+## GitHub Actions minutes discipline
+
+Owner directive (2026-12-03): work so the account's GitHub Actions minutes do
+not run out. Actions on this account has failed at scheduling before, and the
+local gate below is canonical — CI is a backstop, never the verification loop.
+
+- Batch commits: one task = one commit. Do not push per file or per micro-fix;
+  accumulate a task's changes and push once.
+- Docs/report-only commits carry `[skip ci]` in the commit message.
+- Verification is the local gate (targeted tests, then the complete
+  source/build/artifact gate). Never push just to watch CI run, and never
+  re-run a workflow as a scratchpad.
+- Workflow triggers are path-filtered on purpose: docs-only changes
+  (`**.md`, `docs/**`) must not start build/test/smoke workflows, and
+  workflows run only for the branches and paths they actually verify. When
+  adding a workflow, give it the narrowest trigger that still covers its job;
+  do not widen an existing trigger without recording why.
