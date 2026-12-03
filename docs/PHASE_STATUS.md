@@ -1,6 +1,16 @@
 # Phase delivery status
 
-Last updated: 8 August 2026.
+Last updated: 3 December 2026.
+
+**Update 2026-12-03 (Lane 1 foundation check).** The checkpoints 73–75
+code is landed on the `staging` branch (tip
+`e46c5e2250ceac5c55d8e56e819d9f6a8c581d17`, 2026-10-13). The canonical
+local test gate executed end-to-end on 2026-12-03: Pint PASS, Larastan no
+errors, **144 tests / 1,276 assertions — 143 passed, 1 failed**
+(`FreshSchoolOwnerClaimTest`, 429 vs expected 422, deterministic in
+isolation). Phase 1B's remaining gate is unchanged in kind: a
+verifier-approved `scripts/runtime-acceptance.sh` run in the Docker-capable
+runner, plus disposition of the one failing test.
 
 Production release state: **NO-GO**. Seven external acceptance-gate groups
 remain open: integrated runtime, approved production data, providers/devices,
