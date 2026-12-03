@@ -54,9 +54,10 @@ import type {
 } from "../packages/api-contracts/generated/typescript/admissions-finance-client";
 import type { AdmissionsFinanceRuntimeCredentials, ConnectedAdmissionsFinanceRuntime } from "./admissions-finance-runtime";
 import { connectAdmissionsFinanceRuntime } from "./admissions-finance-runtime";
+import { MerchantGatewaySettings } from "./merchant-gateway-settings";
 import { defaultRuntimeBaseUrl } from "./runtime-origin";
 
-type FinanceTab = "command" | "admissions" | "plans" | "collections" | "ledger" | "adjustments" | "operations";
+type FinanceTab = "command" | "admissions" | "plans" | "collections" | "ledger" | "adjustments" | "operations" | "gateways";
 type ApplicationState = "Submitted" | "Under review" | "Interview" | "Waitlisted" | "Offered" | "Accepted" | "Enrolled" | "Rejected" | "Expired" | "Withdrawn";
 type AdjustmentState = "Pending" | "Approved" | "Rejected";
 type RuntimeState = { loading: boolean; error: string };
@@ -933,6 +934,7 @@ export default function AdmissionsFinanceWorkspace({
     ["ledger", Landmark, "Family ledger"],
     ["adjustments", HandCoins, "Adjustments"],
     ["operations", ServerCog, "Operations"],
+    ["gateways", Cable, "Payment gateways"],
   ] as const, []);
 
   const loadAll = useCallback(async (activeRuntime = runtime) => {
@@ -1016,6 +1018,7 @@ export default function AdmissionsFinanceWorkspace({
       {tab === "ledger" && <LedgerWorkspace detail={familyDetail} runtime={runtime} state={runtimeState} onConnect={() => setRuntimeOpen(true)} onRefresh={refreshAccounts} />}
       {tab === "adjustments" && <AdjustmentsWorkspace key={adjustmentDocument ? JSON.stringify([...adjustmentDocument.data.attributes.concessions, ...adjustmentDocument.data.attributes.refunds].map((row) => [row.id, row.status])) : runtime ? "connected-empty" : "rehearsal"} runtime={runtime} document={adjustmentDocument} state={runtimeState} onConnect={() => setRuntimeOpen(true)} onRefresh={refreshAdjustments} />}
       {tab === "operations" && <FinanceOperationsWorkspace key={operationDocument ? JSON.stringify(operationDocument.data.attributes.accounting_periods.map((row) => [row.id, row.status])) : runtime ? "connected-empty" : "rehearsal"} runtime={runtime} document={operationDocument} state={runtimeState} onConnect={() => setRuntimeOpen(true)} onRefresh={refreshOperations} />}
+      {tab === "gateways" && (runtime ? <MerchantGatewaySettings key={runtime.context.tenantId + ":" + runtime.context.institutionId + ":" + runtime.context.campusId} runtime={runtime} /> : <button className="button primary" onClick={() => setRuntimeOpen(true)}>Connect to manage payment gateways</button>)}
       <FinanceRuntimeModal open={runtimeOpen} onClose={() => setRuntimeOpen(false)} onConnected={acceptRuntime} />
     </>
   );

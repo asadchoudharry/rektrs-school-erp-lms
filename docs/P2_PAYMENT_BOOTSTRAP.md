@@ -1,3 +1,3 @@
-# P2 slice 1 candidate
+# P2 candidate
 
-Partial backend bootstrap only. No official adapters are bound. Production and paid evidence remain closed. Existing schema and settlement path unchanged. New gateway management permission requires role provisioning by integrator; no automatic grant. Profile creation and actual secret rotation/settings, callback wiring and integration tests remain pending. Local gate not run (supervisor directive). Do not mark acceptance complete.
+Profile creation, authorized listing, guarded transitions and connected finance settings tab implemented. Profile API regression tests authored; runtime not executed. Credential store/service actor provisioning, actual rotation, trusted callback admission and paid intent correlation remain open. Production and paid evidence remain closed. Owner sandbox credentials pending.

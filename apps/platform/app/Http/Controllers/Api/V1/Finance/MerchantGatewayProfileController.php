@@ -16,6 +16,35 @@ use Illuminate\Validation\ValidationException;
 
 final class MerchantGatewayProfileController extends Controller
 {
+    public function index(): JsonResponse
+    {
+        Gate::authorize('finance.gateways.manage');
+        $context = app(TenantContext::class);
+        $institution = $context->institutionId() ?? throw ValidationException::withMessages([
+            'context' => 'Institution context is required.',
+        ]);
+
+        return response()->json(['data' => PaymentGatewayProfile::query()
+            ->where('institution_id', $institution)
+            ->where(function ($query) use ($context): void {
+                $query->whereNull('campus_id')->orWhere('campus_id', $context->campusId());
+            })->orderBy('provider')->orderBy('mode')
+            ->get(['id', 'provider', 'mode', 'status', 'allowed_currencies', 'configuration_version', 'verified_at'])]);
+    }
+
+    public function transition(Request $request, string $profile, \App\Domain\Finance\Actions\ManageMerchantGateway $action): JsonResponse
+    {
+        Gate::authorize('finance.gateways.manage');
+        $input = $request->validate([
+            'configuration_version' => ['required', 'integer', 'min:1'],
+            'operation' => ['required', Rule::in(['verify', 'enable', 'disable', 'invalidate'])],
+        ]);
+
+        return response()->json(['data' => $action->transition(
+            $request->user(), $profile, (int) $input['configuration_version'], $input['operation'],
+        )]);
+    }
+
     public function store(Request $request, PaymentGatewayAdapterCatalog $catalog): JsonResponse
     {
         Gate::authorize('finance.gateways.manage');
