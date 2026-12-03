@@ -14,6 +14,8 @@ use App\Http\Controllers\Api\V1\AcademicOperations\TimetableEntryController;
 use App\Http\Controllers\Api\V1\AcademicOperations\TimetableSubstitutionController;
 use App\Http\Controllers\Api\V1\Academics\AcademicSessionController;
 use App\Http\Controllers\Api\V1\Academics\AcademicStructureController;
+use App\Http\Controllers\Api\V1\Academics\SubjectController;
+use App\Http\Controllers\Api\V1\Academics\SubjectOfferingController;
 use App\Http\Controllers\Api\V1\Academics\CurriculumQualityCenterController;
 use App\Http\Controllers\Api\V1\Admissions\AdmissionApplicationController;
 use App\Http\Controllers\Api\V1\Authentication\AccessTokenController;
@@ -763,6 +765,14 @@ Route::prefix('v1')
             ->name('api.v1.academics.sessions.store');
         Route::get('academics/structure', AcademicStructureController::class)
             ->name('api.v1.academics.structure.show');
+        Route::get('academics/subjects', [SubjectController::class, 'index'])
+            ->name('api.v1.academics.subjects.index');
+        Route::post('academics/subjects', [SubjectController::class, 'store'])
+            ->name('api.v1.academics.subjects.store');
+        Route::get('academics/subject-offerings', [SubjectOfferingController::class, 'index'])
+            ->name('api.v1.academics.subject-offerings.index');
+        Route::post('academics/subject-offerings', [SubjectOfferingController::class, 'store'])
+            ->name('api.v1.academics.subject-offerings.store');
         Route::post('sis/students', StudentEnrollmentController::class)
             ->name('api.v1.sis.students.store');
         Route::get('sis/students', [StudentDirectoryController::class, 'index'])
