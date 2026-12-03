@@ -12,6 +12,7 @@ final class CreateSubjectRequest extends FormRequest
         return $this->user()?->can('academics.sessions.manage') ?? false;
     }
 
+    /** @return array<string, mixed> */
     public function rules(): array
     {
         return [
