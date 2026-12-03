@@ -3,6 +3,9 @@ name: Staging live smoke
 on:
   push:
     branches: [staging]
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
   workflow_dispatch:
 
 permissions:
