@@ -3,6 +3,8 @@
 use App\Domain\Operations\Actions\ManageLibraryCategories;
 use App\Domain\Operations\Models\LibraryCategory;
 use App\Domain\Operations\Models\LibraryItem;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -38,7 +40,7 @@ it('P3-T23 T24 rejects foreign assignments and protects referenced categories', 
     expect(fn () => $action->remove($first['actor'], (string) $category->getKey()))->toThrow(ValidationException::class);
     $second = runtimeTenantContext('p3-category-second');
     expect(LibraryCategory::query()->find($category->getKey()))->toBeNull();
-    expect(fn () => $action->assign($second['actor'], (string) $item->getKey(), (string) $category->getKey()))->toThrow(\Illuminate\Database\Eloquent\ModelNotFoundException::class);
+    expect(fn () => $action->assign($second['actor'], (string) $item->getKey(), (string) $category->getKey()))->toThrow(ModelNotFoundException::class);
     activateTestTenantContext($first);
     $action->assign($first['actor'], (string) $item->getKey(), null);
     $action->remove($first['actor'], (string) $category->getKey());
@@ -55,7 +57,7 @@ it('P3-T25 T26 filters and paginates categories and denies unauthorized writes',
         ->assertOk()->assertJsonPath('total', 2)->assertJsonCount(1, 'data');
     activateTestTenantContext($runtime);
     DB::table('tenant_memberships')->where('user_id', $runtime['actor']->getKey())->update(['permissions' => json_encode(['operations.library.read'], JSON_THROW_ON_ERROR)]);
-    expect(fn () => $action->save($runtime['actor'], 'Forbidden'))->toThrow(\Illuminate\Auth\Access\AuthorizationException::class);
+    expect(fn () => $action->save($runtime['actor'], 'Forbidden'))->toThrow(AuthorizationException::class);
 });
 
 it('P3-T27 forces row level security on category storage', function (): void {

@@ -106,8 +106,9 @@ final class ManageLibraryCategories
         }, attempts: 3);
     }
 
-    /** @param array<string,mixed> $before
-     * @param array<string,mixed> $after
+    /**
+     * @param  array<string, mixed>  $before
+     * @param  array<string, mixed>  $after
      */
     private function audit(User $actor, string $event, string $id, array $before, array $after, string $type = 'library_category'): void
     {

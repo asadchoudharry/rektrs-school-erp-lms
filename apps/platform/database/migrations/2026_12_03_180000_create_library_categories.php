@@ -22,7 +22,7 @@ return new class extends Migration
         DB::statement('ALTER TABLE library_categories ADD CONSTRAINT library_categories_name_not_blank CHECK (length(btrim(name)) > 0)');
         DB::statement('ALTER TABLE library_categories ENABLE ROW LEVEL SECURITY');
         DB::statement('ALTER TABLE library_categories FORCE ROW LEVEL SECURITY');
-        DB::statement("CREATE POLICY library_categories_tenant_isolation ON library_categories USING (tenant_id::text = current_setting('app.tenant_id', true)) WITH CHECK (tenant_id::text = current_setting('app.tenant_id', true))");
+        DB::statement("CREATE POLICY tenant_isolation ON library_categories USING (tenant_id::text = nullif(current_setting('app.tenant_id', true), '')) WITH CHECK (tenant_id::text = nullif(current_setting('app.tenant_id', true), ''))");
 
         Schema::table('library_items', function (Blueprint $table): void {
             $table->uuid('library_category_id')->nullable();
