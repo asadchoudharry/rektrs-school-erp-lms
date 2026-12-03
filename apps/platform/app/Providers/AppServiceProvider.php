@@ -752,6 +752,7 @@ final class AppServiceProvider extends ServiceProvider
             'finance.fee_assignments.manage',
             'finance.invoices.post',
             'finance.payments.collect',
+            'finance.gateways.manage',
             'finance.concessions.decide',
             'finance.refunds.decide',
             'finance.receipts.generate',
