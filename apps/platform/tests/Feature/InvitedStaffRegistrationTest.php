@@ -113,3 +113,23 @@ it('F1-T10 refuses to overwrite an existing account', function (): void {
     $this->postJson('/api/v1/auth/staff-invitations/register', $input)->assertUnprocessable();
     expect($user->fresh()->password)->toBe($password);
 });
+
+it('F1-S02 rejects changed permission snapshots even when the selected role remains active', function (): void {
+    [$context, $input] = staffRegistrationFixture();
+    TenantRole::query()->where('role_key', 'finance_admin')->firstOrFail()
+        ->forceFill(['permissions' => ['finance.other']])->save();
+    $this->postJson('/api/v1/auth/staff-invitations/register', $input)->assertUnprocessable();
+    expect(User::query()->where('email', $input['email'])->exists())->toBeFalse();
+});
+
+it('F1-S02 rejects malformed or empty permission lists', function (array $permissions): void {
+    [$context, $input, $invitation] = staffRegistrationFixture();
+    $invitation->forceFill(['permissions' => $permissions])->save();
+    $this->postJson('/api/v1/auth/staff-invitations/register', $input)->assertUnprocessable();
+    expect(User::query()->where('email', $input['email'])->exists())->toBeFalse();
+})->with([
+    [[]],
+    [[123]],
+    [['']],
+    [['unexpected' => 'finance.fee-plans.publish']],
+]);

@@ -96,11 +96,15 @@ final class RegisterInvitedStaffAccount
 
         $role = TenantRole::query()->where('role_key', $invitation->role_key)
             ->where('status', 'active')->lockForUpdate()->first();
-        $permissions = $invitation->permissions;
-        if ($role === null || ! is_array($permissions) || $permissions === []
+        // Read the Eloquent cast explicitly: permission lists are JSON arrays,
+        // not scalar attributes inferred from the database column type.
+        $permissions = $this->permissionList($invitation->getAttribute('permissions'));
+        if (
+            $role === null
             || in_array('*', $permissions, true)
-            || $role->permissions !== $permissions
-            || (($role->is_privileged || IdentityEvidence::isPrivileged($invitation->role_key, $permissions)) && ! $invitation->mfa_required)) {
+            || $this->permissionList($role->getAttribute('permissions')) !== $permissions
+            || (($role->is_privileged || IdentityEvidence::isPrivileged($invitation->role_key, $permissions)) && ! $invitation->mfa_required)
+        ) {
             throw $this->invalid();
         }
 
@@ -112,9 +116,11 @@ final class RegisterInvitedStaffAccount
         if ($inviter === null || ($inviter->mfa_required_at !== null && $inviter->mfa_verified_at === null)) {
             throw $this->invalid();
         }
-        $authority = $inviter->permissions;
-        if (! is_array($authority) || (! in_array('*', $authority, true)
-            && (! in_array('identity.invitations.manage', $authority, true) || array_diff($permissions, $authority) !== []))) {
+        $authority = $this->permissionList($inviter->getAttribute('permissions'));
+        if (
+            ! in_array('*', $authority, true)
+            && (! in_array('identity.invitations.manage', $authority, true) || array_diff($permissions, $authority) !== [])
+        ) {
             throw $this->invalid();
         }
 
@@ -129,15 +135,35 @@ final class RegisterInvitedStaffAccount
             throw $this->invalid();
         }
 
-        if (! is_array($claims)
+        if (
+            ! is_array($claims)
             || ($claims['purpose'] ?? null) !== 'staff-registration'
             || ($claims['tenant'] ?? null) !== $this->context->tenantId()
             || ($claims['invitation'] ?? null) !== $invitation->getKey()
             || ($claims['recipient'] ?? null) !== hash('sha256', $email)
             || ! is_int($claims['expires'] ?? null)
-            || $claims['expires'] <= now()->timestamp) {
+            || $claims['expires'] <= now()->timestamp
+        ) {
             throw $this->invalid();
         }
+    }
+
+    /** @return non-empty-list<string> */
+    private function permissionList(mixed $value): array
+    {
+        if (! is_array($value) || ! array_is_list($value) || $value === []) {
+            throw $this->invalid();
+        }
+
+        $permissions = [];
+        foreach ($value as $permission) {
+            if (! is_string($permission) || $permission === '') {
+                throw $this->invalid();
+            }
+            $permissions[] = $permission;
+        }
+
+        return $permissions;
     }
 
     private function invalid(): ValidationException
