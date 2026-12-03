@@ -205,7 +205,7 @@ final class IntegrationCenterController extends Controller
     {
         return [
             'stripe', 'paypal', 'jazzcash', 'easypaisa', 'twocheckout',
-            'zoom', 'google_meet', 'bigbluebutton', 'smtp', 'twilio', 'whatsapp',
+            'zoom', 'google_meet', 'bigbluebutton', 'smtp', 'twilio', 'whatsapp', 'sendqon',
             'fcm', 'apns', 's3', 'r2', 'openai', 'power_bi', 'erpnext', 'odoo',
             'biometric', 'gps',
         ];

@@ -3,6 +3,7 @@
 namespace App\Domain\Integrations;
 
 use App\Contracts\Tenancy\TenantContext;
+use App\Domain\Communication\Providers\SendqonSmsProfile;
 use App\Models\User;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -36,6 +37,15 @@ final class GovernedIntegrationOperations
     public function stageProfile(User $actor, array $input): array
     {
         Gate::forUser($actor)->authorize('platform.integrations.manage');
+
+        if ($input['provider_code'] === SendqonSmsProfile::CODE
+            && ($input['category'] !== 'communications'
+                || ! in_array(SendqonSmsProfile::CAPABILITY, $input['capability_codes'], true)
+                || ! hash_equals(hash('sha256', SendqonSmsProfile::ORIGIN), $input['endpoint_origin_hash']))) {
+            throw ValidationException::withMessages([
+                'provider_code' => 'Sendqon requires the communications category, SMS capability and approved origin.',
+            ]);
+        }
 
         return DB::transaction(function () use ($actor, $input): array {
             $tenantId = $this->tenantContext->tenantId();
