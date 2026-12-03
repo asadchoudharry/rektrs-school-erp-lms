@@ -53,6 +53,7 @@ export type SchoolTenantContextOption = {
     slug: string;
     timezone: string;
     locale: string;
+    currency: string;
   };
   membership: {
     id: UUID;

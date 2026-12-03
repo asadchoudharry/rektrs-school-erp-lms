@@ -34,6 +34,26 @@ paths:
               schema: { $ref: "#/components/schemas/PlatformTenantReadDocument" }
         "403": { description: Verified platform operator required }
         "404": { description: School not found }
+  /api/v1/auth/school-contexts:
+    post:
+      operationId: discoverSchoolContexts
+      summary: Discover authorized school tenant, institution, campus and academic-session contexts before token issuance
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DiscoverSchoolContextsRequest"
+      responses:
+        "200":
+          description: Authorized school contexts returned without retaining credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SchoolContextDiscoveryDocument"
+        "422": { description: Generic credential or membership denial }
+        "429": { description: Authentication rate limit exceeded }
   /api/v1/auth/tokens:
     post:
       operationId: issueAccessToken
@@ -8291,6 +8311,104 @@ components:
         meta:
           type: object
           additionalProperties: true
+    DiscoverSchoolContextsRequest:
+      type: object
+      additionalProperties: false
+      required: [email, password]
+      properties:
+        email: { type: string, format: email, maxLength: 254 }
+        password: { type: string, minLength: 1, maxLength: 4096, writeOnly: true }
+    SchoolAcademicSessionOption:
+      type: object
+      additionalProperties: false
+      required: [id, code, name, starts_on, ends_on, is_current]
+      properties:
+        id: { type: string, format: uuid }
+        code: { type: string }
+        name: { type: string }
+        starts_on: { type: [string, "null"], format: date }
+        ends_on: { type: [string, "null"], format: date }
+        is_current: { type: boolean }
+    SchoolCampusOption:
+      type: object
+      additionalProperties: false
+      required: [id, name, code, timezone, academic_sessions]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        code: { type: string }
+        timezone: { type: string }
+        academic_sessions:
+          type: array
+          items: { $ref: "#/components/schemas/SchoolAcademicSessionOption" }
+    SchoolInstitutionOption:
+      type: object
+      additionalProperties: false
+      required: [id, name, timezone, locale, campuses]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        timezone: { type: string }
+        locale: { type: string }
+        campuses:
+          type: array
+          items: { $ref: "#/components/schemas/SchoolCampusOption" }
+    SchoolTenantContextOption:
+      type: object
+      additionalProperties: false
+      required: [tenant, membership, institutions]
+      properties:
+        tenant:
+          type: object
+          additionalProperties: false
+          required: [id, name, slug, timezone, locale, currency]
+          properties:
+            id: { type: string, format: uuid }
+            name: { type: string }
+            slug: { type: string }
+            timezone: { type: string }
+            locale: { type: string }
+            currency: { type: string, minLength: 3, maxLength: 3 }
+        membership:
+          type: object
+          additionalProperties: false
+          required: [id, role_key, status, access_state]
+          properties:
+            id: { type: string, format: uuid }
+            role_key: { type: string }
+            status: { type: string }
+            access_state:
+              enum: [ready, mfa_enrollment_required, mfa_verification_required]
+        institutions:
+          type: array
+          items: { $ref: "#/components/schemas/SchoolInstitutionOption" }
+    SchoolContextDiscoveryDocument:
+      type: object
+      additionalProperties: false
+      required: [data, meta]
+      properties:
+        data:
+          type: object
+          additionalProperties: false
+          required: [type, id, attributes]
+          properties:
+            type: { const: school_context_discovery }
+            id: { type: string }
+            attributes:
+              type: object
+              additionalProperties: false
+              required: [contexts]
+              properties:
+                contexts:
+                  type: array
+                  items: { $ref: "#/components/schemas/SchoolTenantContextOption" }
+        meta:
+          type: object
+          additionalProperties: false
+          required: [credential_retention, selection_required]
+          properties:
+            credential_retention: { const: none }
+            selection_required: { type: boolean }
     IssueAccessTokenRequest:
       type: object
       additionalProperties: false

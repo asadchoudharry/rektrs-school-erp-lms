@@ -71,7 +71,7 @@ final class DiscoverSchoolContexts
             $tenants = Tenant::query()
                 ->where('status', 'active')
                 ->orderBy('id')
-                ->get(['id', 'slug', 'legal_name', 'timezone', 'locale']);
+                ->get(['id', 'slug', 'legal_name', 'timezone', 'locale', 'currency']);
 
             $contexts = [];
             foreach ($tenants as $tenant) {
@@ -139,6 +139,7 @@ final class DiscoverSchoolContexts
                             'slug' => (string) $tenant->slug,
                             'timezone' => (string) $tenant->timezone,
                             'locale' => (string) $tenant->locale,
+                            'currency' => (string) $tenant->currency,
                         ],
                         'membership' => [
                             'id' => (string) $membership->getKey(),

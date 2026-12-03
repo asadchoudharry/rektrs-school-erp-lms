@@ -118,6 +118,7 @@ it('discovers only the authenticated users active school context and current ses
         ->assertJsonCount(1, 'data.attributes.contexts')
         ->assertJsonPath('data.attributes.contexts.0.tenant.id', $tenantId)
         ->assertJsonPath('data.attributes.contexts.0.tenant.name', 'School Alpha')
+        ->assertJsonPath('data.attributes.contexts.0.tenant.currency', 'PKR')
         ->assertJsonPath('data.attributes.contexts.0.membership.role_key', 'registrar')
         ->assertJsonPath('data.attributes.contexts.0.membership.access_state', 'ready')
         ->assertJsonPath('data.attributes.contexts.0.institutions.0.id', $institutionId)
