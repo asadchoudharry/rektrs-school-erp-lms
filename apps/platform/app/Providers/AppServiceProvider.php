@@ -727,6 +727,7 @@ final class AppServiceProvider extends ServiceProvider
             'timetable.substitutions.request',
             'timetable.substitutions.approve',
             'attendance.registers.submit',
+            'rewards.points.award',
             'attendance.corrections.request',
             'attendance.corrections.approve',
             'staff_attendance.registers.submit',
