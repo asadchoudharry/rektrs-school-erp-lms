@@ -779,6 +779,7 @@ final class AppServiceProvider extends ServiceProvider
             'operations.overview.read',
             'operations.people.read',
             'operations.library.read',
+            'operations.library.categories.manage',
             'operations.transport.read',
             'operations.hostel.read',
             'operations.inventory.read',

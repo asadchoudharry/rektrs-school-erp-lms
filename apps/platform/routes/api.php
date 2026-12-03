@@ -1097,6 +1097,12 @@ Route::prefix('v1')
             ->name('api.v1.operations.overview.show');
         Route::get('operations/people', [OperationsQueryController::class, 'people'])
             ->name('api.v1.operations.people.index');
+        Route::get('operations/library-categories', [\App\Http\Controllers\Api\V1\Operations\LibraryCategoryController::class, 'index'])->name('api.v1.operations.library-categories.index');
+        Route::post('operations/library-categories', [\App\Http\Controllers\Api\V1\Operations\LibraryCategoryController::class, 'store'])->name('api.v1.operations.library-categories.store');
+        Route::get('operations/library-categories/{category}', [\App\Http\Controllers\Api\V1\Operations\LibraryCategoryController::class, 'show'])->whereUuid('category')->name('api.v1.operations.library-categories.show');
+        Route::patch('operations/library-categories/{category}', [\App\Http\Controllers\Api\V1\Operations\LibraryCategoryController::class, 'update'])->whereUuid('category')->name('api.v1.operations.library-categories.update');
+        Route::delete('operations/library-categories/{category}', [\App\Http\Controllers\Api\V1\Operations\LibraryCategoryController::class, 'destroy'])->whereUuid('category')->name('api.v1.operations.library-categories.destroy');
+        Route::put('operations/library-items/{item}/category', [\App\Http\Controllers\Api\V1\Operations\LibraryCategoryController::class, 'assign'])->whereUuid('item')->name('api.v1.operations.library-items.category');
         Route::get('operations/library', [OperationsQueryController::class, 'library'])
             ->name('api.v1.operations.library.index');
         Route::get('operations/transport', [OperationsQueryController::class, 'transport'])
