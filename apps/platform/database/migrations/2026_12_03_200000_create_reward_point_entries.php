@@ -32,7 +32,7 @@ return new class extends Migration
         DB::statement('ALTER TABLE reward_point_entries FORCE ROW LEVEL SECURITY');
         DB::statement("CREATE POLICY tenant_isolation ON reward_point_entries USING (tenant_id::text = nullif(current_setting('app.tenant_id', true), '')) WITH CHECK (tenant_id::text = nullif(current_setting('app.tenant_id', true), ''))");
         DB::unprepared(<<<'SQL'
-            CREATE FUNCTION reward_points_guard() RETURNS trigger LANGUAGE plpgsql AS $$
+            CREATE OR REPLACE FUNCTION reward_points_guard() RETURNS trigger LANGUAGE plpgsql AS $$
             BEGIN
                 IF TG_OP <> 'INSERT' THEN
                     RAISE EXCEPTION 'Reward entries are immutable' USING ERRCODE = '23514';
@@ -54,6 +54,8 @@ return new class extends Migration
                 RETURN NEW;
             END;
             $$;
+            DROP TRIGGER IF EXISTS reward_points_guard_row ON reward_point_entries;
+            DROP TRIGGER IF EXISTS reward_points_guard_truncate ON reward_point_entries;
             CREATE TRIGGER reward_points_guard_row BEFORE INSERT OR UPDATE OR DELETE ON reward_point_entries
             FOR EACH ROW EXECUTE FUNCTION reward_points_guard();
             CREATE TRIGGER reward_points_guard_truncate BEFORE TRUNCATE ON reward_point_entries
