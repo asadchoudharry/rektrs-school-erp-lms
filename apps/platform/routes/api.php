@@ -916,6 +916,8 @@ Route::prefix('v1')
             ->name('api.v1.admissions.applications.enrollment-conversions.store');
         Route::post('finance/fee-plans', FeePlanController::class)
             ->name('api.v1.finance.fee-plans.store');
+        Route::post('finance/gateway-profiles', [\App\Http\Controllers\Api\V1\Finance\MerchantGatewayProfileController::class, 'store'])
+            ->name('api.v1.finance.gateway-profiles.store');
         Route::get('finance/overview', [AdmissionsFinanceQueryController::class, 'financeOverview'])
             ->name('api.v1.finance.overview.show');
         Route::get('finance/fee-plans', [AdmissionsFinanceQueryController::class, 'feePlans'])
