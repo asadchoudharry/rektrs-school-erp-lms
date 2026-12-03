@@ -3,6 +3,8 @@ import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, existsSync } from 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { executeAdapter } from './adapters.mjs';
+import { Blocked, sha256 } from './evidence.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const profile = JSON.parse(readFileSync(new URL('../../apps/platform/tests/Fixtures/acceptance-pilot.json', import.meta.url), 'utf8'));
@@ -29,9 +31,9 @@ const dir = mkdtempSync(join(tmpdir(), 'rektrs-a1-'));
 const runtime = join(dir, 'runtime');
 mkdirSync(runtime);
 const report = {
-  schema_version: 1, task: 'A1', profile: 'pilot', commit_sha: commit,
+  schema_version: 2, task: 'A1', profile: 'pilot', commit_sha: commit,
   run_id: dir.split('/').pop(), mode: preflight ? 'preflight' : 'execute',
-  selected_gate: gate, production_posture: 'NO_GO',
+  selected_gate: gate, production_posture: 'NO_GO', tenant_id: process.env.A1_TENANT_ID ?? null,
   gates: profile.gates.map(g => ({ ...g, status: g.required ? 'NOT_RUN' : 'NOT_APPLICABLE', reason: g.required ? 'Not executed' : 'Web-only pilot' })),
   journeys: profile.journeys.map(j => ({ ...j, status: 'NOT_RUN' })),
 };
@@ -39,8 +41,15 @@ const selected = report.gates.filter(g => g.required && (!gate || g.id === gate)
 for (const g of selected) {
   if (preflight) continue;
   if (g.id !== 'G01') {
-    g.status = 'BLOCKED';
-    g.reason = 'Slice 1: executable gate adapter not yet implemented';
+    try {
+      const evidence = executeAdapter({gate:g.id,profile,commit,dir});
+      g.status='PASS';
+      g.reason='Signed external evidence and applicable independent checks verified';
+      g.evidence=evidence;
+    } catch(error) {
+      g.status=error instanceof Blocked?'BLOCKED':'FAIL';
+      g.reason=error instanceof Blocked?error.message:'Adapter rejected evidence or execution failed';
+    }
     continue;
   }
   // Canonical runtime destroys its own Compose volumes. Never run against a remote daemon.
@@ -68,13 +77,19 @@ for (const g of selected) {
   g.evidence_exit_code = verify.status;
   g.status = verify.status === 0 ? 'PASS' : 'FAIL';
   g.reason = verify.status === 0 ? 'Canonical runtime and evidence verifier completed locally; not CI or UAT evidence' : 'Canonical evidence rejected';
-  g.evidence = ['runtime/'];
+  g.evidence = {runtime_run_id:run,result_sha256:sha256(readFileSync(join(runtime,'result.env')))};
+}
+for(const j of report.journeys){
+  const mapped=j.gates.map(id=>report.gates.find(g=>g.id===id));
+  j.status=mapped.some(g=>g.status==='FAIL')?'FAIL':
+    mapped.every(g=>g.status==='PASS'&&g.evidence?.journeys?.includes(j.id))?'PASS':
+    mapped.some(g=>g.status==='BLOCKED')?'BLOCKED':'NOT_RUN';
 }
 const statuses = selected.map(g => g.status);
 report.automated_status = statuses.includes('FAIL') ? 'FAIL' :
   statuses.length === 0 ? 'NOT_APPLICABLE' :
   statuses.every(s => s === 'PASS') ? 'PASS' : preflight ? 'NOT_RUN' : 'BLOCKED';
-report.pilot_accepted = false;
+report.pilot_accepted = false; // Supervisor must verify the aggregate and approve separately.
 writeFileSync(join(dir, 'report.json'), JSON.stringify(report, null, 2) + '\n', { mode: 0o600, flag: 'wx' });
 console.log(JSON.stringify({ report: join(dir, 'report.json'), status: report.automated_status }));
 process.exit(report.automated_status === 'FAIL' ? 1 : report.automated_status === 'BLOCKED' ? 2 : 0);
