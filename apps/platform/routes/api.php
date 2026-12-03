@@ -19,6 +19,7 @@ use App\Http\Controllers\Api\V1\Admissions\AdmissionApplicationController;
 use App\Http\Controllers\Api\V1\Authentication\AccessTokenController;
 use App\Http\Controllers\Api\V1\Authentication\FreshOwnerAcademicSetupController;
 use App\Http\Controllers\Api\V1\Authentication\FreshSchoolOwnerClaimController;
+use App\Http\Controllers\Api\V1\Authentication\InvitedStaffRegistrationController;
 use App\Http\Controllers\Api\V1\CampusSafety\CampusSafetyCenterController;
 use App\Http\Controllers\Api\V1\Career\CareerAlumniCenterController;
 use App\Http\Controllers\Api\V1\Communication\CommunicationCampaignController;
@@ -86,6 +87,10 @@ Route::prefix('v1/public/school-applications')->group(function (): void {
 });
 
 Route::prefix('v1/auth')->group(function (): void {
+    Route::post('staff-invitations/proof', [InvitedStaffRegistrationController::class, 'proof'])
+        ->middleware('throttle:auth-token')->name('api.v1.auth.staff-invitations.proof');
+    Route::post('staff-invitations/register', [InvitedStaffRegistrationController::class, 'register'])
+        ->middleware('throttle:auth-token')->name('api.v1.auth.staff-invitations.register');
     Route::post('fresh-school-owner/claim', FreshSchoolOwnerClaimController::class)
         ->middleware('throttle:auth-token')
         ->name('api.v1.auth.fresh-school-owner.claim');
