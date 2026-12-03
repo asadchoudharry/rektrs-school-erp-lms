@@ -65,6 +65,7 @@ use App\Http\Controllers\Api\V1\PublicSite\SchoolSignupController;
 use App\Http\Controllers\Api\V1\Release\ReleaseOperationsController;
 use App\Http\Controllers\Api\V1\Release\ReleaseReadinessQueryController;
 use App\Http\Controllers\Api\V1\Rewards\AwardPointsController;
+use App\Http\Controllers\Api\V1\Rewards\RewardsQueryController;
 use App\Http\Controllers\Api\V1\Sis\SisMigrationRehearsalController;
 use App\Http\Controllers\Api\V1\Sis\SisPortalController;
 use App\Http\Controllers\Api\V1\Sis\StudentDirectoryController;
@@ -1333,6 +1334,16 @@ Route::prefix('v1')
 Route::prefix('v1/rewards')
     ->middleware(['auth:sanctum', 'tenant.context', 'tenant.access'])
     ->group(function (): void {
+        Route::get('point-entries', [RewardsQueryController::class, 'points'])
+            ->name('api.v1.rewards.point-entries.index');
+        Route::get('point-entries/{entry}', [RewardsQueryController::class, 'point'])
+            ->whereUuid('entry')
+            ->name('api.v1.rewards.point-entries.show');
+        Route::get('badge-definitions', [RewardsQueryController::class, 'badges'])
+            ->name('api.v1.rewards.badge-definitions.index');
+        Route::get('badge-definitions/{badge}', [RewardsQueryController::class, 'badge'])
+            ->whereUuid('badge')
+            ->name('api.v1.rewards.badge-definitions.show');
         Route::post('point-entries', AwardPointsController::class)
             ->name('api.v1.rewards.point-entries.store');
     });

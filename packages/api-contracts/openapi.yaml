@@ -4,6 +4,29 @@ info:
   version: 0.1.0
 paths:
   /api/v1/rewards/point-entries:
+    get:
+      operationId: listRewardPointEntrys
+      summary: List scoped reward point entries
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+        - $ref: "#/components/parameters/AcademicSessionId"
+        - { name: page, in: query, schema: { type: integer, minimum: 1, maximum: 100000 } }
+        - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
+        - { name: student_id, in: query, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Scoped paginated collection
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RewardPointEntryCollection" }
+        "400": { description: Invalid tenant context }
+        "401": { description: Authentication required }
+        "403": { description: Permission denied }
+        "404": { description: Record or tenant not found }
+        "422": { description: Invalid context or filter }
     post:
       operationId: awardRewardPoints
       summary: Award points to an active enrolled student
@@ -8049,6 +8072,71 @@ paths:
         "201": { description: Add-on compatibility reconciliation recorded }
         "200": { description: Idempotent reconciliation replay }
         "422": { description: Add-on count, capability or control-total mismatch }
+  /api/v1/rewards/point-entries/{entry}:
+    get:
+      operationId: readRewardPointEntry
+      summary: Read scoped reward point entries
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+        - $ref: "#/components/parameters/AcademicSessionId"
+        - { name: entry, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Scoped record
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RewardPointEntryDocument" }
+        "400": { description: Invalid tenant context }
+        "401": { description: Authentication required }
+        "403": { description: Permission denied }
+        "404": { description: Record or tenant not found }
+        "422": { description: Invalid context or filter }
+  /api/v1/rewards/badge-definitions:
+    get:
+      operationId: listRewardBadgeDefinitions
+      summary: List scoped reward badge definitions
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - { name: page, in: query, schema: { type: integer, minimum: 1, maximum: 100000 } }
+        - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
+        - { name: icon, in: query, schema: { type: string, enum: [medal, trophy, star] } }
+        - { name: q, in: query, schema: { type: string, maxLength: 100 } }
+      responses:
+        "200":
+          description: Scoped paginated collection
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RewardBadgeDefinitionCollection" }
+        "400": { description: Invalid tenant context }
+        "401": { description: Authentication required }
+        "403": { description: Permission denied }
+        "404": { description: Record or tenant not found }
+        "422": { description: Invalid context or filter }
+  /api/v1/rewards/badge-definitions/{badge}:
+    get:
+      operationId: readRewardBadgeDefinition
+      summary: Read scoped reward badge definitions
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - { name: badge, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Scoped record
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RewardBadgeDefinitionDocument" }
+        "400": { description: Invalid tenant context }
+        "401": { description: Authentication required }
+        "403": { description: Permission denied }
+        "404": { description: Record or tenant not found }
+        "422": { description: Invalid context or filter }
 components:
   securitySchemes:
     bearerAuth:
@@ -8144,6 +8232,41 @@ components:
             minProperties: 1
             additionalProperties: true
   schemas:
+    RewardBadgeDefinitionDocument:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [type, id, attributes]
+          properties:
+            type: { const: reward_badge_definitions }
+            id: { type: string, format: uuid }
+            attributes:
+              type: object
+              required: [name, icon, criteria]
+              properties:
+                name: { type: string }
+                icon: { type: string, enum: [medal, trophy, star] }
+                criteria: { type: string }
+    RewardPointEntryCollection:
+      type: object
+      required: [data, links, meta]
+      properties:
+        data:
+          type: array
+          items: { $ref: "#/components/schemas/RewardPointEntryDocument/properties/data" }
+        links: { type: object }
+        meta: { type: object }
+    RewardBadgeDefinitionCollection:
+      type: object
+      required: [data, links, meta]
+      properties:
+        data:
+          type: array
+          items: { $ref: "#/components/schemas/RewardBadgeDefinitionDocument/properties/data" }
+        links: { type: object }
+        meta: { type: object }
     RewardPointEntryDocument:
       type: object
       required: [data]
