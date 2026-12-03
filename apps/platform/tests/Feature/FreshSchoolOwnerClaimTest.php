@@ -15,10 +15,24 @@ use App\Models\User;
 use App\Support\Tenancy\PostgresTenantScope;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 use Laravel\Sanctum\Sanctum;
 
 uses(RefreshDatabase::class);
+
+/**
+ * Reset one identity's auth-token rate-limiter window. Laravel stores
+ * named-limiter attempts under md5('<limiter name>' . <limit key>)
+ * (ThrottleRequests with hashed keys); the auth-token limit key is
+ * sha256(email|ip) per AppServiceProvider, and test requests originate
+ * from 127.0.0.1. If a future Laravel changes that keying, the claim
+ * test fails loudly at a 429 assertion rather than passing silently.
+ */
+function resetAuthTokenLimiterWindow(string $email): void
+{
+    RateLimiter::clear(md5('auth-token'.hash('sha256', $email.'|127.0.0.1')));
+}
 
 function ownerClaimFixture(string $label): array
 {
@@ -233,6 +247,18 @@ it('activates a new owner with a real encrypted TOTP challenge and one-time reco
         app(TenantContext::class)->clear();
     }
 
+    // The journey so far (owner claim + two token issues) has legitimately
+    // consumed the shared auth-token rate limiter: 5 credential requests per
+    // minute per email+IP across the claim, token and context-discovery
+    // endpoints (AppServiceProvider; OpenAPI documents the resulting 429 as
+    // its own response, distinct from a 422 credential denial). That
+    // transport control is asserted on its own terms in
+    // AuthenticationBoundaryTest; reset the window here so the factor
+    // assertions below exercise the credential/lockout contract — a wrong
+    // password must be denied by the action (422), not by an exhausted
+    // limiter the test itself used up.
+    resetAuthTokenLimiterWindow($email);
+
     // An activated owner must pass a new per-login factor, not just have enrolled.
     $before = DB::table('personal_access_tokens')->count();
     $this->postJson('/api/v1/auth/tokens', $login)
@@ -242,6 +268,12 @@ it('activates a new owner with a real encrypted TOTP challenge and one-time reco
     $this->postJson('/api/v1/auth/tokens', [...$login, 'password' => 'incorrect-password', 'mfa_code' => $validCode])
         ->assertUnprocessable();
     expect(DB::table('personal_access_tokens')->count())->toBe($before);
+
+    // Same window reset at this phase boundary: the discovery and success
+    // assertions below are a separate phase of the journey (in real time the
+    // enrollment ceremony above separates them by minutes) and must reach
+    // the endpoints, not an exhausted limiter.
+    resetAuthTokenLimiterWindow($email);
 
     // Password-only discovery must neither bypass MFA nor clear failed MFA attempts.
     $failures = (int) User::query()->whereKey($owner->getKey())->value('failed_authentication_count');
