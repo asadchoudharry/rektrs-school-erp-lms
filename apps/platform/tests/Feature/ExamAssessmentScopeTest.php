@@ -64,7 +64,7 @@ it('governs missing and incompatible exam assessment references at both boundari
             f2OfferingPayload($foreign, $foreignSession, $foreignSubject),
             $foreign['headers'],
         )->assertCreated()->json('data.id');
-        \Laravel\Sanctum\Sanctum::actingAs($context['actor'], ["tenant:{$context['tenant_id']}", 'tenant:access']);
+        Sanctum::actingAs($context['actor'], ["tenant:{$context['tenant_id']}", 'tenant:access']);
     }
 
     $payload = [
@@ -118,17 +118,7 @@ it('records the normalized subject name in its audit event', function (): void {
         ->and(json_decode($event->after, true, 512, JSON_THROW_ON_ERROR)['name'])->toBe('Mathematics');
 });
 
-
 it('rejects a grade scale belonging to another tenant institution', function (): void {
-    $context = runtimeTenantContext('f2-grade-scale-scope');
-    $session = f2CreateSession($this, $context);
-    $subject = f2CreateSubject($this, $context);
-    $offering = $this->postJson(
-        '/api/v1/academics/subject-offerings',
-        f2OfferingPayload($context, $session, $subject),
-        $context['headers'],
-    )->assertCreated()->json('data.id');
-
     $foreign = runtimeTenantContext('f2-grade-scale-foreign');
     activateTestTenantContext($foreign);
     $gradeScaleId = (string) Str::uuid7();
@@ -145,7 +135,14 @@ it('rejects a grade scale belonging to another tenant institution', function ():
         'updated_at' => now(),
     ]);
 
-    Sanctum::actingAs($context['actor'], ["tenant:{$context['tenant_id']}", 'tenant:access']);
+    $context = runtimeTenantContext('f2-grade-scale-scope');
+    $session = f2CreateSession($this, $context);
+    $subject = f2CreateSubject($this, $context);
+    $offering = $this->postJson(
+        '/api/v1/academics/subject-offerings',
+        f2OfferingPayload($context, $session, $subject),
+        $context['headers'],
+    )->assertCreated()->json('data.id');
 
     $this->postJson('/api/v1/academic-operations/exams', [
         'name' => 'Term One',
