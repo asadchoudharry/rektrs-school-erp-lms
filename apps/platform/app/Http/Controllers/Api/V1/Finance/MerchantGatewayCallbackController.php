@@ -32,7 +32,7 @@ final class MerchantGatewayCallbackController extends Controller
                 ->where('system_actor_id', $actor->getKey())->lockForUpdate()->firstOrFail();
             $membership = TenantMembership::query()->where('user_id', $actor->getKey())
                 ->where('role_key', 'finance_gateway_worker')->where('status', 'active')->first();
-            abort_unless($membership && $membership->getAttribute('permissions') === ['finance.gateway_events.ingest'], 403);
+            abort_unless($membership && $membership->permissions === ['finance.gateway_events.ingest'], 403);
             abort_unless($actor->tokenCan('finance.gateway_events.ingest'), 403);
             abort_unless($merchant->encrypted_credentials !== null, 422);
             $verifier = new ProfileBoundGatewayVerifier($registry, $profile, (int) $input['configuration_version']);

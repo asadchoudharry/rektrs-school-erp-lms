@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Domain\Finance\Actions;
 
 use App\Contracts\Tenancy\TenantContext;
@@ -30,9 +32,16 @@ final class ProvisionMerchantCredentials
 
             $membership = TenantMembership::query()->where('user_id', $serviceActor)
                 ->where('status', 'active')->where('role_key', 'finance_gateway_worker')->lockForUpdate()->first();
-            $worker = $membership ? User::query()->find($serviceActor) : null;
-            if (! $worker || $worker->getKey() === $actor->getKey() || $worker->isPlatformIdentity()
-                || $worker->status !== 'active' || $membership->getAttribute('permissions') !== ['finance.gateway_events.ingest']) {
+            if ($membership === null) {
+                throw ValidationException::withMessages(['service_actor_id' => 'An active dedicated gateway worker membership is required.']);
+            }
+            $permissions = $membership->getAttribute('permissions');
+            if (! is_array($permissions) || count($permissions) !== 1 || $permissions[0] !== 'finance.gateway_events.ingest') {
+                throw ValidationException::withMessages(['service_actor_id' => 'The gateway worker must have only the event-ingest permission.']);
+            }
+            $worker = User::query()->find($serviceActor);
+            if ($worker === null || $worker->getKey() === $actor->getKey()
+                || $worker->isPlatformIdentity() || $worker->status !== 'active') {
                 throw ValidationException::withMessages(['service_actor_id' => 'An independent active dedicated gateway worker is required.']);
             }
 

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Api\V1\Finance;
 
 use App\Contracts\Tenancy\TenantContext;
@@ -93,8 +95,8 @@ final class MerchantGatewayProfileController extends Controller
                 ->lockForUpdate()->first();
 
             if ($existing) {
-                if ($existing->campus_id !== $context->campusId()
-                    || $existing->getAttribute('allowed_currencies') !== $currencies) {
+                if (! hash_equals((string) $existing->getAttribute('campus_id'), (string) $context->campusId())
+                    || json_encode($existing->getAttribute('allowed_currencies'), JSON_THROW_ON_ERROR) !== json_encode($currencies, JSON_THROW_ON_ERROR)) {
                     abort(409, 'A different merchant profile already exists.');
                 }
 
