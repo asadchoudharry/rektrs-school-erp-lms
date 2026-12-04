@@ -12,6 +12,12 @@ use Illuminate\Validation\ValidationException;
 
 final class GovernedIntegrationOperations
 {
+    private const SENDQON_PROVIDER = 'sendqon';
+
+    private const SENDQON_CAPABILITY = 'sms.send';
+
+    private const SENDQON_ORIGIN = 'https://sendqon.rektrs.com';
+
     public function __construct(private readonly TenantContext $tenantContext) {}
 
     public function catalog(User $actor, array $filters): object
@@ -36,6 +42,15 @@ final class GovernedIntegrationOperations
     public function stageProfile(User $actor, array $input): array
     {
         Gate::forUser($actor)->authorize('platform.integrations.manage');
+
+        if ($input['provider_code'] === self::SENDQON_PROVIDER
+            && ($input['category'] !== 'communications'
+                || ! in_array(self::SENDQON_CAPABILITY, $input['capability_codes'], true)
+                || ! hash_equals(hash('sha256', self::SENDQON_ORIGIN), $input['endpoint_origin_hash']))) {
+            throw ValidationException::withMessages([
+                'provider_code' => 'Sendqon requires the communications category, SMS capability and approved origin.',
+            ]);
+        }
 
         return DB::transaction(function () use ($actor, $input): array {
             $tenantId = $this->tenantContext->tenantId();

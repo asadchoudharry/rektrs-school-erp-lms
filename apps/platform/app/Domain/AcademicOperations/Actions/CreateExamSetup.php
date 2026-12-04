@@ -14,7 +14,7 @@ use Illuminate\Validation\ValidationException;
 
 final class CreateExamSetup
 {
-    /** @param array<string, mixed> $input */
+    /** @param  array<string, mixed>  $input */
     public function handle(User $actor, array $input): Exam
     {
         Gate::forUser($actor)->authorize('exams.setup.manage');
@@ -35,6 +35,33 @@ final class CreateExamSetup
             $institutionId,
             $sessionId,
         ): Exam {
+            foreach ($input['assessments'] as $index => $assessmentInput) {
+                $offering = DB::table('subject_offerings')
+                    ->join('academic_sections', 'academic_sections.id', '=', 'subject_offerings.academic_section_id')
+                    ->join('academic_sessions', 'academic_sessions.id', '=', 'subject_offerings.academic_session_id')
+                    ->join('subjects', 'subjects.id', '=', 'subject_offerings.subject_id')
+                    ->where('subject_offerings.id', $assessmentInput['subject_offering_id'])
+                    ->where('subject_offerings.tenant_id', $context->tenantId())
+                    ->where('academic_sections.tenant_id', $context->tenantId())
+                    ->where('academic_sessions.tenant_id', $context->tenantId())
+                    ->where('subjects.tenant_id', $context->tenantId())
+                    ->where('subject_offerings.academic_section_id', $assessmentInput['academic_section_id'])
+                    ->where('academic_sessions.id', $sessionId)
+                    ->where('academic_sessions.institution_id', $institutionId)
+                    ->where('academic_sessions.campus_id', $campusId)
+                    ->where('academic_sections.campus_id', $campusId)
+                    ->where('subjects.institution_id', $institutionId)
+                    ->select('subject_offerings.id')
+                    ->lockForUpdate()
+                    ->first();
+
+                if ($offering === null) {
+                    throw ValidationException::withMessages([
+                        "assessments.{$index}.subject_offering_id" => 'Subject offering is unavailable in the active institution, campus, session and section.',
+                    ]);
+                }
+            }
+
             $exam = Exam::query()->create([
                 'institution_id' => $institutionId,
                 'campus_id' => $campusId,

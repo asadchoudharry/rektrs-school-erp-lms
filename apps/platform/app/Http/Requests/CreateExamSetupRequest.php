@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Contracts\Tenancy\TenantContext;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -29,7 +30,13 @@ final class CreateExamSetupRequest extends FormRequest
             'instructions' => ['nullable', 'string', 'max:5000'],
             'assessments' => ['required', 'array', 'min:1', 'max:500'],
             'assessments.*.academic_section_id' => ['required', 'uuid'],
-            'assessments.*.subject_offering_id' => ['required', 'uuid'],
+            'assessments.*.subject_offering_id' => [
+                'bail',
+                'required',
+                'uuid',
+                Rule::exists('subject_offerings', 'id')
+                    ->where('tenant_id', app(TenantContext::class)->tenantId()),
+            ],
             'assessments.*.title' => ['required', 'string', 'max:160'],
             'assessments.*.maximum_marks' => ['required', 'regex:/^\d{1,6}(?:\.\d{1,2})?$/'],
             'assessments.*.pass_marks' => ['required', 'regex:/^\d{1,6}(?:\.\d{1,2})?$/'],
