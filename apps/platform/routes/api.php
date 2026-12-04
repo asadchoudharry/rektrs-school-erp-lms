@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use App\Http\Controllers\Api\V1\AcademicOperations\AcademicOperationsQueryController;
 use App\Http\Controllers\Api\V1\AcademicOperations\AcademicReportController;
 use App\Http\Controllers\Api\V1\AcademicOperations\AssessmentExtensionEvidenceController;

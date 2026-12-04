@@ -15,7 +15,7 @@ use Illuminate\Validation\ValidationException;
 
 final class CreateExamSetup
 {
-    /** @param array<string, mixed> $input */
+    /** @param  array<string, mixed>  $input */
     public function handle(User $actor, array $input): Exam
     {
         Gate::forUser($actor)->authorize('exams.setup.manage');
