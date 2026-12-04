@@ -1383,3 +1383,17 @@ Route::prefix('v1/rewards')
         Route::post('point-entries', AwardPointsController::class)
             ->name('api.v1.rewards.point-entries.store');
     });
+
+Route::prefix('v1/cafeteria')
+    ->middleware(['auth:sanctum', 'tenant.context', 'tenant.access'])
+    ->group(function (): void {
+        Route::get('{resource}', [CafeteriaCatalogController::class, 'index'])
+            ->whereIn('resource', ['menus', 'menu-items', 'meal-plans'])
+            ->name('api.v1.cafeteria.index');
+        Route::post('{resource}', [CafeteriaCatalogController::class, 'store'])
+            ->whereIn('resource', ['menus', 'menu-items', 'meal-plans'])
+            ->name('api.v1.cafeteria.store');
+        Route::get('{resource}/{record}', [CafeteriaCatalogController::class, 'show'])
+            ->whereIn('resource', ['menus', 'menu-items', 'meal-plans'])
+            ->whereUuid('record')->name('api.v1.cafeteria.show');
+    });
