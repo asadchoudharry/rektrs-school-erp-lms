@@ -5,6 +5,12 @@ use App\Domain\Communication\Actions\SendClaimedSms;
 use App\Domain\Communication\Contracts\SendqonSendMaterial;
 use App\Domain\Communication\Models\CommunicationDeliveryAttempt;
 use App\Domain\Communication\Providers\SendqonSmsTransport;
+use App\Domain\Communication\Providers\DatabaseSendqonSendMaterial;
+use App\Domain\Communication\Models\CommunicationMessageTemplate;
+use App\Domain\Finance\Models\PaymentGatewayProfile;
+use App\Domain\Sis\Models\Guardian;
+use App\Domain\Sis\Models\Household;
+use Illuminate\Support\Str;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
@@ -46,7 +52,7 @@ it('records provider acceptance once without claiming actual delivery', function
     $delivery->update(['destination_hash' => hash('sha256', '+12025550143')]);
     app()->instance(SendqonSendMaterial::class, new class implements SendqonSendMaterial
     {
-        public function resolve(string $tenantId, string $deliveryId, string $secretReferenceId): ?array
+        public function resolve(string $tenantId, string $deliveryId, string $secretReferenceId, string $credentialProfileId): ?array
         {
             return ['token' => 'synthetic-token', 'to' => '+12025550143', 'body' => 'Test notice'];
         }
@@ -67,6 +73,64 @@ it('fails closed for an unbound production material resolver', function (): void
     $delivery = p1Delivery($context);
     expect(app(\\App\\Domain\\Communication\\Providers\\DatabaseSendqonSendMaterial::class)->resolve(
         $context['tenant_id'], $delivery->getKey(), (string) \\Illuminate\\Support\\Str::uuid7(), (string) \\Illuminate\\Support\\Str::uuid7(),
+    ))->toBeNull();
+    Http::assertNothingSent();
+});
+
+
+it('sends end-to-end using the tenant encrypted Sendqon credential and tenant guardian recipient', function (): void {
+    Http::fake(['https://sendqon.rektrs.com/api/v1/messages/sms' => Http::response(['data' => ['id' => 2048]], 202)]);
+    $context = runtimeTenantContext('p1-db-binding-send');
+    p1Profile($context);
+    $gateway = PaymentGatewayProfile::query()->where('provider', 'sendqon')->firstOrFail();
+    $gateway->forceFill(['encrypted_credentials' => ['merchant' => 'tenant-merchant', 'secret' => 'tenant-secret-token']])->save();
+
+    $household = Household::query()->create(['institution_id' => $context['institution_id']]);
+    $guardian = Guardian::query()->create([
+        'household_id' => $household->getKey(), 'given_name' => 'Synthetic',
+        'phone_ciphertext' => '+12025550143', 'phone_hash' => hash('sha256', '+12025550143'), 'status' => 'active',
+    ]);
+    $body = 'Approved school notice';
+    $template = CommunicationMessageTemplate::query()->create([
+        'institution_id' => $context['institution_id'], 'template_key' => 'approved-notice',
+        'channel' => 'sms', 'body_encrypted' => $body,
+        'content_checksum' => hash('sha256', $body), 'status' => 'published',
+    ]);
+    $delivery = p1Delivery($context, [
+        'template_key' => $template->template_key, 'content_checksum' => hash('sha256', $body),
+    ]);
+    $delivery->update(['recipient_id' => $guardian->getKey(), 'destination_hash' => hash('sha256', '+12025550143')]);
+
+    expect(app(ClaimSmsDelivery::class)->execute($delivery->getKey())['status'])->toBe('claimed');
+    app(SendClaimedSms::class)->execute($delivery->getKey());
+
+    expect($delivery->refresh()->status)->toBe('provider_accepted')
+        ->and($delivery->sent_at)->toBeNull()
+        ->and($delivery->delivered_at)->toBeNull()
+        ->and(CommunicationDeliveryAttempt::query()->sole()->provider_credential_profile_id)->toBe($gateway->getKey());
+    Http::assertSent(fn (Request $request): bool => $request->method() === 'POST'
+        && $request->hasHeader('Authorization', 'Bearer tenant-secret-token')
+        && $request->data() === ['to' => '+12025550143', 'body' => $body]);
+});
+
+it('fails closed for an unbound tenant credential and a foreign tenant recipient', function (): void {
+    Http::fake();
+    $a = runtimeTenantContext('p1-material-tenant-a');
+    p1Profile($a);
+    $delivery = p1Delivery($a);
+    $attempt = CommunicationDeliveryAttempt::query()->create([
+        'communication_delivery_id' => $delivery->getKey(), 'attempt_key' => 'p1-material-foreign-test',
+        'attempt_number' => 1, 'provider' => 'sendqon', 'request_checksum' => hash('sha256', 'foreign-test'),
+        'status' => 'claimed', 'attempted_at' => now(),
+        'provider_secret_reference_id' => (string) Str::uuid7(),
+        'provider_credential_profile_id' => (string) Str::uuid7(),
+    ]);
+    $b = runtimeTenantContext('p1-material-tenant-b');
+    expect(app(DatabaseSendqonSendMaterial::class)->resolve(
+        $a['tenant_id'], $delivery->getKey(), $attempt->provider_secret_reference_id, $attempt->provider_credential_profile_id,
+    ))->toBeNull();
+    expect(app(DatabaseSendqonSendMaterial::class)->resolve(
+        $b['tenant_id'], (string) Str::uuid7(), (string) Str::uuid7(), (string) Str::uuid7(),
     ))->toBeNull();
     Http::assertNothingSent();
 });

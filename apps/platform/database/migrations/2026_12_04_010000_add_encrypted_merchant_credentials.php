@@ -14,6 +14,7 @@ return new class extends Migration
             });
         }
     }
+
     public function down(): void
     {
         if (Schema::hasTable('payment_gateway_profiles') && Schema::hasColumn('payment_gateway_profiles', 'encrypted_credentials')) {

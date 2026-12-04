@@ -36,5 +36,9 @@ return new class extends Migration
             DB::statement("CREATE POLICY tenant_isolation ON payment_gateway_profiles USING (tenant_id::text = current_setting('app.tenant_id', true)) WITH CHECK (tenant_id::text = current_setting('app.tenant_id', true))");
         }
     }
-    public function down(): void {}
+
+    public function down(): void
+    {
+        Schema::dropIfExists('payment_gateway_profiles');
+    }
 };
