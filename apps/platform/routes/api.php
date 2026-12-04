@@ -43,6 +43,7 @@ use App\Http\Controllers\Api\V1\Learning\LmsCourseController;
 use App\Http\Controllers\Api\V1\Mobile\MobileOperationsController;
 use App\Http\Controllers\Api\V1\Mobile\MobileQueryController;
 use App\Http\Controllers\Api\V1\Operations\ExtendedOperationsController;
+use App\Http\Controllers\Api\V1\Operations\FrontOfficeCallController;
 use App\Http\Controllers\Api\V1\Operations\FrontOfficeOperationsController;
 use App\Http\Controllers\Api\V1\Operations\HostelOperationsController;
 use App\Http\Controllers\Api\V1\Operations\InventoryOperationsController;
@@ -1136,6 +1137,12 @@ Route::prefix('v1')
             ->name('api.v1.operations.hostel.index');
         Route::get('operations/inventory', [OperationsQueryController::class, 'inventory'])
             ->name('api.v1.operations.inventory.index');
+        Route::get('operations/front-office/calls', [FrontOfficeCallController::class, 'index'])
+            ->name('api.v1.operations.front-office.calls.index');
+        Route::post('operations/front-office/calls', [FrontOfficeCallController::class, 'store'])
+            ->name('api.v1.operations.front-office.calls.store');
+        Route::get('operations/front-office/calls/{call}', [FrontOfficeCallController::class, 'show'])
+            ->whereUuid('call')->name('api.v1.operations.front-office.calls.show');
         Route::get('operations/front-office', [OperationsQueryController::class, 'frontOffice'])
             ->name('api.v1.operations.front-office.index');
         Route::post('operations/employees', [PeopleOperationsController::class, 'employee'])

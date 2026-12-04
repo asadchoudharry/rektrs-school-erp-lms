@@ -3307,6 +3307,90 @@ paths:
           description: Authorized inventory and asset view without serial references
           content: { application/json: { schema: { $ref: "#/components/schemas/OperationsReadDocument" } } }
         "403": { description: Inventory permission denied }
+  /api/v1/operations/front-office/calls:
+    get:
+      operationId: listFrontOfficeCalls
+      summary: List restricted campus call history
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+        - { name: direction, in: query, schema: { type: string, enum: [incoming, outgoing] } }
+        - { name: from, in: query, schema: { type: string, format: date-time } }
+        - { name: to, in: query, schema: { type: string, format: date-time } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
+      responses:
+        "200":
+          description: Paginated calls
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, total, current_page, per_page]
+                properties:
+                  data: { type: array, items: { $ref: "#/components/schemas/FrontOfficeCall" } }
+                  total: { type: integer }
+                  current_page: { type: integer }
+                  per_page: { type: integer }
+        "403": { description: Call-log permission denied }
+        "422": { description: Invalid input or context }
+    post:
+      operationId: registerFrontOfficeCall
+      summary: Record a call with exact replay protection
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [call_key, direction, contact_name, phone_number, called_at]
+              properties:
+                call_key: { type: string, minLength: 16, maxLength: 180 }
+                direction: { type: string, enum: [incoming, outgoing] }
+                contact_name: { type: string, maxLength: 160 }
+                phone_number: { type: string, maxLength: 31 }
+                called_at: { type: string, format: date-time }
+                duration_seconds: { type: [integer, 'null'], minimum: 0, maximum: 86400 }
+                notes: { type: [string, 'null'], maxLength: 2000 }
+      responses:
+        "201":
+          description: Created
+          content: { application/json: { schema: { $ref: "#/components/schemas/FrontOfficeCallResult" } } }
+        "200":
+          description: Exact replay
+          content: { application/json: { schema: { $ref: "#/components/schemas/FrontOfficeCallResult" } } }
+        "403": { description: Call-log permission denied }
+        "422": { description: Invalid input or context }
+  /api/v1/operations/front-office/calls/{call}:
+    get:
+      operationId: getFrontOfficeCall
+      summary: Read a restricted campus call record
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+        - { name: call, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Scoped call
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: "#/components/schemas/FrontOfficeCall" }
+        "404": { description: Scoped record not found }
+        "403": { description: Call-log permission denied }
+        "422": { description: Invalid input or context }
   /api/v1/operations/front-office:
     get:
       operationId: getOperationsFrontOffice
@@ -8382,6 +8466,27 @@ components:
             minProperties: 1
             additionalProperties: true
   schemas:
+    FrontOfficeCall:
+      type: object
+      required: [id, direction, contact_name, phone_number, called_at]
+      properties:
+        id: { type: string, format: uuid }
+        direction: { type: string, enum: [incoming, outgoing] }
+        contact_name: { type: string }
+        phone_number: { type: string }
+        called_at: { type: string, format: date-time }
+        duration_seconds: { type: [integer, 'null'] }
+        notes: { type: [string, 'null'] }
+    FrontOfficeCallResult:
+      type: object
+      required: [data, meta]
+      properties:
+        data: { $ref: "#/components/schemas/FrontOfficeCall" }
+        meta:
+          type: object
+          required: [replayed]
+          properties:
+            replayed: { type: boolean }
     RewardBadgeDefinitionDocument:
       type: object
       required: [data]
