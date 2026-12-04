@@ -12,6 +12,7 @@ final class RegisterFrontOfficeCallRequest extends FormRequest
         return $this->user()?->can('operations.front_office.calls.register') ?? false;
     }
 
+    /** @return array<string, mixed> */
     public function rules(): array
     {
         return [
