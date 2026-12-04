@@ -1,14 +1,11 @@
 <?php
 
-use App\Jobs\ProvisionSelfServiceSchool;
 use App\Mail\SchoolOwnerClaimMail;
 use App\Models\User;
-use Database\Seeders\SelfServicePlanSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Queue;
 
 uses(RefreshDatabase::class);
 
@@ -19,26 +16,24 @@ it('keeps self service disabled by default', function (): void {
 });
 
 it('provisions, emails, claims and activates without an operator', function (): void {
-    config(['onboarding.self_service' => true, 'onboarding.claim_origin' => 'https://school.example.test']);
-    $this->seed(SelfServicePlanSeeder::class);
-    Queue::fake();
+    config(['onboarding.self_service' => true, 'onboarding.claim_origin' => 'https://school.example.com']);
+    $this->seed(\Database\Seeders\DatabaseSeeder::class);
+    config(['queue.default' => 'sync']);
     Mail::fake();
     $this->getJson('/api/v1/public/plans')->assertOk()->assertJsonPath('data.0.code', 'school-starter');
     $headers = ['Idempotency-Key' => 'self-service-test-123456'];
     $payload = ['school_name' => 'Synthetic School', 'campus_name' => 'Main Campus',
-        'owner_email' => 'owner@example.test', 'plan_code' => 'school-starter', 'privacy_accepted' => true];
+        'owner_email' => 'owner@example.com', 'plan_code' => 'school-starter', 'privacy_accepted' => true];
     $this->postJson('/api/v1/public/self-service-signup', [...$payload, 'plan_code' => 'unknown'], $headers)->assertUnprocessable();
     $response = $this->postJson('/api/v1/public/self-service-signup', $payload, $headers)->assertAccepted();
     expect(array_keys($response->json('data')))->toBe(['id', 'status']);
     $id = $response->json('data.id');
-    Queue::assertPushed(ProvisionSelfServiceSchool::class, fn ($job) => $job->requestId === $id);
-    app()->call([new ProvisionSelfServiceSchool($id), 'handle']);
-    app()->call([new ProvisionSelfServiceSchool($id), 'handle']);
+    $this->postJson('/api/v1/public/self-service-signup', $payload, $headers)->assertAccepted()->assertJsonPath('data.id', $id);
     Mail::assertSent(SchoolOwnerClaimMail::class, 1);
     $mail = Mail::sent(SchoolOwnerClaimMail::class)->first();
     expect($mail->hasTo($payload['owner_email']))->toBeTrue();
     parse_str(parse_url($mail->claimUrl, PHP_URL_FRAGMENT), $claim);
-    $password = 'Violet!Orbit-5729';
+    $password = 'Placeholder-Test-Only!123';
     $this->postJson('/api/v1/auth/fresh-school-owner/claim', [
         ...$claim, 'email' => $payload['owner_email'], 'name' => 'Synthetic Owner', 'password' => $password,
     ])->assertSuccessful();
@@ -59,5 +54,7 @@ it('provisions, emails, claims and activates without an operator', function (): 
     $this->assertDatabaseHas('tenant_memberships', ['tenant_id' => $claim['tenant_id'], 'role_key' => 'tenant_owner', 'status' => 'pending_mfa']);
     $this->assertDatabaseHas('tenant_activation_requests', ['tenant_id' => $claim['tenant_id'], 'status' => 'approved']);
     $this->assertDatabaseCount('students', 0);
+    $this->assertDatabaseCount('households', 0);
+    $this->assertDatabaseCount('guardians', 0);
     app(\App\Support\Tenancy\PostgresTenantScope::class)->clear();
 });

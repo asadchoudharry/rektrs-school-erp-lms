@@ -152,6 +152,7 @@ final class FreshOwnerAcademicSetupController extends Controller
                     'step_key' => $result['step']->step_key,
                     'status' => $result['step']->status,
                     'completed_at' => $result['step']->completed_at,
+                    'tenant_status' => Tenant::query()->whereKey($tenantId)->value('status'),
                 ],
                 'meta' => ['replayed' => $result['replayed']],
             ], $result['replayed'] ? 200 : 201);

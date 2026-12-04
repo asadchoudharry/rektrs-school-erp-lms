@@ -27,6 +27,9 @@ final class ProvisionSelfServiceSchool implements ShouldQueue
         if (! config('onboarding.self_service')) {
             return;
         }
+        if (config('mail.default') === 'log' && ! app()->environment('testing')) {
+            throw new \RuntimeException('Self-service requires a private mail transport.');
+        }
         SystemActor::run(function ($actor) use ($provision, $invite, $context, $scope): void {
             DB::transaction(function () use ($actor, $provision, $invite, $context, $scope): void {
                 $row = DB::table('self_service_onboarding_requests')->where('id', $this->requestId)->lockForUpdate()->firstOrFail();
@@ -80,7 +83,7 @@ final class ProvisionSelfServiceSchool implements ShouldQueue
                 if (! str_starts_with($origin, 'https://')) {
                     throw new \RuntimeException('HTTPS claim origin required.');
                 }
-                Mail::to($input['owner_email'])->send(new SchoolOwnerClaimMail($origin.'/school-owner/claim#'.http_build_query($claim)));
+                Mail::to($input['owner_email'])->send(new SchoolOwnerClaimMail($origin.'/school-owner/onboarding#'.http_build_query($claim)));
                 DB::table('self_service_onboarding_requests')->where('id', $this->requestId)->update([
                     'emailed_at' => now(), 'claim_ciphertext' => null, 'updated_at' => now(),
                 ]);
