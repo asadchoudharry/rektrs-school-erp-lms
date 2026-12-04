@@ -46,6 +46,8 @@ it('reconciles populated inventory and detects stock drift without leaking tenan
             'evidence_checksum' => hash('sha256', $type),
             'posted_by' => $a['actor']->getKey(),
             'posted_at' => now(),
+            'created_at' => now(),
+            'updated_at' => now(),
         ]);
     }
 
