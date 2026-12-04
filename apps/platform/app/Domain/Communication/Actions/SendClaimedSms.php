@@ -10,6 +10,7 @@ use App\Domain\Communication\Models\CommunicationDeliveryAttempt;
 use App\Domain\Communication\Providers\SendqonSmsProfile;
 use App\Domain\Communication\Providers\SendqonSmsTransport;
 use App\Domain\ControlPlane\Models\AuditEvent;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Throwable;
 
@@ -42,8 +43,8 @@ final class SendClaimedSms
                 || $campaign->approved_by === $campaign->requested_by
                 || ! trim((string) $campaign->consent_basis)
                 || ! in_array('sms', $campaign->channels ?? [], true)
-                || ! $campaign->scheduled_for || $campaign->scheduled_for->isFuture()
-                || ! $delivery->scheduled_for || $delivery->scheduled_for->isFuture()) {
+                || ! $campaign->scheduled_for || Carbon::parse($campaign->scheduled_for)->isFuture()
+                || ! $delivery->scheduled_for || Carbon::parse($delivery->scheduled_for)->isFuture()) {
                 return null;
             }
 
