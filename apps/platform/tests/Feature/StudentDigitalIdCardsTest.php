@@ -1,0 +1,123 @@
+<?php
+
+use App\Domain\Sis\Actions\StudentDigitalIdCards;
+use App\Domain\Sis\Models\Student;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\HttpException;
+
+uses(RefreshDatabase::class);
+
+function digitalIdFixture(string $label): array
+{
+    $runtime = runtimeTenantContext($label);
+    $student = Student::query()->create([
+        'institution_id' => $runtime['institution_id'],
+        'student_number' => 'S-001',
+        'given_name' => 'Synthetic',
+        'family_name' => 'Student',
+        'admitted_on' => now()->toDateString(),
+        'status' => 'active',
+    ]);
+    $template = (string) Str::uuid7();
+    DB::table('tenant_document_templates')->insert([
+        'id' => $template,
+        'tenant_id' => $runtime['tenant_id'],
+        'template_key_hash' => hash('sha256', $label),
+        'version' => 1,
+        'document_type' => 'student_id',
+        'locale' => 'en',
+        'page_profile' => 'label',
+        'allowed_formats' => '["pdf"]',
+        'required_fields' => '["student_number"]',
+        'layout_checksum' => str_repeat('a', 64),
+        'policy_checksum' => str_repeat('b', 64),
+        'requested_by_hash' => str_repeat('c', 64),
+        'approved_by_hash' => str_repeat('d', 64),
+        'status' => 'approved',
+        'approved_at' => now(),
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+
+    return [...$runtime, 'student' => (string) $student->getKey(), 'template' => $template, 'valid' => now()->addYear()->toDateString()];
+}
+
+it('M4-T01 issues a student card with an opaque QR and exact replay', function (): void {
+    $f = digitalIdFixture('digital-id-issue');
+    $action = app(StudentDigitalIdCards::class);
+    $first = $action->issue($f['actor'], $f['student'], $f['template'], $f['valid'], 'student-id-issue-0001');
+    $again = $action->issue($f['actor'], $f['student'], $f['template'], $f['valid'], 'student-id-issue-0001');
+    expect($first['replayed'])->toBeFalse()
+        ->and($again['replayed'])->toBeTrue()
+        ->and($again['data'])->toBe($first['data'])
+        ->and($first['data']['qr_payload'])->toMatch('/^rektrs-id:v1:[a-f0-9]{64}$/')
+        ->and(DB::table('student_digital_id_cards')->count())->toBe(1);
+    expect(fn () => $action->issue($f['actor'], $f['student'], $f['template'], now()->addYears(2)->toDateString(), 'student-id-issue-0001'))
+        ->toThrow(HttpException::class);
+});
+
+it('M4-T03 leaves a fresh tenant empty and rejects a foreign template', function (): void {
+    $first = digitalIdFixture('digital-id-first');
+    $second = digitalIdFixture('digital-id-second');
+    expect(DB::table('student_digital_id_cards')->count())->toBe(0);
+    expect(fn () => app(StudentDigitalIdCards::class)->issue($second['actor'], $second['student'], $first['template'], $second['valid'], 'student-id-foreign-001'))
+        ->toThrow(ValidationException::class);
+    expect(DB::table('student_digital_id_cards')->count())->toBe(0);
+});
+
+it('M4-T16 queues one governed render record and replays without creating another card', function (): void {
+    $f = digitalIdFixture('digital-id-print');
+    $action = app(StudentDigitalIdCards::class);
+    $card = $action->issue($f['actor'], $f['student'], $f['template'], $f['valid'], 'student-id-issue-0002');
+    $first = $action->print($f['actor'], $card['data']['id'], 'student-id-print-0001');
+    $again = $action->print($f['actor'], $card['data']['id'], 'student-id-print-0001');
+    expect($first['data']['status'])->toBe('queued')
+        ->and($again['data'])->toBe($first['data'])
+        ->and($again['replayed'])->toBeTrue()
+        ->and(DB::table('student_digital_id_cards')->count())->toBe(1)
+        ->and(DB::table('tenant_document_render_jobs')->count())->toBe(1)
+        ->and(DB::table('tenant_document_artifacts')->count())->toBe(0);
+});
+
+it('M4-T05 denies read-only members and preserves generic platform document gates', function (): void {
+    $f = digitalIdFixture('digital-id-denied');
+    expect(Gate::forUser($f['actor'])->denies('platform.documents.snapshots.capture'))->toBeTrue()
+        ->and(Gate::forUser($f['actor'])->denies('platform.documents.renders.queue'))->toBeTrue();
+    DB::table('tenant_memberships')->where('tenant_id', $f['tenant_id'])
+        ->where('user_id', $f['actor']->getKey())
+        ->update(['permissions' => json_encode(['sis.students.read'], JSON_THROW_ON_ERROR)]);
+    expect(fn () => app(StudentDigitalIdCards::class)->issue($f['actor'], $f['student'], $f['template'], $f['valid'], 'student-id-denied-001'))
+        ->toThrow(AuthorizationException::class);
+    expect(DB::table('student_digital_id_cards')->count())->toBe(0);
+});
+
+it('requires dedicated student ID issue and print permissions', function (): void {
+    $f = digitalIdFixture('digital-id-dedicated-permissions');
+    $membership = DB::table('tenant_memberships')
+        ->where('tenant_id', $f['tenant_id'])
+        ->where('user_id', $f['actor']->getKey());
+    $membership->update([
+        'permissions' => json_encode(['sis.students.read', 'sis.students.enroll'], JSON_THROW_ON_ERROR),
+    ]);
+
+    expect(fn () => app(StudentDigitalIdCards::class)->issue(
+        $f['actor'], $f['student'], $f['template'], $f['valid'], 'student-id-no-issue-001'
+    ))->toThrow(AuthorizationException::class);
+
+    $membership->update([
+        'permissions' => json_encode(['sis.students.read', 'sis.student_id.issue'], JSON_THROW_ON_ERROR),
+    ]);
+    $card = app(StudentDigitalIdCards::class)->issue(
+        $f['actor'], $f['student'], $f['template'], $f['valid'], 'student-id-issue-allowed-001'
+    );
+
+    expect($card['data']['qr_payload'])->toMatch('/^rektrs-id:v1:[a-f0-9]{64}$/');
+    expect(fn () => app(StudentDigitalIdCards::class)->print(
+        $f['actor'], $card['data']['id'], 'student-id-print-denied-001'
+    ))->toThrow(AuthorizationException::class);
+});
