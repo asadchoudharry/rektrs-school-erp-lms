@@ -28,6 +28,8 @@ use App\Http\Controllers\Api\V1\Finance\FamilyFinanceController;
 use App\Http\Controllers\Api\V1\Finance\FeePlanController;
 use App\Http\Controllers\Api\V1\Finance\FinanceAdjustmentController;
 use App\Http\Controllers\Api\V1\Finance\FinanceOperationsController;
+use App\Http\Controllers\Api\V1\Finance\MerchantGatewayCallbackController;
+use App\Http\Controllers\Api\V1\Finance\MerchantGatewayProfileController;
 use App\Http\Controllers\Api\V1\Identity\IdentityAccessController;
 use App\Http\Controllers\Api\V1\Intelligence\IntelligenceOperationsController;
 use App\Http\Controllers\Api\V1\Intelligence\IntelligenceQueryController;
@@ -916,15 +918,15 @@ Route::prefix('v1')
             ->name('api.v1.admissions.applications.enrollment-conversions.store');
         Route::post('finance/fee-plans', FeePlanController::class)
             ->name('api.v1.finance.fee-plans.store');
-        Route::get('finance/gateway-profiles', [\App\Http\Controllers\Api\V1\Finance\MerchantGatewayProfileController::class, 'index'])
+        Route::get('finance/gateway-profiles', [MerchantGatewayProfileController::class, 'index'])
             ->name('api.v1.finance.gateway-profiles.index');
-        Route::post('finance/gateway-profiles/{profile}/callbacks', \App\Http\Controllers\Api\V1\Finance\MerchantGatewayCallbackController::class)
+        Route::post('finance/gateway-profiles/{profile}/callbacks', MerchantGatewayCallbackController::class)
             ->middleware('throttle:60,1')->whereUuid('profile')->name('api.v1.finance.gateway-profiles.callbacks.store');
-        Route::post('finance/gateway-profiles/{profile}/credentials', [\App\Http\Controllers\Api\V1\Finance\MerchantGatewayProfileController::class, 'credentials'])
+        Route::post('finance/gateway-profiles/{profile}/credentials', [MerchantGatewayProfileController::class, 'credentials'])
             ->whereUuid('profile')->name('api.v1.finance.gateway-profiles.credentials.store');
-        Route::post('finance/gateway-profiles/{profile}/transitions', [\App\Http\Controllers\Api\V1\Finance\MerchantGatewayProfileController::class, 'transition'])
+        Route::post('finance/gateway-profiles/{profile}/transitions', [MerchantGatewayProfileController::class, 'transition'])
             ->whereUuid('profile')->name('api.v1.finance.gateway-profiles.transitions.store');
-        Route::post('finance/gateway-profiles', [\App\Http\Controllers\Api\V1\Finance\MerchantGatewayProfileController::class, 'store'])
+        Route::post('finance/gateway-profiles', [MerchantGatewayProfileController::class, 'store'])
             ->name('api.v1.finance.gateway-profiles.store');
         Route::get('finance/overview', [AdmissionsFinanceQueryController::class, 'financeOverview'])
             ->name('api.v1.finance.overview.show');

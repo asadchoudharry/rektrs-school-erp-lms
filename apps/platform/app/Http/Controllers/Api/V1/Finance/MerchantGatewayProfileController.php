@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Api\V1\Finance;
 
 use App\Contracts\Tenancy\TenantContext;
 use App\Domain\ControlPlane\Models\AuditEvent;
+use App\Domain\Finance\Actions\ManageMerchantGateway;
+use App\Domain\Finance\Actions\ProvisionMerchantCredentials;
 use App\Domain\Finance\Models\PaymentGatewayProfile;
 use App\Domain\Finance\Support\PaymentGatewayAdapterCatalog;
 use App\Http\Controllers\Controller;
@@ -32,7 +34,7 @@ final class MerchantGatewayProfileController extends Controller
             ->get(['id', 'provider', 'mode', 'status', 'allowed_currencies', 'configuration_version', 'verified_at'])]);
     }
 
-    public function transition(Request $request, string $profile, \App\Domain\Finance\Actions\ManageMerchantGateway $action): JsonResponse
+    public function transition(Request $request, string $profile, ManageMerchantGateway $action): JsonResponse
     {
         Gate::authorize('finance.gateways.manage');
         $input = $request->validate([
@@ -45,7 +47,7 @@ final class MerchantGatewayProfileController extends Controller
         )]);
     }
 
-    public function credentials(Request $request, string $profile, \App\Domain\Finance\Actions\ProvisionMerchantCredentials $action): JsonResponse
+    public function credentials(Request $request, string $profile, ProvisionMerchantCredentials $action): JsonResponse
     {
         Gate::authorize('finance.gateways.manage');
         $input = $request->validate([
@@ -92,7 +94,7 @@ final class MerchantGatewayProfileController extends Controller
 
             if ($existing) {
                 if ($existing->campus_id !== $context->campusId()
-                    || $existing->allowed_currencies !== $currencies) {
+                    || $existing->getAttribute('allowed_currencies') !== $currencies) {
                     abort(409, 'A different merchant profile already exists.');
                 }
 

@@ -32,7 +32,7 @@ final class ProvisionMerchantCredentials
                 ->where('status', 'active')->where('role_key', 'finance_gateway_worker')->lockForUpdate()->first();
             $worker = $membership ? User::query()->find($serviceActor) : null;
             if (! $worker || $worker->getKey() === $actor->getKey() || $worker->isPlatformIdentity()
-                || $worker->status !== 'active' || $membership->permissions !== ['finance.gateway_events.ingest']) {
+                || $worker->status !== 'active' || $membership->getAttribute('permissions') !== ['finance.gateway_events.ingest']) {
                 throw ValidationException::withMessages(['service_actor_id' => 'An independent active dedicated gateway worker is required.']);
             }
 
