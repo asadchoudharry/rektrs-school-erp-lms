@@ -28,7 +28,7 @@ function p1Profile(array $context, bool $secret = true, string $health = 'health
         'profile_key' => 'p1-sendqon-profile-key',
         'provider_code' => 'sendqon',
         'category' => 'communications',
-        'environment' => 'production',
+        'environment' => 'sandbox',
         'version' => 1,
         'capability_codes' => ['sms.send'],
         'endpoint_origin_hash' => hash('sha256', SendqonSmsProfile::ORIGIN),

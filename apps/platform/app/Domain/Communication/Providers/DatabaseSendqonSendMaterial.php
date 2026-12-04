@@ -22,12 +22,13 @@ final class DatabaseSendqonSendMaterial implements SendqonSendMaterial
             return null;
         }
         $delivery = CommunicationDelivery::query()->whereKey($deliveryId)->first();
-        if ($delivery === null || $delivery->channel !== 'sms' || $delivery->recipient_type !== 'guardian') {
+        if ($delivery === null || $delivery->status !== 'claimed' || $delivery->channel !== 'sms' || $delivery->recipient_type !== 'guardian') {
             return null;
         }
         $attempt = CommunicationDeliveryAttempt::query()
             ->where('communication_delivery_id', $deliveryId)
             ->where('provider', SendqonSmsProfile::CODE)
+            ->where('status', 'claimed')
             ->where('provider_secret_reference_id', $secretReferenceId)
             ->where('provider_credential_profile_id', $credentialProfileId)->first();
         if ($attempt === null) {
@@ -35,9 +36,13 @@ final class DatabaseSendqonSendMaterial implements SendqonSendMaterial
         }
         $secret = DB::table('tenant_integration_secret_references')
             ->where('tenant_id', $tenantId)->where('id', $secretReferenceId)
+            ->where('profile_id', $attempt->provider_profile_id)
             ->where('status', 'active')->whereNull('revoked_at')
             ->where('activated_at', '<=', now())->where('expires_at', '>', now())->first();
-        if ($secret === null) {
+        if ($secret === null || ! DB::table('tenant_integration_profiles')
+            ->where('tenant_id', $tenantId)->where('id', $secret->profile_id)
+            ->where('provider_code', SendqonSmsProfile::CODE)->where('environment', 'sandbox')
+            ->where('status', 'active')->exists()) {
             return null;
         }
         $credentialProfile = PaymentGatewayProfile::query()
@@ -45,8 +50,9 @@ final class DatabaseSendqonSendMaterial implements SendqonSendMaterial
             ->where('institution_id', $this->context->institutionId())
             ->where(fn ($query) => $query->whereNull('campus_id')->orWhere('campus_id', $this->context->campusId()))
             ->where('mode', 'sandbox')->where('status', 'active')->whereNotNull('verified_at')->first();
-        $credentials = $credentialProfile?->encrypted_credentials;
-        if (! is_array($credentials) || ! is_string($credentials['secret'] ?? null) || trim($credentials['secret']) === '') {
+        $credentials = $credentialProfile?->decryptedCredentials();
+        $token = $credentials['secret'] ?? null;
+        if (! is_string($token) || trim($token) === '') {
             return null;
         }
         $guardian = Guardian::query()->whereKey($delivery->recipient_id)
@@ -75,6 +81,6 @@ final class DatabaseSendqonSendMaterial implements SendqonSendMaterial
             return null;
         }
 
-        return ['token' => $credentials['secret'], 'to' => $phone, 'body' => $template->body_encrypted];
+        return ['token' => $token, 'to' => $phone, 'body' => $template->body_encrypted];
     }
 }

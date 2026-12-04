@@ -20,7 +20,7 @@ final class SendqonSmsProfile
      * Resolve governed metadata only, inside the delivery claim transaction.
      * A secret reference is not a credential or proof of authentication.
      *
-     * @return array{profile_id: string, profile_version: int, secret_id: string, secret_version: int, configuration_checksum: string, credential_profile_id: string}|null
+     * @return array{profile_id: string, profile_version: int, secret_id: string, secret_version: int, configuration_checksum: string, credential_profile_id: string, credential_profile_version: int}|null
      */
     public function resolve(): ?array
     {
@@ -30,7 +30,7 @@ final class SendqonSmsProfile
             ->where('tenant_id', $tenant)
             ->where('provider_code', self::CODE)
             ->where('category', 'communications')
-            ->where('environment', 'production')
+            ->where('environment', 'sandbox')
             ->where('status', 'active')
             ->whereNotNull('approved_by_hash')
             ->where('active_from', '<=', $now)
@@ -86,9 +86,9 @@ final class SendqonSmsProfile
             ->where('status', 'active')
             ->whereNotNull('verified_at')
             ->lockForUpdate()->first();
-        if ($credentialsProfile === null || ! is_array($credentialsProfile->encrypted_credentials)
-            || ! is_string($credentialsProfile->encrypted_credentials['secret'] ?? null)
-            || trim($credentialsProfile->encrypted_credentials['secret']) === '') {
+        $credentials = $credentialsProfile?->decryptedCredentials();
+        $token = $credentials['secret'] ?? null;
+        if ($credentialsProfile === null || ! is_string($token) || trim($token) === '') {
             return null;
         }
 
@@ -98,6 +98,7 @@ final class SendqonSmsProfile
             'secret_id' => (string) $secret->id,
             'secret_version' => (int) $secret->version,
             'credential_profile_id' => (string) $credentialsProfile->getKey(),
+            'credential_profile_version' => (int) $credentialsProfile->configuration_version,
             'configuration_checksum' => (string) $profile->configuration_checksum,
         ];
     }
