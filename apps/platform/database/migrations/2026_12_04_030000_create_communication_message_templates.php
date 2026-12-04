@@ -24,7 +24,7 @@ return new class extends Migration
         if (DB::getDriverName() === 'pgsql') {
             DB::statement('ALTER TABLE communication_message_templates ENABLE ROW LEVEL SECURITY');
             DB::statement('ALTER TABLE communication_message_templates FORCE ROW LEVEL SECURITY');
-            DB::statement("CREATE POLICY tenant_isolation ON communication_message_templates USING (tenant_id::text = current_setting('app.tenant_id', true)) WITH CHECK (tenant_id::text = current_setting('app.tenant_id', true))");
+            DB::statement("CREATE POLICY tenant_isolation ON communication_message_templates USING ((tenant_id)::text = nullif(current_setting('app.tenant_id'::text, true), ''::text)) WITH CHECK ((tenant_id)::text = nullif(current_setting('app.tenant_id'::text, true), ''::text))");
         }
     }
 

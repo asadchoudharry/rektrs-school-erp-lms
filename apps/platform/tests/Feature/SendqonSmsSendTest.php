@@ -129,7 +129,7 @@ it('fails closed for an unbound tenant credential and a foreign tenant recipient
     p1Profile($a);
     $delivery = p1Delivery($a);
     $attempt = CommunicationDeliveryAttempt::query()->create([
-        'communication_delivery_id' => $delivery->getKey(), 'attempt_key' => 'p1-material-foreign-test',
+        'communication_delivery_id' => $delivery->getKey(), 'attempt_key' => (string) Str::uuid7(),
         'attempt_number' => 1, 'provider' => 'sendqon', 'request_checksum' => hash('sha256', 'foreign-test'),
         'status' => 'claimed', 'attempted_at' => now(),
         'provider_secret_reference_id' => (string) Str::uuid7(),

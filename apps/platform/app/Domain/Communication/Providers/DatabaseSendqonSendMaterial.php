@@ -75,7 +75,7 @@ final class DatabaseSendqonSendMaterial implements SendqonSendMaterial
             ->where('institution_id', $campaign->institution_id)
             ->where('template_key', $campaign->template_key)->where('channel', 'sms')
             ->where('status', 'published')->first();
-        if ($template === null || ! is_string($template->body_encrypted)
+        if ($template === null
             || ! hash_equals((string) $campaign->content_checksum, hash('sha256', $template->body_encrypted))
             || ! hash_equals((string) $template->content_checksum, hash('sha256', $template->body_encrypted))) {
             return null;

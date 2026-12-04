@@ -1,0 +1,12 @@
+# Keep all default detection rules enabled.
+[extend]
+useDefault = true
+
+# Historical synthetic attempt identifier, not a credential.
+# Match the exact historical line and exact file, never an entire test file.
+[[allowlists]]
+description = "P1 historical non-secret foreign-attempt fixture"
+condition = "AND"
+paths = ['''^apps/platform/tests/Feature/SendqonSmsSendTest\.php$''']
+regexTarget = "line"
+regexes = ['''^\s*'attempt_key'\s*=>\s*'p1-material-foreign-test',\s*$''']
