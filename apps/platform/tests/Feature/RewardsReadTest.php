@@ -4,6 +4,7 @@ use App\Contracts\Tenancy\TenantContext;
 use App\Domain\Rewards\Actions\AwardPoints;
 use App\Domain\Rewards\Models\RewardBadgeDefinition;
 use App\Support\Tenancy\PostgresTenantScope;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -92,4 +93,22 @@ it('rejects missing session and forged institution contexts', function (): void 
     $this->getJson('/api/v1/rewards/point-entries', $headers)->assertUnprocessable();
     $this->getJson('/api/v1/rewards/badge-definitions', [...$f['headers'], 'X-Institution-ID' => (string) Str::uuid7()])
         ->assertUnprocessable();
+});
+
+it('rejects a badge with a foreign institution even when the row tenant matches RLS', function (): void {
+    $a = rewardsFixture('read-badge-fk-a');
+    $b = rewardsFixture('read-badge-fk-b');
+
+    expect(fn () => DB::transaction(fn () => DB::table('reward_badge_definitions')->insert([
+        'id' => (string) Str::uuid7(),
+        'tenant_id' => $b['tenant_id'],
+        'institution_id' => $a['institution_id'],
+        'name' => 'Synthetic Foreign Institution',
+        'icon' => 'medal',
+        'criteria' => 'Synthetic criteria',
+        'created_at' => now(),
+        'updated_at' => now(),
+    ])))->toThrow(QueryException::class, '23503');
+
+    expect(DB::table('reward_badge_definitions')->count())->toBe(0);
 });
