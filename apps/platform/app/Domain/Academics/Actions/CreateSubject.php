@@ -46,7 +46,7 @@ final class CreateSubject
                 'after' => [
                     'institution_id' => $institutionId,
                     'code' => $code,
-                    'name' => $input['name'],
+                    'name' => trim((string) $input['name']),
                     'subject_type' => $input['subject_type'],
                     'status' => $input['status'],
                 ],
