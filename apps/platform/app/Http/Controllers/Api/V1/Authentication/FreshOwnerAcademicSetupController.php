@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1\Authentication;
 use App\Contracts\Tenancy\TenantContext;
 use App\Domain\ControlPlane\Models\Tenant;
 use App\Domain\Identity\Models\TenantMembership;
+use App\Domain\Onboarding\Actions\AutoActivateSelfServiceSchool;
 use App\Domain\Onboarding\Actions\ConfigureFreshSchoolAcademics;
 use App\Domain\Onboarding\Support\FreshSchoolAcademicConfiguration;
 use App\Domain\Onboarding\Support\FreshSchoolOwnerIdentity;
@@ -143,7 +144,8 @@ final class FreshOwnerAcademicSetupController extends Controller
             $this->assertSetupToken($request, $run);
             $result = DB::transaction(function () use ($request, $run, $input, $action): array {
                 $result = $action->handle($request->user(), (string) $run->tenant_id, $input, true);
-                app(\App\Domain\Onboarding\Actions\AutoActivateSelfServiceSchool::class)->handle((string) $run->tenant_id);
+                app(AutoActivateSelfServiceSchool::class)->handle((string) $run->tenant_id);
+
                 return $result;
             });
 
@@ -152,7 +154,7 @@ final class FreshOwnerAcademicSetupController extends Controller
                     'step_key' => $result['step']->step_key,
                     'status' => $result['step']->status,
                     'completed_at' => $result['step']->completed_at,
-                    'tenant_status' => Tenant::query()->whereKey($tenantId)->value('status'),
+                    'tenant_status' => Tenant::query()->whereKey((string) $run->tenant_id)->value('status'),
                 ],
                 'meta' => ['replayed' => $result['replayed']],
             ], $result['replayed'] ? 200 : 201);

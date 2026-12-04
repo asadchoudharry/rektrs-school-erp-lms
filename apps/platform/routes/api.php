@@ -62,6 +62,7 @@ use App\Http\Controllers\Api\V1\Platform\TenantOnboardingController;
 use App\Http\Controllers\Api\V1\Platform\TenantProvisioningController;
 use App\Http\Controllers\Api\V1\Platform\WorkflowCenterController;
 use App\Http\Controllers\Api\V1\PublicSite\SchoolSignupController;
+use App\Http\Controllers\Api\V1\PublicSite\SelfServiceSignupController;
 use App\Http\Controllers\Api\V1\Release\ReleaseOperationsController;
 use App\Http\Controllers\Api\V1\Release\ReleaseReadinessQueryController;
 use App\Http\Controllers\Api\V1\Sis\SisMigrationRehearsalController;
@@ -76,9 +77,9 @@ use App\Http\Controllers\Api\V1\StudentCare\StudentCareQueryController;
 use App\Http\Controllers\Api\V1\Wellbeing\WellbeingCenterController;
 use Illuminate\Support\Facades\Route;
 
-// Unauthenticated school application intake; never provisions/activates a tenant.
-Route::get('v1/public/plans', [\App\Http\Controllers\Api\V1\PublicSite\SelfServiceSignupController::class, 'plans'])->middleware('throttle:school-signup-status');
-Route::post('v1/public/self-service-signup', [\App\Http\Controllers\Api\V1\PublicSite\SelfServiceSignupController::class, 'store'])->middleware('throttle:school-signup');
+// Public intake; self-service provisioning is separately feature-gated.
+Route::get('v1/public/plans', [SelfServiceSignupController::class, 'plans'])->middleware('throttle:school-signup-status');
+Route::post('v1/public/self-service-signup', [SelfServiceSignupController::class, 'store'])->middleware('throttle:school-signup');
 
 Route::prefix('v1/public/school-applications')->group(function (): void {
     Route::post('/', [SchoolSignupController::class, 'store'])

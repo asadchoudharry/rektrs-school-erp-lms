@@ -9,7 +9,7 @@ final class AutoActivateSelfServiceSchool
 {
     public function handle(string $tenantId): void
     {
-        if (! config('onboarding.self_service') || ! DB::table('self_service_onboarding_requests')->where('tenant_id', $tenantId)->exists()) {
+        if (! config('onboarding.self_service') || ! DB::table('self_service_onboarding_requests')->where('provisioned_tenant_id', $tenantId)->exists()) {
             return;
         }
         SystemActor::run(function ($actor) use ($tenantId): void {

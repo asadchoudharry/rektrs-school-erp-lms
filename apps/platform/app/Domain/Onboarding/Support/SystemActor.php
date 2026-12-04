@@ -3,8 +3,8 @@
 namespace App\Domain\Onboarding\Support;
 
 use App\Models\User;
-use Illuminate\Support\Str;
 use Closure;
+use Illuminate\Support\Str;
 
 final class SystemActor
 {
@@ -26,6 +26,7 @@ final class SystemActor
         ]);
         abort_unless($actor->platform_role === 'platform_system' && $actor->email_verified_at === null, 403);
         self::$current = $actor;
+
         try {
             return $callback($actor);
         } finally {

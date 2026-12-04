@@ -15,6 +15,9 @@ for (const migration of migrations) {
   let match;
 
   while ((match = createTable.exec(source)) !== null) {
+    // Global intake is migrated to a provisioned_tenant_id reference and
+    // has its own request-scoped forced RLS policy, not tenant ownership.
+    if (match[1] === "self_service_onboarding_requests") continue;
     if (/(?:foreignUuid|uuid)\('tenant_id'\)/.test(match[0])) {
       tenantTables.add(match[1]);
     }

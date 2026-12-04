@@ -4,8 +4,10 @@ namespace App\Domain\Onboarding\Actions;
 
 use App\Contracts\Tenancy\TenantContext;
 use App\Domain\ControlPlane\Models\AuditEvent;
+use App\Domain\Onboarding\Support\FreshSchoolLaunchReadiness;
 use App\Domain\Onboarding\Support\OnboardingEvidence;
 use App\Domain\Onboarding\Support\OnboardingReadiness;
+use App\Domain\Onboarding\Support\SystemActor;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -51,13 +53,14 @@ final class ApproveTenantActivation
             }
             OnboardingReadiness::assertReady($run);
 
+            $automated = false;
             if ($isFreshSchool) {
                 $canSingleApprove = $actor->platform_role === 'platform_super_admin'
                     && $actor->platform_mfa_verified_at !== null && $approvalConfirmed;
-                $automated = \App\Domain\Onboarding\Support\SystemActor::allows($actor, 'platform.onboarding.approve')
-                    && DB::table('self_service_onboarding_requests')->where('tenant_id', $tenantId)->exists();
+                $automated = SystemActor::allows($actor, 'platform.onboarding.approve')
+                    && DB::table('self_service_onboarding_requests')->where('provisioned_tenant_id', $tenantId)->exists();
                 if ($automated) {
-                    $current = OnboardingEvidence::checksum(\App\Domain\Onboarding\Support\FreshSchoolLaunchReadiness::snapshot($run));
+                    $current = OnboardingEvidence::checksum(FreshSchoolLaunchReadiness::snapshot($run));
                     if (! hash_equals((string) $request->readiness_checksum, $current)) {
                         throw ValidationException::withMessages(['approval' => 'Readiness changed.']);
                     }
@@ -115,7 +118,7 @@ final class ApproveTenantActivation
                 'metadata' => [
                     'approval_mode' => $isFreshSchool ? ($automated ? 'self_service_server_preflight' : 'fresh_saas_single_admin') : 'legacy_independent_review',
                     'requester_is_reviewer' => $request->requested_by_hash === $actorHash,
-                    'explicit_review_confirmed' => $isFreshSchool && ! ($automated ?? false),
+                    'explicit_review_confirmed' => $isFreshSchool && ! $automated,
                 ],
                 'occurred_at' => now(),
             ]);

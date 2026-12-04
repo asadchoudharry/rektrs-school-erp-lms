@@ -5,6 +5,7 @@ namespace App\Jobs;
 use App\Contracts\Tenancy\TenantContext;
 use App\Domain\ControlPlane\Actions\ProvisionTenant;
 use App\Domain\Onboarding\Actions\InviteFreshSchoolOwner;
+use App\Domain\Onboarding\Support\SelfServiceIntakeScope;
 use App\Domain\Onboarding\Support\SystemActor;
 use App\Mail\SchoolOwnerClaimMail;
 use App\Support\Tenancy\PostgresTenantScope;
@@ -31,13 +32,13 @@ final class ProvisionSelfServiceSchool implements ShouldQueue
             throw new \RuntimeException('Self-service requires a private mail transport.');
         }
         SystemActor::run(function ($actor) use ($provision, $invite, $context, $scope): void {
-            DB::transaction(function () use ($actor, $provision, $invite, $context, $scope): void {
+            SelfServiceIntakeScope::run('request_id', $this->requestId, function () use ($actor, $provision, $invite, $context, $scope): void {
                 $row = DB::table('self_service_onboarding_requests')->where('id', $this->requestId)->lockForUpdate()->firstOrFail();
                 if ($row->emailed_at !== null) {
                     return;
                 }
                 $input = json_decode(Crypt::decryptString($row->payload), true, flags: JSON_THROW_ON_ERROR);
-                if ($row->tenant_id === null) {
+                if ($row->provisioned_tenant_id === null) {
                     $created = $provision->handle($actor, [
                         'legal_name' => $input['school_name'], 'institution_name' => $input['school_name'],
                         'campus_name' => $input['campus_name'], 'campus_code' => 'MAIN',
@@ -62,7 +63,7 @@ final class ProvisionSelfServiceSchool implements ShouldQueue
                             throw new \RuntimeException('Missing new invitation token.');
                         }
                         DB::table('self_service_onboarding_requests')->where('id', $this->requestId)->update([
-                            'tenant_id' => $tenant, 'claim_ciphertext' => Crypt::encryptString(json_encode($claim, JSON_THROW_ON_ERROR)),
+                            'provisioned_tenant_id' => $tenant, 'claim_ciphertext' => Crypt::encryptString(json_encode($claim, JSON_THROW_ON_ERROR)),
                             'updated_at' => now(),
                         ]);
                     } finally {
@@ -72,7 +73,7 @@ final class ProvisionSelfServiceSchool implements ShouldQueue
                 }
             });
             // Persist encrypted delivery evidence before the external side effect.
-            DB::transaction(function (): void {
+            SelfServiceIntakeScope::run('request_id', $this->requestId, function (): void {
                 $row = DB::table('self_service_onboarding_requests')->where('id', $this->requestId)->lockForUpdate()->firstOrFail();
                 if ($row->emailed_at !== null) {
                     return;

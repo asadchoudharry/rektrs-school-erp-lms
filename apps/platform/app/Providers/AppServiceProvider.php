@@ -7,6 +7,7 @@ use App\Domain\Identity\Contracts\MfaChallengeBroker;
 use App\Domain\Identity\Support\EncryptedTotpChallengeBroker;
 use App\Domain\Intelligence\Contracts\EducationalAiProvider;
 use App\Domain\Intelligence\Providers\OpenAiEducationalAssistant;
+use App\Domain\Onboarding\Support\SystemActor;
 use App\Models\User;
 use App\Support\Tenancy\PostgresTenantScope;
 use App\Support\Tenancy\RequestTenantContext;
@@ -33,11 +34,11 @@ final class AppServiceProvider extends ServiceProvider
     {
         Gate::before(
             fn (User $user, string $ability): ?bool => $user->platform_role === 'platform_system'
-                ? \App\Domain\Onboarding\Support\SystemActor::allows($user, $ability)
+                ? SystemActor::allows($user, $ability)
                 : ($user->isPlatformIdentity()
-                && ! $user->isPlatformOperatorReady()
-                    ? false
-                    : null),
+                    && ! $user->isPlatformOperatorReady()
+                        ? false
+                        : null),
         );
 
         RateLimiter::for('auth-token', function (Request $request): array {
