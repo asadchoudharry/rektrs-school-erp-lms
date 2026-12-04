@@ -35,7 +35,7 @@ final class RegisterInvitedStaffAccount
         $this->accept = $accept;
     }
 
-    /** @param array{invitation_id:string,invitation_token:string,email:string} $input */
+    /** @param  array{invitation_id:string,invitation_token:string,email:string} $input */
     public function sendProof(array $input): void
     {
         $email = Str::lower(trim($input['email']));
@@ -57,7 +57,7 @@ final class RegisterInvitedStaffAccount
     }
 
     /**
-     * @param array{invitation_id:string,invitation_token:string,email:string,name:string,password:string,email_proof:string} $input
+     * @param  array{invitation_id:string,invitation_token:string,email:string,name:string,password:string,email_proof:string} $input
      * @return array{membership:TenantMembership,replayed:bool}
      */
     public function handle(array $input): array
