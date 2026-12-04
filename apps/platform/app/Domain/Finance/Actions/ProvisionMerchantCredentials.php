@@ -1,0 +1,63 @@
+<?php
+
+namespace App\Domain\Finance\Actions;
+
+use App\Contracts\Tenancy\TenantContext;
+use App\Domain\ControlPlane\Models\AuditEvent;
+use App\Domain\Finance\Models\PaymentGatewayProfile;
+use App\Domain\Identity\Models\TenantMembership;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+
+final class ProvisionMerchantCredentials
+{
+    public function handle(User $actor, string $id, int $version, string $merchant, string $secret, string $serviceActor): PaymentGatewayProfile
+    {
+        Gate::forUser($actor)->authorize('finance.gateways.manage');
+        $context = app(TenantContext::class);
+        $institution = $context->institutionId() ?? throw ValidationException::withMessages(['context' => 'Institution required.']);
+
+        return DB::transaction(function () use ($actor, $id, $version, $merchant, $secret, $serviceActor, $context, $institution): PaymentGatewayProfile {
+            $profile = PaymentGatewayProfile::query()->whereKey($id)->where('institution_id', $institution)
+                ->where(function ($query) use ($context): void {
+                    $query->whereNull('campus_id')->orWhere('campus_id', $context->campusId());
+                })->lockForUpdate()->firstOrFail();
+            abort_if((int) $profile->configuration_version !== $version, 409, 'Configuration changed.');
+            abort_unless($profile->mode === 'sandbox', 422, 'Only sandbox configuration is supported.');
+
+            $membership = TenantMembership::query()->where('user_id', $serviceActor)
+                ->where('status', 'active')->where('role_key', 'finance_gateway_worker')->lockForUpdate()->first();
+            $worker = $membership ? User::query()->find($serviceActor) : null;
+            if (! $worker || $worker->getKey() === $actor->getKey() || $worker->isPlatformIdentity()
+                || $worker->status !== 'active' || $membership->permissions !== ['finance.gateway_events.ingest']) {
+                throw ValidationException::withMessages(['service_actor_id' => 'An independent active dedicated gateway worker is required.']);
+            }
+
+            $profile->forceFill([
+                'merchant_reference_hash' => hash('sha256', $merchant),
+                'secret_reference' => 'encrypted:'.Str::uuid7(),
+                'encrypted_credentials' => ['merchant' => $merchant, 'secret' => $secret],
+                'system_actor_id' => $worker->getKey(),
+                'status' => 'disabled',
+                'verified_at' => null,
+                'configuration_version' => $version + 1,
+            ])->save();
+
+            AuditEvent::query()->create([
+                'tenant_id' => $context->tenantId(),
+                'actor_id' => $actor->getKey(),
+                'action' => 'finance.gateway.credentials_replaced',
+                'aggregate_type' => 'payment_gateway_profile',
+                'aggregate_id' => $profile->getKey(),
+                'before' => ['configuration_version' => $version],
+                'after' => ['configuration_version' => $version + 1, 'status' => 'disabled'],
+                'occurred_at' => now(),
+            ]);
+
+            return $profile;
+        }, attempts: 3);
+    }
+}

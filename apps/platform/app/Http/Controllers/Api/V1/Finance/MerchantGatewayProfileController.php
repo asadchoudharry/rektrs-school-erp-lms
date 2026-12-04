@@ -45,6 +45,22 @@ final class MerchantGatewayProfileController extends Controller
         )]);
     }
 
+    public function credentials(Request $request, string $profile, \App\Domain\Finance\Actions\ProvisionMerchantCredentials $action): JsonResponse
+    {
+        Gate::authorize('finance.gateways.manage');
+        $input = $request->validate([
+            'configuration_version' => ['required', 'integer', 'min:1'],
+            'merchant_reference' => ['required', 'string', 'max:160'],
+            'secret' => ['required', 'string', 'min:16', 'max:4096'],
+            'service_actor_id' => ['required', 'uuid'],
+        ]);
+
+        return response()->json(['data' => $action->handle(
+            $request->user(), $profile, (int) $input['configuration_version'],
+            $input['merchant_reference'], $input['secret'], $input['service_actor_id'],
+        )]);
+    }
+
     public function store(Request $request, PaymentGatewayAdapterCatalog $catalog): JsonResponse
     {
         Gate::authorize('finance.gateways.manage');

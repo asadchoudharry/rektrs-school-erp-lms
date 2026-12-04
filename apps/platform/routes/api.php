@@ -918,6 +918,10 @@ Route::prefix('v1')
             ->name('api.v1.finance.fee-plans.store');
         Route::get('finance/gateway-profiles', [\App\Http\Controllers\Api\V1\Finance\MerchantGatewayProfileController::class, 'index'])
             ->name('api.v1.finance.gateway-profiles.index');
+        Route::post('finance/gateway-profiles/{profile}/callbacks', \App\Http\Controllers\Api\V1\Finance\MerchantGatewayCallbackController::class)
+            ->middleware('throttle:60,1')->whereUuid('profile')->name('api.v1.finance.gateway-profiles.callbacks.store');
+        Route::post('finance/gateway-profiles/{profile}/credentials', [\App\Http\Controllers\Api\V1\Finance\MerchantGatewayProfileController::class, 'credentials'])
+            ->whereUuid('profile')->name('api.v1.finance.gateway-profiles.credentials.store');
         Route::post('finance/gateway-profiles/{profile}/transitions', [\App\Http\Controllers\Api\V1\Finance\MerchantGatewayProfileController::class, 'transition'])
             ->whereUuid('profile')->name('api.v1.finance.gateway-profiles.transitions.store');
         Route::post('finance/gateway-profiles', [\App\Http\Controllers\Api\V1\Finance\MerchantGatewayProfileController::class, 'store'])

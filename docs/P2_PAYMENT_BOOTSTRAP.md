@@ -1,3 +1,3 @@
 # P2 candidate
 
-Profile creation, authorized listing, guarded transitions and connected finance settings tab implemented. Profile API regression tests authored; runtime not executed. Credential store/service actor provisioning, actual rotation, trusted callback admission and paid intent correlation remain open. Production and paid evidence remain closed. Owner sandbox credentials pending.
+Profile creation, settings, encrypted credential replacement and authenticated relay callback endpoint implemented. Dedicated worker must already exist with exact ingest permission and scoped token; no provider-specific adapter bound. Paid evidence remains closed. Runtime tests not executed. Public provider ingress, worker issuance, positive rotation/callback tests and settings credential form remain pending. Owner sandbox credentials pending.
