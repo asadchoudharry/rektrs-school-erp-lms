@@ -7,6 +7,7 @@ import { query, metricsQuery, rlsQuery, compareMetrics } from './sql.mjs';
 
 import { reconcileAcademic } from './academic.mjs';
 import { reconcileOperations } from './operations.mjs';
+import { reconcileConfigurationPortal } from './configuration-portal.mjs';
 
 const image='postgres:17.10-bookworm@sha256:17b6c778de50f4bb9a878c36e736110fbcd9b7020377d6fdfdf20f7c0347e40a';
 function docker(args, input, timeout=120000) {
@@ -44,9 +45,10 @@ function restore(root, proof, tenant) {
     compareMetrics(metrics,proof.expected_metrics);
     const academic=reconcileAcademic(tenant,proof.expected_academic_metrics,id);
     const operations=reconcileOperations(tenant,proof.expected_operations_metrics,id);
+    const configurationPortal=reconcileConfigurationPortal(tenant,proof.expected_configuration_portal_metrics,id);
     const rls=query(tenant,rlsQuery,id);
     requireProof(rls.tables>0 && rls.missing===0,'Restored RLS mismatch');
-    return {metrics,academic,operations,rls,backup_sha256:proof.backup.sha256,restore_ms:Date.now()-started};
+    return {metrics,academic,operations,configurationPortal,rls,backup_sha256:proof.backup.sha256,restore_ms:Date.now()-started};
   } finally {
     if(id && /^[a-f0-9]{64}$/.test(id)) docker(['rm','-f','-v',id]);
   }
@@ -60,7 +62,7 @@ export function executeAdapter({gate, profile, commit, dir}) {
     requireProof(p.empty_before && ['students','households','guardians','enrollments','legacy_links'].every(k=>p.empty_before[k]===0),'Fresh empty baseline missing');
     observed=query(tenant,metricsQuery);
     compareMetrics(observed,p.expected_metrics);
-    observed={...observed,academic:reconcileAcademic(tenant,p.expected_academic_metrics),operations:reconcileOperations(tenant,p.expected_operations_metrics)};
+    observed={...observed,academic:reconcileAcademic(tenant,p.expected_academic_metrics),operations:reconcileOperations(tenant,p.expected_operations_metrics),configurationPortal:reconcileConfigurationPortal(tenant,p.expected_configuration_portal_metrics)};
     requireProof(['students','enrollments','subjects','subject_offerings','family_accounts'].every(k=>observed[k]>0),'Pilot data not populated natively');
   } else if(gate==='G03'){
     requireProof(Array.isArray(p.deliveries) && p.deliveries.length>=2 &&
