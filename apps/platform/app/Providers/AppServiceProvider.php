@@ -782,6 +782,8 @@ final class AppServiceProvider extends ServiceProvider
             'communications.campaigns.approve',
             'cafeteria.catalog.read',
             'cafeteria.catalog.manage',
+            'sports.registers.read',
+            'sports.registers.create',
             'operations.overview.read',
             'operations.people.read',
             'operations.library.read',

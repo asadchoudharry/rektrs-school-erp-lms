@@ -81,6 +81,7 @@ use App\Http\Controllers\Api\V1\Sis\StudentGovernanceController;
 use App\Http\Controllers\Api\V1\Sis\StudentLifecycleController;
 use App\Http\Controllers\Api\V1\Sis\StudentProfileCorrectionController;
 use App\Http\Controllers\Api\V1\Sis\StudentPromotionController;
+use App\Http\Controllers\Api\V1\Sports\SportsRegisterController;
 use App\Http\Controllers\Api\V1\StudentCare\StudentCareQueryController;
 use App\Http\Controllers\Api\V1\Wellbeing\WellbeingCenterController;
 use Illuminate\Support\Facades\Route;
@@ -1397,4 +1398,15 @@ Route::prefix('v1/cafeteria')
         Route::get('{resource}/{record}', [CafeteriaCatalogController::class, 'show'])
             ->whereIn('resource', ['menus', 'menu-items', 'meal-plans'])
             ->whereUuid('record')->name('api.v1.cafeteria.show');
+    });
+
+Route::prefix('v1/sports')
+    ->middleware(['auth:sanctum', 'tenant.context', 'tenant.access'])
+    ->group(function (): void {
+        Route::get('{register}', [SportsRegisterController::class, 'index'])
+            ->whereIn('register', ['sports', 'teams', 'team-memberships']);
+        Route::post('{register}', [SportsRegisterController::class, 'store'])
+            ->whereIn('register', ['sports', 'teams', 'team-memberships']);
+        Route::get('{register}/{record}', [SportsRegisterController::class, 'show'])
+            ->whereIn('register', ['sports', 'teams', 'team-memberships'])->whereUuid('record');
     });
