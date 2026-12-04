@@ -21,6 +21,7 @@ use App\Http\Controllers\Api\V1\Admissions\AdmissionApplicationController;
 use App\Http\Controllers\Api\V1\Authentication\AccessTokenController;
 use App\Http\Controllers\Api\V1\Authentication\FreshOwnerAcademicSetupController;
 use App\Http\Controllers\Api\V1\Authentication\FreshSchoolOwnerClaimController;
+use App\Http\Controllers\Api\V1\Cafeteria\CafeteriaCatalogController;
 use App\Http\Controllers\Api\V1\CampusSafety\CampusSafetyCenterController;
 use App\Http\Controllers\Api\V1\Career\CareerAlumniCenterController;
 use App\Http\Controllers\Api\V1\Communication\CommunicationCampaignController;
