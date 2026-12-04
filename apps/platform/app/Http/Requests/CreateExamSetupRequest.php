@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Contracts\Tenancy\TenantContext;
 use App\Domain\AcademicOperations\Support\ExamAssessmentScope;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Foundation\Http\FormRequest;
@@ -27,7 +28,14 @@ final class CreateExamSetupRequest extends FormRequest
                 Rule::in(['term', 'weekly', 'board', 'cbse', 'online', 'practical']),
             ],
             'board_code' => ['nullable', 'string', 'max:40'],
-            'grade_scale_id' => ['nullable', 'uuid'],
+            'grade_scale_id' => [
+                'nullable',
+                'uuid',
+                Rule::exists('grade_scales', 'id')
+                    ->where(fn (Builder $query) => $query
+                        ->where('tenant_id', app(TenantContext::class)->tenantId())
+                        ->where('institution_id', app(TenantContext::class)->institutionId())),
+            ],
             'starts_on' => ['required', 'date'],
             'ends_on' => ['required', 'date', 'after_or_equal:starts_on'],
             'weight_basis_points' => ['sometimes', 'integer', 'between:1,10000'],
