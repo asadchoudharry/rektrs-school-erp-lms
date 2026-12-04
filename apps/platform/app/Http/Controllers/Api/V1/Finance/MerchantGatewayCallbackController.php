@@ -1,0 +1,44 @@
+<?php
+
+namespace App\Http\Controllers\Api\V1\Finance;
+
+use App\Contracts\Tenancy\TenantContext;
+use App\Domain\Finance\Actions\ProcessPaymentGatewayEvent;
+use App\Domain\Finance\Models\PaymentGatewayProfile;
+use App\Domain\Finance\Support\MerchantGatewayRegistry;
+use App\Domain\Finance\Support\ProfileBoundGatewayVerifier;
+use App\Domain\Identity\Models\TenantMembership;
+use App\Http\Controllers\Controller;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+final class MerchantGatewayCallbackController extends Controller
+{
+    public function __invoke(Request $request, string $profile, MerchantGatewayRegistry $registry, ProcessPaymentGatewayEvent $process): JsonResponse
+    {
+        $context = app(TenantContext::class);
+        $actor = $request->user();
+        abort_unless($actor && $actor->status === 'active' && ! $actor->isPlatformIdentity(), 403);
+        $input = $request->validate([
+            'configuration_version' => ['required', 'integer', 'min:1'],
+            'payload' => ['required', 'array'],
+            'signature' => ['required', 'string', 'max:8192'],
+        ]);
+
+        return DB::transaction(function () use ($context, $actor, $profile, $registry, $process, $input): JsonResponse {
+            $merchant = PaymentGatewayProfile::query()->whereKey($profile)
+                ->where('institution_id', $context->institutionId())
+                ->where('system_actor_id', $actor->getKey())->lockForUpdate()->firstOrFail();
+            $membership = TenantMembership::query()->where('user_id', $actor->getKey())
+                ->where('role_key', 'finance_gateway_worker')->where('status', 'active')->first();
+            abort_unless($membership && $membership->getAttribute('permissions') === ['finance.gateway_events.ingest'], 403);
+            abort_unless($actor->tokenCan('finance.gateway_events.ingest'), 403);
+            abort_unless($merchant->encrypted_credentials !== null, 422);
+            $verifier = new ProfileBoundGatewayVerifier($registry, $profile, (int) $input['configuration_version']);
+            $result = $process->handle($actor, $merchant->provider, $input['payload'], $input['signature'], $verifier);
+
+            return response()->json(['data' => ['id' => $result['event']->getKey()], 'meta' => ['replayed' => $result['replayed']]]);
+        }, attempts: 3);
+    }
+}

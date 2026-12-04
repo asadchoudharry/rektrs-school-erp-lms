@@ -1,3 +1,3 @@
-# P2 slice 1 candidate
+# P2 candidate
 
-Partial backend bootstrap only. No official adapters are bound. Production and paid evidence remain closed. Existing schema and settlement path unchanged. New gateway management permission requires role provisioning by integrator; no automatic grant. Profile creation and actual secret rotation/settings, callback wiring and integration tests remain pending. Local gate not run (supervisor directive). Do not mark acceptance complete.
+Profile creation, settings, encrypted credential replacement and authenticated relay callback endpoint implemented. Dedicated worker must already exist with exact ingest permission and scoped token; no provider-specific adapter bound. Paid evidence remains closed. Runtime tests not executed. Public provider ingress, worker issuance, positive rotation/callback tests and settings credential form remain pending. Owner sandbox credentials pending.

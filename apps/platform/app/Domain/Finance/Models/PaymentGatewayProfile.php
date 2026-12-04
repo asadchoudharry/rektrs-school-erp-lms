@@ -6,11 +6,12 @@ use App\Domain\Shared\Models\TenantModel;
 
 final class PaymentGatewayProfile extends TenantModel
 {
-    protected $hidden = ['secret_reference', 'merchant_reference_hash'];
+    protected $hidden = ['secret_reference', 'merchant_reference_hash', 'encrypted_credentials'];
 
     protected function casts(): array
     {
         return [
+            'encrypted_credentials' => 'encrypted:array',
             'allowed_currencies' => 'array',
             'capabilities' => 'array',
             'verified_at' => 'immutable_datetime',

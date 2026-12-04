@@ -41,6 +41,9 @@ final class ManageMerchantGateway
                 throw ValidationException::withMessages(['mode' => 'Production gateway activation is not authorized.']);
             }
             $before = ['status' => $profile->status, 'configuration_version' => $version];
+            if ($profile->secret_reference === 'unprovisioned' && in_array($operation, ['verify', 'enable'], true)) {
+                throw ValidationException::withMessages(['profile' => 'Merchant credentials and service actor must be provisioned first.']);
+            }
             switch ($operation) {
                 case 'invalidate':
                 case 'rotate':
