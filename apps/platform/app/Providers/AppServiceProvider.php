@@ -780,6 +780,8 @@ final class AppServiceProvider extends ServiceProvider
             'live_classes.attendance.ingest',
             'communications.campaigns.create',
             'communications.campaigns.approve',
+            'sports.registers.read',
+            'sports.registers.create',
             'operations.overview.read',
             'operations.people.read',
             'operations.library.read',

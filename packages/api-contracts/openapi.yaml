@@ -8287,6 +8287,143 @@ paths:
         "403": { description: Permission denied }
         "404": { description: Record or tenant not found }
         "422": { description: Invalid context or filter }
+  /api/v1/sports/sports:
+    get:
+      operationId: listSportsSports
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, maximum: 100000 } }
+        - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
+      responses:
+        "200": { description: Scoped paginated register }
+        "403": { description: Permission denied }
+    post:
+      operationId: createSportsSports
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string, minLength: 8, maxLength: 128 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string, maxLength: 120 }
+      responses:
+        "201": { description: Created }
+        "200": { description: Exact replay }
+        "403": { description: Permission denied }
+        "422": { description: Invalid reference or duplicate }
+  /api/v1/sports/sports/{record}:
+    get:
+      operationId: readSportsSports
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: record, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: Scoped register record }
+        "403": { description: Permission denied }
+        "404": { description: Record unavailable }
+  /api/v1/sports/teams:
+    get:
+      operationId: listSportsTeams
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, maximum: 100000 } }
+        - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
+      responses:
+        "200": { description: Scoped paginated register }
+        "403": { description: Permission denied }
+    post:
+      operationId: createSportsTeams
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string, minLength: 8, maxLength: 128 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, sport_id]
+              properties:
+                name: { type: string, maxLength: 120 }
+                sport_id: { type: string, format: uuid }
+      responses:
+        "201": { description: Created }
+        "200": { description: Exact replay }
+        "403": { description: Permission denied }
+        "422": { description: Invalid reference or duplicate }
+  /api/v1/sports/teams/{record}:
+    get:
+      operationId: readSportsTeams
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: record, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: Scoped register record }
+        "403": { description: Permission denied }
+        "404": { description: Record unavailable }
+  /api/v1/sports/team-memberships:
+    get:
+      operationId: listSportsTeamMemberships
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, maximum: 100000 } }
+        - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
+      responses:
+        "200": { description: Scoped paginated register }
+        "403": { description: Permission denied }
+    post:
+      operationId: createSportsTeamMemberships
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string, minLength: 8, maxLength: 128 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [team_id, student_id]
+              properties:
+                team_id: { type: string, format: uuid }
+                student_id: { type: string, format: uuid }
+      responses:
+        "201": { description: Created }
+        "200": { description: Exact replay }
+        "403": { description: Permission denied }
+        "422": { description: Invalid reference or duplicate }
+  /api/v1/sports/team-memberships/{record}:
+    get:
+      operationId: readSportsTeamMemberships
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: record, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: Scoped register record }
+        "403": { description: Permission denied }
+        "404": { description: Record unavailable }
 components:
   securitySchemes:
     bearerAuth:
