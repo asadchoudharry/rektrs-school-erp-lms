@@ -67,7 +67,8 @@ final class SendClaimedSms
             $profile = $this->profiles->resolve();
             if ($attempt === null || $profile === null
                 || $attempt->provider_profile_id !== $profile['profile_id']
-                || $attempt->provider_secret_reference_id !== $profile['secret_id']) {
+                || $attempt->provider_secret_reference_id !== $profile['secret_id']
+                || $attempt->provider_credential_profile_id !== $profile['credential_profile_id']) {
                 return null;
             }
 
@@ -82,7 +83,7 @@ final class SendClaimedSms
                 return null;
             }
 
-            $material = $materialResolver->resolve($this->context->tenantId(), $deliveryId, $profile['secret_id']);
+            $material = $materialResolver->resolve($this->context->tenantId(), $deliveryId, $profile['secret_id'], $profile['credential_profile_id']);
             if ($material === null || trim($material['token']) === ''
                 || ! preg_match('/^\+[1-9][0-9]{7,14}$/D', $material['to'])
                 || ! hash_equals((string) $delivery->destination_hash, hash('sha256', $material['to']))

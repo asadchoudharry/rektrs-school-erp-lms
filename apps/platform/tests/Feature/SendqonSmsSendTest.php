@@ -60,3 +60,13 @@ it('records provider acceptance once without claiming actual delivery', function
         ->and(CommunicationDeliveryAttempt::query()->sole()->provider_message_id_hash)->toBe(hash('sha256', '1043'));
     Http::assertSentCount(1);
 });
+
+it('fails closed for an unbound production material resolver', function (): void {
+    Http::fake();
+    $context = runtimeTenantContext('p1-production-binding-unbound');
+    $delivery = p1Delivery($context);
+    expect(app(\\App\\Domain\\Communication\\Providers\\DatabaseSendqonSendMaterial::class)->resolve(
+        $context['tenant_id'], $delivery->getKey(), (string) \\Illuminate\\Support\\Str::uuid7(), (string) \\Illuminate\\Support\\Str::uuid7(),
+    ))->toBeNull();
+    Http::assertNothingSent();
+});

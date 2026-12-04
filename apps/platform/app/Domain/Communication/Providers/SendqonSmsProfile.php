@@ -3,6 +3,7 @@
 namespace App\Domain\Communication\Providers;
 
 use App\Contracts\Tenancy\TenantContext;
+use App\Domain\Finance\Models\PaymentGatewayProfile;
 use Illuminate\Support\Facades\DB;
 
 final class SendqonSmsProfile
@@ -19,7 +20,7 @@ final class SendqonSmsProfile
      * Resolve governed metadata only, inside the delivery claim transaction.
      * A secret reference is not a credential or proof of authentication.
      *
-     * @return array{profile_id: string, profile_version: int, secret_id: string, secret_version: int, configuration_checksum: string}|null
+     * @return array{profile_id: string, profile_version: int, secret_id: string, secret_version: int, configuration_checksum: string, credential_profile_id: string}|null
      */
     public function resolve(): ?array
     {
@@ -77,11 +78,26 @@ final class SendqonSmsProfile
             return null;
         }
 
+        $credentialsProfile = PaymentGatewayProfile::query()
+            ->where('provider', self::CODE)
+            ->where('institution_id', $this->context->institutionId())
+            ->where(fn ($query) => $query->whereNull('campus_id')->orWhere('campus_id', $this->context->campusId()))
+            ->where('mode', 'sandbox')
+            ->where('status', 'active')
+            ->whereNotNull('verified_at')
+            ->lockForUpdate()->first();
+        if ($credentialsProfile === null || ! is_array($credentialsProfile->encrypted_credentials)
+            || ! is_string($credentialsProfile->encrypted_credentials['secret'] ?? null)
+            || trim($credentialsProfile->encrypted_credentials['secret']) === '') {
+            return null;
+        }
+
         return [
             'profile_id' => (string) $profile->id,
             'profile_version' => (int) $profile->version,
             'secret_id' => (string) $secret->id,
             'secret_version' => (int) $secret->version,
+            'credential_profile_id' => (string) $credentialsProfile->getKey(),
             'configuration_checksum' => (string) $profile->configuration_checksum,
         ];
     }
