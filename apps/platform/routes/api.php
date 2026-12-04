@@ -1406,9 +1406,9 @@ Route::prefix('v1/sports')
     ->middleware(['auth:sanctum', 'tenant.context', 'tenant.access'])
     ->group(function (): void {
         Route::get('{register}', [SportsRegisterController::class, 'index'])
-            ->whereIn('register', ['sports', 'teams', 'team-memberships']);
+            ->whereIn('register', ['sports', 'teams', 'team-memberships', 'sporting-events', 'competitions', 'practice-schedules']);
         Route::post('{register}', [SportsRegisterController::class, 'store'])
-            ->whereIn('register', ['sports', 'teams', 'team-memberships']);
+            ->whereIn('register', ['sports', 'teams', 'team-memberships', 'sporting-events', 'competitions', 'practice-schedules']);
         Route::get('{register}/{record}', [SportsRegisterController::class, 'show'])
-            ->whereIn('register', ['sports', 'teams', 'team-memberships'])->whereUuid('record');
+            ->whereIn('register', ['sports', 'teams', 'team-memberships', 'sporting-events', 'competitions', 'practice-schedules'])->whereUuid('record');
     });
