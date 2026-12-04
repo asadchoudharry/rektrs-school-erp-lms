@@ -111,6 +111,10 @@ final class GovernedDocumentOperations
         return $this->persistSnapshot($actor, $input);
     }
 
+    /**
+     * @param  array<string, mixed>  $input
+     * @return array<string, mixed>
+     */
     private function persistSnapshot(User $actor, array $input): array
     {
         return DB::transaction(function () use ($actor, $input): array {
@@ -193,6 +197,10 @@ final class GovernedDocumentOperations
         return $this->persistRender($actor, $input);
     }
 
+    /**
+     * @param  array<string, mixed>  $input
+     * @return array<string, mixed>
+     */
     private function persistRender(User $actor, array $input): array
     {
         return DB::transaction(function () use ($actor, $input): array {

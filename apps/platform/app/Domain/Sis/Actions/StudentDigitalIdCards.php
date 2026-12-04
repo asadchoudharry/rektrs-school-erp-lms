@@ -69,7 +69,7 @@ final class StudentDigitalIdCards
     /** @return list<object> */
     public function templates(User $actor): array
     {
-        $this->authorizeRead($actor);
+        $this->authorizeIssue($actor);
 
         return DB::table('tenant_document_templates')->where('tenant_id', $this->context->tenantId())
             ->where('document_type', 'student_id')->where('status', 'approved')
@@ -80,7 +80,7 @@ final class StudentDigitalIdCards
     /** @return array<string, mixed> */
     public function listing(User $actor): array
     {
-        $this->authorizeIssue($actor);
+        $this->authorizeRead($actor);
 
         return DB::table('student_digital_id_cards')->where('tenant_id', $this->context->tenantId())
             ->where('institution_id', $this->context->institutionId())
@@ -91,7 +91,7 @@ final class StudentDigitalIdCards
     /** @return array{data: array<string, mixed>, replayed: bool} */
     public function issue(User $actor, string $studentId, string $templateId, string $validUntil, string $key): array
     {
-        $this->authorizePrint($actor);
+        $this->authorizeIssue($actor);
         $tenant = $this->context->tenantId();
         $institution = $this->context->institutionId();
         $request = hash('sha256', 'student-id|'.$tenant.'|'.$key);
@@ -143,7 +143,7 @@ final class StudentDigitalIdCards
     /** @return array{data: array<string, mixed>, replayed: bool} */
     public function print(User $actor, string $cardId, string $key): array
     {
-        $this->authorize($actor);
+        $this->authorizePrint($actor);
         $tenant = $this->context->tenantId();
         $request = hash('sha256', 'student-id-print|'.$tenant.'|'.$key);
 
