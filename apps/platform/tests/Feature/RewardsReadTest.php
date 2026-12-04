@@ -1,0 +1,114 @@
+<?php
+
+use App\Contracts\Tenancy\TenantContext;
+use App\Domain\Rewards\Actions\AwardPoints;
+use App\Domain\Rewards\Models\RewardBadgeDefinition;
+use App\Support\Tenancy\PostgresTenantScope;
+use Illuminate\Database\QueryException;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+
+uses(RefreshDatabase::class);
+
+function rewardReadBadge(array $f, string $name, string $icon = 'medal'): RewardBadgeDefinition
+{
+    return RewardBadgeDefinition::query()->create([
+        'institution_id' => $f['institution_id'], 'name' => $name,
+        'icon' => $icon, 'criteria' => 'Synthetic criteria',
+    ]);
+}
+
+it('lists empty rewards and badge collections without seed data', function (): void {
+    $f = rewardsFixture('read-empty');
+    foreach (['point-entries', 'badge-definitions'] as $resource) {
+        $this->getJson('/api/v1/rewards/'.$resource, $f['headers'])
+            ->assertOk()->assertJsonCount(0, 'data')->assertJsonPath('meta.total', 0);
+    }
+});
+
+it('filters paginates and reads points without exposing replay evidence', function (): void {
+    $f = rewardsFixture('read-points');
+    $first = app(AwardPoints::class)->handle($f['actor'], $f['input'], 'read-points-key-0001')['entry'];
+    app(AwardPoints::class)->handle($f['actor'], $f['input'], 'read-points-key-0002');
+    $url = '/api/v1/rewards/point-entries';
+    $this->getJson($url.'?per_page=1&student_id='.$f['input']['student_id'], $f['headers'])
+        ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('meta.total', 2);
+    $this->getJson($url.'?student_id='.Str::uuid7(), $f['headers'])
+        ->assertOk()->assertJsonCount(0, 'data');
+    $this->getJson($url.'/'.$first->getKey(), $f['headers'])
+        ->assertOk()->assertJsonPath('data.attributes.points_delta', 10)
+        ->assertJsonMissingPath('data.attributes.request_key_hash')
+        ->assertJsonMissingPath('data.attributes.request_fingerprint');
+    $this->getJson($url.'?per_page=101', $f['headers'])->assertUnprocessable();
+});
+
+it('filters paginates and reads institution badge definitions', function (): void {
+    $f = rewardsFixture('read-badges');
+    $badge = rewardReadBadge($f, 'Synthetic Alpha');
+    rewardReadBadge($f, 'Synthetic Beta', 'star');
+    $url = '/api/v1/rewards/badge-definitions';
+    $this->getJson($url.'?per_page=1', $f['headers'])->assertOk()
+        ->assertJsonCount(1, 'data')->assertJsonPath('meta.total', 2);
+    $this->getJson($url.'?icon=medal&q=Alpha', $f['headers'])->assertOk()
+        ->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $badge->getKey());
+    $this->getJson($url.'/'.$badge->getKey(), $f['headers'])->assertOk()
+        ->assertJsonPath('data.attributes.criteria', 'Synthetic criteria');
+    $this->getJson($url.'?icon=unknown', $f['headers'])->assertUnprocessable();
+});
+
+it('denies lists and individual records without read permissions', function (): void {
+    $f = rewardsFixture('read-denied');
+    $badge = rewardReadBadge($f, 'Synthetic Badge');
+    $entry = app(AwardPoints::class)->handle($f['actor'], $f['input'], 'read-denied-key-0001')['entry'];
+    DB::table('tenant_memberships')->where('user_id', $f['actor']->getKey())->update(['permissions' => '[]']);
+    foreach (['point-entries', 'point-entries/'.$entry->getKey(), 'badge-definitions', 'badge-definitions/'.$badge->getKey()] as $resource) {
+        $this->getJson('/api/v1/rewards/'.$resource, $f['headers'])->assertForbidden();
+    }
+});
+
+it('does not disclose another tenant rewards or badge records', function (): void {
+    $a = rewardsFixture('read-tenant-a');
+    $badge = rewardReadBadge($a, 'Synthetic Foreign');
+    $entry = app(AwardPoints::class)->handle($a['actor'], $a['input'], 'read-foreign-key-001')['entry'];
+    $b = rewardsFixture('read-tenant-b');
+    foreach (['point-entries', 'badge-definitions'] as $resource) {
+        $this->getJson('/api/v1/rewards/'.$resource, $b['headers'])->assertOk()->assertJsonCount(0, 'data');
+    }
+    $this->getJson('/api/v1/rewards/point-entries/'.$entry->getKey(), $b['headers'])->assertNotFound();
+    $this->getJson('/api/v1/rewards/badge-definitions/'.$badge->getKey(), $b['headers'])->assertNotFound();
+    app(PostgresTenantScope::class)->activate($b['tenant_id']);
+    expect(DB::table('reward_badge_definitions')->count())->toBe(0);
+    app(PostgresTenantScope::class)->clear();
+    app(TenantContext::class)->clear();
+    expect(DB::table('reward_badge_definitions')->count())->toBe(0);
+    $flags = DB::selectOne("SELECT relrowsecurity, relforcerowsecurity FROM pg_class WHERE oid = 'reward_badge_definitions'::regclass");
+    expect($flags->relrowsecurity)->toBeTrue()->and($flags->relforcerowsecurity)->toBeTrue();
+});
+
+it('rejects missing session and forged institution contexts', function (): void {
+    $f = rewardsFixture('read-context');
+    $headers = $f['headers'];
+    unset($headers['X-Academic-Session-ID']);
+    $this->getJson('/api/v1/rewards/point-entries', $headers)->assertUnprocessable();
+    $this->getJson('/api/v1/rewards/badge-definitions', [...$f['headers'], 'X-Institution-ID' => (string) Str::uuid7()])
+        ->assertUnprocessable();
+});
+
+it('rejects a badge with a foreign institution even when the row tenant matches RLS', function (): void {
+    $a = rewardsFixture('read-badge-fk-a');
+    $b = rewardsFixture('read-badge-fk-b');
+
+    expect(fn () => DB::transaction(fn () => DB::table('reward_badge_definitions')->insert([
+        'id' => (string) Str::uuid7(),
+        'tenant_id' => $b['tenant_id'],
+        'institution_id' => $a['institution_id'],
+        'name' => 'Synthetic Foreign Institution',
+        'icon' => 'medal',
+        'criteria' => 'Synthetic criteria',
+        'created_at' => now(),
+        'updated_at' => now(),
+    ])))->toThrow(QueryException::class, '23503');
+
+    expect(DB::table('reward_badge_definitions')->count())->toBe(0);
+});

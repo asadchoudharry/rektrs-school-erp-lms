@@ -5,7 +5,7 @@ import {
   BedDouble, BookOpenText, BusFront, CalendarDays, ChartColumn, ClipboardCheck, GraduationCap,
   HeartHandshake, LayoutDashboard, LibraryBig, LogOut, Menu, MessageCircleMore,
   Package, Settings2, ShieldCheck, Sparkles, UserRoundPlus, UsersRound, Wallet, X,
-  type LucideIcon,
+  Star as StarIcon, type LucideIcon,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { SchoolTenantContextOption } from "../packages/api-contracts/generated/typescript/authentication-client";
@@ -14,6 +14,7 @@ import SchoolAdmissionsFinanceWorkspace from "./school-admissions-finance-worksp
 import SchoolLmsCommunicationsWorkspace from "./school-lms-communications-workspace";
 import SchoolModuleDashboard from "./school-module-dashboard";
 import SchoolParentPortal from "./school-parent-portal";
+import SchoolRewardsWorkspace from "./school-rewards-workspace";
 import SchoolSisWorkspace from "./school-sis-workspace";
 import OperationsWorkspace from "./operations-workspace";
 import StudentCareWorkspace from "./student-care-workspace";
@@ -43,6 +44,7 @@ type LoginBusyState = "" | "discovering" | "connecting";
 const routeIcons: Partial<Record<SchoolRouteId, LucideIcon>> = {
   dashboard: LayoutDashboard,
   students: UsersRound,
+  rewards: StarIcon,
   admissions: UserRoundPlus,
   academics: GraduationCap,
   attendance: ClipboardCheck,
@@ -305,6 +307,7 @@ function SchoolContextPicker({ contexts, selection, setSelection, busy, error, o
 
 function ConnectedSchoolRoute({ route, session }: { route: SchoolRouteDefinition; session: SchoolSession }) {
   const allowed = canAccessSchoolRoute(route.id, session.abilities);
+  const dedicatedRewards = route.id === "rewards";
   const dedicatedSis = route.id === "students";
   const dedicatedAcademic = route.id === "academics" || route.id === "attendance" || route.id === "timetable" || route.id === "examinations";
   const dedicatedAdmissionsFinance = route.id === "admissions" || route.id === "finance";
@@ -313,7 +316,7 @@ function ConnectedSchoolRoute({ route, session }: { route: SchoolRouteDefinition
   const dedicatedStudentCare = route.id === "student-care";
   const dedicatedIntelligence = route.id === "ai";
   const dedicatedParent = route.id === "parent";
-  const dedicatedWorkspace = dedicatedParent || dedicatedSis || dedicatedAcademic || dedicatedAdmissionsFinance || dedicatedLearning || dedicatedOperations || dedicatedStudentCare || dedicatedIntelligence;
+  const dedicatedWorkspace = dedicatedRewards || dedicatedParent || dedicatedSis || dedicatedAcademic || dedicatedAdmissionsFinance || dedicatedLearning || dedicatedOperations || dedicatedStudentCare || dedicatedIntelligence;
   const [state, setState] = useState<LoadState>({ loading: true, error: "", data: null });
   const loader = useMemo(() => dedicatedWorkspace ? async () => null : schoolRouteLoader(route.id, session), [dedicatedWorkspace, route.id, session]);
   const load = useCallback(async () => {
@@ -333,6 +336,7 @@ function ConnectedSchoolRoute({ route, session }: { route: SchoolRouteDefinition
   }, [allowed, dedicatedWorkspace, load]);
 
   if (!allowed) return <section className="school-route-error school-access-restricted"><strong>Access restricted</strong><span>This workspace is not included in the permissions issued for your current school role. No module API request was sent.</span><Link href="/dashboard">Return to dashboard</Link></section>;
+  if (dedicatedRewards) return <SchoolRewardsWorkspace key={[session.tenantId, session.institutionId, session.campusId, session.academicSessionId, session.accessToken].join(":")} session={session} />;
   if (dedicatedParent) return <SchoolParentPortal session={session} />;
   if (dedicatedSis) return <SchoolSisWorkspace session={session} />;
   if (dedicatedAcademic) return <SchoolAcademicWorkspace session={session} routeId={route.id} />;

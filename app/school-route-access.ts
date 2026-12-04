@@ -19,6 +19,7 @@ const commandCenterReads = [
 
 export const schoolRouteAccess: Record<SchoolRouteId, SchoolRouteAccessPolicy> = {
   dashboard: { allOf: ["tenant:access"] },
+  rewards: { allOf: ["tenant:access", "role:institution_admin"], anyOf: [permission("rewards.points.read"), permission("rewards.badges.read")] },
   students: { allOf: [permission("sis.students.read")] },
   admissions: { allOf: [permission("admissions.applications.read")] },
   academics: { allOf: [permission("academics.structure.read")] },

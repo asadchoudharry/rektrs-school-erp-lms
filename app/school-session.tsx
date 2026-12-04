@@ -5,6 +5,7 @@ import {
   AuthenticationClient,
   type SchoolTenantContextOption,
 } from "../packages/api-contracts/generated/typescript/authentication-client";
+import { RewardsApiClient } from "../packages/api-contracts/generated/typescript/rewards-client";
 import { SisApiClient } from "../packages/api-contracts/generated/typescript/sis-client";
 import { AcademicOperationsApiClient } from "../packages/api-contracts/generated/typescript/academic-operations-client";
 import { AdmissionsFinanceApiClient } from "../packages/api-contracts/generated/typescript/admissions-finance-client";
@@ -38,6 +39,7 @@ export type SchoolSession = {
   campusId: string;
   academicSessionId: string;
   clients: {
+    rewards: RewardsApiClient;
     sis: SisApiClient;
     academic: AcademicOperationsApiClient;
     admissionsFinance: AdmissionsFinanceApiClient;
@@ -130,6 +132,7 @@ export function SchoolSessionProvider({ children }: { children: React.ReactNode 
         campusId: common.campusId,
         academicSessionId: selection.academicSessionId.trim(),
         clients: {
+          rewards: new RewardsApiClient(baseUrl, academicContext),
           sis: new SisApiClient(baseUrl, academicContext),
           academic: new AcademicOperationsApiClient(baseUrl, academicContext),
           admissionsFinance: new AdmissionsFinanceApiClient(baseUrl, academicContext),
