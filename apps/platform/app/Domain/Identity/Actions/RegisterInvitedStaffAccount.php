@@ -19,11 +19,20 @@ use Illuminate\Validation\ValidationException;
 
 final class RegisterInvitedStaffAccount
 {
+    private readonly TenantContext $context;
+
+    private readonly CredentialPolicy $credentials;
+
+    private readonly AcceptTenantInvitation $accept;
+
     public function __construct(
-        private readonly TenantContext $context,
-        private readonly CredentialPolicy $credentials,
-        private readonly AcceptTenantInvitation $accept,
+        TenantContext $context,
+        CredentialPolicy $credentials,
+        AcceptTenantInvitation $accept,
     ) {
+        $this->context = $context;
+        $this->credentials = $credentials;
+        $this->accept = $accept;
     }
 
     /** @param array{invitation_id:string,invitation_token:string,email:string} $input */
