@@ -23,7 +23,8 @@ final class RegisterInvitedStaffAccount
         private readonly TenantContext $context,
         private readonly CredentialPolicy $credentials,
         private readonly AcceptTenantInvitation $accept,
-    ) {}
+    ) {
+    }
 
     /** @param array{invitation_id:string,invitation_token:string,email:string} $input */
     public function sendProof(array $input): void
