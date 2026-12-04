@@ -19,7 +19,10 @@ final class TransitionFrontOfficeVisit
         Gate::forUser($actor)->authorize('operations.front_office.visits.transition');
 
         return DB::transaction(function () use ($actor, $evidenceChecksum, $toStatus, $visit): FrontOfficeVisit {
-            $locked = FrontOfficeVisit::query()->lockForUpdate()->findOrFail($visit->getKey());
+            $locked = app(ManageGatePasses::class)->scopedVisits()->lockForUpdate()->findOrFail($visit->getKey());
+            if ($toStatus === 'checked_in' && $locked->retention_expires_at->isPast()) {
+                throw ValidationException::withMessages(['to_status' => 'An expired gate pass cannot be admitted.']);
+            }
             if ((self::ALLOWED[$locked->status] ?? null) !== $toStatus) {
                 throw ValidationException::withMessages([
                     'to_status' => "A visit cannot transition from {$locked->status} to {$toStatus}.",
