@@ -9,6 +9,7 @@ use App\Domain\Identity\Models\TenantMembership;
 use App\Domain\Identity\Models\TenantRole;
 use App\Domain\Identity\Support\IdentityEvidence;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
@@ -83,14 +84,17 @@ final class RegisterInvitedStaffAccount
     private function eligibleInvitation(string $id, string $token, string $email): TenantInvitation
     {
         $invitation = TenantInvitation::query()->whereKey($id)->lockForUpdate()->first();
-        if (
-            $invitation === null
-            || $invitation->status !== 'pending'
-            || $invitation->expires_at->isPast()
-            || ! hash_equals($invitation->token_hash, hash('sha256', $token))
-            || ! hash_equals($invitation->recipient_email_hash, hash('sha256', $email))
-            || $invitation->role_key === 'tenant_owner'
-        ) {
+        if ($invitation === null) {
+            throw $this->invalid();
+        }
+
+        $valid = $invitation->status === 'pending'
+            && CarbonImmutable::parse($invitation->getRawOriginal('expires_at'))->isFuture()
+            && hash_equals($invitation->token_hash, hash('sha256', $token))
+            && hash_equals($invitation->recipient_email_hash, hash('sha256', $email))
+            && $invitation->role_key !== 'tenant_owner';
+
+        if (! $valid) {
             throw $this->invalid();
         }
 
@@ -99,12 +103,16 @@ final class RegisterInvitedStaffAccount
         // Read the Eloquent cast explicitly: permission lists are JSON arrays,
         // not scalar attributes inferred from the database column type.
         $permissions = $this->permissionList($invitation->getAttribute('permissions'));
-        if (
-            $role === null
-            || in_array('*', $permissions, true)
-            || $this->permissionList($role->getAttribute('permissions')) !== $permissions
-            || (($role->is_privileged || IdentityEvidence::isPrivileged($invitation->role_key, $permissions)) && ! $invitation->mfa_required)
-        ) {
+        if ($role === null) {
+            throw $this->invalid();
+        }
+
+        $requiresMfa = $role->is_privileged || IdentityEvidence::isPrivileged($invitation->role_key, $permissions);
+        $validRole = ! in_array('*', $permissions, true)
+            && $this->permissionList($role->getAttribute('permissions')) === $permissions
+            && (! $requiresMfa || $invitation->mfa_required);
+
+        if (! $validRole) {
             throw $this->invalid();
         }
 
@@ -117,10 +125,10 @@ final class RegisterInvitedStaffAccount
             throw $this->invalid();
         }
         $authority = $this->permissionList($inviter->getAttribute('permissions'));
-        if (
-            ! in_array('*', $authority, true)
-            && (! in_array('identity.invitations.manage', $authority, true) || array_diff($permissions, $authority) !== [])
-        ) {
+        $canDelegate = in_array('*', $authority, true)
+            || (in_array('identity.invitations.manage', $authority, true) && array_diff($permissions, $authority) === []);
+
+        if (! $canDelegate) {
             throw $this->invalid();
         }
 
@@ -135,15 +143,18 @@ final class RegisterInvitedStaffAccount
             throw $this->invalid();
         }
 
-        if (
-            ! is_array($claims)
-            || ($claims['purpose'] ?? null) !== 'staff-registration'
-            || ($claims['tenant'] ?? null) !== $this->context->tenantId()
-            || ($claims['invitation'] ?? null) !== $invitation->getKey()
-            || ($claims['recipient'] ?? null) !== hash('sha256', $email)
-            || ! is_int($claims['expires'] ?? null)
-            || $claims['expires'] <= now()->timestamp
-        ) {
+        if (! is_array($claims)) {
+            throw $this->invalid();
+        }
+
+        $valid = ($claims['purpose'] ?? null) === 'staff-registration'
+            && ($claims['tenant'] ?? null) === $this->context->tenantId()
+            && ($claims['invitation'] ?? null) === $invitation->getKey()
+            && ($claims['recipient'] ?? null) === hash('sha256', $email)
+            && is_int($claims['expires'] ?? null)
+            && $claims['expires'] > now()->timestamp;
+
+        if (! $valid) {
             throw $this->invalid();
         }
     }
