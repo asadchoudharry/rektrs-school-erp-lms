@@ -52,7 +52,7 @@ function parentPortalFixture(string $label): array
     ]);
     app(LinkSisPortalIdentity::class)->handle($context['actor'], [
         'user_id' => $user->getKey(), 'role_type' => 'guardian', 'guardian_id' => $guardian->getKey(),
-    ], 'p4-link-'.$label);
+    ], 'p4-parent-identity-link-'.$label);
     Sanctum::actingAs($user, ["tenant:{$context['tenant_id']}", 'tenant:access']);
 
     return ['context' => $context, 'user' => $user, 'guardian' => $guardian, 'other' => $other, 'students' => $students];

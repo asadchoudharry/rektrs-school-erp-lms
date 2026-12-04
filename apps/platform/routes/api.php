@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use App\Http\Controllers\Api\V1\AcademicOperations\AcademicOperationsQueryController;
 use App\Http\Controllers\Api\V1\AcademicOperations\AcademicReportController;
 use App\Http\Controllers\Api\V1\AcademicOperations\AssessmentExtensionEvidenceController;
@@ -65,6 +67,7 @@ use App\Http\Controllers\Api\V1\PublicSite\SchoolSignupController;
 use App\Http\Controllers\Api\V1\Release\ReleaseOperationsController;
 use App\Http\Controllers\Api\V1\Release\ReleaseReadinessQueryController;
 use App\Http\Controllers\Api\V1\Sis\SisMigrationRehearsalController;
+use App\Http\Controllers\Api\V1\Sis\GuardianRecordsController;
 use App\Http\Controllers\Api\V1\Sis\SisPortalController;
 use App\Http\Controllers\Api\V1\Sis\StudentDirectoryController;
 use App\Http\Controllers\Api\V1\Sis\StudentEnrollmentController;
@@ -772,7 +775,7 @@ Route::prefix('v1')
             ->name('api.v1.sis.students.show');
         Route::get('sis/portal', [SisPortalController::class, 'show'])
             ->name('api.v1.sis.portal.show');
-        Route::get('sis/portal/students/{student}/records', \App\Http\Controllers\Api\V1\Sis\GuardianRecordsController::class)
+        Route::get('sis/portal/students/{student}/records', GuardianRecordsController::class)
             ->whereUuid('student')->name('api.v1.sis.portal.records');
         Route::post('sis/portal-identities', [SisPortalController::class, 'store'])
             ->name('api.v1.sis.portal-identities.store');
