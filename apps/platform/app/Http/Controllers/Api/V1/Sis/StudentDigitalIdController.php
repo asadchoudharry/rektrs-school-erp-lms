@@ -31,6 +31,13 @@ final class StudentDigitalIdController extends Controller
         return response()->json($result, $result['replayed'] ? 200 : 201);
     }
 
+    public function releaseQr(Request $request, string $card, StudentDigitalIdCards $cards): JsonResponse
+    {
+        $result = $cards->releaseQr($request->user(), $card, $this->key($request));
+
+        return response()->json($result, $result['replayed'] ? 200 : 200);
+    }
+
     public function print(Request $request, string $card, StudentDigitalIdCards $cards): JsonResponse
     {
         $result = $cards->print($request->user(), $card, $this->key($request));

@@ -783,6 +783,9 @@ Route::prefix('v1')
         Route::get('sis/digital-id-card-templates', [StudentDigitalIdController::class, 'templates'])->name('api.v1.sis.digital-id-card-templates.index');
         Route::post('sis/digital-id-cards', [StudentDigitalIdController::class, 'store'])->name('api.v1.sis.digital-id-cards.store');
         Route::post('sis/digital-id-cards/{card}/print', [StudentDigitalIdController::class, 'print'])->whereUuid('card')->name('api.v1.sis.digital-id-cards.print');
+        Route::post('sis/digital-id-cards/{card}/qr-release', [StudentDigitalIdController::class, 'releaseQr'])
+            ->whereUuid('card')
+            ->name('api.v1.sis.digital-id-cards.qr-release');
         Route::post('sis/students', StudentEnrollmentController::class)
             ->name('api.v1.sis.students.store');
         Route::get('sis/students', [StudentDirectoryController::class, 'index'])

@@ -55,7 +55,7 @@ it('M4-T01 issues a student card with an opaque QR and exact replay', function (
     expect($first['replayed'])->toBeFalse()
         ->and($again['replayed'])->toBeTrue()
         ->and($again['data'])->toBe($first['data'])
-        ->and($first['data']['qr_payload'])->toMatch('/^rektrs-id:v1:[a-f0-9]{64}$/')
+        ->and($first['data'])->not->toHaveKey('qr_payload')
         ->and(DB::table('student_digital_id_cards')->count())->toBe(1);
     expect(fn () => $action->issue($f['actor'], $f['student'], $f['template'], now()->addYears(2)->toDateString(), 'student-id-issue-0001'))
         ->toThrow(HttpException::class);
@@ -74,6 +74,7 @@ it('M4-T16 queues one governed render record and replays without creating anothe
     $f = digitalIdFixture('digital-id-print');
     $action = app(StudentDigitalIdCards::class);
     $card = $action->issue($f['actor'], $f['student'], $f['template'], $f['valid'], 'student-id-issue-0002');
+    $action->releaseQr($f['actor'], $card['data']['id'], 'student-id-qr-release-0002');
     $first = $action->print($f['actor'], $card['data']['id'], 'student-id-print-0001');
     $again = $action->print($f['actor'], $card['data']['id'], 'student-id-print-0001');
     expect($first['data']['status'])->toBe('queued')
@@ -116,7 +117,7 @@ it('requires dedicated student ID issue and print permissions', function (): voi
         $f['actor'], $f['student'], $f['template'], $f['valid'], 'student-id-issue-allowed-001'
     );
 
-    expect($card['data']['qr_payload'])->toMatch('/^rektrs-id:v1:[a-f0-9]{64}$/');
+    expect($card['data'])->not->toHaveKey('qr_payload');
     expect(fn () => app(StudentDigitalIdCards::class)->print(
         $f['actor'], $card['data']['id'], 'student-id-print-denied-001'
     ))->toThrow(AuthorizationException::class);
@@ -126,6 +127,7 @@ it('allows print-only staff to queue a governed snapshot and render without issu
     $f = digitalIdFixture('digital-id-print-only');
     $action = app(StudentDigitalIdCards::class);
     $card = $action->issue($f['actor'], $f['student'], $f['template'], $f['valid'], 'student-id-print-only-setup');
+    $action->releaseQr($f['actor'], $card['data']['id'], 'student-id-print-only-qr-setup');
     DB::table('tenant_memberships')->where('tenant_id', $f['tenant_id'])
         ->where('user_id', $f['actor']->getKey())
         ->update(['permissions' => json_encode(['sis.students.read', 'sis.student_id.print'], JSON_THROW_ON_ERROR)]);
@@ -152,4 +154,38 @@ it('denies issuance to staff granted only student read and ID print', function (
     expect(fn () => app(StudentDigitalIdCards::class)->issue($f['actor'], $f['student'], $f['template'], $f['valid'], 'student-id-print-only-denied'))
         ->toThrow(AuthorizationException::class);
     expect(DB::table('student_digital_id_cards')->count())->toBe(0);
+});
+
+it('releases QR only to dedicated QR-release permission and only for active unexpired cards', function (): void {
+    $f = digitalIdFixture('digital-id-qr-release');
+    $action = app(StudentDigitalIdCards::class);
+    $card = $action->issue($f['actor'], $f['student'], $f['template'], $f['valid'], 'student-id-qr-release-issue');
+    $membership = DB::table('tenant_memberships')->where('tenant_id', $f['tenant_id'])->where('user_id', $f['actor']->getKey());
+    $membership->update(['permissions' => json_encode(['sis.students.read', 'sis.student_id.issue'], JSON_THROW_ON_ERROR)]);
+    expect(fn () => $action->releaseQr($f['actor'], $card['data']['id'], 'student-id-qr-release-denied'))
+        ->toThrow(AuthorizationException::class);
+    $membership->update(['permissions' => json_encode(['sis.students.read', 'sis.student_id.qr.release'], JSON_THROW_ON_ERROR)]);
+    DB::table('student_digital_id_cards')->where('id', $card['data']['id'])->update(['valid_until' => now()->subDay()->toDateString()]);
+    expect(fn () => $action->releaseQr($f['actor'], $card['data']['id'], 'student-id-qr-release-expired'))
+        ->toThrow(ValidationException::class);
+    DB::table('student_digital_id_cards')->where('id', $card['data']['id'])->update(['valid_until' => $f['valid']]);
+    $released = $action->releaseQr($f['actor'], $card['data']['id'], 'student-id-qr-release-allowed');
+    expect($released['data']['qr_payload'])->toMatch('/^rektrs-id:v1:[a-f0-9]{64}$/')
+        ->and($released['replayed'])->toBeFalse()
+        ->and($action->releaseQr($f['actor'], $card['data']['id'], 'student-id-qr-release-allowed')['replayed'])->toBeTrue()
+        ->and(DB::table('student_digital_id_cards')->where('id', $card['data']['id'])->value('qr_released_by'))->toBe($f['actor']->getKey());
+});
+
+it('replaces the previous active card atomically and prevents QR release of the replaced card', function (): void {
+    $f = digitalIdFixture('digital-id-one-active');
+    $action = app(StudentDigitalIdCards::class);
+    $first = $action->issue($f['actor'], $f['student'], $f['template'], $f['valid'], 'student-id-active-first');
+    $second = $action->issue($f['actor'], $f['student'], $f['template'], $f['valid'], 'student-id-active-second');
+    expect(DB::table('student_digital_id_cards')->where('student_id', $f['student'])->where('status', 'active')->count())->toBe(1)
+        ->and(DB::table('student_digital_id_cards')->where('id', $first['data']['id'])->value('status'))->toBe('replaced')
+        ->and(DB::table('student_digital_id_cards')->where('id', $second['data']['id'])->value('status'))->toBe('active');
+    expect(fn () => $action->releaseQr($f['actor'], $first['data']['id'], 'student-id-replaced-qr'))
+        ->toThrow(ValidationException::class);
+    $action->releaseQr($f['actor'], $second['data']['id'], 'student-id-active-qr');
+    expect(DB::table('student_digital_id_cards')->where('student_id', $f['student'])->where('status', 'active')->count())->toBe(1);
 });

@@ -43,6 +43,12 @@ final class StudentDigitalIdCards
         Gate::forUser($actor)->authorize('sis.student_id.print');
     }
 
+    private function authorizeQrRelease(User $actor): void
+    {
+        $this->authorizeRead($actor);
+        Gate::forUser($actor)->authorize('sis.student_id.qr.release');
+    }
+
     private function lock(string $key): void
     {
         DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', [$key]);
@@ -105,12 +111,37 @@ final class StudentDigitalIdCards
 
                 return ['data' => $this->resource($existing), 'replayed' => true];
             }
-            $this->student($studentId);
+            $student = $this->student($studentId);
+            $this->lock('student-digital-id-active:'.$tenant.':'.$institution.':'.$studentId);
             $this->template($templateId);
             if ($validUntil < now()->toDateString()) {
                 throw ValidationException::withMessages(['valid_until' => 'Validity cannot end in the past.']);
             }
             $id = (string) Str::uuid7();
+            $previous = DB::table('student_digital_id_cards')
+                ->where('tenant_id', $tenant)
+                ->where('institution_id', $institution)
+                ->where('student_id', $studentId)
+                ->where('status', 'active')
+                ->lockForUpdate()
+                ->first();
+            if ($previous !== null) {
+                DB::table('student_digital_id_cards')->where('id', $previous->id)->update([
+                    'status' => 'replaced',
+                    'replaced_at' => now(),
+                    'replaced_by' => $actor->getKey(),
+                    'updated_at' => now(),
+                ]);
+                AuditEvent::query()->create([
+                    'tenant_id' => $tenant,
+                    'actor_id' => $actor->getKey(),
+                    'action' => 'sis.student_id.replaced',
+                    'aggregate_type' => 'student_digital_id_card',
+                    'aggregate_id' => $previous->id,
+                    'after' => ['replacement_student_card_id' => $id],
+                    'occurred_at' => now(),
+                ]);
+            }
             $record = [
                 'id' => $id,
                 'tenant_id' => $tenant,
@@ -119,6 +150,7 @@ final class StudentDigitalIdCards
                 'template_id' => $templateId,
                 'issued_by' => $actor->getKey(),
                 'valid_until' => $validUntil,
+                'status' => 'active',
                 'qr_token' => bin2hex(random_bytes(32)),
                 'request_hash' => $request,
                 'fingerprint' => $fingerprint,
@@ -132,11 +164,70 @@ final class StudentDigitalIdCards
                 'action' => 'sis.student_id.issued',
                 'aggregate_type' => 'student_digital_id_card',
                 'aggregate_id' => $id,
-                'after' => ['student_id' => $studentId, 'template_id' => $templateId, 'valid_until' => $validUntil],
+                'after' => ['student_id' => $studentId, 'template_id' => $templateId, 'valid_until' => $validUntil, 'status' => 'active', 'replaced_card_id' => $previous?->id],
                 'occurred_at' => now(),
             ]);
 
             return ['data' => $this->resource((object) $record), 'replayed' => false];
+        }, attempts: 3);
+    }
+
+    /**
+     * Release the opaque QR payload only to a separately authorized issuer.
+     *
+     * @return array{data: array{id: string, qr_payload: string, released_at: string}, replayed: bool}
+     */
+    public function releaseQr(User $actor, string $cardId, string $key): array
+    {
+        $this->authorizeQrRelease($actor);
+        $tenant = $this->context->tenantId();
+        $request = hash('sha256', 'student-id-qr-release|'.$tenant.'|'.$key);
+
+        return DB::transaction(function () use ($actor, $cardId, $tenant, $request): array {
+            $this->lock($request);
+            $card = DB::table('student_digital_id_cards')
+                ->where('tenant_id', $tenant)
+                ->where('institution_id', $this->context->institutionId())
+                ->where('id', $cardId)
+                ->lockForUpdate()
+                ->firstOrFail();
+            if ($card->status !== 'active' || $card->valid_until < now()->toDateString()) {
+                throw ValidationException::withMessages(['card' => 'Only a valid active card may release its QR payload.']);
+            }
+            if ($card->qr_released_at !== null) {
+                abort_unless(
+                    hash_equals((string) $card->qr_release_request_hash, $request),
+                    409,
+                    'The QR payload has already been released under another request.'
+                );
+
+                return ['data' => [
+                    'id' => $card->id,
+                    'qr_payload' => self::qrPayload($card->qr_token),
+                    'released_at' => (string) $card->qr_released_at,
+                ], 'replayed' => true];
+            }
+            DB::table('student_digital_id_cards')->where('id', $cardId)->update([
+                'qr_released_at' => now(),
+                'qr_released_by' => $actor->getKey(),
+                'qr_release_request_hash' => $request,
+                'updated_at' => now(),
+            ]);
+            AuditEvent::query()->create([
+                'tenant_id' => $tenant,
+                'actor_id' => $actor->getKey(),
+                'action' => 'sis.student_id.qr.released',
+                'aggregate_type' => 'student_digital_id_card',
+                'aggregate_id' => $cardId,
+                'after' => ['status' => 'active', 'qr_released_at' => now()->toISOString()],
+                'occurred_at' => now(),
+            ]);
+
+            return ['data' => [
+                'id' => $cardId,
+                'qr_payload' => self::qrPayload($card->qr_token),
+                'released_at' => now()->toISOString(),
+            ], 'replayed' => false];
         }, attempts: 3);
     }
 
@@ -160,6 +251,7 @@ final class StudentDigitalIdCards
             }
             $student = $this->student($card->student_id);
             $template = $this->template($card->template_id);
+            abort_unless($card->status === 'active' && $card->qr_released_at !== null, 409, 'Only an active card with a released QR can be printed.');
             abort_if($card->valid_until < now()->toDateString(), 422, 'Card validity has ended.');
             $checksum = hash('sha256', json_encode([
                 $card->id, $student->getKey(), $student->student_number, $student->given_name,
@@ -214,7 +306,7 @@ final class StudentDigitalIdCards
             'student_id' => $card->student_id,
             'template_id' => $card->template_id,
             'valid_until' => $card->valid_until,
-            'qr_payload' => self::qrPayload($card->qr_token),
+            'status' => $card->status,
         ];
     }
 }
