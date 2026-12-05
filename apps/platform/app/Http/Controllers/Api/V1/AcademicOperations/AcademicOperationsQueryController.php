@@ -177,9 +177,14 @@ final class AcademicOperationsQueryController extends Controller
             ->where('registers.academic_session_id', $scope['academic_session_id']);
         $correctionQuery = $this->teacherAttendanceScope($correctionQuery, $scope, 'registers');
 
-        $staffRegister = DB::table('staff_attendance_registers')
+        $staffRegisterQuery = DB::table('staff_attendance_registers')
             ->where('institution_id', $scope['institution_id'])->where('campus_id', $scope['campus_id'])
-            ->whereDate('attendance_on', $date)->orderByDesc('submitted_at')->first();
+            ->whereDate('attendance_on', $date);
+        if ($scope['teacher_scoped']) {
+            $staffRegisterQuery->whereIn('id', DB::table('staff_attendance_entries')
+                ->select('staff_attendance_register_id')->where('tenant_membership_id', $scope['membership_id']));
+        }
+        $staffRegister = $staffRegisterQuery->orderByDesc('submitted_at')->orderByDesc('id')->first();
         $staffEntries = collect();
         if ($staffRegister !== null) {
             $staffEntriesQuery = DB::table('staff_attendance_entries as entries')
@@ -219,10 +224,15 @@ final class AcademicOperationsQueryController extends Controller
                     ])->orderByRaw("CASE WHEN corrections.status = 'pending' THEN 0 ELSE 1 END")
                         ->orderByDesc('corrections.created_at')->limit(100)->get()
                         ->map(fn ($row): array => [...((array) $row), 'name' => $this->personName($row)])->values(),
-                    'staff_register' => $staffRegister === null ? null : [
+                    'staff_register' => $staffRegister === null || ($scope['teacher_scoped'] && $staffEntries->isEmpty()) ? null : [
                         'id' => $staffRegister->id,
                         'status' => $staffRegister->status,
-                        'counts' => [
+                        'counts' => $scope['teacher_scoped'] ? [
+                            'present' => $staffEntries->whereIn('status', ['present', 'remote'])->count(),
+                            'absent' => $staffEntries->where('status', 'absent')->count(),
+                            'late' => $staffEntries->where('status', 'late')->count(),
+                            'leave' => $staffEntries->whereIn('status', ['leave', 'excused'])->count(),
+                        ] : [
                             'present' => (int) $staffRegister->present_count,
                             'absent' => (int) $staffRegister->absent_count,
                             'late' => (int) $staffRegister->late_count,

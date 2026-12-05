@@ -51,11 +51,12 @@ final class SubmitStaffAttendanceRegister
                 ->pluck('tenant_membership_id')
                 ->unique()
                 ->values();
-            $eligibleCount = TenantMembership::query()
+            $eligibleMemberships = TenantMembership::query()
                 ->whereIn('id', $membershipIds)
                 ->where('status', 'active')
                 ->lockForUpdate()
-                ->count();
+                ->get(['id']);
+            $eligibleCount = $eligibleMemberships->count();
             if ($eligibleCount !== $membershipIds->count()) {
                 throw ValidationException::withMessages([
                     'entries' => 'Every staff member must have an active tenant membership.',
