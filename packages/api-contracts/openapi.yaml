@@ -77,7 +77,7 @@ paths:
       parameters:
         - { name: subjectOffering, in: path, required: true, schema: { type: string, format: uuid } }
       responses:
-        "204": { description: Offering deleted }
+        "200": { description: Offering deletion receipt returned }
         "403": { description: Permission denied }
         "404": { description: Offering not found }
         "422": { description: Offering is in use }

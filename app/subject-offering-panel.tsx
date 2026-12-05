@@ -70,7 +70,7 @@ export default function SubjectOfferingPanel({ session, structure, mode, onSaved
         await client.createSubjectOffering({ academic_session_id: sessionId, academic_section_id: sectionId, subject_id: subjectId });
         setSubjectId(""); setSectionId("");
       } else {
-        if (!selected) return;
+        if (selectedOfferings.length === 0) return;
         await client.createExamSetup({ name: examName, code: examCode, exam_type: "term", starts_on: start, ends_on: end, assessments: selectedOfferings.map(id => { const row = offerings.find(item => item.id === id); if (!row) throw new Error("Invalid offering selection."); return { academic_section_id: row.attributes.academic_section_id, subject_offering_id: row.id, title: row.attributes.subject.attributes.name, maximum_marks: maximum, pass_marks: pass }; }) });
         setExamName(""); setExamCode(""); setSelectedOfferings([]);
       }

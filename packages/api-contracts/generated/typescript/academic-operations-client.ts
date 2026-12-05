@@ -344,7 +344,7 @@ export class AcademicOperationsApiClient {
   updateSubjectOffering(id: UUID, body: { credits?: number | null; status?: "active" | "inactive" }): Promise<{ data: OfferingRow }> {
     return this.request("PATCH", `/api/v1/academics/subject-offerings/${id}`, body);
   }
-  deleteSubjectOffering(id: UUID): Promise<void> {
+  deleteSubjectOffering(id: UUID): Promise<{ data: { type: string; id: UUID } }> {
     return this.request("DELETE", `/api/v1/academics/subject-offerings/${id}`);
   }
 

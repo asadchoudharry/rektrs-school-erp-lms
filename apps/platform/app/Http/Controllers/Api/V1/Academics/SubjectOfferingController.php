@@ -57,7 +57,7 @@ final class SubjectOfferingController extends Controller
     public function destroy(Request $request, string $subjectOffering, DeleteSubjectOffering $action): JsonResponse
     {
         $action->handle($request->user(), $subjectOffering);
-        return response()->json([], 204);
+        return response()->json(['data' => ['type' => 'subject_offering_deletions', 'id' => $subjectOffering]]);
     }
 
     public function store(CreateSubjectOfferingRequest $request, CreateSubjectOffering $action): JsonResponse

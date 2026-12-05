@@ -20,7 +20,7 @@ it('deletes an unused offering and protects unknown IDs', function (): void {
     $subject = f2CreateSubject($this, $context);
     $id = $this->postJson('/api/v1/academics/subject-offerings', f2OfferingPayload($context, $session, $subject), $context['headers'])->assertCreated()->json('data.id');
     $headers = [...$context['headers'], 'X-Academic-Session-ID' => $session];
-    $this->deleteJson("/api/v1/academics/subject-offerings/{$id}", $headers)->assertNoContent();
+    $this->deleteJson("/api/v1/academics/subject-offerings/{$id}", $headers)->assertOk()->assertJsonPath('data.id', $id);
     $this->deleteJson('/api/v1/academics/subject-offerings/'.Str::uuid7(), $headers)->assertNotFound();
 });
 
