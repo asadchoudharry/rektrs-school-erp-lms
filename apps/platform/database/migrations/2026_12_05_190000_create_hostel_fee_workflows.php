@@ -6,7 +6,6 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration {
  public function up(): void {
   Schema::table('fee_plans', fn (Blueprint $t) => $t->unique(['tenant_id','id'],'fee_plans_tenant_id_unique'));
-  Schema::table('hostel_allocations', fn (Blueprint $t) => $t->unique(['tenant_id','id'],'hostel_allocations_tenant_id_unique'));
   Schema::table('finance_documents', fn (Blueprint $t) => $t->unique(['tenant_id','id'],'finance_documents_tenant_id_unique'));
   Schema::create('hostel_fee_schedules', function(Blueprint $t): void {
    $t->uuid('id')->primary(); $t->foreignUuid('tenant_id')->constrained()->cascadeOnDelete();
@@ -39,7 +38,6 @@ return new class extends Migration {
  public function down(): void {
   Schema::dropIfExists('hostel_fee_payments'); Schema::dropIfExists('hostel_fee_charges'); Schema::dropIfExists('hostel_fee_schedules');
   Schema::table('finance_documents', fn(Blueprint $t) => $t->dropUnique('finance_documents_tenant_id_unique'));
-  Schema::table('hostel_allocations', fn(Blueprint $t) => $t->dropUnique('hostel_allocations_tenant_id_unique'));
   Schema::table('fee_plans', fn(Blueprint $t) => $t->dropUnique('fee_plans_tenant_id_unique'));
  }
 };

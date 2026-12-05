@@ -20,8 +20,10 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
-final class ManageHostelFees {
- private function scope(): array {
+final class ManageHostelFees
+{
+    /** @return array{tenant_id: string, institution_id: string, campus_id: string} */
+    private function scope(): array {
   $c=app(TenantContext::class); $i=$c->institutionId(); $p=$c->campusId();
   abort_unless(is_string($i)&&is_string($p),422,'School context is required.');
   return ['tenant_id'=>$c->tenantId(),'institution_id'=>$i,'campus_id'=>$p];
