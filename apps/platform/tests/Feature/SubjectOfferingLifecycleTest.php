@@ -20,8 +20,8 @@ it('deletes an unused offering and protects unknown IDs', function (): void {
     $subject = f2CreateSubject($this, $context);
     $id = $this->postJson('/api/v1/academics/subject-offerings', f2OfferingPayload($context, $session, $subject), $context['headers'])->assertCreated()->json('data.id');
     $headers = [...$context['headers'], 'X-Academic-Session-ID' => $session];
-    $this->deleteJson("/api/v1/academics/subject-offerings/{$id}", $headers)->assertOk()->assertJsonPath('data.id', $id);
-    $this->deleteJson('/api/v1/academics/subject-offerings/'.Str::uuid7(), $headers)->assertNotFound();
+    $this->deleteJson("/api/v1/academics/subject-offerings/{$id}", [], $headers)->assertOk()->assertJsonPath('data.id', $id);
+    $this->deleteJson('/api/v1/academics/subject-offerings/'.Str::uuid7(), [], $headers)->assertNotFound();
 });
 
 it('rejects offering update and deletion outside active session', function (): void {
@@ -29,10 +29,10 @@ it('rejects offering update and deletion outside active session', function (): v
     $session = f2CreateSession($this, $context);
     $subject = f2CreateSubject($this, $context);
     $id = $this->postJson('/api/v1/academics/subject-offerings', f2OfferingPayload($context, $session, $subject), $context['headers'])->assertCreated()->json('data.id');
-    $next = $this->postJson('/api/v1/academics/sessions', ['code'=>'2027-28','name'=>'Next','starts_on'=>'2027-08-01','ends_on'=>'2028-06-30','status'=>'planning','is_current'=>false], $context['headers'])->assertCreated()->json('data.id');
+    $next = $this->postJson('/api/v1/academics/sessions', ['code' => '2027-28', 'name' => 'Next', 'starts_on' => '2027-08-01', 'ends_on' => '2028-06-30', 'status' => 'planning', 'is_current' => false], $context['headers'])->assertCreated()->json('data.id');
     $headers = [...$context['headers'], 'X-Academic-Session-ID' => $next];
-    $this->patchJson("/api/v1/academics/subject-offerings/{$id}", ['status'=>'inactive'], $headers)->assertUnprocessable();
-    $this->deleteJson("/api/v1/academics/subject-offerings/{$id}", $headers)->assertUnprocessable();
+    $this->patchJson("/api/v1/academics/subject-offerings/{$id}", ['status' => 'inactive'], $headers)->assertUnprocessable();
+    $this->deleteJson("/api/v1/academics/subject-offerings/{$id}", [], $headers)->assertUnprocessable();
 });
 
 it('creates multiple assessments from separately selected offerings in one exam', function (): void {
