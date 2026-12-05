@@ -43,6 +43,7 @@ use App\Http\Controllers\Api\V1\Learning\LiveClassController;
 use App\Http\Controllers\Api\V1\Learning\LmsAssessmentController;
 use App\Http\Controllers\Api\V1\Learning\LmsCommunicationsQueryController;
 use App\Http\Controllers\Api\V1\Learning\LmsCourseController;
+use App\Http\Controllers\Api\V1\Learning\QuestionBankController;
 use App\Http\Controllers\Api\V1\Mobile\MobileOperationsController;
 use App\Http\Controllers\Api\V1\Mobile\MobileQueryController;
 use App\Http\Controllers\Api\V1\Operations\ExtendedOperationsController;
@@ -1414,4 +1415,15 @@ Route::prefix('v1/sports')
             ->whereIn('register', ['sports', 'teams', 'team-memberships', 'sporting-events', 'competitions', 'practice-schedules']);
         Route::get('{register}/{record}', [SportsRegisterController::class, 'show'])
             ->whereIn('register', ['sports', 'teams', 'team-memberships', 'sporting-events', 'competitions', 'practice-schedules'])->whereUuid('record');
+    });
+
+Route::prefix('v1/question-bank')
+    ->middleware(['auth:sanctum', 'tenant.context', 'tenant.access'])
+    ->group(function (): void {
+        Route::get('{register}', [QuestionBankController::class, 'index'])
+            ->whereIn('register', ['items', 'blueprints', 'assemblies']);
+        Route::post('{register}', [QuestionBankController::class, 'store'])
+            ->whereIn('register', ['items', 'blueprints', 'assemblies', 'item-results']);
+        Route::post('items/{item}/transitions', [QuestionBankController::class, 'transition'])->whereUuid('item');
+        Route::get('assemblies/{assembly}/analysis', [QuestionBankController::class, 'analysis'])->whereUuid('assembly');
     });
