@@ -44,11 +44,11 @@ it('creates multiple assessments from separately selected offerings in one exam'
     $scienceOffering = $this->postJson('/api/v1/academics/subject-offerings', f2OfferingPayload($context, $session, $science), $context['headers'])->assertCreated()->json('data.id');
     $response = $this->postJson('/api/v1/academic-operations/exams', [
         'name'=>'Midterm','code'=>'MID-1','exam_type'=>'term','starts_on'=>'2026-09-01','ends_on'=>'2026-09-10',
-        'assessments'=>[
-            ['academic_section_id'=>$context['section_id'],'subject_offering_id'=>$mathOffering,'title'=>'Mathematics','maximum_marks'=>'100','pass_marks'=>'40'],
-            ['academic_section_id'=>$context['section_id'],'subject_offering_id'=>$scienceOffering,'title'=>'Science','maximum_marks'=>'100','pass_marks'=>'40'],
+        'assessments' => [
+            ['academic_section_id' => $context['section_id'], 'subject_offering_id' => $mathOffering, 'title' => 'Mathematics', 'maximum_marks' => '100', 'pass_marks' => '40'],
+            ['academic_section_id' => $context['section_id'], 'subject_offering_id' => $scienceOffering, 'title' => 'Science', 'maximum_marks' => '100', 'pass_marks' => '40'],
         ],
-    ], [...$context['headers'],'X-Academic-Session-ID'=>$session])->assertCreated();
+    ], [...$context['headers'], 'X-Academic-Session-ID' => $session])->assertCreated();
     expect(count($response->json('data.attributes.assessments')))->toBe(2);
     activateTestTenantContext($context);
     expect(DB::table('exams')->count())->toBe(1)->and(DB::table('exam_assessments')->count())->toBe(2);
