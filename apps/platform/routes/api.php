@@ -773,6 +773,12 @@ Route::prefix('v1')
             ->name('api.v1.academics.subject-offerings.index');
         Route::post('academics/subject-offerings', [SubjectOfferingController::class, 'store'])
             ->name('api.v1.academics.subject-offerings.store');
+        Route::patch('academics/subject-offerings/{subjectOffering}', [SubjectOfferingController::class, 'update'])
+            ->whereUuid('subjectOffering')
+            ->name('api.v1.academics.subject-offerings.update');
+        Route::delete('academics/subject-offerings/{subjectOffering}', [SubjectOfferingController::class, 'destroy'])
+            ->whereUuid('subjectOffering')
+            ->name('api.v1.academics.subject-offerings.destroy');
         Route::post('sis/students', StudentEnrollmentController::class)
             ->name('api.v1.sis.students.store');
         Route::get('sis/students', [StudentDirectoryController::class, 'index'])

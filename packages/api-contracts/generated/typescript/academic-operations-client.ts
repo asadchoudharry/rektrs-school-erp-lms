@@ -341,6 +341,12 @@ export class AcademicOperationsApiClient {
   createSubjectOffering(body: OfferingInput): Promise<{ data: OfferingRow }> {
     return this.request("POST", "/api/v1/academics/subject-offerings", body);
   }
+  updateSubjectOffering(id: UUID, body: { credits?: number | null; status?: "active" | "inactive" }): Promise<{ data: OfferingRow }> {
+    return this.request("PATCH", `/api/v1/academics/subject-offerings/${id}`, body);
+  }
+  deleteSubjectOffering(id: UUID): Promise<void> {
+    return this.request("DELETE", `/api/v1/academics/subject-offerings/${id}`);
+  }
 
   getOverview(date?: ISODate): Promise<AcademicOperationsOverviewDocument> {
     return this.request<AcademicOperationsOverviewDocument>("GET", this.withQuery("/api/v1/academic-operations/overview", { date }));
