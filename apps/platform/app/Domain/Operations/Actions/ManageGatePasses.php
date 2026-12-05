@@ -7,6 +7,7 @@ use App\Domain\ControlPlane\Models\AuditEvent;
 use App\Domain\Operations\Models\FrontOfficeVisit;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
@@ -43,13 +44,14 @@ final class ManageGatePasses
             if ($visit->status === $status) {
                 $event = AuditEvent::query()->where('tenant_id', app(TenantContext::class)->tenantId())
                     ->where('aggregate_type', 'front_office_visit')->where('aggregate_id', $id)
-                    ->where('action', $action)->latest('occurred_at')->first();
-                if ($event !== null && $event->actor_id === $actor->getKey() && ($event->metadata['evidence_checksum'] ?? null) === $checksum) {
+                    ->where('action', $action)->where('actor_id', $actor->getKey())
+                    ->where('metadata->evidence_checksum', $checksum)->exists();
+                if ($event) {
                     return $visit;
                 }
                 throw ValidationException::withMessages(['to_status' => 'Gate pass transition replay does not match the original actor or evidence.']);
             }
-            if ($status === 'checked_in' && $visit->retention_expires_at->isPast()) {
+            if ($status === 'checked_in' && Carbon::parse($visit->retention_expires_at)->isPast()) {
                 throw ValidationException::withMessages(['to_status' => 'An expired gate pass cannot be admitted.']);
             }
 

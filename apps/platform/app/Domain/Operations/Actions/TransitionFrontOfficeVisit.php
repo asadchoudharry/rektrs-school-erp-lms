@@ -6,6 +6,7 @@ use App\Contracts\Tenancy\TenantContext;
 use App\Domain\ControlPlane\Models\AuditEvent;
 use App\Domain\Operations\Models\FrontOfficeVisit;
 use App\Models\User;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
@@ -20,7 +21,7 @@ final class TransitionFrontOfficeVisit
 
         return DB::transaction(function () use ($actor, $evidenceChecksum, $toStatus, $visit): FrontOfficeVisit {
             $locked = app(ManageGatePasses::class)->scopedVisits()->lockForUpdate()->findOrFail($visit->getKey());
-            if ($toStatus === 'checked_in' && $locked->retention_expires_at->isPast()) {
+            if ($toStatus === 'checked_in' && Carbon::parse($locked->retention_expires_at)->isPast()) {
                 throw ValidationException::withMessages(['to_status' => 'An expired gate pass cannot be admitted.']);
             }
             if ((self::ALLOWED[$locked->status] ?? null) !== $toStatus) {
