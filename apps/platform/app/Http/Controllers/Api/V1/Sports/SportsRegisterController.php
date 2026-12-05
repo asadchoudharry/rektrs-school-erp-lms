@@ -4,7 +4,10 @@ namespace App\Http\Controllers\Api\V1\Sports;
 
 use App\Contracts\Tenancy\TenantContext;
 use App\Domain\ControlPlane\Models\AuditEvent;
+use App\Domain\Sports\Models\Competition;
+use App\Domain\Sports\Models\PracticeSchedule;
 use App\Domain\Sports\Models\Sport;
+use App\Domain\Sports\Models\SportingEvent;
 use App\Domain\Sports\Models\Team;
 use App\Domain\Sports\Models\TeamMembership;
 use App\Http\Controllers\Controller;
@@ -19,11 +22,14 @@ use Illuminate\Validation\ValidationException;
 
 final class SportsRegisterController extends Controller
 {
-    /** @return Builder<Sport>|Builder<Team>|Builder<TeamMembership> */
+    /** @return Builder<Sport>|Builder<Team>|Builder<TeamMembership>|Builder<SportingEvent>|Builder<Competition>|Builder<PracticeSchedule> */
     private function records(string $register, string $institution): Builder
     {
         $query = match ($register) {
             'sports' => Sport::query(),
+            'sporting-events' => SportingEvent::query(),
+            'competitions' => Competition::query(),
+            'practice-schedules' => PracticeSchedule::query(),
             'teams' => Team::query(),
             'team-memberships' => TeamMembership::query(),
             default => abort(404),
@@ -82,6 +88,22 @@ final class SportsRegisterController extends Controller
             'sports' => ['name' => ['required', 'string', 'max:120']],
             'teams' => ['name' => ['required', 'string', 'max:120'], 'sport_id' => ['required', 'uuid']],
             'team-memberships' => ['team_id' => ['required', 'uuid'], 'student_id' => ['required', 'uuid']],
+            'sporting-events' => [
+                'name' => ['required', 'string', 'max:120'],
+                'sport_id' => ['required', 'uuid'],
+                'starts_at' => ['required', 'date_format:Y-m-d\TH:i:sP'],
+                'ends_at' => ['required', 'date_format:Y-m-d\TH:i:sP', 'after:starts_at'],
+            ],
+            'competitions' => [
+                'name' => ['required', 'string', 'max:120'],
+                'sporting_event_id' => ['required', 'uuid'],
+                'team_id' => ['required', 'uuid'],
+            ],
+            'practice-schedules' => [
+                'team_id' => ['required', 'uuid'],
+                'starts_at' => ['required', 'date_format:Y-m-d\TH:i:sP'],
+                'ends_at' => ['required', 'date_format:Y-m-d\TH:i:sP', 'after:starts_at'],
+            ],
             default => abort(404),
         };
         $input = $request->validate($rules);
@@ -120,6 +142,34 @@ final class SportsRegisterController extends Controller
                     if (! DB::table('students')->where('tenant_id', $tenant)->where('institution_id', $institution)
                         ->where('id', $input['student_id'])->where('status', 'active')->lockForUpdate()->first()) {
                         throw ValidationException::withMessages(['student_id' => 'Select an active student in this school.']);
+                    }
+                }
+
+                if ($register === 'sporting-events') {
+                    if (! $this->records('sports', $institution)->whereKey($input['sport_id'])->lockForUpdate()->first()) {
+                        throw ValidationException::withMessages(['sport_id' => 'Select an available sport.']);
+                    }
+                }
+
+                if (in_array($register, ['competitions', 'practice-schedules'], true)) {
+                    $team = $this->records('teams', $institution)->whereKey($input['team_id'])->lockForUpdate()->first();
+                    if ($team === null) {
+                        throw ValidationException::withMessages(['team_id' => 'Select an available team.']);
+                    }
+                    $input['sport_id'] = (string) $team->getAttribute('sport_id');
+
+                    if ($register === 'competitions') {
+                        $event = $this->records('sporting-events', $institution)->whereKey($input['sporting_event_id'])->lockForUpdate()->first();
+                        if ($event === null || (string) $event->getAttribute('sport_id') !== $input['sport_id']) {
+                            throw ValidationException::withMessages(['sporting_event_id' => 'Select an available event for this sport.']);
+                        }
+                    }
+
+                    if ($register === 'practice-schedules' && $this->records('practice-schedules', $institution)
+                        ->where('team_id', $input['team_id'])
+                        ->where('starts_at', '<', $input['ends_at'])
+                        ->where('ends_at', '>', $input['starts_at'])->exists()) {
+                        throw ValidationException::withMessages(['starts_at' => 'This team already has an overlapping practice.']);
                     }
                 }
 
