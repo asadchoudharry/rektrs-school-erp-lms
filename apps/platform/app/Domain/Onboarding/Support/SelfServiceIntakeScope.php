@@ -9,6 +9,11 @@ use InvalidArgumentException;
 
 final class SelfServiceIntakeScope
 {
+    /**
+     * @template TCallbackResult
+     *
+     * @param  Closure(): TCallbackResult  $callback
+     */
     public static function run(string $kind, string $value, Closure $callback): mixed
     {
         $setting = match ($kind) {
