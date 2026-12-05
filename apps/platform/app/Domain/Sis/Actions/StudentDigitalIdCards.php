@@ -181,7 +181,7 @@ final class StudentDigitalIdCards
     {
         $this->authorizeQrRelease($actor);
         $tenant = $this->context->tenantId();
-        $request = hash('sha256', 'student-id-qr-release|'.$tenant.'|'.$key);
+        $request = hash('sha256', 'student-id-qr-release|'.$tenant.'|'.$cardId.'|'.$key);
 
         return DB::transaction(function () use ($actor, $cardId, $tenant, $request): array {
             $this->lock($request);

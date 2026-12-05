@@ -189,3 +189,40 @@ it('replaces the previous active card atomically and prevents QR release of the 
     $action->releaseQr($f['actor'], $second['data']['id'], 'student-id-active-qr');
     expect(DB::table('student_digital_id_cards')->where('student_id', $f['student'])->where('status', 'active')->count())->toBe(1);
 });
+
+it('rejects printing a card before QR release', function (): void {
+    $f = digitalIdFixture('digital-id-print-before-release');
+    $action = app(StudentDigitalIdCards::class);
+    $card = $action->issue($f['actor'], $f['student'], $f['template'], $f['valid'], 'student-id-print-before-release-issue');
+
+    expect(fn () => $action->print($f['actor'], $card['data']['id'], 'student-id-print-before-release-request'))
+        ->toThrow(HttpException::class);
+    expect(DB::table('tenant_document_render_jobs')->count())->toBe(0)
+        ->and(DB::table('tenant_document_snapshots')->count())->toBe(0);
+});
+
+it('rejects printing a replaced card after its replacement is issued', function (): void {
+    $f = digitalIdFixture('digital-id-print-replaced');
+    $action = app(StudentDigitalIdCards::class);
+    $old = $action->issue($f['actor'], $f['student'], $f['template'], $f['valid'], 'student-id-print-replaced-old');
+    $action->releaseQr($f['actor'], $old['data']['id'], 'student-id-print-replaced-old-qr');
+    $new = $action->issue($f['actor'], $f['student'], $f['template'], $f['valid'], 'student-id-print-replaced-new');
+
+    expect(fn () => $action->print($f['actor'], $old['data']['id'], 'student-id-print-replaced-old-request'))
+        ->toThrow(HttpException::class);
+    expect(DB::table('student_digital_id_cards')->where('id', $new['data']['id'])->value('status'))->toBe('active')
+        ->and(DB::table('tenant_document_render_jobs')->count())->toBe(0);
+});
+
+it('scopes QR release idempotency to the card as well as the tenant and request key', function (): void {
+    $f = digitalIdFixture('digital-id-qr-key-card-scope');
+    $action = app(StudentDigitalIdCards::class);
+    $first = $action->issue($f['actor'], $f['student'], $f['template'], $f['valid'], 'student-id-qr-card-one');
+    $second = $action->issue($f['actor'], $f['student'], $f['template'], $f['valid'], 'student-id-qr-card-two');
+    $action->releaseQr($f['actor'], $first['data']['id'], 'same-qr-release-key-for-two-cards');
+    $released = $action->releaseQr($f['actor'], $second['data']['id'], 'same-qr-release-key-for-two-cards');
+
+    expect($released['data']['id'])->toBe($second['data']['id'])
+        ->and($released['data']['qr_payload'])->toMatch('/^rektrs-id:v1:[a-f0-9]{64}$/')
+        ->and(DB::table('student_digital_id_cards')->whereNotNull('qr_released_at')->count())->toBe(2);
+});
