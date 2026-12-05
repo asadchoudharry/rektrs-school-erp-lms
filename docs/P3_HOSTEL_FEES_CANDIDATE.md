@@ -1,0 +1,4 @@
+# P3.1 hostel fees
+Schedules select an existing published Finance FeePlan. Billing delegates invoice/charge posting to PostFamilyInvoice; collection delegates receipt/payment posting to RecordFamilyPayment. Hostel tables store linkage and replay/audit evidence only, never a parallel money ledger. New tables have forced tenant RLS and composite tenant foreign keys.
+PreSkool source limitation: page inventory lists gate-pass.html and hostel-visitor-log.html but staging docs/design-reference/pages contains only 12 representative pages and neither source. Both exact GitHub Contents paths return 404. The live vendor preview paths could not be fetched through the available web route. No HTML was fabricated or labelled as vendor original; licensed upstream files are required to close these references.
+Pest tests authored, not executed here. Supervisor canonical gate required.
