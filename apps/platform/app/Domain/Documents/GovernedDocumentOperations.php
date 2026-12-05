@@ -101,9 +101,9 @@ final class GovernedDocumentOperations
      * @param  array<string, mixed>  $input
      * @return array<string, mixed>
      */
-    public function captureStudentIdSnapshot(User $actor, array $input): array
+    public function captureStudentIdSnapshotForPrint(User $actor, array $input): array
     {
-        Gate::forUser($actor)->authorize('sis.student_id.issue');
+        Gate::forUser($actor)->authorize('sis.student_id.print');
         if (($input['domain'] ?? null) !== 'students' || ($input['purpose'] ?? null) !== 'student_id') {
             throw ValidationException::withMessages(['purpose' => 'Only student ID snapshots are permitted.']);
         }

@@ -121,3 +121,35 @@ it('requires dedicated student ID issue and print permissions', function (): voi
         $f['actor'], $card['data']['id'], 'student-id-print-denied-001'
     ))->toThrow(AuthorizationException::class);
 });
+
+it('allows print-only staff to queue a governed snapshot and render without issuance authority', function (): void {
+    $f = digitalIdFixture('digital-id-print-only');
+    $action = app(StudentDigitalIdCards::class);
+    $card = $action->issue($f['actor'], $f['student'], $f['template'], $f['valid'], 'student-id-print-only-setup');
+    DB::table('tenant_memberships')->where('tenant_id', $f['tenant_id'])
+        ->where('user_id', $f['actor']->getKey())
+        ->update(['permissions' => json_encode(['sis.students.read', 'sis.student_id.print'], JSON_THROW_ON_ERROR)]);
+
+    expect(Gate::forUser($f['actor'])->denies('sis.student_id.issue'))->toBeTrue()
+        ->and(Gate::forUser($f['actor'])->allows('sis.student_id.print'))->toBeTrue()
+        ->and(Gate::forUser($f['actor'])->denies('platform.documents.snapshots.capture'))->toBeTrue()
+        ->and(Gate::forUser($f['actor'])->denies('platform.documents.renders.queue'))->toBeTrue();
+
+    $result = $action->print($f['actor'], $card['data']['id'], 'student-id-print-only-001');
+    expect($result['data']['status'])->toBe('queued')
+        ->and(DB::table('tenant_document_snapshots')->count())->toBe(1)
+        ->and(DB::table('tenant_document_render_jobs')->count())->toBe(1)
+        ->and(DB::table('student_digital_id_cards')->count())->toBe(1)
+        ->and(DB::table('tenant_document_artifacts')->count())->toBe(0);
+});
+
+it('denies issuance to staff granted only student read and ID print', function (): void {
+    $f = digitalIdFixture('digital-id-print-only-denied');
+    DB::table('tenant_memberships')->where('tenant_id', $f['tenant_id'])
+        ->where('user_id', $f['actor']->getKey())
+        ->update(['permissions' => json_encode(['sis.students.read', 'sis.student_id.print'], JSON_THROW_ON_ERROR)]);
+
+    expect(fn () => app(StudentDigitalIdCards::class)->issue($f['actor'], $f['student'], $f['template'], $f['valid'], 'student-id-print-only-denied'))
+        ->toThrow(AuthorizationException::class);
+    expect(DB::table('student_digital_id_cards')->count())->toBe(0);
+});

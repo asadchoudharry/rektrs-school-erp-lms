@@ -167,7 +167,7 @@ final class StudentDigitalIdCards
                 self::qrPayload($card->qr_token), $template->layout_checksum,
             ], JSON_THROW_ON_ERROR));
             $expires = now()->addHour();
-            $snapshot = $this->documents->captureStudentIdSnapshot($actor, [
+            $snapshot = $this->documents->captureStudentIdSnapshotForPrint($actor, [
                 'snapshot_key' => 'student-id-'.$request,
                 'domain' => 'students',
                 'purpose' => 'student_id',
