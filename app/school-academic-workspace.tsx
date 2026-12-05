@@ -25,6 +25,7 @@ import type {
   AttendanceStatus,
 } from "../packages/api-contracts/generated/typescript/academic-operations-client";
 import type { AcademicStructureDocument } from "../packages/api-contracts/generated/typescript/sis-client";
+import SubjectOfferingPanel from "./subject-offering-panel";
 import type { SchoolRouteId } from "./school-routes";
 import type { SchoolSession } from "./school-session";
 import {
@@ -256,6 +257,7 @@ function StructureTab({ session, structure, timetable, loading, onRefresh }: {
       <header className="school-academic-card-head"><div><small>ACADEMIC HIERARCHY</small><h3>{academicSession?.name ?? "Current academic session"}</h3><p>{campus?.name ?? academicShortId(session.campusId)} · programs → classes → sections</p></div><RefreshButton loading={loading} onClick={onRefresh} /></header>
       <div className="school-academic-program-grid">{structure.programs.map((program) => <article key={program.id}><span>{program.code}</span><h4>{program.name}</h4><p>{humanizeAcademicState(program.kind)}</p><div>{program.classes.map((academicClass) => <section key={academicClass.id}><strong>{academicClass.name}</strong><small>{academicClass.code} · sequence {academicClass.sequence}</small><ul>{academicClass.sections.filter((section) => section.campus_id === session.campusId).map((section) => <li key={section.id}><span>{section.name} · {section.code}</span><em>{section.active_enrollments}{section.capacity ? ` / ${section.capacity}` : ""}</em></li>)}</ul></section>)}</div></article>)}</div>
     </WorkspaceCard>
+    <SubjectOfferingPanel session={session} structure={structure} mode="subjects" onSaved={onRefresh} />
     <WorkspaceCard>
       <header className="school-academic-card-head"><div><small>SUBJECT OFFERINGS & TEACHER LINKS</small><h3>Section subject map</h3><p>{timetable ? "Read from the authorized timetable offering model." : "Timetable read permission is required to expose subject and teacher links."}</p></div><PermissionBadge allowed={Boolean(timetable)} label={timetable ? "Live offerings" : "Withheld"} /></header>
       {timetable ? <div className="school-academic-table-wrap"><table><thead><tr><th>Class / Section</th><th>Subject</th><th>Offering</th><th>Teacher link</th></tr></thead><tbody>{timetable.offerings.map((offering) => <tr key={offering.id}><td><strong>{offering.class_name}</strong><small>{offering.section_name} · {offering.section_code}</small></td><td><strong>{offering.subject_name}</strong><small>{offering.subject_code}</small></td><td>{academicShortId(offering.id)}</td><td>{offering.teacher_user_id ? academicShortId(offering.teacher_user_id) : "Unassigned"}</td></tr>)}</tbody></table>{timetable.offerings.length === 0 && <EmptyState icon={<UsersRound size={22} />} title="No subject offerings returned" detail="No live offering rows are available for this academic context." />}</div> : <Restricted detail="The current role can read academic structure but cannot read timetable offerings. No subject or teacher allocation data was broadened." />}
@@ -495,6 +497,7 @@ function ExamsTab({ session, view, marksDraft, setMarksDraft, loading, onLoad }:
       <div className="school-academic-exam-grid">{view.exams.map((exam) => <article key={exam.id}><div><strong>{exam.name}</strong><small>{exam.code} · {humanizeAcademicState(exam.exam_type)}</small></div><Status value={exam.status} /><p>{exam.starts_on} → {exam.ends_on}</p><span>Setup v{exam.setup_version}</span></article>)}</div>
     </WorkspaceCard>
 
+    <SubjectOfferingPanel session={session} mode="exam" onSaved={() => onLoad()} />
     <WorkspaceCard>
       <header className="school-academic-card-head"><div><small>ASSESSMENT MARKS</small><h3>{selectedAssessment?.title ?? "Select assessment"}</h3><p>{selectedAssessment ? `${selectedAssessment.class_name} · ${selectedAssessment.section_name} · ${selectedAssessment.subject_name}` : "Load an assessment roster to enter marks."}</p></div><PermissionBadge allowed={Boolean(capabilities?.enter_marks)} label="Marks entry" /></header>
       <div className="school-academic-toolbar"><label className="grow"><span>Assessment</span><select value={selectedAssessmentId} onChange={(event) => setAssessmentId(event.target.value)}><option value="">Select assessment</option>{view.assessments.map((assessment) => <option key={assessment.id} value={assessment.id}>{assessment.class_name} · {assessment.section_name} · {assessment.subject_name} · {assessment.title}</option>)}</select></label><button type="button" disabled={!selectedAssessmentId || loading} onClick={() => void loadAssessment()}>Load roster</button></div>
