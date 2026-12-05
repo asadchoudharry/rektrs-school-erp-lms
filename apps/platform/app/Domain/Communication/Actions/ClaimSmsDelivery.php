@@ -94,6 +94,7 @@ final class ClaimSmsDelivery
                 'attempted_at' => now(),
                 'provider_profile_id' => $profile['profile_id'],
                 'provider_secret_reference_id' => $profile['secret_id'],
+                'provider_credential_profile_id' => $profile['credential_profile_id'],
             ]);
 
             $delivery->update(['status' => 'claimed', 'failure_code' => null]);

@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use App\Contracts\Tenancy\TenantContext;
+use App\Domain\Communication\Contracts\SendqonSendMaterial;
+use App\Domain\Communication\Providers\DatabaseSendqonSendMaterial;
 use App\Domain\Identity\Contracts\MfaChallengeBroker;
 use App\Domain\Identity\Support\EncryptedTotpChallengeBroker;
 use App\Domain\Intelligence\Contracts\EducationalAiProvider;
@@ -28,6 +30,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->scoped(TenantSupportAccess::class);
         $this->app->singleton(EducationalAiProvider::class, OpenAiEducationalAssistant::class);
         $this->app->bind(MfaChallengeBroker::class, EncryptedTotpChallengeBroker::class);
+        $this->app->bind(SendqonSendMaterial::class, DatabaseSendqonSendMaterial::class);
     }
 
     public function boot(): void

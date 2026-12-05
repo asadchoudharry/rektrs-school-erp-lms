@@ -10,5 +10,5 @@ interface SendqonSendMaterial
      *
      * @return array{token: string, to: string, body: string}|null
      */
-    public function resolve(string $tenantId, string $deliveryId, string $secretReferenceId): ?array;
+    public function resolve(string $tenantId, string $deliveryId, string $secretReferenceId, string $credentialProfileId): ?array;
 }

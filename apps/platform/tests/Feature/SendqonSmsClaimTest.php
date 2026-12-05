@@ -5,6 +5,7 @@ use App\Domain\Communication\Models\CommunicationCampaign;
 use App\Domain\Communication\Models\CommunicationDelivery;
 use App\Domain\Communication\Models\CommunicationDeliveryAttempt;
 use App\Domain\Communication\Providers\SendqonSmsProfile;
+use App\Domain\Finance\Models\PaymentGatewayProfile;
 use App\Domain\Integrations\GovernedIntegrationOperations;
 use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -27,7 +28,7 @@ function p1Profile(array $context, bool $secret = true, string $health = 'health
         'profile_key' => 'p1-sendqon-profile-key',
         'provider_code' => 'sendqon',
         'category' => 'communications',
-        'environment' => 'production',
+        'environment' => 'sandbox',
         'version' => 1,
         'capability_codes' => ['sms.send'],
         'endpoint_origin_hash' => hash('sha256', SendqonSmsProfile::ORIGIN),
@@ -61,6 +62,22 @@ function p1Profile(array $context, bool $secret = true, string $health = 'health
             'expires_at' => now()->addMinutes(10)->toIso8601String(),
         ]);
     }
+
+    PaymentGatewayProfile::query()->create([
+        'institution_id' => $context['institution_id'],
+        'campus_id' => $context['campus_id'],
+        'provider' => 'sendqon',
+        'mode' => 'sandbox',
+        'status' => 'active',
+        'merchant_reference_hash' => hash('sha256', 'synthetic-merchant'),
+        'secret_reference' => 'encrypted:synthetic',
+        'encrypted_credentials' => ['merchant' => 'synthetic', 'secret' => 'synthetic-token'],
+        'allowed_currencies' => ['PKR'],
+        'capabilities' => ['sms.send'],
+        'configuration_version' => 1,
+        'system_actor_id' => $approver->getKey(),
+        'verified_at' => now(),
+    ]);
 
     return $profile;
 }
