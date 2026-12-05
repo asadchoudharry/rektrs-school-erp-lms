@@ -5,12 +5,54 @@ use App\Mail\SchoolOwnerClaimMail;
 use App\Models\User;
 use App\Support\Tenancy\PostgresTenantScope;
 use Database\Seeders\DatabaseSeeder;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\RateLimiter;
 
 uses(RefreshDatabase::class);
+
+it('defines a symmetric forced-RLS delete policy for self-service intake', function (): void {
+    $policies = DB::table('pg_policies')
+        ->where('schemaname', DB::getDatabaseName())
+        ->where('tablename', 'self_service_onboarding_requests')
+        ->pluck('cmd', 'policyname');
+    expect($policies->get('self_service_intake_scope'))->toBe('ALL')
+        ->and($policies->get('self_service_intake_delete'))->toBe('DELETE');
+});
+
+it('rate limits signup by source IP and recipient without provisioning duplicates', function (): void {
+    config([
+        'onboarding.self_service' => true,
+        'mail.default' => 'smtp',
+        'mail.mailers.smtp.transport' => 'smtp',
+        'mail.mailers.smtp.host' => 'smtp.example.org',
+        'mail.mailers.smtp.port' => 587,
+        'mail.from.address' => 'noreply@school.example.org',
+    ]);
+    $this->seed(DatabaseSeeder::class);
+    Queue::fake();
+    RateLimiter::for('self-service-signup', fn ($request) => Limit::perMinute(1)->by('self-service-test-'.$request->ip()));
+    $payload = [
+        'school_name' => 'Synthetic School', 'campus_name' => 'Main Campus',
+        'owner_email' => 'owner@example.com', 'plan_code' => 'school-starter', 'privacy_accepted' => true,
+    ];
+    $this->postJson('/api/v1/public/self-service-signup', $payload, ['Idempotency-Key' => 'rate-limit-test-123456'])->assertAccepted();
+    $this->postJson('/api/v1/public/self-service-signup', [...$payload, 'owner_email' => 'other@example.com'], ['Idempotency-Key' => 'rate-limit-test-654321'])->assertTooManyRequests();
+    $this->assertDatabaseCount('tenants', 0);
+});
+
+it('rejects signup when the mail transport is unavailable', function (): void {
+    config(['onboarding.self_service' => true, 'mail.default' => 'array']);
+    $this->postJson('/api/v1/public/self-service-signup', [
+        'school_name' => 'Synthetic School', 'campus_name' => 'Main Campus',
+        'owner_email' => 'owner@example.com', 'plan_code' => 'school-starter', 'privacy_accepted' => true,
+    ], ['Idempotency-Key' => 'mail-guard-test-123456'])->assertStatus(503);
+    $this->assertDatabaseCount('tenants', 0);
+});
 
 it('keeps self service disabled by default', function (): void {
     config(['onboarding.self_service' => false]);
@@ -24,6 +66,7 @@ it('provisions, emails, claims and activates without an operator', function (): 
     config(['queue.default' => 'sync']);
     Mail::fake();
     $this->getJson('/api/v1/public/plans')->assertOk()->assertJsonPath('data.0.code', 'school-starter');
+    $this->assertDatabaseCount('tenants', 0);
     $headers = ['Idempotency-Key' => 'self-service-test-123456'];
     $payload = [
         'school_name' => 'Synthetic School', 'campus_name' => 'Main Campus',

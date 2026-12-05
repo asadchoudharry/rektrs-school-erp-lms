@@ -79,7 +79,7 @@ use Illuminate\Support\Facades\Route;
 
 // Public intake; self-service provisioning is separately feature-gated.
 Route::get('v1/public/plans', [SelfServiceSignupController::class, 'plans'])->middleware('throttle:school-signup-status');
-Route::post('v1/public/self-service-signup', [SelfServiceSignupController::class, 'store'])->middleware('throttle:school-signup');
+Route::post('v1/public/self-service-signup', [SelfServiceSignupController::class, 'store'])->middleware('throttle:self-service-signup');
 
 Route::prefix('v1/public/school-applications')->group(function (): void {
     Route::post('/', [SchoolSignupController::class, 'store'])

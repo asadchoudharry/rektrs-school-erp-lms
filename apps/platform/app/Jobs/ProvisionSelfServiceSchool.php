@@ -6,6 +6,7 @@ use App\Contracts\Tenancy\TenantContext;
 use App\Domain\ControlPlane\Actions\ProvisionTenant;
 use App\Domain\Onboarding\Actions\InviteFreshSchoolOwner;
 use App\Domain\Onboarding\Support\SelfServiceIntakeScope;
+use App\Domain\Onboarding\Support\SelfServiceMailTransport;
 use App\Domain\Onboarding\Support\SystemActor;
 use App\Mail\SchoolOwnerClaimMail;
 use App\Support\Tenancy\PostgresTenantScope;
@@ -28,7 +29,7 @@ final class ProvisionSelfServiceSchool implements ShouldQueue
         if (! config('onboarding.self_service')) {
             return;
         }
-        if (config('mail.default') === 'log' && ! app()->environment('testing')) {
+        if (! SelfServiceMailTransport::available() && ! app()->environment('testing')) {
             throw new \RuntimeException('Self-service requires a private mail transport.');
         }
         SystemActor::run(function ($actor) use ($provision, $invite, $context, $scope): void {

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1\PublicSite;
 
 use App\Domain\ControlPlane\Models\Plan;
 use App\Domain\Onboarding\Support\SelfServiceIntakeScope;
+use App\Domain\Onboarding\Support\SelfServiceMailTransport;
 use App\Jobs\ProvisionSelfServiceSchool;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -27,15 +28,17 @@ final class SelfServiceSignupController
     public function store(Request $request): JsonResponse
     {
         abort_unless(config('onboarding.self_service'), 404);
+        abort_unless(SelfServiceMailTransport::available(), 503, 'School registration is temporarily unavailable.');
         $input = $request->validate([
             'school_name' => ['required', 'string', 'min:3', 'max:180'],
             'campus_name' => ['required', 'string', 'min:2', 'max:180'],
             'owner_email' => ['required', 'email:rfc', 'max:254'],
             'plan_code' => ['required', Rule::in(config('onboarding.plan_codes')), Rule::exists('plans', 'code')->where('is_active', true)],
             'privacy_accepted' => ['required', 'accepted'],
+            'website' => ['prohibited'],
         ]);
         $key = $request->header('Idempotency-Key');
-        abort_unless(is_string($key) && strlen($key) >= 16 && strlen($key) <= 180, 400);
+        abort_unless(is_string($key) && preg_match('/^[A-Za-z0-9_-]{16,180}$/D', $key) === 1, 400);
         $input = [
             'school_name' => trim($input['school_name']), 'campus_name' => trim($input['campus_name']),
             'owner_email' => Str::lower(trim($input['owner_email'])), 'plan_code' => $input['plan_code'],
