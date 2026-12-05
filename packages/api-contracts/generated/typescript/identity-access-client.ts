@@ -6,6 +6,46 @@ export type IdentityApiContext = {
   supportSessionToken?: string | null;
 };
 
+export type InvitedStaffRegistrationProofRequest = {
+  tenant_id: UUID;
+  invitation_id: UUID;
+  invitation_token: string;
+  email: string;
+};
+
+export type InvitedStaffRegistrationRequest =
+  InvitedStaffRegistrationProofRequest & {
+    name: string;
+    password: string;
+    email_proof: string;
+  };
+
+export class StaffInvitationRegistrationClient {
+  constructor(private readonly baseUrl: string) {}
+
+  requestEmailProof(input: InvitedStaffRegistrationProofRequest) {
+    return this.request("/api/v1/auth/staff-invitations/proof", input);
+  }
+
+  register(input: InvitedStaffRegistrationRequest) {
+    return this.request("/api/v1/auth/staff-invitations/register", input);
+  }
+
+  private async request(path: string, body: unknown) {
+    const response = await fetch(`${this.baseUrl}${path}`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+    });
+
+    if (!response.ok) {
+      throw new Error(`Staff invitation registration failed with ${response.status}`);
+    }
+
+    return response.json() as Promise<{ data: unknown }>;
+  }
+}
+
 export type CreateTenantInvitationRequest = {
   invitation_key: string;
   email: string;

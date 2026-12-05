@@ -133,3 +133,82 @@ it('F1-S02 rejects malformed or empty permission lists', function (array $permis
     [['']],
     [['unexpected' => 'finance.fee-plans.publish']],
 ]);
+
+
+it('F1-T17 rejects registration for a tenant that does not exist', function (): void {
+    [$context, $input] = staffRegistrationFixture();
+    $input['tenant_id'] = (string) Str::uuid7();
+    $this->postJson('/api/v1/auth/staff-invitations/register', $input)->assertNotFound();
+});
+
+it('F1-T18 requires the tenant, invitation, token and recipient fields', function (string $field): void {
+    [$context, $input] = staffRegistrationFixture();
+    unset($input[$field]);
+    $this->postJson('/api/v1/auth/staff-invitations/register', $input)->assertUnprocessable();
+})->with(['tenant_id', 'invitation_id', 'invitation_token', 'email', 'name', 'password', 'email_proof']);
+
+it('F1-T19 prohibits client-selected role, permissions and MFA authority', function (string $field, mixed $value): void {
+    [$context, $input] = staffRegistrationFixture();
+    $input[$field] = $value;
+    $this->postJson('/api/v1/auth/staff-invitations/register', $input)->assertUnprocessable();
+})->with([
+    ['role_key', 'tenant_owner'],
+    ['permissions', ['*']],
+    ['mfa_required', false],
+]);
+
+it('F1-T20 rejects a privileged invitation when its MFA requirement is removed', function (): void {
+    [$context, $input, $invitation] = staffRegistrationFixture();
+    $invitation->forceFill(['mfa_required' => false])->save();
+    $this->postJson('/api/v1/auth/staff-invitations/register', $input)->assertUnprocessable();
+});
+
+it('F1-T21 rejects an invitation whose tenant role is inactive', function (): void {
+    [$context, $input] = staffRegistrationFixture();
+    TenantRole::query()->where('role_key', 'finance_admin')->update(['status' => 'inactive']);
+    $this->postJson('/api/v1/auth/staff-invitations/register', $input)->assertUnprocessable();
+});
+
+it('F1-T22 rejects invitation authority after the inviter loses delegation permission', function (): void {
+    [$context, $input, $invitation] = staffRegistrationFixture();
+    $inviterMembership = $context['actor']->tenantMemberships()->firstOrFail();
+    $inviterMembership->forceFill(['permissions' => ['sis.students.read']])->save();
+    $this->postJson('/api/v1/auth/staff-invitations/register', $input)->assertUnprocessable();
+});
+
+it('F1-T23 rejects a privileged invitation created by an inviter with incomplete MFA', function (): void {
+    [$context, $input] = staffRegistrationFixture();
+    $inviterMembership = $context['actor']->tenantMemberships()->firstOrFail();
+    $inviterMembership->forceFill(['mfa_required_at' => now(), 'mfa_verified_at' => null])->save();
+    $this->postJson('/api/v1/auth/staff-invitations/register', $input)->assertUnprocessable();
+});
+
+it('F1-T24 rejects an expired recipient verification proof', function (): void {
+    [$context, $input] = staffRegistrationFixture();
+    $input['email_proof'] = Crypt::encryptString(json_encode([
+        'purpose' => 'staff-registration',
+        'tenant' => $context['tenant_id'],
+        'invitation' => $input['invitation_id'],
+        'recipient' => hash('sha256', $input['email']),
+        'expires' => now()->subMinute()->timestamp,
+    ], JSON_THROW_ON_ERROR));
+    $this->postJson('/api/v1/auth/staff-invitations/register', $input)->assertUnprocessable();
+});
+
+it('F1-T25 rejects recipient proof bound to a different tenant', function (): void {
+    [$context, $input] = staffRegistrationFixture();
+    $input['email_proof'] = Crypt::encryptString(json_encode([
+        'purpose' => 'staff-registration',
+        'tenant' => (string) Str::uuid7(),
+        'invitation' => $input['invitation_id'],
+        'recipient' => hash('sha256', $input['email']),
+        'expires' => now()->addMinutes(15)->timestamp,
+    ], JSON_THROW_ON_ERROR));
+    $this->postJson('/api/v1/auth/staff-invitations/register', $input)->assertUnprocessable();
+});
+
+it('F1-T26 rejects registration without an independently verified recipient proof', function (): void {
+    [$context, $input] = staffRegistrationFixture();
+    $input['email_proof'] = '';
+    $this->postJson('/api/v1/auth/staff-invitations/register', $input)->assertUnprocessable();
+});
