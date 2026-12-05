@@ -40,9 +40,9 @@ final class AwardPoints
         }
 
         Gate::forUser($actor)->authorize('rewards.points.award');
-        // First slice deliberately limits awards to institution administrators.
-        abort_unless(TenantMembership::query()->where('user_id', $actor->getKey())
-            ->where('status', 'active')->where('role_key', 'institution_admin')->exists(), 403);
+        $membership = TenantMembership::query()->where('user_id', $actor->getKey())
+            ->where('status', 'active')->first();
+        abort_unless($membership !== null && in_array($membership->role_key, ['institution_admin', 'teacher'], true), 403);
 
         $validated = Validator::make($input, [
             'student_id' => ['required', 'uuid'],
@@ -61,7 +61,7 @@ final class AwardPoints
             $tenant, $institution, $campus, $session, (string) $actor->getKey(), $studentId, $points, $reason,
         ], JSON_THROW_ON_ERROR));
 
-        return DB::transaction(function () use ($tenant, $institution, $campus, $session, $actor, $studentId, $points, $reason, $keyHash, $fingerprint): array {
+        return DB::transaction(function () use ($tenant, $institution, $campus, $session, $actor, $membership, $studentId, $points, $reason, $keyHash, $fingerprint): array {
             DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', ["reward-points:{$tenant}:{$keyHash}"]);
             $existing = RewardPointEntry::query()->where('request_key_hash', $keyHash)->first();
             if ($existing !== null) {
@@ -82,6 +82,33 @@ final class AwardPoints
                 ->where('id', $campus)->where('institution_id', $institution)->exists();
             if ($student === null || $enrollment === null || ! $validSession || ! $validCampus) {
                 throw ValidationException::withMessages(['student_id' => 'An active learner enrollment in this school context is required.']);
+            }
+
+            if ($membership->role_key === 'teacher') {
+                $assigned = DB::table('subject_offerings as offerings')
+                    ->join('academic_sections as sections', function ($join): void {
+                        $join->on('sections.id', '=', 'offerings.academic_section_id')
+                            ->on('sections.tenant_id', '=', 'offerings.tenant_id');
+                    })
+                    ->join('academic_classes as classes', function ($join): void {
+                        $join->on('classes.id', '=', 'sections.academic_class_id')
+                            ->on('classes.tenant_id', '=', 'sections.tenant_id');
+                    })
+                    ->join('academic_programs as programs', function ($join): void {
+                        $join->on('programs.id', '=', 'classes.academic_program_id')
+                            ->on('programs.tenant_id', '=', 'classes.tenant_id');
+                    })
+                    ->where('offerings.tenant_id', $tenant)
+                    ->where('offerings.academic_session_id', $session)
+                    ->where('offerings.academic_section_id', $enrollment->academic_section_id)
+                    ->where('offerings.teacher_user_id', $actor->getKey())
+                    ->where('offerings.status', 'active')
+                    ->where('sections.campus_id', $campus)
+                    ->where('sections.status', 'active')
+                    ->where('programs.institution_id', $institution)
+                    ->exists();
+
+                abort_unless($assigned, 403, 'Teachers may award points only to students in sections with an active subject assignment.');
             }
 
             $entry = RewardPointEntry::query()->create([

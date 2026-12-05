@@ -10,6 +10,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 uses(RefreshDatabase::class);
 
@@ -121,4 +122,92 @@ it('M1-T23 isolates direct ledger reads under forced RLS', function (): void {
     expect(DB::table('reward_point_entries')->count())->toBe(0);
     $flags = DB::selectOne("SELECT relrowsecurity, relforcerowsecurity FROM pg_class WHERE oid = 'reward_point_entries'::regclass");
     expect($flags->relrowsecurity)->toBeTrue()->and($flags->relforcerowsecurity)->toBeTrue();
+});
+
+/** @param array<string, mixed> $f */
+function rewardAssignTeacher(array $f, ?string $sectionId = null, string $status = 'active'): void
+{
+    DB::table('tenant_memberships')->where('user_id', $f['actor']->getKey())->update([
+        'role_key' => 'teacher',
+        'permissions' => json_encode(['rewards.points.award'], JSON_THROW_ON_ERROR),
+    ]);
+    $subjectId = (string) Str::uuid7();
+    DB::table('subjects')->insert([
+        'id' => $subjectId,
+        'tenant_id' => $f['tenant_id'],
+        'institution_id' => $f['institution_id'],
+        'code' => 'REWARD-TEST',
+        'name' => 'Synthetic Reward Subject',
+        'subject_type' => 'theory',
+        'status' => 'active',
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+    DB::table('subject_offerings')->insert([
+        'id' => (string) Str::uuid7(),
+        'tenant_id' => $f['tenant_id'],
+        'academic_session_id' => $f['session'],
+        'academic_section_id' => $sectionId ?? $f['section_id'],
+        'subject_id' => $subjectId,
+        'teacher_user_id' => $f['actor']->getKey(),
+        'status' => $status,
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+}
+
+it('allows a teacher to award points only within an active assigned section', function (): void {
+    $f = rewardsFixture('reward-teacher-assigned');
+    rewardAssignTeacher($f);
+
+    $result = app(AwardPoints::class)->handle($f['actor'], $f['input'], 'teacher-assigned-reward-001');
+
+    expect($result['replayed'])->toBeFalse()
+        ->and($result['entry']->student_id)->toBe($f['input']['student_id'])
+        ->and($result['entry']->points_delta)->toBe(10)
+        ->and(DB::table('reward_point_entries')->count())->toBe(1);
+});
+
+it('denies a teacher without an active subject assignment', function (): void {
+    $f = rewardsFixture('reward-teacher-unassigned');
+    DB::table('tenant_memberships')->where('user_id', $f['actor']->getKey())->update([
+        'role_key' => 'teacher',
+        'permissions' => json_encode(['rewards.points.award'], JSON_THROW_ON_ERROR),
+    ]);
+
+    expect(fn () => app(AwardPoints::class)->handle($f['actor'], $f['input'], 'teacher-unassigned-reward-01'))
+        ->toThrow(HttpException::class);
+    expect(DB::table('reward_point_entries')->count())->toBe(0);
+});
+
+it('denies a teacher assigned to a different section', function (): void {
+    $f = rewardsFixture('reward-teacher-other-section');
+    $otherSection = (string) Str::uuid7();
+    $section = DB::table('academic_sections')->where('id', $f['section_id'])->first();
+    DB::table('academic_sections')->insert([
+        'id' => $otherSection,
+        'tenant_id' => $f['tenant_id'],
+        'campus_id' => $f['campus_id'],
+        'academic_class_id' => $section->academic_class_id,
+        'code' => 'OTHER',
+        'name' => 'Other Section',
+        'capacity' => 20,
+        'status' => 'active',
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+    rewardAssignTeacher($f, $otherSection);
+
+    expect(fn () => app(AwardPoints::class)->handle($f['actor'], $f['input'], 'teacher-other-section-001'))
+        ->toThrow(HttpException::class);
+    expect(DB::table('reward_point_entries')->count())->toBe(0);
+});
+
+it('denies a teacher whose subject offering is inactive', function (): void {
+    $f = rewardsFixture('reward-teacher-inactive');
+    rewardAssignTeacher($f, null, 'inactive');
+
+    expect(fn () => app(AwardPoints::class)->handle($f['actor'], $f['input'], 'teacher-inactive-reward-001'))
+        ->toThrow(HttpException::class);
+    expect(DB::table('reward_point_entries')->count())->toBe(0);
 });
