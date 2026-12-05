@@ -86,8 +86,7 @@ final class QuestionBankController extends Controller
                 'quotas.hard' => ['required', 'integer', 'min:0', 'max:100'],
             ],
             'assemblies' => ['blueprint_id' => ['required', 'uuid'], 'quiz_id' => ['required', 'uuid']],
-            'item-results' => ['assembly_id' => ['required', 'uuid'], 'attempt_id' => ['required', 'uuid'], 'item_id' => ['required', 'uuid'], 'correct' => ['required', 'boolean']],
-            default => abort(404),
+            default => ['assembly_id' => ['required', 'uuid'], 'attempt_id' => ['required', 'uuid'], 'item_id' => ['required', 'uuid'], 'selected_index' => ['required', 'integer', 'min:0']],
         };
         $input = $request->validate($rules);
         if ($register === 'items' && (int) $input['correct_index'] >= count($input['options'])) {
@@ -128,6 +127,12 @@ final class QuestionBankController extends Controller
                 if ($assembly === null || ! in_array($input['item_id'], (array) $assembly->getAttribute('item_ids'), true)) {
                     throw ValidationException::withMessages(['item_id' => 'Select an item in this assembly.']);
                 }
+                $item = $this->records('items', $institution)->whereKey($input['item_id'])->first();
+                if ($item === null || (int) $input['selected_index'] >= count((array) $item->getAttribute('options'))) {
+                    throw ValidationException::withMessages(['selected_index' => 'Select an available answer option.']);
+                }
+                $input['correct'] = (int) $input['selected_index'] === (int) $item->getAttribute('correct_index');
+                unset($input['selected_index']);
                 $input['quiz_id'] = $assembly->getAttribute('quiz_id');
                 $attempt = DB::table('lms_quiz_attempts')->where('tenant_id', $tenant)->where('id', $input['attempt_id'])
                     ->where('lms_quiz_id', $input['quiz_id'])->where('status', 'submitted')->first();

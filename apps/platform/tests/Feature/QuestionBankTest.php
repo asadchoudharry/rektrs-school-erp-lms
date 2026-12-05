@@ -1,6 +1,7 @@
 <?php
 
 use App\Domain\Learning\Models\QuestionBankItem;
+use App\Domain\Sis\Models\Student;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -43,7 +44,7 @@ it('validates blueprint quotas and refuses unavailable quiz or item evidence', f
     $this->postJson($base.'blueprints', ['title' => 'Empty', 'quotas' => ['easy' => 0, 'medium' => 0, 'hard' => 0]], $h)->assertUnprocessable();
     $id = $this->postJson($base.'blueprints', ['title' => 'One item', 'quotas' => ['easy' => 1, 'medium' => 0, 'hard' => 0]], $h)->assertCreated()->json('data.id');
     $this->postJson($base.'assemblies', ['blueprint_id' => $id, 'quiz_id' => (string) Str::uuid7()], $h)->assertUnprocessable();
-    $this->postJson($base.'item-results', ['assembly_id' => (string) Str::uuid7(), 'attempt_id' => (string) Str::uuid7(), 'item_id' => (string) Str::uuid7(), 'correct' => true], $h)->assertUnprocessable();
+    $this->postJson($base.'item-results', ['assembly_id' => (string) Str::uuid7(), 'attempt_id' => (string) Str::uuid7(), 'item_id' => (string) Str::uuid7(), 'selected_index' => 0], $h)->assertUnprocessable();
 });
 
 it('records submitted-attempt item evidence and reports observed facility analysis', function (): void {
@@ -96,7 +97,7 @@ it('records submitted-attempt item evidence and reports observed facility analys
         'created_at' => now(),
         'updated_at' => now(),
     ]);
-    $student = \App\Domain\Sis\Models\Student::query()->create([
+    $student = Student::query()->create([
         'institution_id' => $c['institution_id'],
         'student_number' => 'QB-ANALYSIS-001',
         'given_name' => 'Synthetic',
@@ -123,6 +124,7 @@ it('records submitted-attempt item evidence and reports observed facility analys
     ], $headers)->assertCreated()->json('data.id');
 
     $attemptId = (string) Str::uuid7();
+    activateTestTenantContext($c);
     DB::table('lms_quiz_attempts')->insert([
         'id' => $attemptId,
         'tenant_id' => $c['tenant_id'],
@@ -144,15 +146,42 @@ it('records submitted-attempt item evidence and reports observed facility analys
         'attempt_id' => $attemptId,
         'item_id' => $itemId,
         'correct' => true,
-    ], [...$headers, 'Idempotency-Key' => 'question-bank-result-001'])
+    ], [...$headers, 'Idempotency-Key' => 'fake-result-idempotency-placeholder'])
         ->assertCreated()
         ->assertJsonPath('data.correct', true);
+
+    $secondAttemptId = (string) Str::uuid7();
+    activateTestTenantContext($c);
+    DB::table('lms_quiz_attempts')->insert([
+        'id' => $secondAttemptId,
+        'tenant_id' => $c['tenant_id'],
+        'lms_quiz_id' => $quizId,
+        'student_id' => $student->getKey(),
+        'attempt_number' => 2,
+        'idempotency_key' => 'fake-attempt-idempotency-placeholder',
+        'status' => 'submitted',
+        'response_checksum' => hash('sha256', 'second-submitted-response'),
+        'score_basis_points' => 0,
+        'started_at' => now()->subMinutes(3),
+        'submitted_at' => now(),
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+    $this->postJson($base.'item-results', [
+        'assembly_id' => $assemblyId,
+        'attempt_id' => $secondAttemptId,
+        'item_id' => $itemId,
+        'selected_index' => 0,
+        'correct' => true,
+    ], [...$headers, 'Idempotency-Key' => 'fake-result-idempotency-placeholder'])
+        ->assertCreated()
+        ->assertJsonPath('data.correct', false);
 
     $this->getJson($base.'assemblies/'.$assemblyId.'/analysis', $headers)
         ->assertOk()
         ->assertJsonPath('data.0.item_id', $itemId)
-        ->assertJsonPath('data.0.observed_count', 1)
+        ->assertJsonPath('data.0.observed_count', 2)
         ->assertJsonPath('data.0.correct_count', 1)
-        ->assertJsonPath('data.0.facility_basis_points', 10000)
+        ->assertJsonPath('data.0.facility_basis_points', 5000)
         ->assertJsonPath('meta.aggregate_quiz_scores_used', false);
 });

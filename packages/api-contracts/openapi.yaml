@@ -8811,7 +8811,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: {"type":"object","required":["assembly_id","attempt_id","item_id","correct"],"properties":{"assembly_id":{"type":"string","format":"uuid"},"attempt_id":{"type":"string","format":"uuid"},"item_id":{"type":"string","format":"uuid"},"correct":{"type":"boolean"}}}
+            schema: {"type":"object","required":["assembly_id","attempt_id","item_id","selected_index"],"properties":{"assembly_id":{"type":"string","format":"uuid"},"attempt_id":{"type":"string","format":"uuid"},"item_id":{"type":"string","format":"uuid"},"selected_index":{"type":"integer","minimum":0}}}
       responses:
         "201": { description: Created }
         "200": { description: Exact replay }
