@@ -21,7 +21,7 @@ return new class extends Migration {
    $t->uuid('hostel_fee_schedule_id'); $t->foreign(['tenant_id','hostel_fee_schedule_id'])->references(['tenant_id','id'])->on('hostel_fee_schedules')->restrictOnDelete();
    $t->uuid('finance_document_id'); $t->foreign(['tenant_id','finance_document_id'])->references(['tenant_id','id'])->on('finance_documents')->restrictOnDelete();
    $t->string('period_key',24); $t->string('request_fingerprint',64); $t->foreignUuid('issued_by')->constrained('users')->restrictOnDelete();
-   $t->timestampTz('created_at'); $t->unique(['tenant_id','hostel_allocation_id','period_key']); $t->unique(['tenant_id','finance_document_id']);
+   $t->timestampTz('created_at'); $t->unique(['tenant_id','id'], 'hostel_fee_charges_tenant_id_unique'); $t->unique(['tenant_id','hostel_allocation_id','period_key']); $t->unique(['tenant_id','finance_document_id']);
   });
   Schema::create('hostel_fee_payments', function(Blueprint $t): void {
    $t->uuid('id')->primary(); $t->foreignUuid('tenant_id')->constrained()->cascadeOnDelete();
