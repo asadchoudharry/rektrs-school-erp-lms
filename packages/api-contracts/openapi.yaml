@@ -912,6 +912,68 @@ paths:
               schema:
                 $ref: "#/components/schemas/AcademicStructureDocument"
         "403": { description: Academic structure read permission or MFA requirement not satisfied }
+  /api/v1/sis/digital-id-cards:
+    get:
+      operationId: listStudentDigitalIdCards
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+      responses:
+        "200": { description: Institution-scoped issued student cards }
+        "403": { description: Student ID read permission required }
+    post:
+      operationId: issueStudentDigitalIdCard
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [student_id, template_id, valid_until]
+              properties:
+                student_id: { type: string, format: uuid }
+                template_id: { type: string, format: uuid }
+                valid_until: { type: string, format: date }
+      responses:
+        "201": { description: Issued card with opaque QR payload }
+        "200": { description: Exact replay }
+        "403": { description: Dedicated student ID issue permission required }
+        "409": { description: Conflicting replay }
+        "422": { description: Invalid student, template or validity }
+  /api/v1/sis/digital-id-card-templates:
+    get:
+      operationId: listStudentDigitalIdTemplates
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+      responses:
+        "200": { description: Approved student ID templates }
+        "403": { description: Student read permission required }
+  /api/v1/sis/digital-id-cards/{card}/print:
+    post:
+      operationId: queueStudentDigitalIdPrint
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - { name: card, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "202": { description: Governed student ID render request queued; artifact not generated }
+        "200": { description: Exact replay and current queue status }
+        "403": { description: Dedicated student ID print permission required }
+        "409": { description: Conflicting replay }
   /api/v1/sis/students:
     get:
       operationId: listStudents

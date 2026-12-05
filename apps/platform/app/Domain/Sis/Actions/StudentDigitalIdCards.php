@@ -1,0 +1,220 @@
+<?php
+
+namespace App\Domain\Sis\Actions;
+
+use App\Contracts\Tenancy\TenantContext;
+use App\Domain\ControlPlane\Models\AuditEvent;
+use App\Domain\Documents\GovernedDocumentOperations;
+use App\Domain\Sis\Models\Student;
+use App\Domain\Sis\Models\StudentIdentityAlias;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+
+final class StudentDigitalIdCards
+{
+    public function __construct(
+        private readonly TenantContext $context,
+        private readonly GovernedDocumentOperations $documents,
+    ) {}
+
+    public static function qrPayload(string $token): string
+    {
+        return 'rektrs-id:v1:'.$token;
+    }
+
+    private function authorizeRead(User $actor): void
+    {
+        Gate::forUser($actor)->authorize('sis.students.read');
+        abort_unless($this->context->institutionId() !== null, 422, 'Institution context is required.');
+    }
+
+    private function authorizeIssue(User $actor): void
+    {
+        $this->authorizeRead($actor);
+        Gate::forUser($actor)->authorize('sis.student_id.issue');
+    }
+
+    private function authorizePrint(User $actor): void
+    {
+        $this->authorizeRead($actor);
+        Gate::forUser($actor)->authorize('sis.student_id.print');
+    }
+
+    private function lock(string $key): void
+    {
+        DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', [$key]);
+    }
+
+    private function student(string $id): Student
+    {
+        return Student::query()->where('institution_id', $this->context->institutionId())
+            ->whereNotIn('id', StudentIdentityAlias::query()->select('alias_student_id'))
+            ->where('status', 'active')->lockForUpdate()->findOrFail($id);
+    }
+
+    private function template(string $id): object
+    {
+        $template = DB::table('tenant_document_templates')->where('tenant_id', $this->context->tenantId())
+            ->where('document_type', 'student_id')->where('status', 'approved')->where('id', $id)->first();
+        if ($template === null || ! in_array('pdf', json_decode($template->allowed_formats, true, 512, JSON_THROW_ON_ERROR), true)) {
+            throw ValidationException::withMessages(['template_id' => 'An approved student ID PDF template is required.']);
+        }
+
+        return $template;
+    }
+
+    /** @return list<object> */
+    public function templates(User $actor): array
+    {
+        $this->authorizeIssue($actor);
+
+        return DB::table('tenant_document_templates')->where('tenant_id', $this->context->tenantId())
+            ->where('document_type', 'student_id')->where('status', 'approved')
+            ->whereRaw("allowed_formats @> '[\"pdf\"]'::jsonb")
+            ->orderBy('id')->get(['id', 'version', 'locale', 'page_profile'])->all();
+    }
+
+    /** @return array<string, mixed> */
+    public function listing(User $actor): array
+    {
+        $this->authorizeRead($actor);
+
+        return DB::table('student_digital_id_cards')->where('tenant_id', $this->context->tenantId())
+            ->where('institution_id', $this->context->institutionId())
+            ->orderByDesc('created_at')->orderBy('id')
+            ->paginate(25, ['id', 'student_id', 'template_id', 'valid_until', 'created_at'])->toArray();
+    }
+
+    /** @return array{data: array<string, mixed>, replayed: bool} */
+    public function issue(User $actor, string $studentId, string $templateId, string $validUntil, string $key): array
+    {
+        $this->authorizeIssue($actor);
+        $tenant = $this->context->tenantId();
+        $institution = $this->context->institutionId();
+        $request = hash('sha256', 'student-id|'.$tenant.'|'.$key);
+        $fingerprint = hash('sha256', json_encode([$institution, $actor->getKey(), $studentId, $templateId, $validUntil], JSON_THROW_ON_ERROR));
+
+        return DB::transaction(function () use ($actor, $studentId, $templateId, $validUntil, $tenant, $institution, $request, $fingerprint): array {
+            $this->lock($request);
+            $existing = DB::table('student_digital_id_cards')->where('tenant_id', $tenant)->where('request_hash', $request)->first();
+            if ($existing !== null) {
+                abort_unless(hash_equals($existing->fingerprint, $fingerprint), 409, 'Conflicting issuance replay.');
+
+                return ['data' => $this->resource($existing), 'replayed' => true];
+            }
+            $this->student($studentId);
+            $this->template($templateId);
+            if ($validUntil < now()->toDateString()) {
+                throw ValidationException::withMessages(['valid_until' => 'Validity cannot end in the past.']);
+            }
+            $id = (string) Str::uuid7();
+            $record = [
+                'id' => $id,
+                'tenant_id' => $tenant,
+                'institution_id' => $institution,
+                'student_id' => $studentId,
+                'template_id' => $templateId,
+                'issued_by' => $actor->getKey(),
+                'valid_until' => $validUntil,
+                'qr_token' => bin2hex(random_bytes(32)),
+                'request_hash' => $request,
+                'fingerprint' => $fingerprint,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ];
+            DB::table('student_digital_id_cards')->insert($record);
+            AuditEvent::query()->create([
+                'tenant_id' => $tenant,
+                'actor_id' => $actor->getKey(),
+                'action' => 'sis.student_id.issued',
+                'aggregate_type' => 'student_digital_id_card',
+                'aggregate_id' => $id,
+                'after' => ['student_id' => $studentId, 'template_id' => $templateId, 'valid_until' => $validUntil],
+                'occurred_at' => now(),
+            ]);
+
+            return ['data' => $this->resource((object) $record), 'replayed' => false];
+        }, attempts: 3);
+    }
+
+    /** @return array{data: array<string, mixed>, replayed: bool} */
+    public function print(User $actor, string $cardId, string $key): array
+    {
+        $this->authorizePrint($actor);
+        $tenant = $this->context->tenantId();
+        $request = hash('sha256', 'student-id-print|'.$tenant.'|'.$key);
+
+        return DB::transaction(function () use ($actor, $cardId, $tenant, $request): array {
+            $this->lock($request);
+            $card = DB::table('student_digital_id_cards')->where('tenant_id', $tenant)
+                ->where('institution_id', $this->context->institutionId())->where('id', $cardId)->firstOrFail();
+            $existing = DB::table('student_digital_id_prints')->where('tenant_id', $tenant)->where('request_hash', $request)->first();
+            if ($existing !== null) {
+                abort_unless($existing->card_id === $cardId && $existing->requested_by === $actor->getKey(), 409, 'Conflicting print replay.');
+                $render = DB::table('tenant_document_render_jobs')->where('tenant_id', $tenant)->where('id', $existing->render_id)->firstOrFail();
+
+                return ['data' => ['render_id' => $render->id, 'status' => $render->status], 'replayed' => true];
+            }
+            $student = $this->student($card->student_id);
+            $template = $this->template($card->template_id);
+            abort_if($card->valid_until < now()->toDateString(), 422, 'Card validity has ended.');
+            $checksum = hash('sha256', json_encode([
+                $card->id, $student->getKey(), $student->student_number, $student->given_name,
+                $student->middle_name, $student->family_name, $card->valid_until,
+                self::qrPayload($card->qr_token), $template->layout_checksum,
+            ], JSON_THROW_ON_ERROR));
+            $expires = now()->addHour();
+            $snapshot = $this->documents->captureStudentIdSnapshotForPrint($actor, [
+                'snapshot_key' => 'student-id-'.$request,
+                'domain' => 'students',
+                'purpose' => 'student_id',
+                'data_classification' => 'confidential',
+                'subject_scope_hash' => hash('sha256', $tenant.'|'.$card->institution_id.'|'.$card->student_id),
+                'query_signature' => hash('sha256', 'student-id-v1'),
+                'source_checksum' => $checksum,
+                'snapshot_checksum' => $checksum,
+                'source_record_count' => 1,
+                'frozen_record_count' => 1,
+                'captured_at' => now(),
+                'expires_at' => $expires,
+            ]);
+            $render = $this->documents->queueStudentIdRender($actor, [
+                'render_key' => 'student-id-'.$request,
+                'template_id' => $card->template_id,
+                'snapshot_id' => $snapshot['data']->id,
+                'output_format' => 'pdf',
+                'watermark_policy' => 'none',
+                'redaction_policy' => 'role_default',
+                'render_input_checksum' => $checksum,
+                'expires_at' => $expires,
+            ]);
+            DB::table('student_digital_id_prints')->insert([
+                'id' => (string) Str::uuid7(),
+                'tenant_id' => $tenant,
+                'card_id' => $cardId,
+                'render_id' => $render['data']->id,
+                'requested_by' => $actor->getKey(),
+                'request_hash' => $request,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+            return ['data' => ['render_id' => $render['data']->id, 'status' => $render['data']->status], 'replayed' => false];
+        }, attempts: 3);
+    }
+
+    /** @return array<string, mixed> */
+    private function resource(object $card): array
+    {
+        return [
+            'id' => $card->id,
+            'student_id' => $card->student_id,
+            'template_id' => $card->template_id,
+            'valid_until' => $card->valid_until,
+            'qr_payload' => self::qrPayload($card->qr_token),
+        ];
+    }
+}

@@ -1,0 +1,48 @@
+<?php
+
+namespace App\Http\Controllers\Api\V1\Sis;
+
+use App\Domain\Sis\Actions\StudentDigitalIdCards;
+use App\Http\Controllers\Controller;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+final class StudentDigitalIdController extends Controller
+{
+    public function index(Request $request, StudentDigitalIdCards $cards): JsonResponse
+    {
+        return response()->json($cards->listing($request->user()));
+    }
+
+    public function templates(Request $request, StudentDigitalIdCards $cards): JsonResponse
+    {
+        return response()->json(['data' => $cards->templates($request->user())]);
+    }
+
+    public function store(Request $request, StudentDigitalIdCards $cards): JsonResponse
+    {
+        $input = $request->validate([
+            'student_id' => ['required', 'uuid'],
+            'template_id' => ['required', 'uuid'],
+            'valid_until' => ['required', 'date_format:Y-m-d'],
+        ]);
+        $result = $cards->issue($request->user(), $input['student_id'], $input['template_id'], $input['valid_until'], $this->key($request));
+
+        return response()->json($result, $result['replayed'] ? 200 : 201);
+    }
+
+    public function print(Request $request, string $card, StudentDigitalIdCards $cards): JsonResponse
+    {
+        $result = $cards->print($request->user(), $card, $this->key($request));
+
+        return response()->json($result, $result['replayed'] ? 200 : 202);
+    }
+
+    private function key(Request $request): string
+    {
+        $key = $request->header('Idempotency-Key');
+        abort_unless(is_string($key) && strlen($key) >= 16 && strlen($key) <= 180, 400, 'A valid Idempotency-Key header is required.');
+
+        return $key;
+    }
+}
