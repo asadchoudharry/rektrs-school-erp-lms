@@ -124,7 +124,6 @@ it('M1-T23 isolates direct ledger reads under forced RLS', function (): void {
     expect($flags->relrowsecurity)->toBeTrue()->and($flags->relforcerowsecurity)->toBeTrue();
 });
 
-
 /** @param array<string, mixed> $f */
 function rewardAssignTeacher(array $f, ?string $sectionId = null, string $status = 'active'): void
 {
