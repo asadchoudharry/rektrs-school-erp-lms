@@ -58,6 +58,7 @@ final class RegisterInvitedStaffAccount
 
     /**
      * @param  array{invitation_id:string,invitation_token:string,email:string,name:string,password:string,email_proof:string} $input
+     *
      * @return array{membership:TenantMembership,replayed:bool}
      */
     public function handle(array $input): array
