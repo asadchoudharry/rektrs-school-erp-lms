@@ -47,6 +47,7 @@ export default function SchoolInitialAcademics() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [uncertain, setUncertain] = useState(false);
+  const [activated, setActivated] = useState(false);
   const inflight = useRef(false);
   const validSchool = /^[a-f0-9-]{36}$/i.test(tenantId);
 
@@ -149,12 +150,13 @@ export default function SchoolInitialAcademics() {
         if (result.status >= 500) setUncertain(true);
         setError(await responseError(result)); return;
       }
-      const body = (await result.json()) as { data?: { step_key: string; status: string } };
+      const body = (await result.json()) as { data?: { step_key: string; status: string; tenant_status?: string } };
       if (body.data?.step_key !== "academic_setup" || body.data.status !== "completed") {
         setUncertain(true);
         setError("Academic setup may have saved, but its receipt was not confirmed. Refresh setup status.");
         return;
       }
+      if (body.data.tenant_status === "active") { setActivated(true); return; }
       try { await loadStatus(token); }
       catch { setUncertain(true); setError("Academic setup was saved, but status refresh failed. Refresh status to verify it."); }
     });
@@ -189,7 +191,7 @@ export default function SchoolInitialAcademics() {
       </aside>
       <section className="min-w-0 rounded-3xl border border-slate-200 bg-white p-6 shadow-lg shadow-slate-200/50 sm:p-9">
         {error && <p role="alert" className="mb-5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">{error}</p>}
-        {!validSchool ? <div><h2 className="text-xl font-bold">Owner invitation required</h2><p className="mt-3 text-sm leading-6 text-slate-600">Use the Set up my school link shown after claiming your invitation. That link provides your authorized school context automatically.</p><Link href="/school-owner/onboarding" className="mt-5 inline-flex items-center gap-2 rounded-xl bg-blue-700 px-5 py-3 font-semibold text-white">Open owner onboarding <ArrowRight size={17}/></Link></div> :
+        {activated ? <div role="status"><h2 className="text-2xl font-bold">Your school is active</h2><p className="mt-3 text-slate-600">Complete owner MFA before accessing school data.</p><Link href="/school-owner/onboarding" className="mt-5 inline-flex rounded-xl bg-blue-700 px-5 py-3 font-semibold text-white">Continue to owner MFA</Link></div> : !validSchool ? <div><h2 className="text-xl font-bold">Owner invitation required</h2><p className="mt-3 text-sm leading-6 text-slate-600">Use the Set up my school link shown after claiming your invitation. That link provides your authorized school context automatically.</p><Link href="/school-owner/onboarding" className="mt-5 inline-flex items-center gap-2 rounded-xl bg-blue-700 px-5 py-3 font-semibold text-white">Open owner onboarding <ArrowRight size={17}/></Link></div> :
         !token ? <form onSubmit={signIn} className="space-y-5">
           <h2 className="flex items-center gap-2 text-2xl font-bold"><LockKeyhole size={23} className="text-blue-700"/> Verify school owner</h2>
           <p className="text-sm leading-6 text-slate-600">Sign in with the owner account you claimed through the invitation. A 10-minute setup-only session will be issued.</p>
