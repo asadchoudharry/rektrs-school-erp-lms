@@ -138,3 +138,14 @@ it('F1 fee approval prevents a second staged version with the same identity', fu
     expect(fn () => $action->handle($runtime['actor'], $input))
         ->toThrow(ValidationException::class, 'This fee-plan version is already staged or published.');
 });
+
+
+it('F1 rejects an approver with elevated but unrelated permissions', function (): void {
+    [$runtime, $checker, $input, $action] = feePlanApprovalFixture('role-elevation');
+    $draft = $action->handle($runtime['actor'], $input);
+    DB::table('tenant_memberships')->where('user_id', $checker->getKey())
+        ->update(['permissions' => json_encode(['platform.tenants.create'], JSON_THROW_ON_ERROR)]);
+    expect(fn () => $action->handle($checker, [...$input, 'operation' => 'publish']))
+        ->toThrow(\Illuminate\Auth\Access\AuthorizationException::class);
+    expect($draft->fresh()->status)->toBe('draft');
+});
