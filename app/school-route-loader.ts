@@ -9,7 +9,7 @@ export function schoolRouteLoader(routeId: SchoolRouteId, session: SchoolSession
   const whenAllowed = <T>(isAllowed: boolean, load: () => Promise<T>): Promise<T | null> => isAllowed ? load() : Promise.resolve(null);
 
   const commandCenter = () => Promise.all([
-    whenAllowed(allowed("sis.students.read"), () => sis.listStudents({ perPage: 1 })),
+    whenAllowed(allowed("sis.students.read"), () => sis.listStudents({ perPage: 10 })),
     whenAllowed(allowed("academic_operations.overview.read"), () => academic.getOverview()),
     whenAllowed(allowed("admissions.applications.read"), () => admissionsFinance.getAdmissionsOverview()),
     whenAllowed(allowed("finance.family_accounts.read") || portal, () => admissionsFinance.getFinanceOverview()),
