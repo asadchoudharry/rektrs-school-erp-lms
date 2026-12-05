@@ -76,6 +76,7 @@ use App\Http\Controllers\Api\V1\PublicSite\SelfServiceSignupController;
 use App\Http\Controllers\Api\V1\Release\ReleaseOperationsController;
 use App\Http\Controllers\Api\V1\Release\ReleaseReadinessQueryController;
 use App\Http\Controllers\Api\V1\Rewards\AwardPointsController;
+use App\Http\Controllers\Api\V1\Rewards\CreateBadgeDefinitionController;
 use App\Http\Controllers\Api\V1\Rewards\RewardsQueryController;
 use App\Http\Controllers\Api\V1\Sis\GuardianRecordsController;
 use App\Http\Controllers\Api\V1\Sis\SisMigrationRehearsalController;
@@ -1393,6 +1394,8 @@ Route::prefix('v1/rewards')
         Route::get('point-entries/{entry}', [RewardsQueryController::class, 'point'])
             ->whereUuid('entry')
             ->name('api.v1.rewards.point-entries.show');
+        Route::post('badge-definitions', CreateBadgeDefinitionController::class)
+            ->name('api.v1.rewards.badge-definitions.store');
         Route::get('badge-definitions', [RewardsQueryController::class, 'badges'])
             ->name('api.v1.rewards.badge-definitions.index');
         Route::get('badge-definitions/{badge}', [RewardsQueryController::class, 'badge'])
