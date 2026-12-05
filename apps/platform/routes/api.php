@@ -48,6 +48,7 @@ use App\Http\Controllers\Api\V1\Mobile\MobileQueryController;
 use App\Http\Controllers\Api\V1\Operations\ExtendedOperationsController;
 use App\Http\Controllers\Api\V1\Operations\FrontOfficeCallController;
 use App\Http\Controllers\Api\V1\Operations\FrontOfficeOperationsController;
+use App\Http\Controllers\Api\V1\Operations\GatePassController;
 use App\Http\Controllers\Api\V1\Operations\HostelOperationsController;
 use App\Http\Controllers\Api\V1\Operations\InventoryOperationsController;
 use App\Http\Controllers\Api\V1\Operations\LibraryCategoryController;
@@ -1154,6 +1155,12 @@ Route::prefix('v1')
             ->name('api.v1.operations.front-office.calls.store');
         Route::get('operations/front-office/calls/{call}', [FrontOfficeCallController::class, 'show'])
             ->whereUuid('call')->name('api.v1.operations.front-office.calls.show');
+        Route::get('operations/front-office/gate-passes', [GatePassController::class, 'index'])
+            ->name('api.v1.operations.front-office.gate-passes.index');
+        Route::get('operations/front-office/gate-passes/{visit}', [GatePassController::class, 'show'])
+            ->whereUuid('visit')->name('api.v1.operations.front-office.gate-passes.show');
+        Route::post('operations/front-office/gate-passes/{visit}/transitions', [GatePassController::class, 'transition'])
+            ->whereUuid('visit')->name('api.v1.operations.front-office.gate-passes.transition');
         Route::get('operations/front-office', [OperationsQueryController::class, 'frontOffice'])
             ->name('api.v1.operations.front-office.index');
         Route::post('operations/employees', [PeopleOperationsController::class, 'employee'])

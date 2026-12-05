@@ -797,6 +797,8 @@ final class AppServiceProvider extends ServiceProvider
             'operations.front_office.read',
             'operations.front_office.calls.read',
             'operations.front_office.calls.register',
+            'operations.front_office.visits.register',
+            'operations.front_office.visits.transition',
             'operations.inventory.movements.post',
             'operations.library.issue',
             'operations.transport.events.record',

@@ -3369,6 +3369,88 @@ paths:
           description: Authorized inventory and asset view without serial references
           content: { application/json: { schema: { $ref: "#/components/schemas/OperationsReadDocument" } } }
         "403": { description: Inventory permission denied }
+  /api/v1/operations/front-office/gate-passes:
+    get:
+      operationId: listGatePasses
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+        - { name: status, in: query, schema: { type: string, enum: [expected, checked_in, checked_out] } }
+        - { name: q, in: query, schema: { type: string, maxLength: 80 } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
+      responses:
+        "200":
+          description: Scoped gate pass result
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { type: array, items: { $ref: "#/components/schemas/GatePass" } }
+                  total: { type: integer }
+                  current_page: { type: integer }
+                  per_page: { type: integer }
+        "403": { description: Permission denied }
+        "404": { description: Scoped record not found }
+        "422": { description: Invalid context input or transition }
+  /api/v1/operations/front-office/gate-passes/{visit}:
+    get:
+      operationId: getGatePass
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+        - { name: visit, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Scoped gate pass result
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: "#/components/schemas/GatePass" }
+        "403": { description: Permission denied }
+        "404": { description: Scoped record not found }
+        "422": { description: Invalid context input or transition }
+  /api/v1/operations/front-office/gate-passes/{visit}/transitions:
+    post:
+      operationId: transitionGatePass
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+        - { name: visit, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [to_status, evidence_checksum]
+              properties:
+                to_status: { type: string, enum: [checked_in, checked_out] }
+                evidence_checksum: { type: string, pattern: '^[a-f0-9]{64}$' }
+      responses:
+        "200":
+          description: Scoped gate pass result
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: "#/components/schemas/GatePass" }
+        "403": { description: Permission denied }
+        "404": { description: Scoped record not found }
+        "422": { description: Invalid context input or transition }
   /api/v1/operations/front-office/calls:
     get:
       operationId: listFrontOfficeCalls
@@ -8807,6 +8889,19 @@ components:
             minProperties: 1
             additionalProperties: true
   schemas:
+    GatePass:
+      type: object
+      required: [id, gate_pass_number, purpose_code, allowed_areas, status, expected_at, retention_expires_at]
+      properties:
+        id: { type: string, format: uuid }
+        gate_pass_number: { type: string }
+        purpose_code: { type: string }
+        allowed_areas: { type: array, items: { type: string } }
+        status: { type: string, enum: [expected, checked_in, checked_out] }
+        expected_at: { type: string, format: date-time }
+        retention_expires_at: { type: string, format: date-time }
+        checked_in_at: { type: [string, 'null'], format: date-time }
+        checked_out_at: { type: [string, 'null'], format: date-time }
     FrontOfficeCall:
       type: object
       required: [id, direction, contact_name, phone_number, called_at]
