@@ -1120,10 +1120,26 @@ Route::prefix('v1')
             ->whereUuid('visitor')->name('api.v1.operations.hostel.visitors.show');
         Route::post('operations/hostel/visitors/{visitor}/transitions', [HostelVisitorController::class, 'transition'])
             ->whereUuid('visitor')->name('api.v1.operations.hostel.visitors.transition');
-        Route::get('operations/hostel/fee-schedules',[HostelFeeController::class,'index'])->name('api.v1.operations.hostel.fee-schedules.index');
-        Route::post('operations/hostel/fee-schedules',[HostelFeeController::class,'configure'])->name('api.v1.operations.hostel.fee-schedules.store');
-        Route::post('operations/hostel/allocations/{allocation}/fee-invoices',[HostelFeeController::class,'bill'])->whereUuid('allocation')->name('api.v1.operations.hostel.fee-invoices.store');
-        Route::post('operations/hostel/fee-charges/{charge}/payments',[HostelFeeController::class,'collect'])->whereUuid('charge')->name('api.v1.operations.hostel.fee-charges.payments.store');
+        Route::get(
+            'operations/hostel/fee-schedules',
+            [HostelFeeController::class, 'index'],
+        )->name('api.v1.operations.hostel.fee-schedules.index');
+        Route::post(
+            'operations/hostel/fee-schedules',
+            [HostelFeeController::class, 'configure'],
+        )->name('api.v1.operations.hostel.fee-schedules.store');
+        Route::post(
+            'operations/hostel/allocations/{allocation}/fee-invoices',
+            [HostelFeeController::class, 'bill'],
+        )
+            ->whereUuid('allocation')
+            ->name('api.v1.operations.hostel.fee-invoices.store');
+        Route::post(
+            'operations/hostel/fee-charges/{charge}/payments',
+            [HostelFeeController::class, 'collect'],
+        )
+            ->whereUuid('charge')
+            ->name('api.v1.operations.hostel.fee-charges.payments.store');
         Route::get('operations/hostel', [OperationsQueryController::class, 'hostel'])
             ->name('api.v1.operations.hostel.index');
         Route::get('operations/inventory', [OperationsQueryController::class, 'inventory'])

@@ -23,14 +23,33 @@ use Illuminate\Validation\ValidationException;
 final class ManageHostelFees
 {
     /** @return array{tenant_id: string, institution_id: string, campus_id: string} */
-    private function scope(): array {
-  $c=app(TenantContext::class); $i=$c->institutionId(); $p=$c->campusId();
-  abort_unless(is_string($i)&&is_string($p),422,'School context is required.');
-  return ['tenant_id'=>$c->tenantId(),'institution_id'=>$i,'campus_id'=>$p];
- }
- /** @return Builder<HostelFeeSchedule> */
- public function schedules(User $actor): Builder { Gate::forUser($actor)->authorize('operations.hostel.fees.read'); return HostelFeeSchedule::query()->where($this->scope()); }
- public function configure(User $actor,string $hostelCode,string $feePlanId): HostelFeeSchedule {
+    private function scope(): array
+    {
+        $context = app(TenantContext::class);
+        $institutionId = $context->institutionId();
+        $campusId = $context->campusId();
+        abort_unless(
+            is_string($institutionId) && is_string($campusId),
+            422,
+            'School context is required.',
+        );
+
+        return [
+            'tenant_id' => $context->tenantId(),
+            'institution_id' => $institutionId,
+            'campus_id' => $campusId,
+        ];
+    }
+
+    /** @return Builder<HostelFeeSchedule> */
+    public function schedules(User $actor): Builder
+    {
+        Gate::forUser($actor)->authorize('operations.hostel.fees.read');
+
+        return HostelFeeSchedule::query()->where($this->scope());
+    }
+ public function configure(User $actor, string $hostelCode, string $feePlanId): HostelFeeSchedule
+ {
   Gate::forUser($actor)->authorize('operations.hostel.fees.manage'); $s=$this->scope();
   return DB::transaction(function() use($actor,$feePlanId,$hostelCode,$s): HostelFeeSchedule {
    DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?,0))',[$s['tenant_id'].':hostel-fee-schedule:'.$s['campus_id'].':'.$hostelCode]);
@@ -43,7 +62,16 @@ final class ManageHostelFees
   },attempts:3);
  }
  /** @return array{charge:HostelFeeCharge,replayed:bool} */
- public function bill(User $actor,string $allocationId,string $period,string $issued,string $due,string $sequence,string $key,PostFamilyInvoice $post): array {
+ public function bill(
+        User $actor,
+        string $allocationId,
+        string $period,
+        string $issued,
+        string $due,
+        string $sequence,
+        string $key,
+        PostFamilyInvoice $post,
+    ): array {
   Gate::forUser($actor)->authorize('operations.hostel.fees.bill'); Gate::forUser($actor)->authorize('finance.invoices.post'); $s=$this->scope();
   $fingerprint=hash('sha256',json_encode([$s,$allocationId,$period,$issued,$due,$sequence,$key],JSON_THROW_ON_ERROR));
   return DB::transaction(function() use($actor,$allocationId,$period,$issued,$due,$sequence,$key,$post,$s,$fingerprint): array {
@@ -65,10 +93,17 @@ final class ManageHostelFees
    return ['charge'=>$charge,'replayed'=>$result['replayed']];
   },attempts:3);
  }
- /** @param array<string,mixed> $input
+ /**
+  * @param array<string, mixed> $input
   * @return array{payment:FinancePayment,replayed:bool}
   */
- public function collect(User $actor,string $chargeId,array $input,string $key,RecordFamilyPayment $payments): array {
+ public function collect(
+        User $actor,
+        string $chargeId,
+        array $input,
+        string $key,
+        RecordFamilyPayment $payments,
+    ): array {
   Gate::forUser($actor)->authorize('operations.hostel.fees.collect'); Gate::forUser($actor)->authorize('finance.payments.collect'); $s=$this->scope();
   $keyHash=hash('sha256',$s['tenant_id'].'|hostel-fee-payment|'.$chargeId.'|'.$key); $fp=hash('sha256',json_encode([$s,$chargeId,$input],JSON_THROW_ON_ERROR));
   return DB::transaction(function() use($actor,$chargeId,$input,$key,$keyHash,$fp,$payments,$s):array {
