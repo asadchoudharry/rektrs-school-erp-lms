@@ -51,6 +51,7 @@ use App\Http\Controllers\Api\V1\Operations\FrontOfficeCallController;
 use App\Http\Controllers\Api\V1\Operations\FrontOfficeOperationsController;
 use App\Http\Controllers\Api\V1\Operations\GatePassController;
 use App\Http\Controllers\Api\V1\Operations\HostelOperationsController;
+use App\Http\Controllers\Api\V1\Operations\HostelVisitorController;
 use App\Http\Controllers\Api\V1\Operations\InventoryOperationsController;
 use App\Http\Controllers\Api\V1\Operations\LibraryCategoryController;
 use App\Http\Controllers\Api\V1\Operations\LibraryOperationsController;
@@ -1155,6 +1156,14 @@ Route::prefix('v1')
             ->name('api.v1.operations.library.index');
         Route::get('operations/transport', [OperationsQueryController::class, 'transport'])
             ->name('api.v1.operations.transport.index');
+        Route::get('operations/hostel/visitors', [HostelVisitorController::class, 'index'])
+            ->name('api.v1.operations.hostel.visitors.index');
+        Route::post('operations/hostel/visitors', [HostelVisitorController::class, 'store'])
+            ->name('api.v1.operations.hostel.visitors.store');
+        Route::get('operations/hostel/visitors/{visitor}', [HostelVisitorController::class, 'show'])
+            ->whereUuid('visitor')->name('api.v1.operations.hostel.visitors.show');
+        Route::post('operations/hostel/visitors/{visitor}/transitions', [HostelVisitorController::class, 'transition'])
+            ->whereUuid('visitor')->name('api.v1.operations.hostel.visitors.transition');
         Route::get('operations/hostel', [OperationsQueryController::class, 'hostel'])
             ->name('api.v1.operations.hostel.index');
         Route::get('operations/inventory', [OperationsQueryController::class, 'inventory'])

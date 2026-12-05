@@ -3401,6 +3401,129 @@ paths:
           description: Authorized transport view without raw positions or device references
           content: { application/json: { schema: { $ref: "#/components/schemas/OperationsReadDocument" } } }
         "403": { description: Transport permission denied }
+  /api/v1/operations/hostel/visitors:
+    get:
+      operationId: listHostelVisitors
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+        - { name: hostel_allocation_id, in: query, schema: { type: string, format: uuid } }
+        - { name: status, in: query, schema: { type: string, enum: [expected, checked_in, checked_out, cancelled] } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
+      responses:
+        "200":
+          description: Scoped result or exact replay
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { type: array, items: { $ref: "#/components/schemas/HostelVisitor" } }
+        "403": { description: Permission denied }
+        "404": { description: Scoped record not found }
+        "422": { description: Invalid request or transition }
+    post:
+      operationId: registerHostelVisitor
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [hostel_allocation_id, visit_key, visitor_name, purpose, expected_at, retention_expires_at]
+              properties:
+                hostel_allocation_id: { type: string, format: uuid }
+                visit_key: { type: string, minLength: 16, maxLength: 180 }
+                visitor_name: { type: string, maxLength: 160 }
+                contact_number: { type: [string, 'null'], maxLength: 32 }
+                purpose: { type: string, maxLength: 240 }
+                expected_at: { type: string, format: date-time }
+                retention_expires_at: { type: string, format: date-time }
+      responses:
+        "200":
+          description: Scoped result or exact replay
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: "#/components/schemas/HostelVisitor" }
+        "201":
+          description: Visitor registered
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: "#/components/schemas/HostelVisitor" }
+                  meta: { type: object, properties: { replayed: { type: boolean } } }
+        "403": { description: Permission denied }
+        "404": { description: Scoped record not found }
+        "422": { description: Invalid request or transition }
+  /api/v1/operations/hostel/visitors/{visitor}:
+    get:
+      operationId: getHostelVisitor
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+        - { name: visitor, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Scoped result or exact replay
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: "#/components/schemas/HostelVisitor" }
+        "403": { description: Permission denied }
+        "404": { description: Scoped record not found }
+        "422": { description: Invalid request or transition }
+  /api/v1/operations/hostel/visitors/{visitor}/transitions:
+    post:
+      operationId: transitionHostelVisitor
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+        - { name: visitor, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [to_status, evidence_checksum]
+              properties:
+                to_status: { type: string, enum: [checked_in, checked_out, cancelled] }
+                evidence_checksum: { type: string, pattern: '^[a-f0-9]{64}$' }
+      responses:
+        "200":
+          description: Scoped result or exact replay
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: "#/components/schemas/HostelVisitor" }
+        "403": { description: Permission denied }
+        "404": { description: Scoped record not found }
+        "422": { description: Invalid request or transition }
   /api/v1/operations/hostel:
     get:
       operationId: getOperationsHostel
@@ -8951,6 +9074,20 @@ components:
             minProperties: 1
             additionalProperties: true
   schemas:
+    HostelVisitor:
+      type: object
+      required: [id, hostel_allocation_id, status, expected_at, retention_expires_at]
+      properties:
+        id: { type: string, format: uuid }
+        hostel_allocation_id: { type: string, format: uuid }
+        status: { type: string, enum: [expected, checked_in, checked_out, cancelled] }
+        expected_at: { type: string, format: date-time }
+        retention_expires_at: { type: string, format: date-time }
+        checked_in_at: { type: [string, 'null'], format: date-time }
+        checked_out_at: { type: [string, 'null'], format: date-time }
+        visitor_name: { type: string }
+        contact_number: { type: [string, 'null'] }
+        purpose: { type: string }
     GatePass:
       type: object
       required: [id, gate_pass_number, purpose_code, allowed_areas, status, expected_at, retention_expires_at]
