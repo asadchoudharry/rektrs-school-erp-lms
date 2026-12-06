@@ -52,6 +52,35 @@ paths:
         "201": { description: Created academic record }
         "403": { description: Permission denied }
         "422": { description: Invalid scope, duplicate or input }
+    patch:
+      operationId: updateSubjectOffering
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: subjectOffering, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                credits: { type: [number, "null"], minimum: 0 }
+                status: { type: string, enum: [active, inactive] }
+      responses:
+        "200": { description: Updated offering }
+        "403": { description: Permission denied }
+        "404": { description: Offering not found }
+        "422": { description: Invalid scope or offering in use }
+    delete:
+      operationId: deleteSubjectOffering
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: subjectOffering, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: Offering deletion receipt returned }
+        "403": { description: Permission denied }
+        "404": { description: Offering not found }
+        "422": { description: Offering is in use }
   /api/v1/rewards/point-entries:
     get:
       operationId: listRewardPointEntrys

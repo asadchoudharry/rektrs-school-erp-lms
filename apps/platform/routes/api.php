@@ -797,6 +797,12 @@ Route::prefix('v1')
             ->name('api.v1.academics.subject-offerings.index');
         Route::post('academics/subject-offerings', [SubjectOfferingController::class, 'store'])
             ->name('api.v1.academics.subject-offerings.store');
+        Route::patch('academics/subject-offerings/{subjectOffering}', [SubjectOfferingController::class, 'update'])
+            ->whereUuid('subjectOffering')
+            ->name('api.v1.academics.subject-offerings.update');
+        Route::delete('academics/subject-offerings/{subjectOffering}', [SubjectOfferingController::class, 'destroy'])
+            ->whereUuid('subjectOffering')
+            ->name('api.v1.academics.subject-offerings.destroy');
         Route::get('sis/digital-id-cards', [StudentDigitalIdController::class, 'index'])->name('api.v1.sis.digital-id-cards.index');
         Route::get('sis/digital-id-card-templates', [StudentDigitalIdController::class, 'templates'])->name('api.v1.sis.digital-id-card-templates.index');
         Route::post('sis/digital-id-cards', [StudentDigitalIdController::class, 'store'])->name('api.v1.sis.digital-id-cards.store');
