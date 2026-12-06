@@ -69,7 +69,7 @@ it('rejects direct sports writes when PostgreSQL tenant scope is absent', functi
     app(PostgresTenantScope::class)->clear();
 
     try {
-        DB::transaction(function (): void {
+        DB::transaction(function () use ($tenant): void {
             DB::table('sports')->insert([
                 'id' => (string) Str::uuid7(),
                 'tenant_id' => $tenant['tenant_id'],
