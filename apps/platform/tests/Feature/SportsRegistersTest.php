@@ -1,8 +1,8 @@
 <?php
 
 use App\Domain\Sis\Models\Student;
-use Illuminate\Database\QueryException;
 use App\Support\Tenancy\PostgresTenantScope;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -68,16 +68,23 @@ it('rejects direct sports writes when PostgreSQL tenant scope is absent', functi
     $tenant = runtimeTenantContext('sports-rls-no-context');
     app(PostgresTenantScope::class)->clear();
 
-    expect(fn () => DB::table('sports')->insert([
-        'id' => (string) Str::uuid7(),
-        'tenant_id' => $tenant['tenant_id'],
-        'institution_id' => $tenant['institution_id'],
-        'name' => 'Must be rejected',
-        'request_key' => hash('sha256', 'sports-rls-no-context'),
-        'request_checksum' => hash('sha256', 'sports-rls-no-context-payload'),
-        'created_at' => now(),
-        'updated_at' => now(),
-    ]))->toThrow(QueryException::class);
+    try {
+        DB::transaction(function (): void {
+            DB::table('sports')->insert([
+                'id' => (string) Str::uuid7(),
+                'tenant_id' => $tenant['tenant_id'],
+                'institution_id' => $tenant['institution_id'],
+                'name' => 'Must be rejected',
+                'request_key' => hash('sha256', 'sports-rls-no-context'),
+                'request_checksum' => hash('sha256', 'sports-rls-no-context-payload'),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        });
+        test()->fail('PostgreSQL RLS should reject a write without tenant context.');
+    } catch (QueryException) {
+        // The nested transaction rolls back to its savepoint, preserving the test transaction.
+    }
 
     expect(DB::table('sports')->count())->toBe(0);
 });
