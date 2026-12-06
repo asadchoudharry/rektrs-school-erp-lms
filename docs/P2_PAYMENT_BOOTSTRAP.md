@@ -1,3 +1,3 @@
 # P2 candidate
 
-Connected credential replacement form, encrypted secret replacement with same-secret rejection, scoped actor binding, version conflict protection and positive rotation regression authored. Secret replacement disables the profile and clears verification. No provider sandbox binding attempted. Runtime acceptance pending; provider ingress and paid intent correlation remain closed.
+Profile creation, settings, encrypted credential replacement and authenticated relay callback endpoint implemented. Dedicated worker must already exist with exact ingest permission and scoped token; no provider-specific adapter bound. Paid evidence remains closed. Runtime tests not executed. Public provider ingress, worker issuance, positive rotation/callback tests and settings credential form remain pending. Owner sandbox credentials pending.
