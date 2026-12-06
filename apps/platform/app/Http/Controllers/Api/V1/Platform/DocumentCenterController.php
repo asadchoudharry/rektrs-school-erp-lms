@@ -16,7 +16,7 @@ final class DocumentCenterController extends Controller
         $result = $operations->stageTemplate($request->user(), $request->validate([
             'template_key' => ['required', 'string', 'min:16', 'max:180'],
             'version' => ['required', 'integer', 'min:1'],
-            'document_type' => ['required', Rule::in(['fee_receipt', 'student_id', 'result_card', 'certificate', 'admission_letter', 'ledger', 'attendance_report', 'custom_report'])],
+            'document_type' => ['required', Rule::in(['fee_receipt', 'student_id', 'staff_id', 'result_card', 'certificate', 'admission_letter', 'ledger', 'attendance_report', 'custom_report'])],
             'locale' => ['required', Rule::in(['en', 'ur', 'ar', 'en-PK', 'ar-SA'])],
             'page_profile' => ['required', Rule::in(['a4_portrait', 'a4_landscape', 'letter', 'thermal_80mm', 'label'])],
             'allowed_formats' => ['required', 'array', 'min:1', 'max:5'],

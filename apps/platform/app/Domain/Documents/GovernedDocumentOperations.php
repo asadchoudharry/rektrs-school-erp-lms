@@ -115,6 +115,20 @@ final class GovernedDocumentOperations
      * @param  array<string, mixed>  $input
      * @return array<string, mixed>
      */
+    public function captureStaffIdSnapshotForPrint(User $actor, array $input): array
+    {
+        Gate::forUser($actor)->authorize('operations.staff_id.print');
+        if (($input['domain'] ?? null) !== 'hr' || ($input['purpose'] ?? null) !== 'staff_id') {
+            throw ValidationException::withMessages(['purpose' => 'Only staff ID snapshots are permitted.']);
+        }
+
+        return $this->persistSnapshot($actor, $input);
+    }
+
+    /**
+     * @param  array<string, mixed>  $input
+     * @return array<string, mixed>
+     */
     private function persistSnapshot(User $actor, array $input): array
     {
         return DB::transaction(function () use ($actor, $input): array {
@@ -192,6 +206,28 @@ final class GovernedDocumentOperations
             ->where('domain', 'students')->where('purpose', 'student_id')->firstOrFail();
         if ($input['output_format'] !== 'pdf' || $template->status !== 'approved' || $snapshot->snapshot_checksum !== $input['render_input_checksum']) {
             throw ValidationException::withMessages(['render' => 'Student ID render evidence is incompatible.']);
+        }
+
+        return $this->persistRender($actor, $input);
+    }
+
+    /**
+     * @param  array<string, mixed>  $input
+     * @return array<string, mixed>
+     */
+    public function queueStaffIdRender(User $actor, array $input): array
+    {
+        Gate::forUser($actor)->authorize('operations.staff_id.print');
+        $template = DB::table('tenant_document_templates')
+            ->where('tenant_id', $this->tenantContext->tenantId())
+            ->where('id', $input['template_id'])
+            ->where('document_type', 'staff_id')->firstOrFail();
+        $snapshot = DB::table('tenant_document_snapshots')
+            ->where('tenant_id', $this->tenantContext->tenantId())
+            ->where('id', $input['snapshot_id'])
+            ->where('domain', 'hr')->where('purpose', 'staff_id')->firstOrFail();
+        if ($input['output_format'] !== 'pdf' || $template->status !== 'approved' || $snapshot->snapshot_checksum !== $input['render_input_checksum']) {
+            throw ValidationException::withMessages(['render' => 'Staff ID render evidence is incompatible.']);
         }
 
         return $this->persistRender($actor, $input);
