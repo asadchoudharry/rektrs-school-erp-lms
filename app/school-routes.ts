@@ -19,7 +19,8 @@ export type SchoolRouteId =
   | "reports"
   | "ai"
   | "settings"
-  | "teacher"\n  | "staff"
+  | "teacher"
+  | "staff"
   | "student"
   | "parent"
   | "principal"
@@ -58,7 +59,8 @@ export const schoolRoutes: SchoolRouteDefinition[] = [
   { id: "reports", href: "/reports", label: "Reports", shortLabel: "Reports", group: "Insights", description: "Academic report jobs and published analytics metrics." },
   { id: "ai", href: "/ai", label: "AI & Intelligence", shortLabel: "AI", group: "Insights", description: "Human-review analytics and governed AI runtime status." },
   { id: "settings", href: "/settings", label: "School Context & Settings", shortLabel: "Settings", group: "Insights", description: "Authenticated tenant, institution, campus and academic-session context." },
-  { id: "staff", href: "/staff", label: "Staff Self-Service", shortLabel: "Staff", group: "Portals", portal: true, description: "Personal employee profile, attendance, leave, benefits and approved payslips." },\n  { id: "teacher", href: "/teacher", label: "Teacher Dashboard", shortLabel: "Teacher", group: "Portals", portal: true, description: "Teacher-scoped academic operations dashboard." },
+  { id: "staff", href: "/staff", label: "Staff Self-Service", shortLabel: "Staff", group: "Portals", portal: true, description: "Personal employee profile, attendance, leave, benefits and approved payslips." },
+  { id: "teacher", href: "/teacher", label: "Teacher Dashboard", shortLabel: "Teacher", group: "Portals", portal: true, description: "Teacher-scoped academic operations dashboard." },
   { id: "student", href: "/student", label: "Student Dashboard", shortLabel: "Student", group: "Portals", portal: true, description: "Linked student portal view with learning and finance summaries." },
   { id: "parent", href: "/parent", label: "Parent / Guardian Dashboard", shortLabel: "Parent", group: "Portals", portal: true, description: "Guardian-linked child, learning and finance summaries." },
   { id: "principal", href: "/principal", label: "Principal Dashboard", shortLabel: "Principal", group: "Portals", portal: true, description: "Institution leadership command center." },
