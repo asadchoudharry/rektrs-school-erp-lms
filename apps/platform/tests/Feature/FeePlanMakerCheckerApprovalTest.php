@@ -3,11 +3,11 @@
 use App\Contracts\Tenancy\TenantContext;
 use App\Domain\Finance\Actions\PublishFeePlan;
 use App\Models\User;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
-use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 uses(RefreshDatabase::class);
 
@@ -95,7 +95,7 @@ it('F1 fee approval requires the independent approver permission', function (): 
     DB::table('tenant_memberships')->where('user_id', $checker->getKey())
         ->update(['permissions' => json_encode(['sis.students.read'], JSON_THROW_ON_ERROR)]);
     expect(fn () => $action->handle($checker, [...$input, 'operation' => 'publish']))
-        ->toThrow(\Illuminate\Auth\Access\AuthorizationException::class);
+        ->toThrow(AuthorizationException::class);
     expect($draft->fresh()->status)->toBe('draft');
 });
 
@@ -139,13 +139,12 @@ it('F1 fee approval prevents a second staged version with the same identity', fu
         ->toThrow(ValidationException::class, 'This fee-plan version is already staged or published.');
 });
 
-
 it('F1 rejects an approver with elevated but unrelated permissions', function (): void {
     [$runtime, $checker, $input, $action] = feePlanApprovalFixture('role-elevation');
     $draft = $action->handle($runtime['actor'], $input);
     DB::table('tenant_memberships')->where('user_id', $checker->getKey())
         ->update(['permissions' => json_encode(['platform.tenants.create'], JSON_THROW_ON_ERROR)]);
     expect(fn () => $action->handle($checker, [...$input, 'operation' => 'publish']))
-        ->toThrow(\Illuminate\Auth\Access\AuthorizationException::class);
+        ->toThrow(AuthorizationException::class);
     expect($draft->fresh()->status)->toBe('draft');
 });
