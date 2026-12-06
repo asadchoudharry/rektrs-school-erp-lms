@@ -97,9 +97,13 @@ test("template admin and Sendqon sandbox use tenant-scoped governed operations",
   assert.match(controller, /whereJsonLength\('gateway_memberships.permissions', 1\)/);
   assert.match(credentialAction, /where\('tenant_id', \$context->tenantId\(\)\)/);
   assert.match(action, /different authorized checker/);
+  assert.ok(workspace.includes("template.can_edit"));
+  assert.ok(workspace.includes("template.can_publish"));
+  assert.ok(controller.includes("'can_edit'"));
+  assert.ok(controller.includes("'can_publish'"));
   for (const method of ["getCommunicationTemplates", "createCommunicationTemplate", "updateCommunicationTemplate", "publishCommunicationTemplate", "getSendqonSandboxProfile", "provisionSendqonSandbox"]) {
     assert.ok(client.includes(method + "("));
-    if (method !== "updateCommunicationTemplate") assert.ok(workspace.includes(method), method);
+    assert.ok(workspace.includes(method), method);
     assert.ok(openapi.includes("operationId: " + method));
   }
 });

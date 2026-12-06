@@ -3084,7 +3084,7 @@ paths:
         - $ref: "#/components/parameters/InstitutionId"
       responses:
         "200":
-          description: Authorized template list; message bodies are returned only to template managers
+          description: Authorized template list with server-derived can_edit and can_publish flags for the current actor
     post:
       operationId: createCommunicationTemplate
       summary: Create an encrypted SMS template draft
