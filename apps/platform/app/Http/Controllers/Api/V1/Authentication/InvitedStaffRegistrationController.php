@@ -47,6 +47,25 @@ final class InvitedStaffRegistrationController extends Controller
         });
     }
 
+    public function acceptExisting(Request $request, RegisterInvitedStaffAccount $register): JsonResponse
+    {
+        $input = $request->validate($this->rules() + [
+            'password' => ['required', 'string', 'max:255'],
+            'email_proof' => ['required', 'string', 'max:4096'],
+            'name' => ['prohibited'],
+        ]);
+
+        return $this->withinTenant($input['tenant_id'], function () use ($register, $input): JsonResponse {
+            $result = $register->acceptExisting($input);
+
+            return response()->json(['data' => [
+                'id' => $result['membership']->getKey(),
+                'status' => $result['membership']->status,
+                'next_action' => 'Sign in using your school account.',
+            ]], 201);
+        });
+    }
+
     /** @return array<string, list<string>> */
     private function rules(): array
     {

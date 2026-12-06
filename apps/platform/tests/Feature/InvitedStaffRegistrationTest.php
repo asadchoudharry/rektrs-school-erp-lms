@@ -455,3 +455,65 @@ it('F1-T19 and T20 activate a newly registered finance checker only after real T
         ->and(DB::table('audit_events')->where('action', 'finance.fee_plan.published')
             ->where('aggregate_id', $draft->getKey())->where('actor_id', $checker->getKey())->count())->toBe(1);
 });
+
+it('F1 accepts an existing verified account without a target-school token or credential changes', function (): void {
+    [$context, $input] = staffRegistrationFixture();
+    $user = User::query()->create([
+        'name' => 'Existing Finance Staff',
+        'email' => $input['email'],
+        'password' => $input['password'],
+        'email_verified_at' => now(),
+    ]);
+    $passwordHash = $user->password;
+    unset($input['name']);
+    $this->postJson('/api/v1/auth/staff-invitations/accept-existing', $input)
+        ->assertCreated()->assertJsonPath('data.status', 'pending_mfa');
+    expect($user->fresh()->password)->toBe($passwordHash)
+        ->and($user->fresh()->name)->toBe('Existing Finance Staff')
+        ->and(User::query()->where('email', $input['email'])->count())->toBe(1);
+    activateTestTenantContext($context);
+    expect(TenantMembership::query()->where('user_id', $user->getKey())->count())->toBe(1);
+    expect($user->can('finance.fee_plans.publish'))->toBeFalse();
+    $this->postJson('/api/v1/auth/staff-invitations/accept-existing', $input)->assertUnprocessable();
+});
+
+it('F1 existing-account acceptance rejects incorrect credentials and independent proof', function (string $field, string $value): void {
+    [$context, $input] = staffRegistrationFixture();
+    $user = User::query()->create([
+        'name' => 'Existing Finance Staff',
+        'email' => $input['email'],
+        'password' => $input['password'],
+        'email_verified_at' => now(),
+    ]);
+    unset($input['name']);
+    $input[$field] = $value;
+    $this->postJson('/api/v1/auth/staff-invitations/accept-existing', $input)->assertUnprocessable();
+    activateTestTenantContext($context);
+    expect(TenantMembership::query()->where('user_id', $user->getKey())->exists())->toBeFalse()
+        ->and(DB::table('tenant_invitations')->where('id', $input['invitation_id'])->value('status'))->toBe('pending');
+})->with([
+    ['password', 'incorrect-password'],
+    ['email_proof', 'invalid-proof'],
+    ['invitation_token', str_repeat('0', 64)],
+]);
+
+it('F1 existing-account acceptance cannot bypass account lockout', function (): void {
+    [$context, $input] = staffRegistrationFixture();
+    $user = User::query()->create([
+        'name' => 'Locked Staff',
+        'email' => $input['email'],
+        'password' => $input['password'],
+        'email_verified_at' => now(),
+    ]);
+    $user->forceFill([
+        'locked_until' => now()->addMinutes(15),
+        'failed_authentication_count' => 10,
+    ])->save();
+    expect((int) $user->fresh()->failed_authentication_count)->toBe(10)
+        ->and($user->fresh()->locked_until)->not->toBeNull();
+    unset($input['name']);
+    $this->postJson('/api/v1/auth/staff-invitations/accept-existing', $input)->assertUnprocessable();
+    expect((int) $user->fresh()->failed_authentication_count)->toBe(10);
+    activateTestTenantContext($context);
+    expect(TenantMembership::query()->where('user_id', $user->getKey())->exists())->toBeFalse();
+});

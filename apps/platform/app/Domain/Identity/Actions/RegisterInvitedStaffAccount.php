@@ -13,6 +13,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -89,6 +90,54 @@ final class RegisterInvitedStaffAccount
 
             return $this->accept->handle($user, $invitation, $input['invitation_token']);
         }, attempts: 3);
+    }
+
+    /**
+     * @param  array{invitation_id:string,invitation_token:string,email:string,password:string,email_proof:string}  $input
+     * @return array{membership:TenantMembership,replayed:bool}
+     */
+    public function acceptExisting(array $input): array
+    {
+        $email = Str::lower(trim($input['email']));
+
+        $result = DB::transaction(function () use ($input, $email): ?array {
+            $invitation = $this->eligibleInvitation($input['invitation_id'], $input['invitation_token'], $email);
+            $this->verifyProof($input['email_proof'], $invitation, $email);
+            DB::select('select pg_advisory_xact_lock(hashtextextended(?, 0))', ['staff-email:'.$email]);
+            $user = User::query()->where('email', $email)->lockForUpdate()->first();
+            $validPassword = Hash::check($input['password'], $user === null
+                ? (string) config('auth.dummy_password_hash')
+                : $user->password);
+
+            if ($user === null || $user->isPlatformIdentity() || $user->status !== 'active' || $user->email_verified_at === null) {
+                return null;
+            }
+
+            $lockedUntil = $user->getRawOriginal('locked_until');
+            if ($lockedUntil !== null && CarbonImmutable::parse((string) $lockedUntil)->isFuture()) {
+                return null;
+            }
+
+            if (! $validPassword) {
+                $attempts = min(65_535, ((int) $user->failed_authentication_count) + 1);
+                $user->forceFill([
+                    'failed_authentication_count' => $attempts,
+                    'locked_until' => $attempts >= 10 ? now()->addMinutes(15) : $user->locked_until,
+                ])->save();
+
+                return null;
+            }
+
+            // Acceptance is not login: preserve existing credentials, lockout history,
+            // profile and all other school memberships. No token is issued here.
+            return $this->accept->handle($user, $invitation, $input['invitation_token']);
+        }, attempts: 3);
+
+        if ($result === null) {
+            throw $this->invalid();
+        }
+
+        return $result;
     }
 
     private function eligibleInvitation(string $id, string $token, string $email): TenantInvitation

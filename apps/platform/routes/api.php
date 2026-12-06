@@ -116,6 +116,8 @@ Route::prefix('v1/public/school-applications')->group(function (): void {
 Route::prefix('v1/auth')->group(function (): void {
     Route::post('staff-invitations/proof', [InvitedStaffRegistrationController::class, 'proof'])
         ->middleware('throttle:auth-token')->name('api.v1.auth.staff-invitations.proof');
+    Route::post('staff-invitations/accept-existing', [InvitedStaffRegistrationController::class, 'acceptExisting'])
+        ->middleware('throttle:auth-token')->name('api.v1.auth.staff-invitations.accept-existing');
     Route::post('staff-invitations/register', [InvitedStaffRegistrationController::class, 'register'])
         ->middleware('throttle:auth-token')->name('api.v1.auth.staff-invitations.register');
     Route::post('fresh-school-owner/claim', FreshSchoolOwnerClaimController::class)
