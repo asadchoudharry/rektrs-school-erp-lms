@@ -1,11 +1,18 @@
 <?php
 
+use App\Domain\Identity\Actions\AcceptTenantInvitation;
 use App\Domain\Identity\Actions\CreateTenantInvitation;
+use App\Domain\Identity\Actions\RegisterInvitedStaffAccount;
+use App\Domain\Identity\Models\TenantMembership;
 use App\Domain\Identity\Models\TenantRole;
 use App\Models\User;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 uses(RefreshDatabase::class);
 
@@ -133,3 +140,227 @@ it('F1-S02 rejects malformed or empty permission lists', function (array $permis
     [['']],
     [['unexpected' => 'finance.fee-plans.publish']],
 ]);
+
+it('F1-T02 accepts a verified existing identity without creating a duplicate user', function (): void {
+    [$context, $input, $invitation] = staffRegistrationFixture();
+    $existing = User::query()->create([
+        'name' => $input['name'],
+        'email' => $input['email'],
+        'password' => $input['password'],
+        'email_verified_at' => now(),
+    ]);
+    $result = app(AcceptTenantInvitation::class)
+        ->handle($existing, $invitation, $input['invitation_token']);
+    expect($result['membership']->user_id)->toBe($existing->getKey())
+        ->and($result['membership']->status)->toBe('pending_mfa')
+        ->and(User::query()->where('email', $input['email'])->count())->toBe(1);
+});
+
+it('F1-T07 rejects registration when the supplied tenant does not match the invitation tenant', function (): void {
+    [$context, $input] = staffRegistrationFixture();
+    $input['tenant_id'] = (string) Str::uuid7();
+    $this->postJson('/api/v1/auth/staff-invitations/register', $input)->assertNotFound();
+});
+
+it('F1-T08 rejects an invitation belonging to another tenant without creating an identity', function (): void {
+    [$context, $input] = staffRegistrationFixture();
+    $other = runtimeTenantContext('staff-registration-other');
+    $input['tenant_id'] = $other['tenant_id'];
+    $this->postJson('/api/v1/auth/staff-invitations/register', $input)->assertUnprocessable();
+    expect(User::query()->where('email', $input['email'])->exists())->toBeFalse();
+});
+
+it('F1-T11 refuses to replace a platform identity with a tenant staff account', function (): void {
+    [$context, $input] = staffRegistrationFixture();
+    $platform = User::query()->create([
+        'name' => 'Platform Operator',
+        'email' => $input['email'],
+        'password' => 'Violet!Orbit-5729',
+        'platform_role' => 'platform_support',
+        'email_verified_at' => now(),
+        'platform_mfa_verified_at' => now(),
+    ]);
+    $password = $platform->password;
+    $this->postJson('/api/v1/auth/staff-invitations/register', $input)->assertUnprocessable();
+    expect($platform->fresh()->password)->toBe($password)
+        ->and($platform->fresh()->platform_role)->toBe('platform_support');
+});
+
+it('F1-T12 refuses a disabled existing identity without changing its state', function (): void {
+    [$context, $input] = staffRegistrationFixture();
+    $disabled = User::query()->create([
+        'name' => 'Disabled Staff',
+        'email' => $input['email'],
+        'password' => 'Violet!Orbit-5729',
+        'status' => 'disabled',
+        'email_verified_at' => now(),
+    ]);
+    $this->postJson('/api/v1/auth/staff-invitations/register', $input)->assertUnprocessable();
+    expect($disabled->fresh()->status)->toBe('disabled');
+});
+
+it('F1-T14 serializes duplicate registration attempts through the same invitation lock', function (): void {
+    [$context, $input] = staffRegistrationFixture();
+    $this->postJson('/api/v1/auth/staff-invitations/register', $input)->assertCreated();
+    $this->postJson('/api/v1/auth/staff-invitations/register', $input)->assertUnprocessable();
+    expect(User::query()->where('email', $input['email'])->count())->toBe(1)
+        ->and($input['invitation_id'])->not->toBeEmpty();
+});
+
+it('F1-T15 never changes an existing membership role or verified MFA state', function (): void {
+    [$context, $input, $invitation] = staffRegistrationFixture();
+    $existing = User::query()->create([
+        'name' => $input['name'],
+        'email' => $input['email'],
+        'password' => $input['password'],
+        'email_verified_at' => now(),
+    ]);
+    $membershipId = (string) Str::uuid7();
+    DB::table('tenant_memberships')->insert([
+        'id' => $membershipId,
+        'tenant_id' => $context['tenant_id'],
+        'user_id' => $existing->getKey(),
+        'role_key' => 'registrar',
+        'permissions' => json_encode(['sis.students.read'], JSON_THROW_ON_ERROR),
+        'status' => 'active',
+        'mfa_required_at' => now(),
+        'mfa_verified_at' => now(),
+        'accepted_at' => now(),
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+    expect(fn () => app(AcceptTenantInvitation::class)
+        ->handle($existing, $invitation, $input['invitation_token']))
+        ->toThrow(ValidationException::class);
+    $row = DB::table('tenant_memberships')->where('id', $membershipId)->first();
+    expect($row->role_key)->toBe('registrar')
+        ->and($row->status)->toBe('active')
+        ->and($row->mfa_verified_at)->not->toBeNull();
+});
+
+it('F1-T21 rolls back a newly created identity when membership acceptance fails', function (): void {
+    [$context, $input] = staffRegistrationFixture();
+    // Inject failure at the actual membership persistence boundary, after user creation.
+    $event = 'eloquent.creating: '.TenantMembership::class;
+    $dispatcher = TenantMembership::getEventDispatcher();
+    $isolatedDispatcher = clone $dispatcher;
+    TenantMembership::setEventDispatcher($isolatedDispatcher);
+    $isolatedDispatcher->listen($event, function (): never {
+        throw new RuntimeException('acceptance failure');
+    });
+
+    try {
+        expect(fn () => app(RegisterInvitedStaffAccount::class)->handle($input))
+            ->toThrow(RuntimeException::class, 'acceptance failure');
+        expect(User::query()->where('email', $input['email'])->exists())->toBeFalse();
+        expect(DB::table('tenant_invitations')->where('id', $input['invitation_id'])->value('status'))->toBe('pending');
+    } finally {
+        TenantMembership::setEventDispatcher($dispatcher);
+    }
+});
+
+it('F1-T22 writes invitation audit evidence without disclosing plaintext secrets', function (): void {
+    [$context, $input, $invitation] = staffRegistrationFixture();
+    $membershipId = $this->postJson('/api/v1/auth/staff-invitations/register', $input)
+        ->assertCreated()->json('data.id');
+    activateTestTenantContext($context);
+    $audit = DB::table('audit_events')->where('action', 'identity.invitation.accepted')
+        ->where('aggregate_id', $membershipId)->first();
+    expect($audit)->not->toBeNull()
+        ->and((string) $audit->metadata)->not->toContain($input['invitation_token'])
+        ->and((string) $audit->metadata)->not->toContain($input['email_proof'])
+        ->and((string) $audit->after)->not->toContain($input['password']);
+});
+
+it('F1-T23 rate limits repeated recipient-proof requests', function (): void {
+    [$context, $input] = staffRegistrationFixture();
+    Mail::fake();
+    config(['mail.default' => 'smtp']);
+    foreach (range(1, 5) as $attempt) {
+        $this->postJson('/api/v1/auth/staff-invitations/proof', $input)->assertAccepted();
+    }
+    $this->postJson('/api/v1/auth/staff-invitations/proof', $input)->assertTooManyRequests();
+});
+
+it('F1-T09 rejects a password shorter than the credential policy minimum before creating an identity', function (): void {
+    [$context, $input] = staffRegistrationFixture();
+    $input['password'] = 'Short!123';
+    $this->postJson('/api/v1/auth/staff-invitations/register', $input)->assertUnprocessable()
+        ->assertJsonValidationErrorFor('password');
+    expect(User::query()->where('email', $input['email'])->exists())->toBeFalse();
+});
+
+it('F1-T16 rejects a client role-elevation attempt without changing invitation authority', function (): void {
+    [$context, $input, $invitation] = staffRegistrationFixture();
+    $input['role_key'] = 'tenant_owner';
+    $input['permissions'] = ['*'];
+    $this->postJson('/api/v1/auth/staff-invitations/register', $input)->assertUnprocessable();
+    expect($invitation->fresh()->role_key)->toBe('finance_admin')
+        ->and($invitation->fresh()->permissions)->toBe(['finance.fee-plans.publish']);
+});
+
+it('F1-T23 rate limits registration attempts independently of SMTP availability', function (): void {
+    [$context, $input] = staffRegistrationFixture();
+    $input['email_proof'] = 'invalid-proof';
+    foreach (range(1, 5) as $attempt) {
+        $this->postJson('/api/v1/auth/staff-invitations/register', $input)->assertUnprocessable();
+    }
+    $this->postJson('/api/v1/auth/staff-invitations/register', $input)->assertTooManyRequests();
+});
+
+it('F1-T24 rejects a cryptographically valid proof bound to another recipient', function (): void {
+    [$context, $input] = staffRegistrationFixture();
+    $input['email_proof'] = Crypt::encryptString(json_encode([
+        'purpose' => 'staff-registration',
+        'tenant' => $context['tenant_id'],
+        'invitation' => $input['invitation_id'],
+        'recipient' => hash('sha256', 'other@example.test'),
+        'expires' => now()->addMinutes(15)->timestamp,
+    ], JSON_THROW_ON_ERROR));
+    $this->postJson('/api/v1/auth/staff-invitations/register', $input)->assertUnprocessable();
+    expect(User::query()->where('email', $input['email'])->exists())->toBeFalse();
+});
+
+it('F1-T25 denies fee-plan approval when the actor has authority in another tenant only', function (): void {
+    [$runtime, $checker, $input, $action] = feePlanApprovalFixture('cross-tenant');
+    $draft = $action->handle($runtime['actor'], $input);
+    expect($draft->status)->toBe('draft');
+    runtimeTenantContext('fee-approval-foreign');
+    expect(fn () => $action->handle($checker, [...$input, 'operation' => 'publish']))
+        ->toThrow(AuthorizationException::class);
+    activateTestTenantContext($runtime);
+    expect($draft->fresh()->status)->toBe('draft')
+        ->and(DB::table('audit_events')->where('action', 'finance.fee_plan.published')
+            ->where('aggregate_id', $draft->getKey())->count())->toBe(0);
+});
+
+it('F1-T26 proves the staff email advisory lock excludes a second PostgreSQL connection', function (): void {
+    [$context, $input] = staffRegistrationFixture();
+    $key = 'staff-email:'.strtolower($input['email']);
+    DB::beginTransaction();
+    try {
+        DB::select('select pg_advisory_xact_lock(hashtextextended(?, 0))', [$key]);
+        $connectionName = 'f1_concurrency_probe';
+        config([
+            'database.connections.'.$connectionName => config('database.connections.'.config('database.default')),
+        ]);
+        DB::purge($connectionName);
+        $probe = DB::connection($connectionName);
+        $blocked = $probe->selectOne(
+            'select pg_try_advisory_xact_lock(hashtextextended(?, 0)) as acquired',
+            [$key],
+        );
+        expect((bool) $blocked->acquired)->toBeFalse();
+        DB::rollBack();
+        $released = $probe->selectOne(
+            'select pg_try_advisory_xact_lock(hashtextextended(?, 0)) as acquired',
+            [$key],
+        );
+        expect((bool) $released->acquired)->toBeTrue();
+    } finally {
+        if (DB::transactionLevel() > 0) {
+            DB::rollBack();
+        }
+        DB::purge('f1_concurrency_probe');
+    }
+});

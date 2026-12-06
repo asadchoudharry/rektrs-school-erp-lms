@@ -711,6 +711,39 @@ paths:
         "201": { description: Billing reconciliation recorded }
         "200": { description: Idempotent run-key replay }
         "422": { description: Reconciliation evidence invalid }
+  /api/v1/auth/staff-invitations/proof:
+    post:
+      operationId: requestInvitedStaffEmailProof
+      summary: Send an independent email ownership proof for a pending tenant staff invitation
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InvitedStaffRegistrationProofRequest"
+      responses:
+        "202": { description: Recipient verification message accepted for delivery }
+        "404": { description: Tenant or invitation not found }
+        "422": { description: Invitation token, recipient or eligibility invalid }
+        "429": { description: Rate limit exceeded }
+        "503": { description: Recipient verification delivery unavailable }
+  /api/v1/auth/staff-invitations/register:
+    post:
+      operationId: registerInvitedStaffAccount
+      summary: Create a new staff identity and accept its tenant invitation after independent email verification
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InvitedStaffRegistrationRequest"
+      responses:
+        "201": { description: Staff identity and membership created; privileged roles remain pending MFA }
+        "404": { description: Tenant or invitation not found }
+        "422": { description: Invitation, recipient proof, password or authority invalid }
+        "429": { description: Rate limit exceeded }
   /api/v1/identity/invitations:
     post:
       operationId: createTenantInvitation
@@ -13939,6 +13972,27 @@ components:
         decision: { enum: [go, no_go] }
         reason_code: { type: string, maxLength: 64 }
         evidence_checksum: { type: string, pattern: "^[a-f0-9]{64}$" }
+    InvitedStaffRegistrationProofRequest:
+      type: object
+      additionalProperties: false
+      required: [tenant_id, invitation_id, invitation_token, email]
+      properties:
+        tenant_id: { type: string, format: uuid }
+        invitation_id: { type: string, format: uuid }
+        invitation_token: { type: string, pattern: "^[a-f0-9]{64}$" }
+        email: { type: string, format: email, maxLength: 254 }
+    InvitedStaffRegistrationRequest:
+      type: object
+      additionalProperties: false
+      required: [tenant_id, invitation_id, invitation_token, email, name, password, email_proof]
+      properties:
+        tenant_id: { type: string, format: uuid }
+        invitation_id: { type: string, format: uuid }
+        invitation_token: { type: string, pattern: "^[a-f0-9]{64}$" }
+        email: { type: string, format: email, maxLength: 254 }
+        name: { type: string, minLength: 2, maxLength: 120 }
+        password: { type: string, minLength: 14, maxLength: 255, writeOnly: true }
+        email_proof: { type: string, maxLength: 4096, writeOnly: true }
     CreateTenantInvitationRequest:
       type: object
       additionalProperties: false
