@@ -131,7 +131,7 @@ it('records submitted-attempt item evidence and reports observed facility analys
         'lms_quiz_id' => $quizId,
         'student_id' => $student->getKey(),
         'attempt_number' => 1,
-        'idempotency_key' => 'qb-analysis-attempt-001',
+        'idempotency_key' => 'test-fixture-only-attempt-first',
         'status' => 'submitted',
         'response_checksum' => hash('sha256', 'submitted-response'),
         'score_basis_points' => 10000,
@@ -145,8 +145,8 @@ it('records submitted-attempt item evidence and reports observed facility analys
         'assembly_id' => $assemblyId,
         'attempt_id' => $attemptId,
         'item_id' => $itemId,
-        'correct' => true,
-    ], [...$headers, 'Idempotency-Key' => 'fake-result-idempotency-placeholder'])
+        'selected_index' => 1,
+    ], [...$headers, 'Idempotency-Key' => 'test-fixture-only-result-first'])
         ->assertCreated()
         ->assertJsonPath('data.correct', true);
 
@@ -158,7 +158,7 @@ it('records submitted-attempt item evidence and reports observed facility analys
         'lms_quiz_id' => $quizId,
         'student_id' => $student->getKey(),
         'attempt_number' => 2,
-        'idempotency_key' => 'fake-attempt-idempotency-placeholder',
+        'idempotency_key' => 'test-fixture-only-attempt-second',
         'status' => 'submitted',
         'response_checksum' => hash('sha256', 'second-submitted-response'),
         'score_basis_points' => 0,
@@ -172,8 +172,8 @@ it('records submitted-attempt item evidence and reports observed facility analys
         'attempt_id' => $secondAttemptId,
         'item_id' => $itemId,
         'selected_index' => 0,
-        'correct' => true,
-    ], [...$headers, 'Idempotency-Key' => 'fake-result-idempotency-placeholder'])
+        'selected_index' => 0,
+    ], [...$headers, 'Idempotency-Key' => 'test-fixture-only-result-second'])
         ->assertCreated()
         ->assertJsonPath('data.correct', false);
 
