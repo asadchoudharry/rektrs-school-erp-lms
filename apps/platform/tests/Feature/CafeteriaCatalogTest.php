@@ -1,5 +1,7 @@
 <?php
 
+use App\Contracts\Tenancy\TenantContext;
+use App\Support\Tenancy\PostgresTenantScope;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -115,4 +117,130 @@ it('M3-A20 denies users without catalog permissions', function (): void {
 
     $this->postJson('/api/v1/cafeteria/menus', cafeteriaMenuInput(), $runtime['headers'])
         ->assertForbidden();
+});
+
+it('rejects inactive menus when creating menu items and meal plans', function (): void {
+    $runtime = runtimeTenantContext('cafeteria-inactive-menu');
+    $menu = $this->postJson('/api/v1/cafeteria/menus', [
+        ...cafeteriaMenuInput(),
+        'status' => 'inactive',
+    ], $runtime['headers'])->assertCreated()->json('data.id');
+
+    $payload = [
+        'menu_id' => $menu,
+        'name' => 'Unavailable reference',
+        'price_minor' => 100,
+        'request_key' => (string) Str::uuid7(),
+    ];
+
+    $this->postJson('/api/v1/cafeteria/menu-items', $payload, $runtime['headers'])
+        ->assertUnprocessable()->assertJsonValidationErrors('menu_id');
+
+    $this->postJson('/api/v1/cafeteria/meal-plans', [
+        ...$payload,
+        'starts_on' => '2026-12-01',
+        'ends_on' => '2026-12-31',
+    ], $runtime['headers'])->assertUnprocessable()->assertJsonValidationErrors('menu_id');
+});
+
+it('rejects tenant currencies that are not valid ISO currency codes', function (): void {
+    $runtime = runtimeTenantContext('cafeteria-currency-invalid');
+    DB::table('tenants')->where('id', $runtime['tenant_id'])->update(['currency' => 'US']);
+    $menu = $this->postJson('/api/v1/cafeteria/menus', cafeteriaMenuInput(), $runtime['headers'])
+        ->assertCreated()->json('data.id');
+
+    $this->postJson('/api/v1/cafeteria/menu-items', [
+        'menu_id' => $menu,
+        'name' => 'Currency probe',
+        'price_minor' => 100,
+        'request_key' => (string) Str::uuid7(),
+    ], $runtime['headers'])->assertUnprocessable();
+});
+
+it('rejects client supplied created_by', function (): void {
+    $runtime = runtimeTenantContext('cafeteria-created-by');
+    $this->postJson('/api/v1/cafeteria/menus', [
+        ...cafeteriaMenuInput(),
+        'created_by' => (string) Str::uuid7(),
+    ], $runtime['headers'])->assertUnprocessable()->assertJsonValidationErrors('created_by');
+});
+
+it('rejects client supplied institution_id', function (): void {
+    $runtime = runtimeTenantContext('cafeteria-institution-id');
+    $this->postJson('/api/v1/cafeteria/menus', [
+        ...cafeteriaMenuInput(),
+        'institution_id' => (string) Str::uuid7(),
+    ], $runtime['headers'])->assertUnprocessable()->assertJsonValidationErrors('institution_id');
+});
+
+it('rejects client supplied campus_id', function (): void {
+    $runtime = runtimeTenantContext('cafeteria-campus-id');
+    $this->postJson('/api/v1/cafeteria/menus', [
+        ...cafeteriaMenuInput(),
+        'campus_id' => (string) Str::uuid7(),
+    ], $runtime['headers'])->assertUnprocessable()->assertJsonValidationErrors('campus_id');
+});
+
+it('scopes catalog records to the active campus while PostgreSQL RLS enforces tenant ownership', function (): void {
+    $runtime = runtimeTenantContext('cafeteria-campus-isolation');
+    $menu = $this->postJson('/api/v1/cafeteria/menus', cafeteriaMenuInput(), $runtime['headers'])
+        ->assertCreated()->json('data.id');
+
+    $otherCampus = (string) Str::uuid7();
+    app(PostgresTenantScope::class)->activate($runtime['tenant_id']);
+    DB::table('campuses')->insert([
+        'id' => $otherCampus,
+        'tenant_id' => $runtime['tenant_id'],
+        'institution_id' => $runtime['institution_id'],
+        'name' => 'Other campus',
+        'code' => 'OTHER-'.strtoupper(substr($otherCampus, 0, 6)),
+        'status' => 'active',
+        'timezone' => 'Asia/Karachi',
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+
+    app(PostgresTenantScope::class)->clear();
+    app(TenantContext::class)->initialize(
+        tenantId: $runtime['tenant_id'],
+        institutionId: $runtime['institution_id'],
+        campusId: $otherCampus,
+    );
+
+    $this->withHeaders([...$runtime['headers'], 'X-Campus-ID' => $otherCampus])
+        ->getJson('/api/v1/cafeteria/menus')
+        ->assertOk()->assertJsonCount(0, 'data');
+
+    app(PostgresTenantScope::class)->activate($runtime['tenant_id']);
+    expect(DB::table('cafeteria_menus')->where('id', $menu)->exists())->toBeTrue();
+});
+
+it('allows the same request key in different campuses of one tenant', function (): void {
+    $runtime = runtimeTenantContext('cafeteria-campus-key');
+    $key = (string) Str::uuid7();
+
+    $this->postJson('/api/v1/cafeteria/menus', [
+        'name' => 'Main Campus Menu',
+        'request_key' => $key,
+    ], $runtime['headers'])->assertCreated();
+
+    $otherCampus = (string) Str::uuid7();
+    app(PostgresTenantScope::class)->activate($runtime['tenant_id']);
+    DB::table('campuses')->insert([
+        'id' => $otherCampus,
+        'tenant_id' => $runtime['tenant_id'],
+        'institution_id' => $runtime['institution_id'],
+        'name' => 'Second campus',
+        'code' => 'SECOND-'.strtoupper(substr($otherCampus, 0, 6)),
+        'status' => 'active',
+        'timezone' => 'Asia/Karachi',
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+
+    $this->withHeaders([...$runtime['headers'], 'X-Campus-ID' => $otherCampus])
+        ->postJson('/api/v1/cafeteria/menus', [
+            'name' => 'Second Campus Menu',
+            'request_key' => $key,
+        ])->assertCreated();
 });
