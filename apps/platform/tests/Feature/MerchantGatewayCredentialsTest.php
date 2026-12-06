@@ -109,11 +109,13 @@ it('creates a tenant-scoped gateway actor and issues a tenant-bound least-privil
     $this->postJson($base.'/'.$unbound.'/callbacks', ['configuration_version' => 1, 'payload' => ['id' => 'unbound-event'], 'signature' => 'invalid'], $scope['headers'])->assertNotFound();
 });
 
-it('rejects gateway service actor issuance without credentials and rejects stale and foreign profile scopes', function (): void {
+it('provisions an actor before credentials and rejects stale and foreign profile scopes', function (): void {
     $scope = runtimeTenantContext('gateway-service-actor-negative');
     $base = '/api/v1/finance/gateway-profiles';
     $id = $this->postJson($base, ['provider' => 'stripe', 'mode' => 'sandbox', 'allowed_currencies' => ['PKR']], $scope['headers'])->assertCreated()->json('data.id');
-    $this->postJson($base.'/'.$id.'/service-actors', ['configuration_version' => 1], $scope['headers'])->assertUnprocessable();
+    $initial = $this->postJson($base.'/'.$id.'/service-actors', ['configuration_version' => 1], $scope['headers'])->assertCreated();
+    $actorId = $initial->json('data.service_actor_id');
+    $this->getJson($base, $scope['headers'])->assertOk()->assertJsonPath('data.0.system_actor_id', $actorId)->assertJsonPath('data.0.credentials_configured', false)->assertJsonMissingPath('data.0.secret_reference');
     app(TenantContext::class)->initialize(tenantId: $scope['tenant_id'], institutionId: $scope['institution_id'], campusId: $scope['campus_id']);
     app(PostgresTenantScope::class)->activate($scope['tenant_id']);
     $worker = User::query()->create(['name' => 'Gateway worker seed', 'email' => Str::uuid7().'@example.test', 'password' => Str::random(64), 'status' => 'active']);
@@ -122,4 +124,23 @@ it('rejects gateway service actor issuance without credentials and rejects stale
     $this->postJson($base.'/'.$id.'/service-actors', ['configuration_version' => 1], $scope['headers'])->assertConflict();
     $foreign = runtimeTenantContext('gateway-service-actor-foreign');
     $this->postJson($base.'/'.$id.'/service-actors', ['configuration_version' => 2], $foreign['headers'])->assertNotFound();
+});
+
+it('provisions credentials through the native actor-first flow without a seeded worker', function (): void {
+    $scope = runtimeTenantContext('gateway-native-actor-first');
+    $base = '/api/v1/finance/gateway-profiles';
+    $id = $this->postJson($base, ['provider' => 'stripe', 'mode' => 'sandbox', 'allowed_currencies' => ['PKR']], $scope['headers'])->assertCreated()->json('data.id');
+    $issued = $this->postJson($base.'/'.$id.'/service-actors', ['configuration_version' => 1], $scope['headers'])->assertCreated();
+    $actorId = $issued->json('data.service_actor_id');
+    $this->postJson($base.'/'.$id.'/credentials', [
+        'configuration_version' => 1,
+        'merchant_reference' => 'fixture-merchant',
+        'secret' => Str::random(40),
+        'service_actor_id' => $actorId,
+    ], $scope['headers'])->assertOk()->assertJsonPath('data.configuration_version', 2);
+    $this->getJson($base, $scope['headers'])->assertOk()
+        ->assertJsonPath('data.0.system_actor_id', $actorId)
+        ->assertJsonPath('data.0.credentials_configured', true)
+        ->assertJsonMissingPath('data.0.encrypted_credentials')
+        ->assertJsonMissingPath('data.0.secret_reference');
 });

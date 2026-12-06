@@ -34,7 +34,9 @@ final class MerchantGatewayProfileController extends Controller
             ->where(function ($query) use ($context): void {
                 $query->whereNull('campus_id')->orWhere('campus_id', $context->campusId());
             })->orderBy('provider')->orderBy('mode')
-            ->get(['id', 'provider', 'mode', 'status', 'allowed_currencies', 'configuration_version', 'verified_at'])]);
+            ->get(['id', 'provider', 'mode', 'status', 'allowed_currencies', 'configuration_version', 'verified_at', 'system_actor_id', 'secret_reference'])->map(static function (PaymentGatewayProfile $profile): array {
+                return [...$profile->toArray(), 'credentials_configured' => $profile->secret_reference !== 'unprovisioned'];
+            })]);
     }
 
     public function transition(Request $request, string $profile, ManageMerchantGateway $action): JsonResponse
