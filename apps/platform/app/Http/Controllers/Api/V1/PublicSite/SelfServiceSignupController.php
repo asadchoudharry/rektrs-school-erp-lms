@@ -28,7 +28,6 @@ final class SelfServiceSignupController
     public function store(Request $request): JsonResponse
     {
         abort_unless(config('onboarding.self_service'), 404);
-        abort_unless(SelfServiceMailTransport::available(), 503, 'School registration is temporarily unavailable.');
         $input = $request->validate([
             'school_name' => ['required', 'string', 'min:3', 'max:180'],
             'campus_name' => ['required', 'string', 'min:2', 'max:180'],
@@ -37,6 +36,7 @@ final class SelfServiceSignupController
             'privacy_accepted' => ['required', 'accepted'],
             'website' => ['prohibited'],
         ]);
+        abort_unless(SelfServiceMailTransport::available(), 503, 'School registration is temporarily unavailable.');
         $key = $request->header('Idempotency-Key');
         abort_unless(is_string($key) && preg_match('/^[A-Za-z0-9_-]{16,180}$/D', $key) === 1, 400);
         $input = [

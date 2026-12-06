@@ -30,7 +30,7 @@ return new class extends Migration
             SQL);
         DB::statement(<<<'SQL'
             CREATE POLICY self_service_intake_delete ON self_service_onboarding_requests
-            AS PERMISSIVE FOR DELETE
+            AS RESTRICTIVE FOR DELETE
             USING (
                 key_hash = nullif(current_setting('app.onboarding_key_hash', true), '')
                 OR id::text = nullif(current_setting('app.onboarding_request_id', true), '')

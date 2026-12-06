@@ -29,7 +29,7 @@ final class ProvisionSelfServiceSchool implements ShouldQueue
         if (! config('onboarding.self_service')) {
             return;
         }
-        if (! SelfServiceMailTransport::available() && ! app()->environment('testing')) {
+        if (! SelfServiceMailTransport::available()) {
             throw new \RuntimeException('Self-service requires a private mail transport.');
         }
         SystemActor::run(function ($actor) use ($provision, $invite, $context, $scope): void {

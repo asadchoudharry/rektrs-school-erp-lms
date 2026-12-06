@@ -4,6 +4,7 @@ namespace App\Domain\Onboarding\Support;
 
 use App\Models\User;
 use Closure;
+use Illuminate\Support\Str;
 
 final class SystemActor
 {
@@ -19,9 +20,16 @@ final class SystemActor
     public static function run(Closure $callback): mixed
     {
         abort_unless(config('onboarding.self_service') && self::$current === null, 403);
-        $actor = User::query()->whereKey(config('onboarding.system_actor_id'))
-            ->where('platform_role', 'platform_system')->firstOrFail();
-        abort_unless($actor->platform_role === 'platform_system' && $actor->email_verified_at === null, 403);
+        $actorId = (string) config('onboarding.system_actor_id');
+        abort_unless(Str::isUuid($actorId), 403);
+        $actor = User::query()->firstOrCreate(['id' => $actorId], [
+            'name' => 'Onboarding automation',
+            'email' => 'onboarding-automation+'.Str::lower($actorId).'@service.invalid',
+            'password' => Str::random(96),
+            'platform_role' => 'platform_system',
+            'status' => 'active',
+        ]);
+        abort_unless($actor->platform_role === 'platform_system' && $actor->email_verified_at === null && $actor->status === 'active', 403);
         self::$current = $actor;
 
         try {
