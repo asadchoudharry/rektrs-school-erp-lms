@@ -728,6 +728,31 @@ paths:
         "422": { description: Invitation token, recipient or eligibility invalid }
         "429": { description: Rate limit exceeded }
         "503": { description: Recipient verification delivery unavailable }
+  /api/v1/auth/staff-invitations/accept-existing:
+    post:
+      operationId: acceptExistingStaffInvitation
+      summary: Accept a staff invitation with existing account credentials and independent recipient proof
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [tenant_id, invitation_id, invitation_token, email, password, email_proof]
+              properties:
+                tenant_id: { type: string, format: uuid }
+                invitation_id: { type: string, format: uuid }
+                invitation_token: { type: string, pattern: "^[a-f0-9]{64}$", writeOnly: true }
+                email: { type: string, format: email, maxLength: 254 }
+                password: { type: string, maxLength: 255, writeOnly: true }
+                email_proof: { type: string, maxLength: 4096, writeOnly: true }
+      responses:
+        "201": { description: Membership accepted without issuing a token or changing credentials }
+        "404": { description: Tenant unavailable }
+        "422": { description: Invalid credentials, proof, authority or existing membership }
+        "429": { description: Rate limit exceeded }
   /api/v1/auth/staff-invitations/register:
     post:
       operationId: registerInvitedStaffAccount
