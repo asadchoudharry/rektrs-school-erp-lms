@@ -3651,6 +3651,95 @@ paths:
         "403": { description: Permission denied }
         "404": { description: Scoped record not found }
         "422": { description: Invalid request or transition }
+  /api/v1/operations/hostel/fee-schedules:
+    get:
+      operationId: listHostelFeeSchedules
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+      responses:
+        "200": { description: Paginated scoped schedules }
+        "403": { description: Permission denied }
+    post:
+      operationId: configureHostelFeeSchedule
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [hostel_code, fee_plan_id]
+              properties:
+                hostel_code: { type: string, maxLength: 80 }
+                fee_plan_id: { type: string, format: uuid }
+      responses:
+        "201": { description: Published Finance fee plan linked to hostel }
+        "403": { description: Permission denied }
+        "422": { description: Invalid hostel or fee plan }
+  /api/v1/operations/hostel/allocations/{allocation}/fee-invoices:
+    post:
+      operationId: billHostelResident
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+        - { name: allocation, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string, minLength: 16, maxLength: 180 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [period_key, issued_on, due_on, number_sequence_id]
+              properties:
+                period_key: { type: string, minLength: 4, maxLength: 24 }
+                issued_on: { type: string, format: date }
+                due_on: { type: string, format: date }
+                number_sequence_id: { type: string, format: uuid }
+      responses:
+        "201": { description: Finance invoice posted }
+        "200": { description: Exact replay }
+        "403": { description: Permission denied }
+        "422": { description: Invalid resident or missing family account }
+  /api/v1/operations/hostel/fee-charges/{charge}/payments:
+    post:
+      operationId: collectHostelFeePayment
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+        - { name: charge, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string, minLength: 16, maxLength: 180 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [number_sequence_id, period_key, provider, channel, currency, amount_minor]
+              properties:
+                number_sequence_id: { type: string, format: uuid }
+                period_key: { type: string }
+                provider: { type: string, maxLength: 48 }
+                provider_reference: { type: [string, 'null'], maxLength: 160 }
+                channel: { type: string, enum: [cash, bank, card, cheque, gateway, wallet, offline_proof] }
+                currency: { type: string, minLength: 3, maxLength: 3 }
+                amount_minor: { type: integer, minimum: 1 }
+      responses:
+        "201": { description: Existing family Finance payment posted }
+        "200": { description: Exact replay }
+        "403": { description: Permission denied }
+        "422": { description: Invalid payment or outstanding balance }
   /api/v1/operations/hostel:
     get:
       operationId: getOperationsHostel
