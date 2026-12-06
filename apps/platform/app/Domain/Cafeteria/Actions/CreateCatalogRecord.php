@@ -86,10 +86,12 @@ final class CreateCatalogRecord
         return DB::transaction(function () use ($actor, $resource, $model, $scope, $key, $checksum, $data): array {
             DB::select(
                 'SELECT pg_advisory_xact_lock(hashtextextended(?, 0))',
-                ['cafeteria:'.$scope['tenant_id'].':'.$resource.':'.$key],
+                ['cafeteria:'.$scope['tenant_id'].':'.$scope['institution_id'].':'.$scope['campus_id'].':'.$resource.':'.$key],
             );
 
-            $existing = $model::query()->where('request_key', $key)->lockForUpdate()->first();
+            $existing = $model::query()->where('institution_id', $scope['institution_id'])
+                ->where('campus_id', $scope['campus_id'])
+                ->where('request_key', $key)->lockForUpdate()->first();
 
             if ($existing !== null) {
                 if (! hash_equals((string) $existing->getAttribute('request_checksum'), $checksum)) {
