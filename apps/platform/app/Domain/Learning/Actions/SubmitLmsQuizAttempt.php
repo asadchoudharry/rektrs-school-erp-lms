@@ -109,6 +109,7 @@ final class SubmitLmsQuizAttempt
                         'item_id' => $itemId,
                         'correct' => $correct,
                         'source' => 'server_scored',
+                        'selected_index' => $scored['selections'][$itemId],
                         'request_key' => $receipt,
                         'request_checksum' => (string) $attempt->response_checksum,
                     ]);

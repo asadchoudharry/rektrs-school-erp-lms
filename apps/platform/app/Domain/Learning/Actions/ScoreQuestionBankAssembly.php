@@ -8,7 +8,7 @@ use Illuminate\Validation\ValidationException;
 
 final class ScoreQuestionBankAssembly
 {
-    /** @return array{items: array<string, bool>, score_basis_points: int, response_checksum: string} */
+    /** @return array{items: array<string, bool>, selections: array<string, int>, score_basis_points: int, response_checksum: string} */
     public function handle(QuestionBankAssembly $assembly, mixed $answers): array
     {
         $ids = (array) $assembly->getAttribute('item_ids');
@@ -35,6 +35,7 @@ final class ScoreQuestionBankAssembly
 
         return [
             'items' => $results,
+            'selections' => $selected,
             'score_basis_points' => (int) round(10000 * count(array_filter($results)) / count($results)),
             'response_checksum' => hash('sha256', json_encode([(string) $assembly->getKey(), (string) $assembly->getAttribute('content_checksum'), $selected], JSON_THROW_ON_ERROR)),
         ];
