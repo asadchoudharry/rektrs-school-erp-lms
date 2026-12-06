@@ -2,6 +2,7 @@
 
 use App\Domain\Sis\Models\Student;
 use App\Support\Tenancy\PostgresTenantScope;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -61,4 +62,52 @@ it('M2-P12 P13 denies users without register permissions', function (): void {
     DB::table('tenant_memberships')->where('user_id', $c['actor']->getKey())->update(['permissions' => json_encode(['sis.students.read'], JSON_THROW_ON_ERROR)]);
     $this->getJson('/api/v1/sports/sports', $c['headers'])->assertForbidden();
     $this->postJson('/api/v1/sports/sports', ['name' => 'Football'], [...$c['headers'], 'Idempotency-Key' => 'sports-denied-0001'])->assertForbidden();
+});
+
+it('rejects direct sports writes when PostgreSQL tenant scope is absent', function (): void {
+    $tenant = runtimeTenantContext('sports-rls-no-context');
+    app(PostgresTenantScope::class)->clear();
+
+    try {
+        DB::transaction(function () use ($tenant): void {
+            DB::table('sports')->insert([
+                'id' => (string) Str::uuid7(),
+                'tenant_id' => $tenant['tenant_id'],
+                'institution_id' => $tenant['institution_id'],
+                'name' => 'Must be rejected',
+                'request_key' => hash('sha256', 'sports-rls-no-context'),
+                'request_checksum' => hash('sha256', 'sports-rls-no-context-payload'),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        });
+        test()->fail('PostgreSQL RLS should reject a write without tenant context.');
+    } catch (QueryException) {
+        // The nested transaction rolls back to its savepoint, preserving the test transaction.
+    }
+
+    expect(DB::table('sports')->count())->toBe(0);
+});
+
+it('rolls back a sports register write when its audit evidence cannot be persisted', function (): void {
+    $tenant = runtimeTenantContext('sports-audit-rollback');
+    $function = 'reject_sports_audit_'.str_replace('-', '', (string) Str::uuid7());
+    $trigger = 'reject_sports_audit_trigger_'.str_replace('-', '', (string) Str::uuid7());
+
+    DB::unprepared("CREATE FUNCTION {$function}() RETURNS trigger LANGUAGE plpgsql AS \$\$ BEGIN IF NEW.action = 'sports.sports.created' THEN RAISE EXCEPTION 'synthetic sports audit failure'; END IF; RETURN NEW; END; \$\$");
+    DB::unprepared("CREATE TRIGGER {$trigger} BEFORE INSERT ON audit_events FOR EACH ROW EXECUTE FUNCTION {$function}()");
+
+    try {
+        $this->postJson('/api/v1/sports/sports', ['name' => 'Rollback probe'], [
+            ...$tenant['headers'],
+            'Idempotency-Key' => 'sports-audit-rollback-001',
+        ])->assertServerError();
+
+        activateTestTenantContext($tenant);
+        expect(DB::table('sports')->where('name', 'Rollback probe')->count())->toBe(0)
+            ->and(DB::table('audit_events')->where('action', 'sports.sports.created')->count())->toBe(0);
+    } finally {
+        DB::unprepared("DROP TRIGGER IF EXISTS {$trigger} ON audit_events");
+        DB::unprepared("DROP FUNCTION IF EXISTS {$function}()");
+    }
 });
