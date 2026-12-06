@@ -719,6 +719,7 @@ final class AppServiceProvider extends ServiceProvider
             'sis.students.read',
             'sis.student_id.issue',
             'sis.student_id.print',
+            'sis.student_id.qr.release',
             'sis.students.profile.correct',
             'sis.students.profile.approve',
             'sis.households.transfer.request',

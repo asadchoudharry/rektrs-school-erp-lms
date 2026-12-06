@@ -1070,6 +1070,22 @@ paths:
       responses:
         "200": { description: Approved student ID templates }
         "403": { description: Student read permission required }
+  /api/v1/sis/digital-id-cards/{card}/qr-release:
+    post:
+      operationId: releaseStudentDigitalIdQr
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - { name: card, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: QR payload released to separately authorized actor }
+        "403": { description: Dedicated QR release permission required }
+        "404": { description: Card unavailable }
+        "409": { description: QR already released under another request or card inactive }
+        "422": { description: Card expired or invalid }
   /api/v1/sis/digital-id-cards/{card}/print:
     post:
       operationId: queueStudentDigitalIdPrint
