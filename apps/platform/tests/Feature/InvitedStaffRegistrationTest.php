@@ -1,8 +1,14 @@
 <?php
 
+use App\Contracts\Tenancy\TenantContext;
+use App\Domain\Authentication\Actions\IssueAccessToken;
+use App\Domain\Authentication\Support\TotpVerifier;
+use App\Domain\Finance\Actions\PublishFeePlan;
 use App\Domain\Identity\Actions\AcceptTenantInvitation;
+use App\Domain\Identity\Actions\BeginMfaEnrollment;
 use App\Domain\Identity\Actions\CreateTenantInvitation;
 use App\Domain\Identity\Actions\RegisterInvitedStaffAccount;
+use App\Domain\Identity\Actions\VerifyMfaEnrollment;
 use App\Domain\Identity\Models\TenantMembership;
 use App\Domain\Identity\Models\TenantRole;
 use App\Models\User;
@@ -363,4 +369,89 @@ it('F1-T26 proves the staff email advisory lock excludes a second PostgreSQL con
         }
         DB::purge('f1_concurrency_probe');
     }
+});
+
+it('F1-T19 and T20 activate a newly registered finance checker only after real TOTP enrollment', function (): void {
+    [$context, $input, $invitation] = staffRegistrationFixture();
+    // Use the actual finance permission consumed by the existing maker-checker gate.
+    $permissions = ['finance.fee_plans.publish'];
+    TenantRole::query()->where('role_key', 'finance_admin')->firstOrFail()
+        ->forceFill(['permissions' => $permissions])->save();
+    $invitation->forceFill(['permissions' => $permissions])->save();
+
+    $this->postJson('/api/v1/auth/staff-invitations/register', $input)
+        ->assertCreated()->assertJsonPath('data.status', 'pending_mfa');
+    $checker = User::query()->where('email', $input['email'])->firstOrFail();
+    $login = [
+        'email' => $input['email'],
+        'password' => $input['password'],
+        'device_name' => 'f1-checker-test',
+        'tenant_id' => $context['tenant_id'],
+    ];
+    $issuer = app(IssueAccessToken::class);
+    $limited = $issuer->handle($login, null, null);
+    expect($limited['abilities'])->toContain('identity:mfa:enroll')
+        ->not->toContain('tenant:access');
+
+    activateTestTenantContext($context);
+    expect($checker->can('finance.fee_plans.publish'))->toBeFalse();
+    $started = app(BeginMfaEnrollment::class)->handle($checker, 'totp');
+    parse_str((string) parse_url($started['activation_payload'], PHP_URL_QUERY), $query);
+    $secret = (string) ($query['secret'] ?? '');
+    expect($secret)->not->toBeEmpty();
+    $code = app(TotpVerifier::class)->codeAt($secret, time());
+    $verified = app(VerifyMfaEnrollment::class)->handle($checker, $started['enrollment'], $code);
+    expect($verified['recovery_codes'])->toHaveCount(10)
+        ->and(TenantMembership::query()->where('user_id', $checker->getKey())->value('status'))->toBe('active');
+    expect(fn () => $issuer->handle($login, null, null))->toThrow(ValidationException::class);
+    $active = $issuer->handle([...$login, 'mfa_code' => $code], null, null);
+    expect($active['abilities'])->toContain('tenant:access')
+        ->toContain('permission:finance.fee_plans.publish')
+        ->not->toContain('identity:mfa:enroll');
+
+    activateTestTenantContext($context);
+    $sessionId = (string) Str::uuid7();
+    DB::table('academic_sessions')->insert([
+        'id' => $sessionId,
+        'tenant_id' => $context['tenant_id'],
+        'institution_id' => $context['institution_id'],
+        'campus_id' => $context['campus_id'],
+        'code' => 'F1-APPROVAL',
+        'name' => 'Staff approval session',
+        'starts_on' => '2026-08-01',
+        'ends_on' => '2027-06-30',
+        'status' => 'active',
+        'is_current' => true,
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+    app(TenantContext::class)->initialize(
+        tenantId: $context['tenant_id'],
+        institutionId: $context['institution_id'],
+        campusId: $context['campus_id'],
+        academicSessionId: $sessionId,
+    );
+    $planInput = [
+        'operation' => 'stage',
+        'name' => 'Staff-approved tuition',
+        'code' => 'F1-TUITION',
+        'currency' => 'PKR',
+        'billing_frequency' => 'annual',
+        'version' => 1,
+        'lines' => [[
+            'fee_code' => 'TUITION',
+            'name' => 'Tuition',
+            'amount_minor' => 100000,
+        ]],
+    ];
+    $action = app(PublishFeePlan::class);
+    $draft = $action->handle($context['actor'], $planInput);
+    $publish = [...$planInput, 'operation' => 'publish'];
+    expect(fn () => $action->handle($context['actor'], $publish))->toThrow(ValidationException::class);
+    $published = $action->handle($checker, $publish);
+    expect($published->getKey())->toBe($draft->getKey())
+        ->and($published->status)->toBe('published')
+        ->and($published->published_by)->toBe($checker->getKey())
+        ->and(DB::table('audit_events')->where('action', 'finance.fee_plan.published')
+            ->where('aggregate_id', $draft->getKey())->where('actor_id', $checker->getKey())->count())->toBe(1);
 });
