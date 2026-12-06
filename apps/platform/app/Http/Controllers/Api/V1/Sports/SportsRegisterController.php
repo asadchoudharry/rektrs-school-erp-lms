@@ -7,8 +7,10 @@ use App\Domain\ControlPlane\Models\AuditEvent;
 use App\Domain\Sports\Models\Competition;
 use App\Domain\Sports\Models\PracticeSchedule;
 use App\Domain\Sports\Models\Sport;
+use App\Domain\Sports\Models\SportAchievement;
 use App\Domain\Sports\Models\SportingEvent;
 use App\Domain\Sports\Models\Team;
+use App\Domain\Sports\Models\TeamCoachAssignment;
 use App\Domain\Sports\Models\TeamMembership;
 use App\Http\Controllers\Controller;
 use Illuminate\Database\Eloquent\Builder;
@@ -22,7 +24,7 @@ use Illuminate\Validation\ValidationException;
 
 final class SportsRegisterController extends Controller
 {
-    /** @return Builder<Sport>|Builder<Team>|Builder<TeamMembership>|Builder<SportingEvent>|Builder<Competition>|Builder<PracticeSchedule> */
+    /** @return Builder<Sport>|Builder<Team>|Builder<TeamMembership>|Builder<SportingEvent>|Builder<Competition>|Builder<PracticeSchedule>|Builder<TeamCoachAssignment>|Builder<SportAchievement> */
     private function records(string $register, string $institution): Builder
     {
         $query = match ($register) {
@@ -32,6 +34,8 @@ final class SportsRegisterController extends Controller
             'practice-schedules' => PracticeSchedule::query(),
             'teams' => Team::query(),
             'team-memberships' => TeamMembership::query(),
+            'team-coaches' => TeamCoachAssignment::query(),
+            'achievements' => SportAchievement::query(),
             default => abort(404),
         };
 
@@ -171,6 +175,25 @@ final class SportsRegisterController extends Controller
                         ->where('ends_at', '>', $input['starts_at'])->exists()) {
                         throw ValidationException::withMessages(['starts_at' => 'This team already has an overlapping practice.']);
                     }
+                }
+
+                if ($register === 'team-coaches') {
+                    if (! $this->records('teams', $institution)->whereKey($input['team_id'])->lockForUpdate()->first()) {
+                        throw ValidationException::withMessages(['team_id' => 'Select an available team.']);
+                    }
+                    $employee = DB::table('employees')->where('tenant_id', $tenant)->where('institution_id', $institution)
+                        ->where('id', $input['employee_id'])->where('status', 'active')->lockForUpdate()->first();
+                    if ($employee === null) {
+                        throw ValidationException::withMessages(['employee_id' => 'Select an active employee in this school.']);
+                    }
+                }
+
+                if ($register === 'achievements') {
+                    $competition = $this->records('competitions', $institution)->whereKey($input['competition_id'])->lockForUpdate()->first();
+                    if ($competition === null) {
+                        throw ValidationException::withMessages(['competition_id' => 'Select an available competition.']);
+                    }
+                    $input['sport_id'] = (string) $competition->getAttribute('sport_id');
                 }
 
                 $record = $query->create([

@@ -1515,11 +1515,11 @@ Route::prefix('v1/sports')
     ->middleware(['auth:sanctum', 'tenant.context', 'tenant.access'])
     ->group(function (): void {
         Route::get('{register}', [SportsRegisterController::class, 'index'])
-            ->whereIn('register', ['sports', 'teams', 'team-memberships', 'sporting-events', 'competitions', 'practice-schedules']);
+            ->whereIn('register', ['sports', 'teams', 'team-memberships', 'sporting-events', 'competitions', 'practice-schedules', 'team-coaches', 'achievements']);
         Route::post('{register}', [SportsRegisterController::class, 'store'])
-            ->whereIn('register', ['sports', 'teams', 'team-memberships', 'sporting-events', 'competitions', 'practice-schedules']);
+            ->whereIn('register', ['sports', 'teams', 'team-memberships', 'sporting-events', 'competitions', 'practice-schedules', 'team-coaches', 'achievements']);
         Route::get('{register}/{record}', [SportsRegisterController::class, 'show'])
-            ->whereIn('register', ['sports', 'teams', 'team-memberships', 'sporting-events', 'competitions', 'practice-schedules'])->whereUuid('record');
+            ->whereIn('register', ['sports', 'teams', 'team-memberships', 'sporting-events', 'competitions', 'practice-schedules', 'team-coaches', 'achievements'])->whereUuid('record');
     });
 
 Route::prefix('v1/question-bank')
