@@ -110,6 +110,7 @@ it('completes the sports register journey for an institution administrator and r
         'platform_role' => null,
         'email_verified_at' => now(),
     ]);
+    activateTestTenantContext($admin);
     DB::table('tenant_memberships')->insert([
         'id' => (string) Str::uuid7(),
         'tenant_id' => $admin['tenant_id'],
