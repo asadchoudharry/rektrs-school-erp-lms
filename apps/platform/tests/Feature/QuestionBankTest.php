@@ -156,10 +156,21 @@ it('records submitted-attempt item evidence and reports observed facility analys
     $this->postJson($attemptPath, [...$payload, 'answers' => [['item_id' => (string) Str::uuid7(), 'selected_index' => 0]]], $headers)->assertUnprocessable();
     $first = $this->postJson($attemptPath, $payload, $headers)->assertCreated()->assertJsonPath('data.score_basis_points', 10000)->json('data.id');
     $this->postJson($attemptPath, $payload, $headers)->assertOk()->assertJsonPath('data.id', $first)->assertJsonPath('meta.replayed', true);
+
+    $this->getJson($base.'assemblies/'.$assemblyId.'/analysis', $headers)
+        ->assertOk()
+        ->assertJsonPath('data.0.observed_count', 1)
+        ->assertJsonPath('data.0.option_counts.0.selected_index', 0)
+        ->assertJsonPath('data.0.option_counts.0.count', 0)
+        ->assertJsonPath('data.0.option_counts.1.selected_index', 1)
+        ->assertJsonPath('data.0.option_counts.1.count', 1);
+
     $this->postJson($attemptPath, [...$payload, 'answers' => [['item_id' => $itemId, 'selected_index' => 0]]], $headers)->assertUnprocessable();
     $this->postJson($attemptPath, [...$payload, 'attempt_number' => 2, 'idempotency_key' => 'test-fixture-only-attempt-second', 'answers' => [['item_id' => $itemId, 'selected_index' => 0]]], $headers)
         ->assertCreated()->assertJsonPath('data.score_basis_points', 0);
 
+    DB::enableQueryLog();
+    DB::flushQueryLog();
     $this->getJson($base.'assemblies/'.$assemblyId.'/analysis', $headers)
         ->assertOk()
         ->assertJsonPath('data.0.item_id', $itemId)
@@ -173,6 +184,10 @@ it('records submitted-attempt item evidence and reports observed facility analys
         ->assertJsonPath('data.0.option_counts.1.count', 1)
         ->assertJsonPath('meta.source', 'server_scored_item_evidence')
         ->assertJsonPath('meta.aggregate_quiz_scores_used', false);
+    $analysisQueries = collect(DB::getQueryLog())->filter(fn (array $query): bool => str_contains($query['query'], 'question_bank_item_results'));
+    DB::disableQueryLog();
+    expect($analysisQueries)->toHaveCount(1)
+        ->and(strtolower((string) $analysisQueries->first()['query']))->toContain('group by');
     activateTestTenantContext($c);
     expect(DB::table('lms_quiz_attempts')->where('lms_quiz_id', $quizId)->count())->toBe(2)
         ->and(DB::table('question_bank_item_results')->where('assembly_id', $assemblyId)->where('source', 'server_scored')->count())->toBe(2);

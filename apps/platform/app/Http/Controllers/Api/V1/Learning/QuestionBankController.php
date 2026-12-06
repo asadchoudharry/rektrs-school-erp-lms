@@ -215,22 +215,47 @@ final class QuestionBankController extends Controller
         Gate::authorize('question_bank.analysis.read');
         $institution = $this->institution();
         $record = $this->records('assemblies', $institution)->whereKey($assembly)->firstOrFail();
+        $ids = (array) $record->getAttribute('item_ids');
+        $items = QuestionBankItem::query()->where('institution_id', $institution)->whereIn('id', $ids)->get()->keyBy('id');
+        $groups = DB::table('question_bank_item_results')
+            ->where('tenant_id', app(TenantContext::class)->tenantId())
+            ->where('institution_id', $institution)
+            ->where('assembly_id', $assembly)
+            ->whereIn('item_id', $ids)
+            ->select('item_id', 'selected_index')
+            ->selectRaw("COUNT(*) FILTER (WHERE source = 'unverified') AS unverified_count")
+            ->selectRaw("COUNT(*) FILTER (WHERE source = 'server_scored') AS observed_count")
+            ->selectRaw("COUNT(*) FILTER (WHERE source = 'server_scored' AND correct) AS correct_count")
+            ->groupBy('item_id', 'selected_index')
+            ->get()
+            ->groupBy('item_id');
+
         $rows = [];
-        foreach ((array) $record->getAttribute('item_ids') as $id) {
-            $query = $this->records('item-results', $institution)->where('assembly_id', $assembly)->where('item_id', $id);
-            $unverified = (clone $query)->where('source', 'unverified')->count();
-            $verified = $query->where('source', 'server_scored');
-            $count = (clone $verified)->count();
-            $correct = (clone $verified)->where('correct', true)->count();
-            $item = $this->records('items', $institution)->whereKey($id)->firstOrFail();
-            $optionCounts = [];
-            foreach (array_keys((array) $item->getAttribute('options')) as $index) {
-                $optionCounts[] = [
-                    'selected_index' => $index,
-                    'count' => (clone $verified)->where('selected_index', $index)->count(),
-                ];
+        foreach ($ids as $id) {
+            $item = $items->get($id);
+            abort_if($item === null, 404);
+            $optionCounts = array_fill(0, count((array) $item->getAttribute('options')), 0);
+            $count = 0;
+            $correct = 0;
+            $unverified = 0;
+            $selectionCount = 0;
+            foreach ($groups->get($id, collect()) as $group) {
+                $observed = (int) $group->observed_count;
+                $count += $observed;
+                $correct += (int) $group->correct_count;
+                $unverified += (int) $group->unverified_count;
+                if ($group->selected_index !== null) {
+                    $index = (int) $group->selected_index;
+                    $selectionCount += $observed;
+                    if (array_key_exists($index, $optionCounts)) {
+                        $optionCounts[$index] += $observed;
+                    }
+                }
             }
-            $selectionCount = (clone $verified)->whereNotNull('selected_index')->count();
+            $options = [];
+            foreach ($optionCounts as $index => $frequency) {
+                $options[] = ['selected_index' => $index, 'count' => $frequency];
+            }
             $rows[] = [
                 'item_id' => $id,
                 'observed_count' => $count,
@@ -239,7 +264,7 @@ final class QuestionBankController extends Controller
                 'unverified_count' => $unverified,
                 'selection_observed_count' => $selectionCount,
                 'selection_unavailable_count' => $count - $selectionCount,
-                'option_counts' => $optionCounts,
+                'option_counts' => $options,
             ];
         }
 
