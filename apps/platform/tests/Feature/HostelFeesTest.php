@@ -96,3 +96,18 @@ it('enforces the composite tenant reference for hostel finance payments', functi
     expect($unique)->not->toBeNull()
         ->and($unique->definition)->toBe('UNIQUE (tenant_id, id)');
 });
+
+it('rejects a hostel collection for a different billing period without posting money', function (): void {
+    $f = hostelFeeFixture('hostel-fee-period-mismatch');
+    $action = app(ManageHostelFees::class);
+    $action->configure($f['r']['actor'], 'HOSTEL-A', (string) $f['plan']->getKey());
+    $bill = $action->bill($f['r']['actor'], (string) $f['allocation']->getKey(), '2026-27', '2026-08-01', '2026-08-15', $f['invoice'], 'hostel-invoice-period-001', app(PostFamilyInvoice::class));
+    $input = ['number_sequence_id' => $f['receipt'], 'period_key' => '2027-28', 'provider' => 'manual_cash', 'channel' => 'cash', 'currency' => 'PKR', 'amount_minor' => 100000];
+
+    expect(fn () => $action->collect($f['r']['actor'], (string) $bill['charge']->getKey(), $input, 'hostel-payment-period-001', app(RecordFamilyPayment::class)))->toThrow(ValidationException::class);
+
+    expect(DB::table('finance_payments')->count())->toBe(0)
+        ->and(DB::table('hostel_fee_payments')->count())->toBe(0)
+        ->and(DB::table('finance_ledger_entries')->where('entry_type', 'payment')->count())->toBe(0)
+        ->and((int) DB::table('finance_documents')->where('id', $bill['charge']->finance_document_id)->value('open_minor'))->toBe(250000);
+});
