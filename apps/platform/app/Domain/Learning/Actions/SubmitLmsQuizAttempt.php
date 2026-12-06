@@ -95,7 +95,7 @@ final class SubmitLmsQuizAttempt
                 'submitted_at' => now(),
             ]);
 
-            if ($assembly !== null && $institution !== null) {
+            if ($assembly !== null) {
                 foreach ($evidence as $itemId => $correct) {
                     $receipt = hash('sha256', (string) $attempt->getKey().':'.$itemId);
                     QuestionBankItemResult::query()->create([
