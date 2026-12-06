@@ -1,9 +1,11 @@
 <?php
 
+use App\Models\User;
 use App\Support\Tenancy\PostgresTenantScope;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Laravel\Sanctum\Sanctum;
 
 uses(RefreshDatabase::class);
 
