@@ -141,7 +141,6 @@ it('lists only dedicated gateway workers from the active tenant', function (): v
         ->assertJsonMissing(['id' => $workerA->getKey()]);
 });
 
-
 it('exposes server-owned template actions and persists an authorized draft edit over HTTP', function (): void {
     $scope = runtimeTenantContext('template-http-edit');
     $url = '/api/v1/communications/templates';
