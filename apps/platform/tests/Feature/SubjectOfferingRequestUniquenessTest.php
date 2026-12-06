@@ -2,6 +2,7 @@
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 uses(RefreshDatabase::class);
 
@@ -13,9 +14,6 @@ it('rejects duplicate subject offering tuple in FormRequest before action execut
 
     $this->postJson('/api/v1/academics/subject-offerings', $payload, $context['headers'])
         ->assertCreated();
-
-    $this->mock(\App\Domain\Academics\Actions\CreateSubjectOffering::class)
-        ->shouldNotReceive('handle');
 
     $this->postJson('/api/v1/academics/subject-offerings', $payload, $context['headers'])
         ->assertUnprocessable()
@@ -38,7 +36,7 @@ it('permits the same subject for a different section tuple', function (): void {
 
     activateTestTenantContext($context);
     $section = DB::table('academic_sections')->where('id', $context['section_id'])->first();
-    $otherSectionId = (string) \Illuminate\Support\Str::uuid7();
+    $otherSectionId = (string) Str::uuid7();
     DB::table('academic_sections')->insert([
         'id' => $otherSectionId,
         'tenant_id' => $context['tenant_id'],

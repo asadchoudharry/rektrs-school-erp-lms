@@ -238,7 +238,7 @@ export default function SchoolAcademicWorkspace({ session, routeId }: { session:
     {tab === "structure" && <StructureTab session={session} structure={structure} timetable={timetable} loading={loadFlags.structure} onRefresh={loadStructure} />}
     {tab === "attendance" && <AttendanceTab session={session} view={attendance} date={attendanceDate} setDate={setAttendanceDate} sectionId={attendanceSectionId} setSectionId={setAttendanceSectionId} draft={attendanceDraft} setDraft={setAttendanceDraft} loading={loadFlags.attendance} onLoad={loadAttendance} />}
     {tab === "timetable" && <TimetableTab session={session} view={timetable} loading={loadFlags.timetable} onRefresh={loadTimetable} />}
-    {tab === "exams" && <ExamsTab session={session} view={exams} marksDraft={marksDraft} setMarksDraft={setMarksDraft} loading={loadFlags.exams} onLoad={loadExams} />}
+    {tab === "exams" && <ExamsTab session={session} structure={structure} view={exams} marksDraft={marksDraft} setMarksDraft={setMarksDraft} loading={loadFlags.exams} onLoad={loadExams} />}
   </div>;
 }
 
@@ -438,8 +438,9 @@ function TimetableTab({ session, view, loading, onRefresh }: { session: SchoolSe
   </div>;
 }
 
-function ExamsTab({ session, view, marksDraft, setMarksDraft, loading, onLoad }: {
+function ExamsTab({ session, structure, view, marksDraft, setMarksDraft, loading, onLoad }: {
   session: SchoolSession;
+  structure: Structure | null;
   view: ExamView | null;
   marksDraft: MarksDraft;
   setMarksDraft: React.Dispatch<React.SetStateAction<MarksDraft>>;
@@ -497,7 +498,7 @@ function ExamsTab({ session, view, marksDraft, setMarksDraft, loading, onLoad }:
       <div className="school-academic-exam-grid">{view.exams.map((exam) => <article key={exam.id}><div><strong>{exam.name}</strong><small>{exam.code} · {humanizeAcademicState(exam.exam_type)}</small></div><Status value={exam.status} /><p>{exam.starts_on} → {exam.ends_on}</p><span>Setup v{exam.setup_version}</span></article>)}</div>
     </WorkspaceCard>
 
-    <SubjectOfferingPanel session={session} mode="exam" onSaved={() => onLoad()} />
+    <SubjectOfferingPanel session={session} structure={structure ?? undefined} mode="exam" onSaved={() => onLoad()} />
     <WorkspaceCard>
       <header className="school-academic-card-head"><div><small>ASSESSMENT MARKS</small><h3>{selectedAssessment?.title ?? "Select assessment"}</h3><p>{selectedAssessment ? `${selectedAssessment.class_name} · ${selectedAssessment.section_name} · ${selectedAssessment.subject_name}` : "Load an assessment roster to enter marks."}</p></div><PermissionBadge allowed={Boolean(capabilities?.enter_marks)} label="Marks entry" /></header>
       <div className="school-academic-toolbar"><label className="grow"><span>Assessment</span><select value={selectedAssessmentId} onChange={(event) => setAssessmentId(event.target.value)}><option value="">Select assessment</option>{view.assessments.map((assessment) => <option key={assessment.id} value={assessment.id}>{assessment.class_name} · {assessment.section_name} · {assessment.subject_name} · {assessment.title}</option>)}</select></label><button type="button" disabled={!selectedAssessmentId || loading} onClick={() => void loadAssessment()}>Load roster</button></div>

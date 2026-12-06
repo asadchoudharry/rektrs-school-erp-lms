@@ -24,8 +24,7 @@ export default function SubjectOfferingPanel({ session, structure, mode, onSaved
   const [examCode, setExamCode] = useState("");
   const [start, setStart] = useState("");
   const [end, setEnd] = useState("");
-  const [maximum, setMaximum] = useState("100");
-  const [pass, setPass] = useState("40");
+  const [assessmentDrafts, setAssessmentDrafts] = useState<Record<string, { title: string; maximumMarks: string; passMarks: string }>>({});
   const [editing, setEditing] = useState<{ id: string; credits: string; status: "active" | "inactive" } | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -73,8 +72,26 @@ export default function SubjectOfferingPanel({ session, structure, mode, onSaved
         setSubjectId(""); setSectionId("");
       } else {
         if (selectedOfferings.length === 0) return;
-        await client.createExamSetup({ name: examName, code: examCode, exam_type: "term", starts_on: start, ends_on: end, assessments: selectedOfferings.map(id => { const row = offerings.find(item => item.id === id); if (!row) throw new Error("Invalid offering selection."); return { academic_section_id: row.attributes.academic_section_id, subject_offering_id: row.id, title: row.attributes.subject.attributes.name, maximum_marks: maximum, pass_marks: pass }; }) });
-        setExamName(""); setExamCode(""); setSelectedOfferings([]);
+        if (new Set(selectedOfferings).size !== selectedOfferings.length) throw new Error("Each subject offering can be selected only once.");
+        const assessments = selectedOfferings.map(id => {
+          const row = offerings.find(item => item.id === id && item.attributes.status === "active");
+          const draft = assessmentDrafts[id];
+          if (!row || !draft) throw new Error("Complete every selected assessment.");
+          const maximumMarks = Number(draft.maximumMarks);
+          const passMarks = Number(draft.passMarks);
+          if (!draft.title.trim() || !Number.isFinite(maximumMarks) || maximumMarks <= 0 || !Number.isFinite(passMarks) || passMarks < 0 || passMarks > maximumMarks) {
+            throw new Error("Each assessment requires a title and valid pass/maximum marks.");
+          }
+          return {
+            academic_section_id: row.attributes.academic_section_id,
+            subject_offering_id: row.id,
+            title: draft.title.trim(),
+            maximum_marks: draft.maximumMarks,
+            pass_marks: draft.passMarks,
+          };
+        });
+        await client.createExamSetup({ name: examName, code: examCode, exam_type: "term", starts_on: start, ends_on: end, assessments });
+        setExamName(""); setExamCode(""); setSelectedOfferings([]); setAssessmentDrafts({});
       }
       setNotice("Saved successfully."); await reload(); await onSaved();
     } catch (cause) { setError(academicError(cause, "Unable to save. Review the selected values.")); }
@@ -150,6 +167,25 @@ export default function SubjectOfferingPanel({ session, structure, mode, onSaved
       </section>}
       {writable && <form className="school-academic-form" onSubmit={e => void save(e,"offering")}><label>Section<select required value={sectionId} onChange={e => setSectionId(e.target.value)}><option value="">Select section</option>{sections.map(s => <option key={s.id} value={s.id}>{s.label}</option>)}</select></label><label>Subject<select required value={subjectId} onChange={e => setSubjectId(e.target.value)}><option value="">Select subject</option>{subjects.filter(s => s.attributes.status === "active").map(s => <option key={s.id} value={s.id}>{s.attributes.name} · {s.attributes.code}</option>)}</select></label><button disabled={busy || loading || !sectionId || !subjectId}>Create offering</button></form>}
     </>}
-    {mode === "exam" && writable && <form className="school-academic-form" onSubmit={e => void save(e,"exam")}><label>Exam name<input required value={examName} onChange={e => setExamName(e.target.value)}/></label><label>Exam code<input required value={examCode} onChange={e => setExamCode(e.target.value)}/></label><label>Start<input required type="date" value={start} onChange={e => setStart(e.target.value)}/></label><label>End<input required type="date" min={start} value={end} onChange={e => setEnd(e.target.value)}/></label><label className="wide">Subject offerings<select multiple required value={selectedOfferings} onChange={e => setSelectedOfferings(Array.from(e.target.selectedOptions, option => option.value))}>{offerings.filter(o => o.attributes.status === "active").map(o => <option key={o.id} value={o.id}>{o.attributes.subject.attributes.name} · {o.attributes.academic_section_id}</option>)}</select></label><label>Maximum marks<input required type="number" min="1" step="0.01" value={maximum} onChange={e => setMaximum(e.target.value)}/></label><label>Pass marks<input required type="number" min="0" max={maximum} step="0.01" value={pass} onChange={e => setPass(e.target.value)}/></label><button disabled={busy || loading || selectedOfferings.length===0 || Number(pass)>Number(maximum)}>Create exam</button></form>}
+    {mode === "exam" && writable && <form className="school-academic-form" onSubmit={e => void save(e,"exam")}><label>Exam name<input required value={examName} onChange={e => setExamName(e.target.value)}/></label><label>Exam code<input required value={examCode} onChange={e => setExamCode(e.target.value)}/></label><label>Start<input required type="date" value={start} onChange={e => setStart(e.target.value)}/></label><label>End<input required type="date" min={start} value={end} onChange={e => setEnd(e.target.value)}/></label><label className="wide">Subject offerings<select multiple required value={selectedOfferings} onChange={e => {
+        const ids = Array.from(e.target.selectedOptions, option => option.value);
+        setSelectedOfferings(ids);
+        setAssessmentDrafts(current => Object.fromEntries(ids.map(id => [id, current[id] ?? {
+          title: offerings.find(row => row.id === id)?.attributes.subject.attributes.name ?? "",
+          maximumMarks: "100",
+          passMarks: "40",
+        }])));
+      }}>{offerings.filter(o => o.attributes.status === "active").map(o => <option key={o.id} value={o.id}>{o.attributes.subject.attributes.name} · {sections.find(section => section.id === o.attributes.academic_section_id)?.label ?? "Section"}</option>)}</select></label>{selectedOfferings.map(id => {
+        const row = offerings.find(item => item.id === id);
+        const draft = assessmentDrafts[id];
+        if (!row || !draft) return null;
+        const sectionLabel = sections.find(section => section.id === row.attributes.academic_section_id)?.label ?? "Section";
+        return <fieldset key={id} className="school-academic-form wide">
+          <legend>{row.attributes.subject.attributes.name} · {sectionLabel}</legend>
+          <label>Assessment title<input required maxLength={160} value={draft.title} onChange={event => setAssessmentDrafts(current => ({ ...current, [id]: { ...draft, title: event.target.value } }))}/></label>
+          <label>Maximum marks<input required type="number" min="0.01" step="0.01" value={draft.maximumMarks} onChange={event => setAssessmentDrafts(current => ({ ...current, [id]: { ...draft, maximumMarks: event.target.value } }))}/></label>
+          <label>Pass marks<input required type="number" min="0" max={draft.maximumMarks} step="0.01" value={draft.passMarks} onChange={event => setAssessmentDrafts(current => ({ ...current, [id]: { ...draft, passMarks: event.target.value } }))}/></label>
+        </fieldset>;
+      })}<button disabled={busy || loading || selectedOfferings.length===0 || Number(pass)>Number(maximum)}>Create exam</button></form>}
   </section>;
 }
