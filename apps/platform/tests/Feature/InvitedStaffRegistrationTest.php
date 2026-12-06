@@ -518,7 +518,6 @@ it('F1 existing-account acceptance cannot bypass account lockout', function (): 
     expect(TenantMembership::query()->where('user_id', $user->getKey())->exists())->toBeFalse();
 });
 
-
 it('F1 existing-account HTTP eligibility rejects inactive, unverified and platform identities', function (array $attributes): void {
     [$context, $input] = staffRegistrationFixture();
     $user = User::query()->create([
