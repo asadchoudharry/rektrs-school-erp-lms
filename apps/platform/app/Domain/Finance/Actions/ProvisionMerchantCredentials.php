@@ -30,7 +30,9 @@ final class ProvisionMerchantCredentials
             abort_if((int) $profile->configuration_version !== $version, 409, 'Configuration changed.');
             abort_unless($profile->mode === 'sandbox', 422, 'Only sandbox configuration is supported.');
 
-            $membership = TenantMembership::query()->where('user_id', $serviceActor)
+            $membership = TenantMembership::query()
+                ->where('tenant_id', $context->tenantId())
+                ->where('user_id', $serviceActor)
                 ->where('status', 'active')->where('role_key', 'finance_gateway_worker')->lockForUpdate()->first();
             if ($membership === null) {
                 throw ValidationException::withMessages(['service_actor_id' => 'An active dedicated gateway worker membership is required.']);

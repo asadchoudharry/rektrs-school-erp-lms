@@ -27,6 +27,7 @@ use App\Http\Controllers\Api\V1\Authentication\InvitedStaffRegistrationControlle
 use App\Http\Controllers\Api\V1\Cafeteria\CafeteriaCatalogController;
 use App\Http\Controllers\Api\V1\CampusSafety\CampusSafetyCenterController;
 use App\Http\Controllers\Api\V1\Career\CareerAlumniCenterController;
+use App\Http\Controllers\Api\V1\Communication\CommunicationAdminController;
 use App\Http\Controllers\Api\V1\Communication\CommunicationCampaignController;
 use App\Http\Controllers\Api\V1\FamilyEngagement\FamilyEngagementCenterController;
 use App\Http\Controllers\Api\V1\Finance\AdmissionsFinanceQueryController;
@@ -1104,6 +1105,30 @@ Route::prefix('v1')
         )
             ->whereUuid('session')
             ->name('api.v1.live-classes.sessions.attendance-events.store');
+        Route::get(
+            'communications/templates',
+            [CommunicationAdminController::class, 'templates'],
+        )->name('api.v1.communications.templates.index');
+        Route::post(
+            'communications/templates',
+            [CommunicationAdminController::class, 'createTemplate'],
+        )->name('api.v1.communications.templates.store');
+        Route::put(
+            'communications/templates/{template}',
+            [CommunicationAdminController::class, 'updateTemplate'],
+        )->whereUuid('template')->name('api.v1.communications.templates.update');
+        Route::post(
+            'communications/templates/{template}/publish',
+            [CommunicationAdminController::class, 'publishTemplate'],
+        )->whereUuid('template')->name('api.v1.communications.templates.publish');
+        Route::get(
+            'communications/providers/sendqon/sandbox',
+            [CommunicationAdminController::class, 'sendqonProfile'],
+        )->name('api.v1.communications.providers.sendqon.sandbox.show');
+        Route::put(
+            'communications/providers/sendqon/sandbox',
+            [CommunicationAdminController::class, 'provisionSendqon'],
+        )->name('api.v1.communications.providers.sendqon.sandbox.update');
         Route::post(
             'communications/campaigns',
             [CommunicationCampaignController::class, 'store'],

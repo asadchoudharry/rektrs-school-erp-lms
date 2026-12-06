@@ -10,6 +10,6 @@ final class CommunicationMessageTemplate extends TenantModel
 
     protected function casts(): array
     {
-        return ['body_encrypted' => 'encrypted'];
+        return ['body_encrypted' => 'encrypted', 'published_at' => 'immutable_datetime'];
     }
 }
