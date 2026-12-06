@@ -8,6 +8,7 @@ import { query, metricsQuery, rlsQuery, compareMetrics } from './sql.mjs';
 import { reconcileAcademic } from './academic.mjs';
 import { reconcileOperations } from './operations.mjs';
 import { reconcileConfigurationPortal } from './configuration-portal.mjs';
+import { verifyCommunicationDeliveryEvidence } from './communications.mjs';
 
 const image='postgres:17.10-bookworm@sha256:17b6c778de50f4bb9a878c36e736110fbcd9b7020377d6fdfdf20f7c0347e40a';
 function docker(args, input, timeout=120000) {
@@ -68,14 +69,14 @@ export function executeAdapter({gate, profile, commit, dir}) {
     requireProof(Array.isArray(p.deliveries) && p.deliveries.length>=2 &&
       new Set(p.deliveries.map(d=>d.id)).size===p.deliveries.length &&
       ['J23','J24'].every(j=>p.deliveries.some(d=>d.journey_id===j)),'Campaign and reminder receipts required');
+    const rows=[];
     for(const d of p.deliveries){
       requireProof(uuid(d.id)&&/^[a-f0-9]{64}$/.test(d.provider_message_id_hash),'Invalid provider receipt identity');
       // IDs are validated UUIDs; no user-supplied SQL is accepted.
       const row=query(tenant,"SELECT coalesce((SELECT jsonb_build_object('status',status,'channel',channel,'provider_message_id_hash',provider_message_id_hash) FROM communication_deliveries WHERE id='"+d.id+"'), '{}'::jsonb)::text;");
-      requireProof(row.status==='delivered' && row.channel==='sms' &&
-        row.provider_message_id_hash===d.provider_message_id_hash,'ERP/provider delivery mismatch');
+      rows.push({...row,id:d.id});
     }
-    observed={matched_deliveries:p.deliveries.length};
+    observed=verifyCommunicationDeliveryEvidence(p.deliveries,rows);
   } else if(gate==='G05'){
     const other=p.other_tenant_id;
     requireProof(uuid(other)&&other!==tenant&&uuid(p.student_a)&&uuid(p.student_b)&&p.student_a!==p.student_b,'Two independent tenant probes required');
