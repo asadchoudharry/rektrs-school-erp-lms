@@ -29,6 +29,8 @@ export type RewardsPage<T> = {
   links: Record<string, unknown>;
   meta: { current_page: number; last_page: number; total: number; per_page: number };
 };
+export type LeaderboardRow = { rank: number; student_id: string; student_number: string; student_name: string; total_points: number };
+export type BadgeAward = { id: string; attributes: { student_id: string; badge_definition_id: string; reason: string; awarded_at: string; badge_name?: string } };
 export class RewardsApiError extends Error {
   constructor(readonly status: number) {
     super(status === 401 ? "School session expired. Sign in again."
@@ -51,6 +53,20 @@ export class RewardsApiClient {
   }
   getBadge(id: string, signal?: AbortSignal) {
     return this.read<{ data: BadgeDefinition }>("badge-definitions/" + encodeURIComponent(id), {}, signal);
+  }
+  getLeaderboard(signal?: AbortSignal) { return this.read<{ data: LeaderboardRow[] }>("leaderboard", {}, signal); }
+  listBadgeAwards(page: number, signal?: AbortSignal) { return this.read<RewardsPage<BadgeAward>>("badge-awards", { page, per_page: 25 }, signal); }
+  createBadge(body: { name: string; icon: BadgeIcon; criteria: string }) { return this.write("badge-definitions", body); }
+  awardPoints(body: { student_id: string; points: number; reason: string }, key: string) { return this.write("point-entries", body, key); }
+  awardBadge(body: { student_id: string; badge_definition_id: string; reason: string }) { return this.write("badge-awards", body); }
+  private async write(path: string, body: unknown, key?: string): Promise<unknown> {
+    const response = await this.transport(this.baseUrl.replace(/\/+$/, "") + "/api/v1/rewards/" + path, {
+      method: "POST", cache: "no-store",
+      headers: { Accept: "application/json", "Content-Type": "application/json", Authorization: "Bearer " + this.context.accessToken, "X-Tenant-ID": this.context.tenantId, "X-Institution-ID": this.context.institutionId, "X-Campus-ID": this.context.campusId, "X-Academic-Session-ID": this.context.academicSessionId, ...(key ? { "Idempotency-Key": key } : {}) },
+      body: JSON.stringify(body),
+    });
+    if (!response.ok) throw new RewardsApiError(response.status);
+    return response.json();
   }
   private async read<T>(path: string, filters: Record<string, string | number | undefined>, signal?: AbortSignal): Promise<T> {
     const query = new URLSearchParams();

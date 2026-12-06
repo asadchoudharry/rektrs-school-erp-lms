@@ -4,13 +4,16 @@ namespace App\Http\Controllers\Api\V1\Rewards;
 
 use App\Contracts\Tenancy\TenantContext;
 use App\Domain\Identity\Models\TenantMembership;
+use App\Domain\Rewards\Models\RewardBadgeAward;
 use App\Domain\Rewards\Models\RewardBadgeDefinition;
 use App\Domain\Rewards\Models\RewardPointEntry;
 use App\Http\Controllers\Controller;
+use App\Http\Resources\RewardBadgeAwardResource;
 use App\Http\Resources\RewardBadgeDefinitionResource;
 use App\Http\Resources\RewardPointEntryResource;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
@@ -20,6 +23,58 @@ use Illuminate\Validation\ValidationException;
 
 final class RewardsQueryController extends Controller
 {
+    public function leaderboard(Request $request): JsonResponse
+    {
+        $context = $this->authorizeSchool($request, 'rewards.leaderboard.read');
+        $this->validateSession($context);
+        $rows = DB::table('reward_point_entries as points')
+            ->join('students', function ($join): void {
+                $join->on('students.id', '=', 'points.student_id')->on('students.tenant_id', '=', 'points.tenant_id');
+            })
+            ->where('points.tenant_id', $context->tenantId())
+            ->where('points.institution_id', $context->institutionId())
+            ->where('points.campus_id', $context->campusId())
+            ->where('points.academic_session_id', $context->academicSessionId())
+            ->selectRaw('points.student_id, students.student_number, students.given_name, students.family_name, SUM(points.points_delta)::bigint AS total_points')
+            ->groupBy('points.student_id', 'students.student_number', 'students.given_name', 'students.family_name')
+            ->orderByDesc('total_points')->orderBy('points.student_id')->limit(100)->get();
+
+        return response()->json(['data' => $rows->values()->map(fn ($row, $index): array => [
+            'rank' => $index + 1,
+            'student_id' => $row->student_id,
+            'student_number' => $row->student_number,
+            'student_name' => trim($row->given_name.' '.$row->family_name),
+            'total_points' => (int) $row->total_points,
+        ]), 'meta' => ['scope' => 'campus_academic_session', 'count' => $rows->count()]]);
+    }
+
+    public function badgeAwards(Request $request): AnonymousResourceCollection
+    {
+        $context = $this->authorizeSchool($request, 'rewards.badges.read');
+        $this->validateSession($context);
+        $filters = validator($request->query(), [
+            'page' => ['sometimes', 'integer', 'min:1', 'max:100000'],
+            'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
+        ])->validate();
+
+        return RewardBadgeAwardResource::collection(
+            RewardBadgeAward::query()->where('institution_id', $context->institutionId())
+                ->where('campus_id', $context->campusId())->where('academic_session_id', $context->academicSessionId())
+                ->with('badgeDefinition')->orderByDesc('awarded_at')->orderByDesc('id')
+                ->paginate((int) ($filters['per_page'] ?? 25), ['*'], 'page', (int) ($filters['page'] ?? 1))->appends($filters),
+        );
+    }
+
+    private function validateSession(TenantContext $context): void
+    {
+        if (! $context->campusId() || ! $context->academicSessionId()
+            || ! DB::table('academic_sessions')->where('tenant_id', $context->tenantId())
+                ->where('institution_id', $context->institutionId())->where('campus_id', $context->campusId())
+                ->where('id', $context->academicSessionId())->exists()) {
+            throw ValidationException::withMessages(['context' => 'Valid campus and academic session are required.']);
+        }
+    }
+
     public function points(Request $request): AnonymousResourceCollection
     {
         $query = $this->pointQuery($request);

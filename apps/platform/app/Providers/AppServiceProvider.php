@@ -740,6 +740,8 @@ final class AppServiceProvider extends ServiceProvider
             'rewards.points.read',
             'rewards.badges.read',
             'rewards.badges.manage',
+            'rewards.badges.award',
+            'rewards.leaderboard.read',
             'attendance.corrections.request',
             'attendance.corrections.approve',
             'staff_attendance.registers.submit',

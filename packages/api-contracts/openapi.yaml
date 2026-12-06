@@ -81,6 +81,58 @@ paths:
         "403": { description: Permission denied }
         "404": { description: Offering not found }
         "422": { description: Offering is in use }
+  /api/v1/rewards/leaderboard:
+    get:
+      operationId: readRewardLeaderboard
+      summary: Read scoped ledger rankings
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+        - $ref: "#/components/parameters/AcademicSessionId"
+      responses:
+        "200": { description: Top 100 scoped rankings }
+        "403": { description: Permission denied }
+  /api/v1/rewards/badge-awards:
+    get:
+      operationId: listRewardBadgeAwards
+      summary: List scoped badge awards
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+        - $ref: "#/components/parameters/AcademicSessionId"
+        - { name: page, in: query, schema: { type: integer, minimum: 1, maximum: 100000 } }
+        - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
+      responses:
+        "200": { description: Paginated awards }
+        "403": { description: Permission denied }
+    post:
+      operationId: awardRewardBadge
+      summary: Award a badge to an enrolled learner
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+        - $ref: "#/components/parameters/AcademicSessionId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [student_id, badge_definition_id, reason]
+              properties:
+                student_id: { type: string, format: uuid }
+                badge_definition_id: { type: string, format: uuid }
+                reason: { type: string, minLength: 1, maxLength: 250 }
+      responses:
+        "201": { description: Badge awarded }
+        "403": { description: Permission denied }
+        "422": { description: Invalid input or duplicate award }
   /api/v1/rewards/point-entries:
     get:
       operationId: listRewardPointEntrys
