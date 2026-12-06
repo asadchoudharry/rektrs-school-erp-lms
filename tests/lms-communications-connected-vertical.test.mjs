@@ -53,7 +53,7 @@ test("permissions OpenAPI and web and Flutter clients align on connected learnin
     assert.match(provider, new RegExp(permission.replaceAll(".", "\\.")));
   }
   for (const operation of ["getLearningOverview", "listLearningCourses", "getLearningAssessments", "getLearningGradebook", "getLiveClasses", "getCommunicationCampaigns"]) {
-    assert.match(openapi, new RegExp(`operationId: ${operation}`));
+    assert.ok(openapi.includes(`operationId: ${operation}`));
   }
   for (const method of ["getLearningOverview", "getLearningCourses", "getLearningAssessments", "getLearningGradebook", "getLiveClasses", "getCommunicationCampaigns"]) {
     assert.match(typescript, new RegExp(`${method}\\(`));
@@ -81,4 +81,25 @@ test("connected learning UI uses memory-only authentication and fails closed by 
   assert.match(workspace, /No rehearsal records were substituted/);
   assert.match(workspace, /Visible records are rehearsal data until Laravel is connected/);
   assert.match(workspace, /PostgreSQL\/Valkey\/provider acceptance stays external/);
+});
+
+test("template admin and Sendqon sandbox use tenant-scoped governed operations", async () => {
+  const [controller, credentialAction, action, client, workspace, openapi] = await Promise.all([
+    read("apps/platform/app/Http/Controllers/Api/V1/Communication/CommunicationAdminController.php"),
+    read("apps/platform/app/Domain/Finance/Actions/ProvisionMerchantCredentials.php"),
+    read("apps/platform/app/Domain/Communication/Actions/ManageCommunicationMessageTemplates.php"),
+    read("packages/api-contracts/generated/typescript/lms-communications-client.ts"),
+    read("app/school-lms-communications-workspace.tsx"),
+    read("packages/api-contracts/openapi.yaml"),
+  ]);
+  assert.match(controller, /Gate::any/);
+  assert.match(controller, /where\('gateway_memberships.tenant_id', \$context->tenantId\(\)\)/);
+  assert.match(controller, /whereJsonLength\('gateway_memberships.permissions', 1\)/);
+  assert.match(credentialAction, /where\('tenant_id', \$context->tenantId\(\)\)/);
+  assert.match(action, /different authorized checker/);
+  for (const method of ["getCommunicationTemplates", "createCommunicationTemplate", "updateCommunicationTemplate", "publishCommunicationTemplate", "getSendqonSandboxProfile", "provisionSendqonSandbox"]) {
+    assert.ok(client.includes(method + "("));
+    if (method !== "updateCommunicationTemplate") assert.ok(workspace.includes(method), method);
+    assert.ok(openapi.includes("operationId: " + method));
+  }
 });

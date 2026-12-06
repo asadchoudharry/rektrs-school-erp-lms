@@ -3073,6 +3073,119 @@ paths:
           description: Attendance event recorded
         "200":
           description: Idempotent replay of the provider event
+  /api/v1/communications/templates:
+    get:
+      operationId: getCommunicationTemplates
+      summary: List tenant-scoped SMS templates
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+      responses:
+        "200":
+          description: Authorized template list; message bodies are returned only to template managers
+    post:
+      operationId: createCommunicationTemplate
+      summary: Create an encrypted SMS template draft
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCommunicationTemplateRequest"
+      responses:
+        "201":
+          description: Encrypted draft created
+        "422":
+          description: Template key or body validation failed
+  /api/v1/communications/templates/{template}:
+    put:
+      operationId: updateCommunicationTemplate
+      summary: Update an author's own unpublished SMS template draft
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: template
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [body]
+              properties:
+                body: { type: string, minLength: 1, maxLength: 1000 }
+      responses:
+        "200":
+          description: Draft updated and version incremented
+        "422":
+          description: Published or non-owned draft cannot be changed
+  /api/v1/communications/templates/{template}/publish:
+    post:
+      operationId: publishCommunicationTemplate
+      summary: Publish an SMS template using a different authorized checker
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: template
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+      responses:
+        "200":
+          description: Template published
+        "422":
+          description: Maker-checker or state validation failed
+  /api/v1/communications/providers/sendqon/sandbox:
+    get:
+      operationId: getSendqonSandboxProfile
+      summary: Read the tenant's Sendqon sandbox provisioning status
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+      responses:
+        "200":
+          description: Masked sandbox profile status; credentials are never returned
+    put:
+      operationId: provisionSendqonSandbox
+      summary: Store the tenant's Sendqon sandbox credentials encrypted and disabled
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProvisionSendqonSandboxRequest"
+      responses:
+        "201":
+          description: Sandbox credentials stored; profile remains disabled
+        "422":
+          description: Credential input validation failed
   /api/v1/communications/campaigns:
     get:
       operationId: getCommunicationCampaigns
@@ -12985,6 +13098,38 @@ components:
                 role_scope: { enum: [institution, teacher, student, guardian] }
                 campaigns: { type: array, items: { type: object } }
                 capabilities: { type: object, additionalProperties: { type: boolean } }
+    CreateCommunicationTemplateRequest:
+      type: object
+      additionalProperties: false
+      required: [template_key, channel, body]
+      properties:
+        template_key:
+          type: string
+          maxLength: 120
+          pattern: "^[a-zA-Z0-9][a-zA-Z0-9._-]*$"
+        channel:
+          const: sms
+        body:
+          type: string
+          minLength: 1
+          maxLength: 1000
+    ProvisionSendqonSandboxRequest:
+      type: object
+      additionalProperties: false
+      required: [api_token, merchant_reference, service_actor_id]
+      properties:
+        api_token:
+          type: string
+          minLength: 16
+          maxLength: 4096
+          writeOnly: true
+        merchant_reference:
+          type: string
+          minLength: 1
+          maxLength: 160
+        service_actor_id:
+          type: string
+          format: uuid
     CreateLmsCourseRequest:
       type: object
       additionalProperties: false
