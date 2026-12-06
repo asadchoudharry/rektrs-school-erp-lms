@@ -1,0 +1,240 @@
+<?php
+
+use App\Domain\Operations\Actions\StaffDigitalIdCards;
+use App\Domain\Operations\Models\Employee;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\HttpException;
+
+uses(RefreshDatabase::class);
+
+function staffDigitalIdFixture(string $label): array
+{
+    $runtime = runtimeTenantContext($label);
+    $employee = Employee::query()->create([
+        'institution_id' => $runtime['institution_id'],
+        'employee_number' => 'E-001',
+        'display_name' => 'Synthetic Employee',
+        'department_code' => 'ADMIN',
+        'designation_code' => 'OFFICER',
+        'employment_type' => 'full_time',
+        'joined_on' => now()->toDateString(),
+        'status' => 'active',
+    ]);
+    $template = (string) Str::uuid7();
+    DB::table('tenant_document_templates')->insert([
+        'id' => $template,
+        'tenant_id' => $runtime['tenant_id'],
+        'template_key_hash' => hash('sha256', $label),
+        'version' => 1,
+        'document_type' => 'staff_id',
+        'locale' => 'en',
+        'page_profile' => 'label',
+        'allowed_formats' => '["pdf"]',
+        'required_fields' => '["employee_number"]',
+        'layout_checksum' => str_repeat('a', 64),
+        'policy_checksum' => str_repeat('b', 64),
+        'requested_by_hash' => str_repeat('c', 64),
+        'approved_by_hash' => str_repeat('d', 64),
+        'status' => 'approved',
+        'approved_at' => now(),
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+
+    return [...$runtime, 'employee' => (string) $employee->getKey(), 'template' => $template, 'valid' => now()->addYear()->toDateString()];
+}
+
+it('M4-T02 issues a employee card with an opaque QR and exact replay', function (): void {
+    $f = staffDigitalIdFixture('digital-id-issue');
+    $action = app(StaffDigitalIdCards::class);
+    $first = $action->issue($f['actor'], $f['employee'], $f['template'], $f['valid'], 'staff-id-issue-0001');
+    $again = $action->issue($f['actor'], $f['employee'], $f['template'], $f['valid'], 'staff-id-issue-0001');
+    expect($first['replayed'])->toBeFalse()
+        ->and($again['replayed'])->toBeTrue()
+        ->and($again['data'])->toBe($first['data'])
+        ->and($first['data'])->not->toHaveKey('qr_payload')
+        ->and(DB::table('staff_digital_id_cards')->count())->toBe(1);
+    expect(fn () => $action->issue($f['actor'], $f['employee'], $f['template'], now()->addYears(2)->toDateString(), 'staff-id-issue-0001'))
+        ->toThrow(HttpException::class);
+});
+
+it('M4-ST03 leaves a fresh tenant empty and rejects a foreign template', function (): void {
+    $first = staffDigitalIdFixture('digital-id-first');
+    $second = staffDigitalIdFixture('digital-id-second');
+    expect(DB::table('staff_digital_id_cards')->count())->toBe(0);
+    expect(fn () => app(StaffDigitalIdCards::class)->issue($second['actor'], $second['employee'], $first['template'], $second['valid'], 'staff-id-foreign-001'))
+        ->toThrow(ValidationException::class);
+    expect(DB::table('staff_digital_id_cards')->count())->toBe(0);
+});
+
+it('M4-ST16 queues one governed render record and replays without creating another card', function (): void {
+    $f = staffDigitalIdFixture('digital-id-print');
+    $action = app(StaffDigitalIdCards::class);
+    $card = $action->issue($f['actor'], $f['employee'], $f['template'], $f['valid'], 'staff-id-issue-0002');
+    $action->releaseQr($f['actor'], $card['data']['id'], 'staff-id-qr-release-0002');
+    $first = $action->print($f['actor'], $card['data']['id'], 'staff-id-print-0001');
+    $again = $action->print($f['actor'], $card['data']['id'], 'staff-id-print-0001');
+    expect($first['data']['status'])->toBe('queued')
+        ->and($again['data'])->toBe($first['data'])
+        ->and($again['replayed'])->toBeTrue()
+        ->and(DB::table('staff_digital_id_cards')->count())->toBe(1)
+        ->and(DB::table('tenant_document_render_jobs')->count())->toBe(1)
+        ->and(DB::table('tenant_document_artifacts')->count())->toBe(0);
+});
+
+it('M4-ST05 denies read-only members and preserves generic platform document gates', function (): void {
+    $f = staffDigitalIdFixture('digital-id-denied');
+    expect(Gate::forUser($f['actor'])->denies('platform.documents.snapshots.capture'))->toBeTrue()
+        ->and(Gate::forUser($f['actor'])->denies('platform.documents.renders.queue'))->toBeTrue();
+    DB::table('tenant_memberships')->where('tenant_id', $f['tenant_id'])
+        ->where('user_id', $f['actor']->getKey())
+        ->update(['permissions' => json_encode(['operations.people.read'], JSON_THROW_ON_ERROR)]);
+    expect(fn () => app(StaffDigitalIdCards::class)->issue($f['actor'], $f['employee'], $f['template'], $f['valid'], 'staff-id-denied-001'))
+        ->toThrow(AuthorizationException::class);
+    expect(DB::table('staff_digital_id_cards')->count())->toBe(0);
+});
+
+it('requires dedicated employee ID issue and print permissions', function (): void {
+    $f = staffDigitalIdFixture('digital-id-dedicated-permissions');
+    $membership = DB::table('tenant_memberships')
+        ->where('tenant_id', $f['tenant_id'])
+        ->where('user_id', $f['actor']->getKey());
+    $membership->update([
+        'permissions' => json_encode(['operations.people.read', 'operations.employees.create'], JSON_THROW_ON_ERROR),
+    ]);
+
+    expect(fn () => app(StaffDigitalIdCards::class)->issue(
+        $f['actor'], $f['employee'], $f['template'], $f['valid'], 'staff-id-no-issue-001'
+    ))->toThrow(AuthorizationException::class);
+
+    $membership->update([
+        'permissions' => json_encode(['operations.people.read', 'operations.staff_id.issue'], JSON_THROW_ON_ERROR),
+    ]);
+    $card = app(StaffDigitalIdCards::class)->issue(
+        $f['actor'], $f['employee'], $f['template'], $f['valid'], 'staff-id-issue-allowed-001'
+    );
+
+    expect($card['data'])->not->toHaveKey('qr_payload');
+    expect(fn () => app(StaffDigitalIdCards::class)->print(
+        $f['actor'], $card['data']['id'], 'staff-id-print-denied-001'
+    ))->toThrow(AuthorizationException::class);
+});
+
+it('allows print-only staff to queue a governed snapshot and render without issuance authority', function (): void {
+    $f = staffDigitalIdFixture('digital-id-print-only');
+    $action = app(StaffDigitalIdCards::class);
+    $card = $action->issue($f['actor'], $f['employee'], $f['template'], $f['valid'], 'staff-id-print-only-setup');
+    $action->releaseQr($f['actor'], $card['data']['id'], 'staff-id-print-only-qr-setup');
+    DB::table('tenant_memberships')->where('tenant_id', $f['tenant_id'])
+        ->where('user_id', $f['actor']->getKey())
+        ->update(['permissions' => json_encode(['operations.people.read', 'operations.staff_id.print'], JSON_THROW_ON_ERROR)]);
+
+    expect(Gate::forUser($f['actor'])->denies('operations.staff_id.issue'))->toBeTrue()
+        ->and(Gate::forUser($f['actor'])->allows('operations.staff_id.print'))->toBeTrue()
+        ->and(Gate::forUser($f['actor'])->denies('platform.documents.snapshots.capture'))->toBeTrue()
+        ->and(Gate::forUser($f['actor'])->denies('platform.documents.renders.queue'))->toBeTrue();
+
+    $result = $action->print($f['actor'], $card['data']['id'], 'staff-id-print-only-001');
+    expect($result['data']['status'])->toBe('queued')
+        ->and(DB::table('tenant_document_snapshots')->count())->toBe(1)
+        ->and(DB::table('tenant_document_render_jobs')->count())->toBe(1)
+        ->and(DB::table('staff_digital_id_cards')->count())->toBe(1)
+        ->and(DB::table('tenant_document_artifacts')->count())->toBe(0);
+});
+
+it('denies issuance to staff granted only employee read and ID print', function (): void {
+    $f = staffDigitalIdFixture('digital-id-print-only-denied');
+    DB::table('tenant_memberships')->where('tenant_id', $f['tenant_id'])
+        ->where('user_id', $f['actor']->getKey())
+        ->update(['permissions' => json_encode(['operations.people.read', 'operations.staff_id.print'], JSON_THROW_ON_ERROR)]);
+
+    expect(fn () => app(StaffDigitalIdCards::class)->issue($f['actor'], $f['employee'], $f['template'], $f['valid'], 'staff-id-print-only-denied'))
+        ->toThrow(AuthorizationException::class);
+    expect(DB::table('staff_digital_id_cards')->count())->toBe(0);
+});
+
+it('releases QR only to dedicated QR-release permission and only for active unexpired cards', function (): void {
+    $f = staffDigitalIdFixture('digital-id-qr-release');
+    $action = app(StaffDigitalIdCards::class);
+    $card = $action->issue($f['actor'], $f['employee'], $f['template'], $f['valid'], 'staff-id-qr-release-issue');
+    $membership = DB::table('tenant_memberships')->where('tenant_id', $f['tenant_id'])->where('user_id', $f['actor']->getKey());
+    $membership->update(['permissions' => json_encode(['operations.people.read', 'operations.staff_id.issue'], JSON_THROW_ON_ERROR)]);
+    expect(fn () => $action->releaseQr($f['actor'], $card['data']['id'], 'staff-id-qr-release-denied'))
+        ->toThrow(AuthorizationException::class);
+    $membership->update(['permissions' => json_encode(['operations.people.read', 'operations.staff_id.qr.release'], JSON_THROW_ON_ERROR)]);
+    DB::table('staff_digital_id_cards')->where('id', $card['data']['id'])->update(['valid_until' => now()->subDay()->toDateString()]);
+    expect(fn () => $action->releaseQr($f['actor'], $card['data']['id'], 'staff-id-qr-release-expired'))
+        ->toThrow(ValidationException::class);
+    DB::table('staff_digital_id_cards')->where('id', $card['data']['id'])->update(['valid_until' => $f['valid']]);
+    $released = $action->releaseQr($f['actor'], $card['data']['id'], 'staff-id-qr-release-allowed');
+    expect($released['data']['qr_payload'])->toMatch('/^rektrs-id:v1:[a-f0-9]{64}$/')
+        ->and($released['replayed'])->toBeFalse()
+        ->and($action->releaseQr($f['actor'], $card['data']['id'], 'staff-id-qr-release-allowed')['replayed'])->toBeTrue()
+        ->and(DB::table('staff_digital_id_cards')->where('id', $card['data']['id'])->value('qr_released_by'))->toBe($f['actor']->getKey());
+});
+
+it('replaces the previous active card atomically and prevents QR release of the replaced card', function (): void {
+    $f = staffDigitalIdFixture('digital-id-one-active');
+    $action = app(StaffDigitalIdCards::class);
+    $first = $action->issue($f['actor'], $f['employee'], $f['template'], $f['valid'], 'staff-id-active-first');
+    $second = $action->issue($f['actor'], $f['employee'], $f['template'], $f['valid'], 'staff-id-active-second');
+    expect(DB::table('staff_digital_id_cards')->where('employee_id', $f['employee'])->where('status', 'active')->count())->toBe(1)
+        ->and(DB::table('staff_digital_id_cards')->where('id', $first['data']['id'])->value('status'))->toBe('replaced')
+        ->and(DB::table('staff_digital_id_cards')->where('id', $second['data']['id'])->value('status'))->toBe('active');
+    expect(fn () => $action->releaseQr($f['actor'], $first['data']['id'], 'staff-id-replaced-qr'))
+        ->toThrow(ValidationException::class);
+    $action->releaseQr($f['actor'], $second['data']['id'], 'staff-id-active-qr');
+    expect(DB::table('staff_digital_id_cards')->where('employee_id', $f['employee'])->where('status', 'active')->count())->toBe(1);
+});
+
+it('rejects printing a card before QR release', function (): void {
+    $f = staffDigitalIdFixture('digital-id-print-before-release');
+    $action = app(StaffDigitalIdCards::class);
+    $card = $action->issue($f['actor'], $f['employee'], $f['template'], $f['valid'], 'staff-id-print-before-release-issue');
+
+    expect(fn () => $action->print($f['actor'], $card['data']['id'], 'staff-id-print-before-release-request'))
+        ->toThrow(HttpException::class);
+    expect(DB::table('tenant_document_render_jobs')->count())->toBe(0)
+        ->and(DB::table('tenant_document_snapshots')->count())->toBe(0);
+});
+
+it('rejects printing a replaced card after its replacement is issued', function (): void {
+    $f = staffDigitalIdFixture('digital-id-print-replaced');
+    $action = app(StaffDigitalIdCards::class);
+    $old = $action->issue($f['actor'], $f['employee'], $f['template'], $f['valid'], 'staff-id-print-replaced-old');
+    $action->releaseQr($f['actor'], $old['data']['id'], 'staff-id-print-replaced-old-qr');
+    $new = $action->issue($f['actor'], $f['employee'], $f['template'], $f['valid'], 'staff-id-print-replaced-new');
+
+    expect(fn () => $action->print($f['actor'], $old['data']['id'], 'staff-id-print-replaced-old-request'))
+        ->toThrow(HttpException::class);
+    expect(DB::table('staff_digital_id_cards')->where('id', $new['data']['id'])->value('status'))->toBe('active')
+        ->and(DB::table('tenant_document_render_jobs')->count())->toBe(0);
+});
+
+it('scopes QR release idempotency to the card as well as the tenant and request key', function (): void {
+    $f = staffDigitalIdFixture('digital-id-qr-key-card-scope');
+    $action = app(StaffDigitalIdCards::class);
+    $first = $action->issue($f['actor'], $f['employee'], $f['template'], $f['valid'], 'staff-id-qr-card-one');
+    $otherEmployee = Employee::query()->create([
+        'institution_id' => $f['institution_id'],
+        'employee_number' => 'E-002',
+        'display_name' => 'Second Employee',
+        'department_code' => 'ADMIN',
+        'designation_code' => 'OFFICER',
+        'employment_type' => 'full_time',
+        'joined_on' => now()->toDateString(),
+        'status' => 'active',
+    ]);
+    $second = $action->issue($f['actor'], (string) $otherEmployee->getKey(), $f['template'], $f['valid'], 'staff-id-qr-card-two');
+    $action->releaseQr($f['actor'], $first['data']['id'], 'same-qr-release-key-for-two-cards');
+    $released = $action->releaseQr($f['actor'], $second['data']['id'], 'same-qr-release-key-for-two-cards');
+
+    expect($released['data']['id'])->toBe($second['data']['id'])
+        ->and($released['data']['qr_payload'])->toMatch('/^rektrs-id:v1:[a-f0-9]{64}$/')
+        ->and(DB::table('staff_digital_id_cards')->whereNotNull('qr_released_at')->count())->toBe(2);
+});

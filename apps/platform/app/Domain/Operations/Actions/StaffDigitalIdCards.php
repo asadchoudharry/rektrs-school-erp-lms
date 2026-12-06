@@ -1,0 +1,314 @@
+<?php
+
+namespace App\Domain\Operations\Actions;
+
+use App\Contracts\Tenancy\TenantContext;
+use App\Domain\ControlPlane\Models\AuditEvent;
+use App\Domain\Documents\GovernedDocumentOperations;
+use App\Domain\Operations\Models\Employee;
+use App\Domain\Sis\Models\StaffIdentityAlias;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+
+final class StaffDigitalIdCards
+{
+    public function __construct(
+        private readonly TenantContext $context,
+        private readonly GovernedDocumentOperations $documents,
+    ) {}
+
+    public static function qrPayload(string $token): string
+    {
+        return 'rektrs-id:v1:'.$token;
+    }
+
+    private function authorizeRead(User $actor): void
+    {
+        Gate::forUser($actor)->authorize('operations.people.read');
+        abort_unless($this->context->institutionId() !== null, 422, 'Institution context is required.');
+    }
+
+    private function authorizeIssue(User $actor): void
+    {
+        $this->authorizeRead($actor);
+        Gate::forUser($actor)->authorize('operations.staff_id.issue');
+    }
+
+    private function authorizePrint(User $actor): void
+    {
+        $this->authorizeRead($actor);
+        Gate::forUser($actor)->authorize('operations.staff_id.print');
+    }
+
+    private function authorizeQrRelease(User $actor): void
+    {
+        $this->authorizeRead($actor);
+        Gate::forUser($actor)->authorize('operations.staff_id.qr.release');
+    }
+
+    private function lock(string $key): void
+    {
+        DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', [$key]);
+    }
+
+    private function employee(string $id): Employee
+    {
+        return Employee::query()->where('institution_id', $this->context->institutionId())
+            ->whereNotIn('id', StaffIdentityAlias::query()->select('alias_employee_id'))
+            ->where('status', 'active')->lockForUpdate()->findOrFail($id);
+    }
+
+    private function template(string $id): object
+    {
+        $template = DB::table('tenant_document_templates')->where('tenant_id', $this->context->tenantId())
+            ->where('document_type', 'staff_id')->where('status', 'approved')->where('id', $id)->first();
+        if ($template === null || ! in_array('pdf', json_decode($template->allowed_formats, true, 512, JSON_THROW_ON_ERROR), true)) {
+            throw ValidationException::withMessages(['template_id' => 'An approved staff ID PDF template is required.']);
+        }
+
+        return $template;
+    }
+
+    /** @return list<object> */
+    public function templates(User $actor): array
+    {
+        $this->authorizeIssue($actor);
+
+        return DB::table('tenant_document_templates')->where('tenant_id', $this->context->tenantId())
+            ->where('document_type', 'staff_id')->where('status', 'approved')
+            ->whereRaw("allowed_formats @> '[\"pdf\"]'::jsonb")
+            ->orderBy('id')->get(['id', 'version', 'locale', 'page_profile'])->all();
+    }
+
+    /** @return array<string, mixed> */
+    public function listing(User $actor): array
+    {
+        $this->authorizeRead($actor);
+
+        return DB::table('staff_digital_id_cards')->where('tenant_id', $this->context->tenantId())
+            ->where('institution_id', $this->context->institutionId())
+            ->orderByDesc('created_at')->orderBy('id')
+            ->paginate(25, ['id', 'employee_id', 'template_id', 'valid_until', 'status', 'qr_released_at', 'created_at'])->toArray();
+    }
+
+    /** @return array{data: array<string, mixed>, replayed: bool} */
+    public function issue(User $actor, string $employeeId, string $templateId, string $validUntil, string $key): array
+    {
+        $this->authorizeIssue($actor);
+        $tenant = $this->context->tenantId();
+        $institution = $this->context->institutionId();
+        $request = hash('sha256', 'staff-id|'.$tenant.'|'.$key);
+        $fingerprint = hash('sha256', json_encode([$institution, $actor->getKey(), $employeeId, $templateId, $validUntil], JSON_THROW_ON_ERROR));
+
+        return DB::transaction(function () use ($actor, $employeeId, $templateId, $validUntil, $tenant, $institution, $request, $fingerprint): array {
+            $this->lock($request);
+            $existing = DB::table('staff_digital_id_cards')->where('tenant_id', $tenant)->where('request_hash', $request)->first();
+            if ($existing !== null) {
+                abort_unless(hash_equals($existing->fingerprint, $fingerprint), 409, 'Conflicting issuance replay.');
+
+                return ['data' => $this->resource($existing), 'replayed' => true];
+            }
+            $this->employee($employeeId);
+            $this->lock('employee-digital-id-active:'.$tenant.':'.$institution.':'.$employeeId);
+            $this->template($templateId);
+            if ($validUntil < now()->toDateString()) {
+                throw ValidationException::withMessages(['valid_until' => 'Validity cannot end in the past.']);
+            }
+            $id = (string) Str::uuid7();
+            $previous = DB::table('staff_digital_id_cards')
+                ->where('tenant_id', $tenant)
+                ->where('institution_id', $institution)
+                ->where('employee_id', $employeeId)
+                ->where('status', 'active')
+                ->lockForUpdate()
+                ->first();
+            if ($previous !== null) {
+                DB::table('staff_digital_id_cards')->where('id', $previous->id)->update([
+                    'status' => 'replaced',
+                    'replaced_at' => now(),
+                    'replaced_by' => $actor->getKey(),
+                    'updated_at' => now(),
+                ]);
+                AuditEvent::query()->create([
+                    'tenant_id' => $tenant,
+                    'actor_id' => $actor->getKey(),
+                    'action' => 'operations.staff_id.replaced',
+                    'aggregate_type' => 'staff_digital_id_card',
+                    'aggregate_id' => $previous->id,
+                    'after' => ['replacement_employee_card_id' => $id],
+                    'occurred_at' => now(),
+                ]);
+            }
+            $record = [
+                'id' => $id,
+                'tenant_id' => $tenant,
+                'institution_id' => $institution,
+                'employee_id' => $employeeId,
+                'template_id' => $templateId,
+                'issued_by' => $actor->getKey(),
+                'valid_until' => $validUntil,
+                'status' => 'active',
+                'qr_token' => bin2hex(random_bytes(32)),
+                'request_hash' => $request,
+                'fingerprint' => $fingerprint,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ];
+            DB::table('staff_digital_id_cards')->insert($record);
+            AuditEvent::query()->create([
+                'tenant_id' => $tenant,
+                'actor_id' => $actor->getKey(),
+                'action' => 'operations.staff_id.issued',
+                'aggregate_type' => 'staff_digital_id_card',
+                'aggregate_id' => $id,
+                'after' => ['employee_id' => $employeeId, 'template_id' => $templateId, 'valid_until' => $validUntil, 'status' => 'active', 'replaced_card_id' => $previous?->id],
+                'occurred_at' => now(),
+            ]);
+
+            return ['data' => $this->resource((object) $record), 'replayed' => false];
+        }, attempts: 3);
+    }
+
+    /**
+     * Release the opaque QR payload only to a separately authorized issuer.
+     *
+     * @return array{data: array{id: string, qr_payload: string, released_at: string}, replayed: bool}
+     */
+    public function releaseQr(User $actor, string $cardId, string $key): array
+    {
+        $this->authorizeQrRelease($actor);
+        $tenant = $this->context->tenantId();
+        $request = hash('sha256', 'staff-id-qr-release|'.$tenant.'|'.$cardId.'|'.$key);
+
+        return DB::transaction(function () use ($actor, $cardId, $tenant, $request): array {
+            $this->lock($request);
+            $card = DB::table('staff_digital_id_cards')
+                ->where('tenant_id', $tenant)
+                ->where('institution_id', $this->context->institutionId())
+                ->where('id', $cardId)
+                ->lockForUpdate()
+                ->firstOrFail();
+            if ($card->status !== 'active' || $card->valid_until < now()->toDateString()) {
+                throw ValidationException::withMessages(['card' => 'Only a valid active card may release its QR payload.']);
+            }
+            $this->employee($card->employee_id);
+            $this->template($card->template_id);
+            if ($card->qr_released_at !== null) {
+                abort_unless(
+                    hash_equals((string) $card->qr_release_request_hash, $request) && $card->qr_released_by === $actor->getKey(),
+                    409,
+                    'The QR payload has already been released under another request.'
+                );
+
+                return ['data' => [
+                    'id' => $card->id,
+                    'qr_payload' => self::qrPayload($card->qr_token),
+                    'released_at' => (string) $card->qr_released_at,
+                ], 'replayed' => true];
+            }
+            DB::table('staff_digital_id_cards')->where('id', $cardId)->update([
+                'qr_released_at' => now(),
+                'qr_released_by' => $actor->getKey(),
+                'qr_release_request_hash' => $request,
+                'updated_at' => now(),
+            ]);
+            AuditEvent::query()->create([
+                'tenant_id' => $tenant,
+                'actor_id' => $actor->getKey(),
+                'action' => 'operations.staff_id.qr.released',
+                'aggregate_type' => 'staff_digital_id_card',
+                'aggregate_id' => $cardId,
+                'after' => ['status' => 'active', 'qr_released_at' => now()->toISOString()],
+                'occurred_at' => now(),
+            ]);
+
+            return ['data' => [
+                'id' => $cardId,
+                'qr_payload' => self::qrPayload($card->qr_token),
+                'released_at' => now()->toISOString(),
+            ], 'replayed' => false];
+        }, attempts: 3);
+    }
+
+    /** @return array{data: array<string, mixed>, replayed: bool} */
+    public function print(User $actor, string $cardId, string $key): array
+    {
+        $this->authorizePrint($actor);
+        $tenant = $this->context->tenantId();
+        $request = hash('sha256', 'staff-id-print|'.$tenant.'|'.$key);
+
+        return DB::transaction(function () use ($actor, $cardId, $tenant, $request): array {
+            $this->lock($request);
+            $card = DB::table('staff_digital_id_cards')->where('tenant_id', $tenant)
+                ->where('institution_id', $this->context->institutionId())->where('id', $cardId)->lockForUpdate()->firstOrFail();
+            abort_unless($card->status === 'active' && $card->qr_released_at !== null, 409, 'Only an active card with a released QR can be printed.');
+            abort_if($card->valid_until < now()->toDateString(), 422, 'Card validity has ended.');
+            $employee = $this->employee($card->employee_id);
+            $existing = DB::table('staff_digital_id_prints')->where('tenant_id', $tenant)->where('request_hash', $request)->first();
+            if ($existing !== null) {
+                abort_unless($existing->card_id === $cardId && $existing->requested_by === $actor->getKey(), 409, 'Conflicting print replay.');
+                $render = DB::table('tenant_document_render_jobs')->where('tenant_id', $tenant)->where('id', $existing->render_id)->firstOrFail();
+
+                return ['data' => ['render_id' => $render->id, 'status' => $render->status], 'replayed' => true];
+            }
+            $template = $this->template($card->template_id);
+            $checksum = hash('sha256', json_encode([
+                $card->id, $employee->getKey(), $employee->employee_number, $employee->display_name,
+                $employee->department_code, $employee->designation_code, $card->valid_until,
+                self::qrPayload($card->qr_token), $template->layout_checksum,
+            ], JSON_THROW_ON_ERROR));
+            $expires = now()->addHour();
+            $snapshot = $this->documents->captureStaffIdSnapshotForPrint($actor, [
+                'snapshot_key' => 'staff-id-'.$request,
+                'domain' => 'hr',
+                'purpose' => 'staff_id',
+                'data_classification' => 'confidential',
+                'subject_scope_hash' => hash('sha256', $tenant.'|'.$card->institution_id.'|'.$card->employee_id),
+                'query_signature' => hash('sha256', 'staff-id-v1'),
+                'source_checksum' => $checksum,
+                'snapshot_checksum' => $checksum,
+                'source_record_count' => 1,
+                'frozen_record_count' => 1,
+                'captured_at' => now(),
+                'expires_at' => $expires,
+            ]);
+            $render = $this->documents->queueStaffIdRender($actor, [
+                'render_key' => 'staff-id-'.$request,
+                'template_id' => $card->template_id,
+                'snapshot_id' => $snapshot['data']->id,
+                'output_format' => 'pdf',
+                'watermark_policy' => 'none',
+                'redaction_policy' => 'role_default',
+                'render_input_checksum' => $checksum,
+                'expires_at' => $expires,
+            ]);
+            DB::table('staff_digital_id_prints')->insert([
+                'id' => (string) Str::uuid7(),
+                'tenant_id' => $tenant,
+                'card_id' => $cardId,
+                'render_id' => $render['data']->id,
+                'requested_by' => $actor->getKey(),
+                'request_hash' => $request,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+            return ['data' => ['render_id' => $render['data']->id, 'status' => $render['data']->status], 'replayed' => false];
+        }, attempts: 3);
+    }
+
+    /** @return array<string, mixed> */
+    private function resource(object $card): array
+    {
+        return [
+            'id' => $card->id,
+            'employee_id' => $card->employee_id,
+            'template_id' => $card->template_id,
+            'valid_until' => $card->valid_until,
+            'status' => $card->status,
+        ];
+    }
+}

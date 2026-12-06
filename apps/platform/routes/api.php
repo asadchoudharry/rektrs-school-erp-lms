@@ -59,6 +59,7 @@ use App\Http\Controllers\Api\V1\Operations\LibraryCategoryController;
 use App\Http\Controllers\Api\V1\Operations\LibraryOperationsController;
 use App\Http\Controllers\Api\V1\Operations\OperationsQueryController;
 use App\Http\Controllers\Api\V1\Operations\PeopleOperationsController;
+use App\Http\Controllers\Api\V1\Operations\StaffDigitalIdController;
 use App\Http\Controllers\Api\V1\Operations\StaffSelfServiceController;
 use App\Http\Controllers\Api\V1\Operations\TransportOperationsController;
 use App\Http\Controllers\Api\V1\Platform\AcademicYearRolloverController;
@@ -1216,6 +1217,11 @@ Route::prefix('v1')
             ->whereUuid('visit')->name('api.v1.operations.front-office.gate-passes.transition');
         Route::get('operations/front-office', [OperationsQueryController::class, 'frontOffice'])
             ->name('api.v1.operations.front-office.index');
+        Route::get('operations/staff-digital-id-cards', [StaffDigitalIdController::class, 'index'])->name('api.v1.operations.staff-digital-id-cards.index');
+        Route::get('operations/staff-digital-id-card-templates', [StaffDigitalIdController::class, 'templates'])->name('api.v1.operations.staff-digital-id-card-templates.index');
+        Route::post('operations/staff-digital-id-cards', [StaffDigitalIdController::class, 'store'])->name('api.v1.operations.staff-digital-id-cards.store');
+        Route::post('operations/staff-digital-id-cards/{card}/print', [StaffDigitalIdController::class, 'print'])->whereUuid('card')->name('api.v1.operations.staff-digital-id-cards.print');
+        Route::post('operations/staff-digital-id-cards/{card}/qr-release', [StaffDigitalIdController::class, 'releaseQr'])->whereUuid('card')->name('api.v1.operations.staff-digital-id-cards.qr-release');
         Route::post('operations/employees', [PeopleOperationsController::class, 'employee'])
             ->name('api.v1.operations.employees.store');
         Route::post(

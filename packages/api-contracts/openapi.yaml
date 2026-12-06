@@ -1101,6 +1101,84 @@ paths:
         "200": { description: Exact replay and current queue status }
         "403": { description: Dedicated student ID print permission required }
         "409": { description: Conflicting replay }
+  /api/v1/operations/staff-digital-id-cards:
+    get:
+      operationId: listStaffDigitalIdCards
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+      responses:
+        "200": { description: Institution-scoped issued staff cards }
+        "403": { description: Staff ID read permission required }
+    post:
+      operationId: issueStaffDigitalIdCard
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [employee_id, template_id, valid_until]
+              properties:
+                employee_id: { type: string, format: uuid }
+                template_id: { type: string, format: uuid }
+                valid_until: { type: string, format: date }
+      responses:
+        "201": { description: Issued card metadata without QR payload }
+        "200": { description: Exact replay }
+        "403": { description: Dedicated staff ID issue permission required }
+        "409": { description: Conflicting replay }
+        "422": { description: Invalid staff, template or validity }
+  /api/v1/operations/staff-digital-id-card-templates:
+    get:
+      operationId: listStaffDigitalIdTemplates
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+      responses:
+        "200": { description: Approved staff ID templates }
+        "403": { description: Staff read permission required }
+  /api/v1/operations/staff-digital-id-cards/{card}/qr-release:
+    post:
+      operationId: releaseStaffDigitalIdQr
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - { name: card, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: QR payload released to separately authorized actor }
+        "403": { description: Dedicated QR release permission required }
+        "404": { description: Card unavailable }
+        "409": { description: QR already released under another request or card inactive }
+        "422": { description: Card expired or invalid }
+  /api/v1/operations/staff-digital-id-cards/{card}/print:
+    post:
+      operationId: queueStaffDigitalIdPrint
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - { name: card, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "202": { description: Governed staff ID render request queued; artifact not generated }
+        "200": { description: Exact replay and current queue status }
+        "403": { description: Dedicated staff ID print permission required }
+        "409": { description: Conflicting replay }
   /api/v1/sis/students:
     get:
       operationId: listStudents
@@ -6103,7 +6181,7 @@ paths:
               properties:
                 template_key: { type: string, minLength: 16, maxLength: 180 }
                 version: { type: integer, minimum: 1 }
-                document_type: { enum: [fee_receipt, student_id, result_card, certificate, admission_letter, ledger, attendance_report, custom_report] }
+                document_type: { enum: [fee_receipt, student_id, staff_id, result_card, certificate, admission_letter, ledger, attendance_report, custom_report] }
                 locale: { enum: [en, ur, ar, en-PK, ar-SA] }
                 page_profile: { enum: [a4_portrait, a4_landscape, letter, thermal_80mm, label] }
                 allowed_formats:
