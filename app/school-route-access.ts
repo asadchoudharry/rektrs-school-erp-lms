@@ -52,6 +52,7 @@ export const schoolRouteAccess: Record<SchoolRouteId, SchoolRouteAccessPolicy> =
     ],
   },
   settings: { allOf: ["tenant:access"] },
+  staff: { allOf: ["tenant:access", "role:staff"] },
   teacher: { allOf: ["tenant:access", "role:teacher"] },
   student: { allOf: ["tenant:access", "role:student", permission("sis.portal.self")] },
   parent: { allOf: ["tenant:access", "role:guardian", permission("sis.portal.self")] },

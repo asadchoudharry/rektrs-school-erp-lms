@@ -58,6 +58,7 @@ use App\Http\Controllers\Api\V1\Operations\LibraryCategoryController;
 use App\Http\Controllers\Api\V1\Operations\LibraryOperationsController;
 use App\Http\Controllers\Api\V1\Operations\OperationsQueryController;
 use App\Http\Controllers\Api\V1\Operations\PeopleOperationsController;
+use App\Http\Controllers\Api\V1\Operations\StaffSelfServiceController;
 use App\Http\Controllers\Api\V1\Operations\TransportOperationsController;
 use App\Http\Controllers\Api\V1\Platform\AcademicYearRolloverController;
 use App\Http\Controllers\Api\V1\Platform\AddonCompatibilityCenterController;
@@ -1155,6 +1156,7 @@ Route::prefix('v1')
         )->name('api.v1.lms.realtime-events.store');
         Route::get('operations/overview', [OperationsQueryController::class, 'overview'])
             ->name('api.v1.operations.overview.show');
+        Route::get('operations/me', StaffSelfServiceController::class)->name('api.v1.operations.me.show');
         Route::get('operations/people', [OperationsQueryController::class, 'people'])
             ->name('api.v1.operations.people.index');
         Route::get('operations/library-categories', [LibraryCategoryController::class, 'index'])->name('api.v1.operations.library-categories.index');
