@@ -2,10 +2,9 @@
 
 use App\Domain\Onboarding\Support\SelfServiceIntakeScope;
 use App\Domain\Onboarding\Support\SelfServiceMailTransport;
-use App\Jobs\ProvisionSelfServiceSchool;
 use App\Mail\SchoolOwnerClaimMail;
 use Database\Seeders\DatabaseSeeder;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -13,7 +12,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 
-uses(RefreshDatabase::class);
+uses(DatabaseMigrations::class);
 
 it('processes actual self-service provisioning through a Redis worker', function (): void {
     $queue = 'onboarding-acceptance-'.Str::uuid7();
@@ -39,7 +38,6 @@ it('processes actual self-service provisioning through a Redis worker', function
         'privacy_accepted' => true,
     ], ['Idempotency-Key' => 'worker-acceptance-'.Str::uuid7()])->assertAccepted();
     $id = $response->json('data.id');
-    Queue::connection('redis')->pushOn($queue, new ProvisionSelfServiceSchool($id));
     expect(Queue::connection('redis')->size($queue))->toBe(1);
     $this->assertDatabaseCount('tenants', 0);
     Mail::assertNothingSent();
