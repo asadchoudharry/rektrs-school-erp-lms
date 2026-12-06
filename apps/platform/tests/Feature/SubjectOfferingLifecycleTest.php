@@ -70,9 +70,15 @@ it('blocks deleting an offering linked to an LMS course and audits the preserved
         [...$context['headers'], 'X-Academic-Session-ID' => $session],
     )->assertUnprocessable()->assertJsonValidationErrors(['subject_offering_id']);
 
+    activateTestTenantContext($context);
+
     $this->assertDatabaseHas('lms_courses', [
         'id' => $courseId,
         'subject_offering_id' => $offering,
+    ]);
+    $this->assertDatabaseHas('subject_offerings', [
+        'id' => $offering,
+        'tenant_id' => $context['tenant_id'],
     ]);
     $this->assertDatabaseHas('audit_events', [
         'tenant_id' => $context['tenant_id'],
