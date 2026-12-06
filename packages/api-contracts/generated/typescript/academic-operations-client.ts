@@ -567,7 +567,7 @@ export class AcademicOperationsApiClient {
   }
 
   private async request<T = unknown>(
-    method: "GET" | "POST" | "PUT",
+    method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE",
     path: string,
     body?: unknown,
     idempotencyKey?: string,
@@ -592,7 +592,7 @@ export class AcademicOperationsApiClient {
     const response = await this.transport(`${this.baseUrl}${path}`, {
       method,
       headers,
-      ...(method === "GET" ? {} : { body: JSON.stringify(body ?? {}) }),
+      ...(method === "GET" || (method === "DELETE" && body === undefined) ? {} : { body: JSON.stringify(body ?? {}) }),
     });
     if (!response.ok) {
       throw new Error(`School API request failed with status ${response.status}.`);
