@@ -42,7 +42,7 @@ for (const g of selected) {
   if (preflight) continue;
   if (g.id !== 'G01') {
     try {
-      const evidence = executeAdapter({gate:g.id,profile,commit,dir});
+      const evidence = await executeAdapter({gate:g.id,profile,commit,dir});
       g.status='PASS';
       g.reason='Signed external evidence and applicable independent checks verified';
       g.evidence=evidence;

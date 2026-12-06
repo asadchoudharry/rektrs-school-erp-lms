@@ -1,0 +1,14 @@
+<?php
+
+test('aggregate acceptance and release regression tests are present and wired to the pilot runner', function (): void {
+    $root = dirname(__DIR__, 4);
+    $runner = file_get_contents($root.'/scripts/acceptance/run.mjs');
+    $verifier = file_get_contents($root.'/scripts/acceptance/verify.mjs');
+    $adapter = file_get_contents($root.'/scripts/acceptance/adapters.mjs');
+    $tests = file_get_contents($root.'/scripts/acceptance/aggregate.test.mjs');
+
+    expect($runner)->toBeString()->toContain('await executeAdapter(')
+        ->and($verifier)->toBeString()->toContain('verifyReportEnvelope(', 'verifyObservedEnvelope(', 'verifyReleaseEvidence(')
+        ->and($adapter)->toBeString()->toContain('verifyReleaseEvidence(', 'await expectedRelease(')
+        ->and($tests)->toBeString()->toContain('foreign tenant', 'excluded evidence', 'exact source digest');
+});
