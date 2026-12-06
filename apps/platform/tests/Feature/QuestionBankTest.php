@@ -148,6 +148,10 @@ it('records submitted-attempt item evidence and reports observed facility analys
         'answers' => [['item_id' => $itemId, 'selected_index' => 1]],
     ];
     $this->postJson($attemptPath, [...$payload, 'score_basis_points' => 0], $headers)->assertUnprocessable();
+    $this->postJson($attemptPath, [...$payload, 'response_checksum' => hash('sha256', 'test fixture')], $headers)->assertUnprocessable();
+    $adapterPayload = $payload;
+    unset($adapterPayload['answers']);
+    $this->postJson($attemptPath, [...$adapterPayload, 'score_basis_points' => 10000, 'response_checksum' => hash('sha256', 'test fixture')], $headers)->assertUnprocessable();
     $this->postJson($attemptPath, [...$payload, 'answers' => [['item_id' => $itemId, 'selected_index' => 9]]], $headers)->assertUnprocessable();
     $this->postJson($attemptPath, [...$payload, 'answers' => [['item_id' => (string) Str::uuid7(), 'selected_index' => 0]]], $headers)->assertUnprocessable();
     $first = $this->postJson($attemptPath, $payload, $headers)->assertCreated()->assertJsonPath('data.score_basis_points', 10000)->json('data.id');
@@ -162,8 +166,43 @@ it('records submitted-attempt item evidence and reports observed facility analys
         ->assertJsonPath('data.0.observed_count', 2)
         ->assertJsonPath('data.0.correct_count', 1)
         ->assertJsonPath('data.0.facility_basis_points', 5000)
+        ->assertJsonPath('data.0.unverified_count', 0)
+        ->assertJsonPath('meta.source', 'server_scored_item_evidence')
         ->assertJsonPath('meta.aggregate_quiz_scores_used', false);
     activateTestTenantContext($c);
     expect(DB::table('lms_quiz_attempts')->where('lms_quiz_id', $quizId)->count())->toBe(2)
-        ->and(DB::table('question_bank_item_results')->where('assembly_id', $assemblyId)->count())->toBe(2);
+        ->and(DB::table('question_bank_item_results')->where('assembly_id', $assemblyId)->where('source', 'server_scored')->count())->toBe(2);
+
+    // A submitted attempt predating verified scoring has no authenticated item evidence.
+    $historicalAttemptId = (string) Str::uuid7();
+    DB::table('lms_quiz_attempts')->insert([
+        'id' => $historicalAttemptId,
+        'tenant_id' => $c['tenant_id'],
+        'lms_quiz_id' => $quizId,
+        'student_id' => $student->getKey(),
+        'attempt_number' => 3,
+        'idempotency_key' => (string) Str::uuid7(),
+        'status' => 'submitted',
+        'response_checksum' => hash('sha256', 'historical fixture'),
+        'score_basis_points' => 10000,
+        'started_at' => now()->subMinutes(10),
+        'submitted_at' => now()->subMinutes(9),
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+    $this->postJson($base.'item-results', [
+        'assembly_id' => $assemblyId,
+        'attempt_id' => $historicalAttemptId,
+        'item_id' => $itemId,
+        'selected_index' => 1,
+        'source' => 'server_scored',
+    ], [...$headers, 'Idempotency-Key' => (string) Str::uuid7()])
+        ->assertCreated()->assertJsonPath('data.source', 'unverified');
+    $this->getJson($base.'assemblies/'.$assemblyId.'/analysis', $headers)
+        ->assertOk()
+        ->assertJsonPath('data.0.observed_count', 2)
+        ->assertJsonPath('data.0.correct_count', 1)
+        ->assertJsonPath('data.0.unverified_count', 1)
+        ->assertJsonPath('data.0.facility_basis_points', 5000);
+
 });
