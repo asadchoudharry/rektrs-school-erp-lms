@@ -186,6 +186,13 @@ export default function SubjectOfferingPanel({ session, structure, mode, onSaved
           <label>Maximum marks<input required type="number" min="0.01" step="0.01" value={draft.maximumMarks} onChange={event => setAssessmentDrafts(current => ({ ...current, [id]: { ...draft, maximumMarks: event.target.value } }))}/></label>
           <label>Pass marks<input required type="number" min="0" max={draft.maximumMarks} step="0.01" value={draft.passMarks} onChange={event => setAssessmentDrafts(current => ({ ...current, [id]: { ...draft, passMarks: event.target.value } }))}/></label>
         </fieldset>;
-      })}<button disabled={busy || loading || selectedOfferings.length===0 || Number(pass)>Number(maximum)}>Create exam</button></form>}
+      })}<button disabled={busy || loading || selectedOfferings.length===0 || selectedOfferings.some(id => {
+        const draft = assessmentDrafts[id];
+        if (!draft || !draft.title.trim()) return true;
+        const maximumMarks = Number(draft.maximumMarks);
+        const passMarks = Number(draft.passMarks);
+        return !Number.isFinite(maximumMarks) || maximumMarks <= 0
+          || !Number.isFinite(passMarks) || passMarks < 0 || passMarks > maximumMarks;
+      })}>Create exam</button></form>}
   </section>;
 }
