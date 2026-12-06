@@ -9546,7 +9546,7 @@ paths:
         - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
         - { name: assembly, in: path, required: true, schema: { type: string, format: uuid } }
       responses:
-        "200": { description: Verified server-scored item counts and facility basis points; unverified historical evidence counted separately }
+        "200": { description: Verified facility and option-frequency counts; historical rows without selections and unverified evidence counted separately }
         "403": { description: Permission denied }
         "404": { description: Assembly unavailable }
 components:

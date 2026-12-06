@@ -222,7 +222,25 @@ final class QuestionBankController extends Controller
             $verified = $query->where('source', 'server_scored');
             $count = (clone $verified)->count();
             $correct = (clone $verified)->where('correct', true)->count();
-            $rows[] = ['item_id' => $id, 'observed_count' => $count, 'correct_count' => $correct, 'facility_basis_points' => $count === 0 ? null : (int) round(10000 * $correct / $count), 'unverified_count' => $unverified];
+            $item = $this->records('items', $institution)->whereKey($id)->firstOrFail();
+            $optionCounts = [];
+            foreach (array_keys((array) $item->getAttribute('options')) as $index) {
+                $optionCounts[] = [
+                    'selected_index' => $index,
+                    'count' => (clone $verified)->where('selected_index', $index)->count(),
+                ];
+            }
+            $selectionCount = (clone $verified)->whereNotNull('selected_index')->count();
+            $rows[] = [
+                'item_id' => $id,
+                'observed_count' => $count,
+                'correct_count' => $correct,
+                'facility_basis_points' => $count === 0 ? null : (int) round(10000 * $correct / $count),
+                'unverified_count' => $unverified,
+                'selection_observed_count' => $selectionCount,
+                'selection_unavailable_count' => $count - $selectionCount,
+                'option_counts' => $optionCounts,
+            ];
         }
 
         return response()->json(['data' => $rows, 'meta' => ['source' => 'server_scored_item_evidence', 'aggregate_quiz_scores_used' => false]]);
