@@ -146,6 +146,10 @@ final class ManageHostelFees
                 return ['payment' => FinancePayment::query()->findOrFail($existing->finance_payment_id), 'replayed' => true];
             }
             $charge = HostelFeeCharge::query()->where('tenant_id', $s['tenant_id'])->lockForUpdate()->findOrFail($chargeId);
+            if ($input['period_key'] !== $charge->period_key) {
+                throw ValidationException::withMessages(['period_key' => 'Collection period must match the hostel charge period.']);
+            }
+
             $doc = FinanceDocument::query()->where('institution_id', $s['institution_id'])->findOrFail($charge->finance_document_id);
             if ((int) $input['amount_minor'] > (int) $doc->open_minor) {
                 throw ValidationException::withMessages(['amount_minor' => 'Collection exceeds invoice outstanding balance.']);
