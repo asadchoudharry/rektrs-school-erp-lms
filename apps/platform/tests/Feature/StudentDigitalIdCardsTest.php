@@ -218,7 +218,15 @@ it('scopes QR release idempotency to the card as well as the tenant and request 
     $f = digitalIdFixture('digital-id-qr-key-card-scope');
     $action = app(StudentDigitalIdCards::class);
     $first = $action->issue($f['actor'], $f['student'], $f['template'], $f['valid'], 'student-id-qr-card-one');
-    $second = $action->issue($f['actor'], $f['student'], $f['template'], $f['valid'], 'student-id-qr-card-two');
+    $otherStudent = Student::query()->create([
+        'institution_id' => $f['institution_id'],
+        'student_number' => 'S-002',
+        'given_name' => 'Second',
+        'family_name' => 'Student',
+        'admitted_on' => now()->toDateString(),
+        'status' => 'active',
+    ]);
+    $second = $action->issue($f['actor'], (string) $otherStudent->getKey(), $f['template'], $f['valid'], 'student-id-qr-card-two');
     $action->releaseQr($f['actor'], $first['data']['id'], 'same-qr-release-key-for-two-cards');
     $released = $action->releaseQr($f['actor'], $second['data']['id'], 'same-qr-release-key-for-two-cards');
 
