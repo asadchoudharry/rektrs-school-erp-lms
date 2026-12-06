@@ -1086,6 +1086,36 @@ paths:
         "404": { description: Card unavailable }
         "409": { description: QR already released under another request or card inactive }
         "422": { description: Card expired or invalid }
+  /api/v1/sis/digital-id-cards/bulk-print:
+    post:
+      operationId: bulkPrintStudentDigitalIdCards
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [card_ids]
+              properties:
+                card_ids:
+                  type: array
+                  minItems: 1
+                  maxItems: 50
+                  uniqueItems: true
+                  items: { type: string, format: uuid }
+      responses:
+        "202": { description: All selected render records queued atomically }
+        "200": { description: Exact batch replay }
+        "403": { description: Print permission required }
+        "404": { description: Card unavailable }
+        "409": { description: Inactive or unreleased card or conflicting replay }
+        "422": { description: Invalid selection or expired card }
   /api/v1/sis/digital-id-cards/{card}/print:
     post:
       operationId: queueStudentDigitalIdPrint
@@ -1164,6 +1194,36 @@ paths:
         "404": { description: Card unavailable }
         "409": { description: QR already released under another request or card inactive }
         "422": { description: Card expired or invalid }
+  /api/v1/operations/staff-digital-id-cards/bulk-print:
+    post:
+      operationId: bulkPrintStaffDigitalIdCards
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [card_ids]
+              properties:
+                card_ids:
+                  type: array
+                  minItems: 1
+                  maxItems: 50
+                  uniqueItems: true
+                  items: { type: string, format: uuid }
+      responses:
+        "202": { description: All selected render records queued atomically }
+        "200": { description: Exact batch replay }
+        "403": { description: Print permission required }
+        "404": { description: Card unavailable }
+        "409": { description: Inactive or unreleased card or conflicting replay }
+        "422": { description: Invalid selection or expired card }
   /api/v1/operations/staff-digital-id-cards/{card}/print:
     post:
       operationId: queueStaffDigitalIdPrint
