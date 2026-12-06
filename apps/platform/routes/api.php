@@ -922,6 +922,7 @@ Route::prefix('v1')
             ->name('api.v1.finance.fee-plans.store');
         Route::get('finance/gateway-profiles', [MerchantGatewayProfileController::class, 'index'])
             ->name('api.v1.finance.gateway-profiles.index');
+        Route::post('finance/gateway-profiles/{profile}/service-actors', [MerchantGatewayProfileController::class, 'serviceActor'])->whereUuid('profile')->name('api.v1.finance.gateway-profiles.service-actors.store');
         Route::post('finance/gateway-profiles/{profile}/callbacks', MerchantGatewayCallbackController::class)
             ->middleware('throttle:60,1')->whereUuid('profile')->name('api.v1.finance.gateway-profiles.callbacks.store');
         Route::post('finance/gateway-profiles/{profile}/credentials', [MerchantGatewayProfileController::class, 'credentials'])

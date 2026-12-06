@@ -36,7 +36,7 @@ final class ProvisionMerchantCredentials
                 throw ValidationException::withMessages(['service_actor_id' => 'An active dedicated gateway worker membership is required.']);
             }
             $permissions = $membership->getAttribute('permissions');
-            if (! is_array($permissions) || count($permissions) !== 1 || array_values($permissions) !== ['finance.gateway_events.ingest']) {
+            if (! is_array($permissions) || count($permissions) !== 1 || $permissions[0] !== 'finance.gateway_events.ingest') {
                 throw ValidationException::withMessages(['service_actor_id' => 'The gateway worker must have only the event-ingest permission.']);
             }
             $worker = User::query()->find($serviceActor);
@@ -45,8 +45,8 @@ final class ProvisionMerchantCredentials
                 throw ValidationException::withMessages(['service_actor_id' => 'An independent active dedicated gateway worker is required.']);
             }
 
-            $previous = $profile->getAttribute('encrypted_credentials');
-            if (is_array($previous) && hash_equals((string) ($previous['secret'] ?? ''), $secret)) {
+            $previousCredentials = $profile->getAttribute('encrypted_credentials');
+            if (is_array($previousCredentials) && hash_equals((string) ($previousCredentials['secret'] ?? ''), $secret)) {
                 throw ValidationException::withMessages(['secret' => 'Replacement credentials must contain a different secret.']);
             }
 
