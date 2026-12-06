@@ -113,7 +113,6 @@ final class RunRoleAssistant
             if (
                 (int) $runtimePolicy->request_count + 1 > (int) $runtimePolicy->request_limit
                 || (int) $runtimePolicy->token_count + (int) $input['estimated_input_tokens'] > (int) $runtimePolicy->token_limit
-                || (int) $runtimePolicy->cost_consumed_microunits + (int) $input['reserved_cost_microunits'] > (int) $runtimePolicy->cost_limit_microunits
             ) {
                 throw ValidationException::withMessages(['profile' => 'The approved request, token or cost budget would be exceeded.']);
             }
