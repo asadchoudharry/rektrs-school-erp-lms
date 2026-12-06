@@ -91,6 +91,7 @@ final class AwardBadge
                 'after' => ['student_id' => $student->getKey(), 'badge_definition_id' => $badge->getKey(), 'reason' => $reason],
                 'occurred_at' => now(),
             ]);
+
             return $award;
         }, attempts: 3);
     }

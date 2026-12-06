@@ -15,6 +15,7 @@ final class AwardBadgeController extends Controller
         $actor = $request->user();
         abort_unless($actor instanceof User, 401);
         $award = $action->handle($actor, $request->only(['student_id', 'badge_definition_id', 'reason']));
+
         return response()->json(['data' => [
             'type' => 'reward_badge_awards', 'id' => $award->getKey(),
             'attributes' => ['student_id' => $award->student_id, 'badge_definition_id' => $award->badge_definition_id,

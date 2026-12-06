@@ -14,7 +14,8 @@ it('awards a badge once and records audit evidence', function (): void {
     $f = rewardsFixture('badge-award');
     $badge = app(CreateBadgeDefinition::class)->handle($f['actor'], ['name' => 'Synthetic Star', 'icon' => 'star', 'criteria' => 'Manual']);
     $input = ['student_id' => $f['input']['student_id'], 'badge_definition_id' => $badge->getKey(), 'reason' => 'Recognition'];
-    app(AwardBadge::class)->handle($f['actor'], $input);
+    $award = app(AwardBadge::class)->handle($f['actor'], $input);
+    expect($award->fresh()->awarded_at->toIso8601String())->toBe($award->awarded_at->toIso8601String());
     expect(fn () => app(AwardBadge::class)->handle($f['actor'], $input))->toThrow(ValidationException::class);
     expect(DB::table('reward_badge_awards')->count())->toBe(1)
         ->and(DB::table('audit_events')->where('action', 'rewards.badge.awarded')->count())->toBe(1);
