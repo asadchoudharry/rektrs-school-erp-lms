@@ -456,7 +456,6 @@ it('F1-T19 and T20 activate a newly registered finance checker only after real T
             ->where('aggregate_id', $draft->getKey())->where('actor_id', $checker->getKey())->count())->toBe(1);
 });
 
-
 it('F1 accepts an existing verified account without a target-school token or credential changes', function (): void {
     [$context, $input] = staffRegistrationFixture();
     $user = User::query()->create([
@@ -505,9 +504,13 @@ it('F1 existing-account acceptance cannot bypass account lockout', function (): 
         'email' => $input['email'],
         'password' => $input['password'],
         'email_verified_at' => now(),
+    ]);
+    $user->forceFill([
         'locked_until' => now()->addMinutes(15),
         'failed_authentication_count' => 10,
-    ]);
+    ])->save();
+    expect((int) $user->fresh()->failed_authentication_count)->toBe(10)
+        ->and($user->fresh()->locked_until)->not->toBeNull();
     unset($input['name']);
     $this->postJson('/api/v1/auth/staff-invitations/accept-existing', $input)->assertUnprocessable();
     expect((int) $user->fresh()->failed_authentication_count)->toBe(10);
