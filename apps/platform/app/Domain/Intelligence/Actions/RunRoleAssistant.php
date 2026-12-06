@@ -99,6 +99,11 @@ final class RunRoleAssistant
             if (! $runtimePolicy) {
                 throw ValidationException::withMessages(['profile' => 'No active request, token and cost policy covers this assistant run.']);
             }
+            if ((int) $runtimePolicy->cost_limit_microunits !== 0
+                || (int) $runtimePolicy->cost_consumed_microunits !== 0
+                || (int) $input['reserved_cost_microunits'] !== 0) {
+                throw ValidationException::withMessages(['profile' => 'Only zero-cost assistant execution is permitted.']);
+            }
             if ($runtimePolicy->circuit_state === 'open' && $runtimePolicy->circuit_open_until?->isFuture()) {
                 throw ValidationException::withMessages(['profile' => 'The assistant circuit is open pending supervised recovery.']);
             }
