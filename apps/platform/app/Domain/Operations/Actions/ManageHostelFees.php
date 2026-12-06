@@ -48,6 +48,7 @@ final class ManageHostelFees
 
         return HostelFeeSchedule::query()->where($this->scope());
     }
+
  public function configure(User $actor, string $hostelCode, string $feePlanId): HostelFeeSchedule
  {
   Gate::forUser($actor)->authorize('operations.hostel.fees.manage'); $s=$this->scope();
@@ -61,6 +62,7 @@ final class ManageHostelFees
    return $schedule;
   },attempts:3);
  }
+
  /** @return array{charge:HostelFeeCharge,replayed:bool} */
  public function bill(
         User $actor,
@@ -93,6 +95,7 @@ final class ManageHostelFees
    return ['charge'=>$charge,'replayed'=>$result['replayed']];
   },attempts:3);
  }
+
  /**
   * @param array<string, mixed> $input
   * @return array{payment:FinancePayment,replayed:bool}
