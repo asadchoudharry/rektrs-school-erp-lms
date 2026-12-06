@@ -3,8 +3,9 @@ import { dirname, join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { artifact, loadProof, requireProof, sha256, Blocked } from './evidence.mjs';
-import { verifyReportEnvelope, verifyObservedEnvelope, verifyReleaseEvidence } from './aggregate.mjs';
-import { expectedRelease } from './release.mjs';
+import { verifyReportEnvelope, verifyObservedEnvelope } from './aggregate.mjs';
+import { reconcileGate } from './adapters.mjs';
+import { verifyReconciledObservation } from './reconciliation.mjs';
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const profile=JSON.parse(readFileSync(join(root,'apps/platform/tests/Fixtures/acceptance-pilot.json'),'utf8'));
@@ -36,11 +37,8 @@ try {
     requireProof(sha256(bytes)===g.evidence.sha256,'Observed evidence checksum mismatch');
     const observed=JSON.parse(bytes);
     const actual=verifyObservedEnvelope({observed,gate:g,proof:loaded.proof,proofDigest:loaded.digest,commit,tenant:report.tenant_id,profile});
-    if(g.id==='G07'){
-      const release=verifyReleaseEvidence({proof:loaded.proof,evidenceRoot:process.env.A1_EVIDENCE_DIR,...await expectedRelease(root)});
-      requireProof(Object.keys(actual).length===Object.keys(release).length &&
-        Object.entries(release).every(([key,value])=>actual[key]===value),'Observed release evidence mismatch');
-    }
+    const fresh=await reconcileGate({gate:g.id,root:process.env.A1_EVIDENCE_DIR,tenant:report.tenant_id,proof:loaded.proof});
+    verifyReconciledObservation(g.id,actual,fresh,loaded.proof);
   }
   for(const j of profile.journeys)requireProof(report.journeys.find(x=>x.id===j.id)?.status==='PASS','Journey incomplete: '+j.id);
   requireProof(report.automated_status==='PASS','Aggregate verdict mismatch');

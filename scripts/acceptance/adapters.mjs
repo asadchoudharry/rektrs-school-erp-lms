@@ -57,10 +57,7 @@ function restore(root, proof, tenant) {
     if(id && /^[a-f0-9]{64}$/.test(id)) docker(['rm','-f','-v',id]);
   }
 }
-export async function executeAdapter({gate, profile, commit, dir}) {
-  const root=process.env.A1_EVIDENCE_DIR, tenant=process.env.A1_TENANT_ID;
-  const loaded=loadProof({root,key:process.env.A1_TRUSTED_PUBLIC_KEY,commit,gate,profile,tenant});
-  const p=loaded.proof;
+export async function reconcileGate({gate,root,tenant,proof:p}) {
   let observed={};
   if(gate==='G02'){
     requireProof(p.empty_before && ['students','households','guardians','enrollments','legacy_links'].every(k=>p.empty_before[k]===0),'Fresh empty baseline missing');
@@ -93,6 +90,14 @@ export async function executeAdapter({gate, profile, commit, dir}) {
   } else if(gate==='G07'){
     observed=verifyReleaseEvidence({proof:p,evidenceRoot:root,...await expectedRelease(fileURLToPath(new URL('../../',import.meta.url)))});
   } else throw new Error('Unknown gate adapter');
+  return observed;
+}
+
+export async function executeAdapter({gate, profile, commit, dir}) {
+  const root=process.env.A1_EVIDENCE_DIR, tenant=process.env.A1_TENANT_ID;
+  const loaded=loadProof({root,key:process.env.A1_TRUSTED_PUBLIC_KEY,commit,gate,profile,tenant});
+  const p=loaded.proof;
+  const observed=await reconcileGate({gate,root,tenant,proof:p});
   const result={gate_id:gate,commit_sha:commit,tenant_id:tenant,proof_sha256:loaded.digest,observed,
     journeys:p.journeys.map(j=>j.id)};
   const name=gate+'.observed.json';
