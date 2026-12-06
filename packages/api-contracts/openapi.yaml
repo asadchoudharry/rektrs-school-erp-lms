@@ -2986,7 +2986,7 @@ paths:
   /api/v1/lms/quizzes/{quiz}/attempts:
     post:
       operationId: submitLmsQuizAttempt
-      summary: Submit an idempotent quiz attempt using a response checksum
+      summary: Submit an idempotent quiz attempt; assembled quizzes require answers and server scoring
       security:
         - bearerAuth: []
       parameters:
@@ -13098,7 +13098,15 @@ components:
     SubmitLmsQuizAttemptRequest:
       type: object
       additionalProperties: false
-      required: [student_id, attempt_number, idempotency_key, response_checksum, score_basis_points, started_at]
+      required: [student_id, attempt_number, idempotency_key, started_at]
+      oneOf:
+        - required: [answers]
+          not:
+            anyOf:
+              - required: [response_checksum]
+              - required: [score_basis_points]
+        - required: [response_checksum, score_basis_points]
+          not: { required: [answers] }
       properties:
         student_id:
           type: string
@@ -13116,6 +13124,17 @@ components:
           type: integer
           minimum: 0
           maximum: 10000
+        answers:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items:
+            type: object
+            additionalProperties: false
+            required: [item_id, selected_index]
+            properties:
+              item_id: { type: string, format: uuid }
+              selected_index: { type: integer, minimum: 0 }
         started_at:
           type: string
           format: date-time

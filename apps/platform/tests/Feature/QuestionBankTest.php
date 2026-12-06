@@ -123,59 +123,38 @@ it('records submitted-attempt item evidence and reports observed facility analys
         'quiz_id' => $quizId,
     ], $headers)->assertCreated()->json('data.id');
 
-    $attemptId = (string) Str::uuid7();
     activateTestTenantContext($c);
-    DB::table('lms_quiz_attempts')->insert([
-        'id' => $attemptId,
+    DB::table('lms_quizzes')->where('id', $quizId)->update(['status' => 'published']);
+    DB::table('lms_enrollments')->insert([
+        'id' => (string) Str::uuid7(),
         'tenant_id' => $c['tenant_id'],
-        'lms_quiz_id' => $quizId,
+        'institution_id' => $c['institution_id'],
+        'campus_id' => $c['campus_id'],
+        'academic_session_id' => $sessionId,
+        'lms_course_id' => $courseId,
+        'student_id' => $student->getKey(),
+        'enrollment_key' => 'test-fixture-only-enrollment',
+        'status' => 'active',
+        'enrolled_at' => now(),
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+    $attemptPath = '/api/v1/lms/quizzes/'.$quizId.'/attempts';
+    $payload = [
         'student_id' => $student->getKey(),
         'attempt_number' => 1,
         'idempotency_key' => 'test-fixture-only-attempt-first',
-        'status' => 'submitted',
-        'response_checksum' => hash('sha256', 'submitted-response'),
-        'score_basis_points' => 10000,
-        'started_at' => now()->subMinutes(5),
-        'submitted_at' => now(),
-        'created_at' => now(),
-        'updated_at' => now(),
-    ]);
-
-    $this->postJson($base.'item-results', [
-        'assembly_id' => $assemblyId,
-        'attempt_id' => $attemptId,
-        'item_id' => $itemId,
-        'selected_index' => 1,
-    ], [...$headers, 'Idempotency-Key' => 'test-fixture-only-result-first'])
-        ->assertCreated()
-        ->assertJsonPath('data.correct', true);
-
-    $secondAttemptId = (string) Str::uuid7();
-    activateTestTenantContext($c);
-    DB::table('lms_quiz_attempts')->insert([
-        'id' => $secondAttemptId,
-        'tenant_id' => $c['tenant_id'],
-        'lms_quiz_id' => $quizId,
-        'student_id' => $student->getKey(),
-        'attempt_number' => 2,
-        'idempotency_key' => 'test-fixture-only-attempt-second',
-        'status' => 'submitted',
-        'response_checksum' => hash('sha256', 'second-submitted-response'),
-        'score_basis_points' => 0,
-        'started_at' => now()->subMinutes(3),
-        'submitted_at' => now(),
-        'created_at' => now(),
-        'updated_at' => now(),
-    ]);
-    $this->postJson($base.'item-results', [
-        'assembly_id' => $assemblyId,
-        'attempt_id' => $secondAttemptId,
-        'item_id' => $itemId,
-        'selected_index' => 0,
-        'selected_index' => 0,
-    ], [...$headers, 'Idempotency-Key' => 'test-fixture-only-result-second'])
-        ->assertCreated()
-        ->assertJsonPath('data.correct', false);
+        'started_at' => now()->subMinutes(5)->toIso8601String(),
+        'answers' => [['item_id' => $itemId, 'selected_index' => 1]],
+    ];
+    $this->postJson($attemptPath, [...$payload, 'score_basis_points' => 0], $headers)->assertUnprocessable();
+    $this->postJson($attemptPath, [...$payload, 'answers' => [['item_id' => $itemId, 'selected_index' => 9]]], $headers)->assertUnprocessable();
+    $this->postJson($attemptPath, [...$payload, 'answers' => [['item_id' => (string) Str::uuid7(), 'selected_index' => 0]]], $headers)->assertUnprocessable();
+    $first = $this->postJson($attemptPath, $payload, $headers)->assertCreated()->assertJsonPath('data.score_basis_points', 10000)->json('data.id');
+    $this->postJson($attemptPath, $payload, $headers)->assertOk()->assertJsonPath('data.id', $first)->assertJsonPath('meta.replayed', true);
+    $this->postJson($attemptPath, [...$payload, 'answers' => [['item_id' => $itemId, 'selected_index' => 0]]], $headers)->assertUnprocessable();
+    $this->postJson($attemptPath, [...$payload, 'attempt_number' => 2, 'idempotency_key' => 'test-fixture-only-attempt-second', 'answers' => [['item_id' => $itemId, 'selected_index' => 0]]], $headers)
+        ->assertCreated()->assertJsonPath('data.score_basis_points', 0);
 
     $this->getJson($base.'assemblies/'.$assemblyId.'/analysis', $headers)
         ->assertOk()
@@ -184,4 +163,7 @@ it('records submitted-attempt item evidence and reports observed facility analys
         ->assertJsonPath('data.0.correct_count', 1)
         ->assertJsonPath('data.0.facility_basis_points', 5000)
         ->assertJsonPath('meta.aggregate_quiz_scores_used', false);
+    activateTestTenantContext($c);
+    expect(DB::table('lms_quiz_attempts')->where('lms_quiz_id', $quizId)->count())->toBe(2)
+        ->and(DB::table('question_bank_item_results')->where('assembly_id', $assemblyId)->count())->toBe(2);
 });
