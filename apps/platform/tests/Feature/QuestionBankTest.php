@@ -193,8 +193,8 @@ it('records submitted-attempt item evidence and reports observed facility analys
     expect($analysisQueries)->toHaveCount(1)
         ->and(strtolower((string) $analysisQueries->first()['query']))->toContain('group by');
     activateTestTenantContext($c);
-    expect(DB::table('lms_quiz_attempts')->where('lms_quiz_id', $quizId)->count())->toBe(2)
-        ->and(DB::table('question_bank_item_results')->where('assembly_id', $assemblyId)->where('source', 'server_scored')->count())->toBe(2);
+    expect(DB::table('lms_quiz_attempts')->where('lms_quiz_id', $quizId)->count())->toBe(3)
+        ->and(DB::table('question_bank_item_results')->where('assembly_id', $assemblyId)->where('source', 'server_scored')->count())->toBe(3);
 
     // A submitted attempt predating verified scoring has no authenticated item evidence.
     $historicalAttemptId = (string) Str::uuid7();
