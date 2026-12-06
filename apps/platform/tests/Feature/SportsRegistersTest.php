@@ -1,6 +1,7 @@
 <?php
 
 use App\Domain\Sis\Models\Student;
+use Illuminate\Database\QueryException;
 use App\Support\Tenancy\PostgresTenantScope;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
