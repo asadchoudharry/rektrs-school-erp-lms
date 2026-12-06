@@ -79,3 +79,20 @@ it('forces RLS on all hostel fee tables and keeps schedules tenant scoped', func
     $other = runtimeTenantContext('hostel-fee-other-tenant');
     expect($a->schedules($other['actor'])->count())->toBe(0);
 });
+
+it('enforces the composite tenant reference for hostel finance payments', function (): void {
+    hostelFeeFixture('hostel-payment-composite-key');
+
+    $foreign = DB::selectOne(
+        "SELECT pg_get_constraintdef(oid) AS definition FROM pg_constraint WHERE conrelid = 'hostel_fee_payments'::regclass AND conname = 'hostel_fee_payments_tenant_payment_foreign'",
+    );
+    expect($foreign)->not->toBeNull()
+        ->and($foreign->definition)->toContain('FOREIGN KEY (tenant_id, finance_payment_id)')
+        ->and($foreign->definition)->toContain('finance_payments(tenant_id, id)');
+
+    $unique = DB::selectOne(
+        "SELECT pg_get_constraintdef(oid) AS definition FROM pg_constraint WHERE conrelid = 'finance_payments'::regclass AND conname = 'finance_payments_tenant_id_unique'",
+    );
+    expect($unique)->not->toBeNull()
+        ->and($unique->definition)->toBe('UNIQUE (tenant_id, id)');
+});
