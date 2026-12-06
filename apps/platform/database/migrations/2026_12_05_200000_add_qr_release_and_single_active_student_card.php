@@ -5,8 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration
-{
+return new class extends Migration {
     public function up(): void
     {
         Schema::table('student_digital_id_cards', function (Blueprint $table): void {
@@ -18,6 +17,7 @@ return new class extends Migration
             $table->char('qr_release_request_hash', 64)->nullable();
             $table->unique(['tenant_id', 'qr_release_request_hash'], 'student_digital_id_qr_release_request_unique');
         });
+
         DB::statement(<<<'SQL'
             WITH ranked_cards AS (
                 SELECT id,
@@ -32,9 +32,10 @@ return new class extends Migration
             FROM ranked_cards
             WHERE cards.id = ranked_cards.id
         SQL);
+
         DB::statement("ALTER TABLE student_digital_id_cards ALTER COLUMN status SET DEFAULT 'active'");
-        DB::statement("ALTER TABLE student_digital_id_cards ALTER COLUMN status SET NOT NULL");
-        DB::statement("CREATE INDEX student_digital_id_cards_status_index ON student_digital_id_cards (status)");
+        DB::statement('ALTER TABLE student_digital_id_cards ALTER COLUMN status SET NOT NULL');
+        DB::statement('CREATE INDEX student_digital_id_cards_status_index ON student_digital_id_cards (status)');
         DB::statement("CREATE UNIQUE INDEX student_digital_id_one_active_per_student ON student_digital_id_cards (tenant_id, institution_id, student_id) WHERE status = 'active'");
     }
 
@@ -42,6 +43,7 @@ return new class extends Migration
     {
         DB::statement('DROP INDEX IF EXISTS student_digital_id_one_active_per_student');
         DB::statement('DROP INDEX IF EXISTS student_digital_id_cards_status_index');
+
         Schema::table('student_digital_id_cards', function (Blueprint $table): void {
             $table->dropUnique('student_digital_id_qr_release_request_unique');
             $table->dropConstrainedForeignId('qr_released_by');
