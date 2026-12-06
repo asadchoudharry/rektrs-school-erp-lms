@@ -3,6 +3,8 @@ import { dirname, join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { artifact, loadProof, requireProof, sha256, Blocked } from './evidence.mjs';
+import { verifyReportEnvelope, verifyObservedEnvelope, verifyReleaseEvidence } from './aggregate.mjs';
+import { expectedRelease } from './release.mjs';
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const profile=JSON.parse(readFileSync(join(root,'apps/platform/tests/Fixtures/acceptance-pilot.json'),'utf8'));
@@ -13,11 +15,8 @@ try {
   const dirty=spawnSync('git',['status','--porcelain'],{cwd:root,encoding:'utf8'});
   requireProof(head.status===0&&head.stdout.trim()===commit&&dirty.status===0&&!dirty.stdout.trim(),'Verifier checkout mismatch');
   const report=JSON.parse(readFileSync(path,'utf8'));
-  requireProof(report.schema_version===2&&report.task==='A1'&&report.profile==='pilot'&&
-    report.commit_sha===commit&&report.mode==='execute'&&report.selected_gate===null&&
-    report.production_posture==='NO_GO'&&report.pilot_accepted===false,'Not a full pilot execution report');
-  requireProof(report.gates.length===profile.gates.length&&new Set(report.gates.map(g=>g.id)).size===profile.gates.length&&
-    report.journeys.length===profile.journeys.length&&new Set(report.journeys.map(j=>j.id)).size===profile.journeys.length,'Invalid coverage');
+  if (!process.env.A1_TENANT_ID) throw new Blocked('Expected pilot tenant required');
+  verifyReportEnvelope(report,profile,commit,process.env.A1_TENANT_ID);
   for(const spec of profile.gates){
     const g=report.gates.find(x=>x.id===spec.id);
     requireProof(g&&g.required===spec.required,'Gate mismatch');
@@ -36,11 +35,12 @@ try {
     const bytes=artifact(dirname(path),g.evidence.name);
     requireProof(sha256(bytes)===g.evidence.sha256,'Observed evidence checksum mismatch');
     const observed=JSON.parse(bytes);
-    requireProof(observed.gate_id===g.id&&observed.commit_sha===commit&&observed.tenant_id===report.tenant_id&&
-      observed.proof_sha256===loaded.digest,'Observed evidence identity mismatch');
-    const ids=loaded.proof.journeys.map(j=>j.id).sort();
-    requireProof(JSON.stringify([...observed.journeys].sort())===JSON.stringify(ids)&&
-      JSON.stringify([...g.evidence.journeys].sort())===JSON.stringify(ids),'Journey evidence mismatch');
+    const actual=verifyObservedEnvelope({observed,gate:g,proof:loaded.proof,proofDigest:loaded.digest,commit,tenant:report.tenant_id,profile});
+    if(g.id==='G07'){
+      const release=verifyReleaseEvidence({proof:loaded.proof,evidenceRoot:process.env.A1_EVIDENCE_DIR,...await expectedRelease(root)});
+      requireProof(Object.keys(actual).length===Object.keys(release).length &&
+        Object.entries(release).every(([key,value])=>actual[key]===value),'Observed release evidence mismatch');
+    }
   }
   for(const j of profile.journeys)requireProof(report.journeys.find(x=>x.id===j.id)?.status==='PASS','Journey incomplete: '+j.id);
   requireProof(report.automated_status==='PASS','Aggregate verdict mismatch');
