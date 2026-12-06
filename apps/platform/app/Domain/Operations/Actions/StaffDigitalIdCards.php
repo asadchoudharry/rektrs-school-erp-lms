@@ -263,6 +263,17 @@ final class StaffDigitalIdCards
             }
             $results = [];
             foreach ($cardIds as $cardId) {
+                if ($existing !== null) {
+                    $card = DB::table('staff_digital_id_cards')->where('tenant_id', $tenant)
+                        ->where('institution_id', $this->context->institutionId())
+                        ->where('id', $cardId)->lockForUpdate()->firstOrFail();
+                    $state = $card->status !== 'active' ? $card->status : ($card->valid_until < now()->toDateString() ? 'expired' : null);
+                    if ($state !== null) {
+                        $results[] = ['card_id' => $cardId, 'render_id' => null, 'status' => $state];
+
+                        continue;
+                    }
+                }
                 $result = $this->print($actor, $cardId, hash('sha256', $batchKey.'|'.$cardId));
                 $results[] = ['card_id' => $cardId, ...$result['data']];
             }

@@ -257,3 +257,43 @@ it('queues student bulk print atomically and replays the same selection', functi
     expect(fn () => $action->bulkPrint($f['actor'], [$first['data']['id']], 'student-bulk-valid-selection'))
         ->toThrow(HttpException::class);
 });
+
+it('replays student bulk print with replaced and expired items without queuing new jobs', function (): void {
+    $f = digitalIdFixture('student-bulk-stale-replay');
+    $action = app(StudentDigitalIdCards::class);
+    $ids = [];
+    foreach (['S-102', 'S-103'] as $number) {
+        $subject = Student::query()->create([
+            'institution_id' => $f['institution_id'],
+            'student_number' => $number,
+            'given_name' => 'Synthetic',
+            'family_name' => 'Student',
+            'admitted_on' => now()->toDateString(),
+            'status' => 'active',
+        ]);
+        $card = $action->issue($f['actor'], (string) $subject->getKey(), $f['template'], $f['valid'], 'student-bulk-stale-issue-'.$number);
+        $action->releaseQr($f['actor'], $card['data']['id'], 'student-bulk-stale-qr-'.$number);
+        $ids[] = $card['data']['id'];
+    }
+    $original = $action->issue($f['actor'], $f['student'], $f['template'], $f['valid'], 'student-bulk-stale-original');
+    $action->releaseQr($f['actor'], $original['data']['id'], 'student-bulk-stale-original-qr');
+    $ids[] = $original['data']['id'];
+
+    $initial = $action->bulkPrint($f['actor'], $ids, 'student-bulk-stale-batch');
+    expect($initial['replayed'])->toBeFalse()
+        ->and($initial['data'])->toHaveCount(3);
+
+    $action->issue($f['actor'], $f['student'], $f['template'], $f['valid'], 'student-bulk-stale-replacement');
+    DB::table('student_digital_id_cards')->where('id', $ids[0])->update(['valid_until' => now()->subDay()->toDateString()]);
+
+    $replay = $action->bulkPrint($f['actor'], array_reverse($ids), 'student-bulk-stale-batch');
+    $items = collect($replay['data'])->keyBy('card_id');
+    $originalItems = collect($initial['data'])->keyBy('card_id');
+
+    expect($replay['replayed'])->toBeTrue()
+        ->and($items[$original['data']['id']])->toBe(['card_id' => $original['data']['id'], 'render_id' => null, 'status' => 'replaced'])
+        ->and($items[$ids[0]])->toBe(['card_id' => $ids[0], 'render_id' => null, 'status' => 'expired'])
+        ->and($items[$ids[1]])->toBe($originalItems[$ids[1]])
+        ->and(DB::table('tenant_document_render_jobs')->count())->toBe(3)
+        ->and(DB::table('student_digital_id_print_batches')->count())->toBe(1);
+});

@@ -1188,7 +1188,7 @@ paths:
                   items: { type: string, format: uuid }
       responses:
         "202": { description: All selected render records queued atomically }
-        "200": { description: Exact batch replay }
+        "200": { description: Exact batch replay; replaced or expired items return their current status and null render_id without new render jobs }
         "403": { description: Print permission required }
         "404": { description: Card unavailable }
         "409": { description: Inactive or unreleased card or conflicting replay }
@@ -1296,7 +1296,7 @@ paths:
                   items: { type: string, format: uuid }
       responses:
         "202": { description: All selected render records queued atomically }
-        "200": { description: Exact batch replay }
+        "200": { description: Exact batch replay; replaced or expired items return their current status and null render_id without new render jobs }
         "403": { description: Print permission required }
         "404": { description: Card unavailable }
         "409": { description: Inactive or unreleased card or conflicting replay }
