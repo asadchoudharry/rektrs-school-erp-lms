@@ -75,6 +75,17 @@ final class AppServiceProvider extends ServiceProvider
                 Limit::perDay(15)->by('signup-day:'.$ip),
             ];
         });
+        RateLimiter::for('self-service-signup', function (Request $request): array {
+            $ip = hash('sha256', (string) $request->ip());
+            $email = $request->input('owner_email');
+            $recipient = hash_hmac('sha256', is_string($email) ? Str::lower(trim($email)) : '', (string) config('app.key'));
+
+            return [
+                Limit::perHour(10)->by('self-service-ip:'.$ip),
+                Limit::perDay(15)->by('self-service-day:'.$ip),
+                Limit::perHour(5)->by('self-service-recipient:'.$recipient),
+            ];
+        });
         RateLimiter::for('school-signup-status', function (Request $request): Limit {
             return Limit::perMinute(30)->by('signup-status:'.hash('sha256', (string) $request->ip()));
         });

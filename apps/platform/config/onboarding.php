@@ -7,5 +7,6 @@ return [
     'currency' => 'PKR',
     'locale' => 'en-PK',
     'timezone' => 'Asia/Karachi',
+    'system_actor_id' => env('ONBOARDING_SYSTEM_ACTOR_ID', '019b0000-0000-7000-8000-000000000001'),
     'claim_origin' => env('ONBOARDING_CLAIM_ORIGIN', env('APP_URL')),
 ];
