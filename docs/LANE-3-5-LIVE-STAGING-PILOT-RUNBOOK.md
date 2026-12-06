@@ -449,7 +449,7 @@ bash scripts/runtime-acceptance.sh
 
 Uses compose.runtime.yaml, migration hashes, isolated Compose project, build, PostgreSQL/Valkey startup, migrations, about/config/route inspection, composer test, last-migration rollback and reapply, app/worker/scheduler health, worker probe, forced-RLS inventory, image identities, checksums and cleanup. WARNING: rollback and volume removal are destructive within the isolated test stack; never run against Dokploy/live database.
 
-Expected supplied baseline 147 Pest tests / 1,322 assertions, zero failures; Pint PASS, Larastan clean. Not reproduced in preparation. Additional authorized tests may increase totals; unexplained reductions/skips/failures investigate.
+Current merged-tree evidence supplied by the supervisor at staging commit 71cc8ce: Pest 398 passed / 2,642 assertions, zero failures. This is the current reported staging baseline, not a result executed by this documentation task. Pint PASS and Larastan clean remain the supplied Lane 3 baseline unless newer exact-head gate evidence supersedes them. Re-run the local canonical gate on the exact merged tree before any future code promotion; do not treat this docs-only update as gate execution.
 
 Local evidence distinction: scripts/verify-runtime-evidence.sh rejects non-numeric workflow IDs and local evidence. Retain genuine local gate evidence, verify checksums, SHA, test results, migration manifest, restricted role and service health. Do not fabricate numeric workflow ID or trigger Actions just to satisfy historical verifier. Owner's local-gate policy governs; verifier modification separate task.
 
