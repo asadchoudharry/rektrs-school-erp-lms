@@ -3,9 +3,10 @@
 namespace App\Domain\Rewards\Models;
 
 use App\Domain\Shared\Models\TenantModel;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/** @property \Carbon\CarbonImmutable $awarded_at */
+/** @property CarbonImmutable $awarded_at */
 final class RewardBadgeAward extends TenantModel
 {
     public const CREATED_AT = null;
