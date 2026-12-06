@@ -6,7 +6,6 @@ use App\Contracts\Tenancy\TenantContext;
 use App\Domain\ControlPlane\Models\AuditEvent;
 use App\Domain\Documents\GovernedDocumentOperations;
 use App\Domain\Operations\Models\Employee;
-use App\Domain\Sis\Models\StaffIdentityAlias;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -57,7 +56,6 @@ final class StaffDigitalIdCards
     private function employee(string $id): Employee
     {
         return Employee::query()->where('institution_id', $this->context->institutionId())
-            ->whereNotIn('id', StaffIdentityAlias::query()->select('alias_employee_id'))
             ->where('status', 'active')->lockForUpdate()->findOrFail($id);
     }
 
