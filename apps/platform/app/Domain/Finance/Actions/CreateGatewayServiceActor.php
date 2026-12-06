@@ -32,8 +32,8 @@ final class CreateGatewayServiceActor
                     $query->whereNull('campus_id')->orWhere('campus_id', $context->campusId());
                 })->lockForUpdate()->firstOrFail();
             abort_if((int) $profile->configuration_version !== $version, 409, 'Gateway profile configuration changed.');
-            if ($profile->mode !== 'sandbox' || $profile->encrypted_credentials === null) {
-                throw ValidationException::withMessages(['profile' => 'Sandbox credentials must be provisioned first.']);
+            if ($profile->mode !== 'sandbox' || $profile->status !== 'disabled') {
+                throw ValidationException::withMessages(['profile' => 'Disable the sandbox profile before provisioning a service actor.']);
             }
 
             $email = 'gateway+'.str_replace('-', '', $profile->getKey()).'@service.rektrs.invalid';
