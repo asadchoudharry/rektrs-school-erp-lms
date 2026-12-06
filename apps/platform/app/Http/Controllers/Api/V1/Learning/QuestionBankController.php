@@ -134,6 +134,7 @@ final class QuestionBankController extends Controller
                 $input['correct'] = (int) $input['selected_index'] === (int) $item->getAttribute('correct_index');
                 unset($input['selected_index']);
                 $input['quiz_id'] = $assembly->getAttribute('quiz_id');
+                $input['source'] = 'unverified';
                 $attempt = DB::table('lms_quiz_attempts')->where('tenant_id', $tenant)->where('id', $input['attempt_id'])
                     ->where('lms_quiz_id', $input['quiz_id'])->where('status', 'submitted')->first();
                 if ($attempt === null) {
@@ -217,12 +218,14 @@ final class QuestionBankController extends Controller
         $rows = [];
         foreach ((array) $record->getAttribute('item_ids') as $id) {
             $query = $this->records('item-results', $institution)->where('assembly_id', $assembly)->where('item_id', $id);
-            $count = (clone $query)->count();
-            $correct = (clone $query)->where('correct', true)->count();
-            $rows[] = ['item_id' => $id, 'observed_count' => $count, 'correct_count' => $correct, 'facility_basis_points' => $count === 0 ? null : (int) round(10000 * $correct / $count)];
+            $unverified = (clone $query)->where('source', 'unverified')->count();
+            $verified = $query->where('source', 'server_scored');
+            $count = (clone $verified)->count();
+            $correct = (clone $verified)->where('correct', true)->count();
+            $rows[] = ['item_id' => $id, 'observed_count' => $count, 'correct_count' => $correct, 'facility_basis_points' => $count === 0 ? null : (int) round(10000 * $correct / $count), 'unverified_count' => $unverified];
         }
 
-        return response()->json(['data' => $rows, 'meta' => ['source' => 'recorded_item_evidence', 'aggregate_quiz_scores_used' => false]]);
+        return response()->json(['data' => $rows, 'meta' => ['source' => 'server_scored_item_evidence', 'aggregate_quiz_scores_used' => false]]);
     }
 
     private function audit(string $tenant, string $actor, string $action, Model $record, string $checksum): void

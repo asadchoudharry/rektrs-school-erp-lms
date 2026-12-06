@@ -48,6 +48,9 @@ final class SubmitLmsQuizAttempt
                 throw ValidationException::withMessages(['quiz' => 'Quiz is not available for this attempt.']);
             }
             $assembly = QuestionBankAssembly::query()->where('quiz_id', $lockedQuiz->getKey())->first();
+            if ($assembly !== null && (array_key_exists('score_basis_points', $input) || array_key_exists('response_checksum', $input))) {
+                throw ValidationException::withMessages(['answers' => 'Assembled quizzes accept answers only.']);
+            }
             $evidence = [];
             $institution = null;
             if ($assembly !== null) {
@@ -105,6 +108,7 @@ final class SubmitLmsQuizAttempt
                         'attempt_id' => $attempt->getKey(),
                         'item_id' => $itemId,
                         'correct' => $correct,
+                        'source' => 'server_scored',
                         'request_key' => $receipt,
                         'request_checksum' => (string) $attempt->response_checksum,
                     ]);
