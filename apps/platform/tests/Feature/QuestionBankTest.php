@@ -89,7 +89,7 @@ it('records submitted-attempt item evidence and reports observed facility analys
         'tenant_id' => $c['tenant_id'],
         'lms_course_id' => $courseId,
         'title' => 'Question Bank Quiz',
-        'attempt_limit' => 2,
+        'attempt_limit' => 3,
         'pass_basis_points' => 5000,
         'randomize_questions' => false,
         'question_bank_checksum' => hash('sha256', 'empty'),
@@ -168,20 +168,24 @@ it('records submitted-attempt item evidence and reports observed facility analys
     $this->postJson($attemptPath, [...$payload, 'answers' => [['item_id' => $itemId, 'selected_index' => 0]]], $headers)->assertUnprocessable();
     $this->postJson($attemptPath, [...$payload, 'attempt_number' => 2, 'idempotency_key' => 'test-fixture-only-attempt-second', 'answers' => [['item_id' => $itemId, 'selected_index' => 0]]], $headers)
         ->assertCreated()->assertJsonPath('data.score_basis_points', 0);
+    $this->postJson($attemptPath, [...$payload, 'attempt_number' => 3, 'idempotency_key' => 'test-fixture-only-attempt-third', 'answers' => [['item_id' => $itemId, 'selected_index' => 1]]], $headers)
+        ->assertCreated()->assertJsonPath('data.score_basis_points', 10000);
 
     DB::enableQueryLog();
     DB::flushQueryLog();
     $this->getJson($base.'assemblies/'.$assemblyId.'/analysis', $headers)
         ->assertOk()
         ->assertJsonPath('data.0.item_id', $itemId)
-        ->assertJsonPath('data.0.observed_count', 2)
-        ->assertJsonPath('data.0.correct_count', 1)
-        ->assertJsonPath('data.0.facility_basis_points', 5000)
+        ->assertJsonPath('data.0.observed_count', 3)
+        ->assertJsonPath('data.0.correct_count', 2)
+        ->assertJsonPath('data.0.facility_basis_points', 6667)
         ->assertJsonPath('data.0.unverified_count', 0)
         ->assertJsonPath('data.0.selection_observed_count', 2)
         ->assertJsonPath('data.0.selection_unavailable_count', 0)
+        ->assertJsonPath('data.0.option_counts.0.selected_index', 0)
         ->assertJsonPath('data.0.option_counts.0.count', 1)
-        ->assertJsonPath('data.0.option_counts.1.count', 1)
+        ->assertJsonPath('data.0.option_counts.1.selected_index', 1)
+        ->assertJsonPath('data.0.option_counts.1.count', 2)
         ->assertJsonPath('meta.source', 'server_scored_item_evidence')
         ->assertJsonPath('meta.aggregate_quiz_scores_used', false);
     $analysisQueries = collect(DB::getQueryLog())->filter(fn (array $query): bool => str_contains($query['query'], 'question_bank_item_results'));
@@ -199,7 +203,7 @@ it('records submitted-attempt item evidence and reports observed facility analys
         'tenant_id' => $c['tenant_id'],
         'lms_quiz_id' => $quizId,
         'student_id' => $student->getKey(),
-        'attempt_number' => 3,
+        'attempt_number' => 4,
         'idempotency_key' => (string) Str::uuid7(),
         'status' => 'submitted',
         'response_checksum' => hash('sha256', 'historical fixture'),
@@ -219,22 +223,26 @@ it('records submitted-attempt item evidence and reports observed facility analys
         ->assertCreated()->assertJsonPath('data.source', 'unverified');
     $this->getJson($base.'assemblies/'.$assemblyId.'/analysis', $headers)
         ->assertOk()
-        ->assertJsonPath('data.0.observed_count', 2)
-        ->assertJsonPath('data.0.correct_count', 1)
+        ->assertJsonPath('data.0.observed_count', 3)
+        ->assertJsonPath('data.0.correct_count', 2)
         ->assertJsonPath('data.0.unverified_count', 1)
-        ->assertJsonPath('data.0.facility_basis_points', 5000)
-        ->assertJsonPath('data.0.selection_observed_count', 2)
+        ->assertJsonPath('data.0.facility_basis_points', 6667)
+        ->assertJsonPath('data.0.selection_observed_count', 3)
+        ->assertJsonPath('data.0.option_counts.0.selected_index', 0)
         ->assertJsonPath('data.0.option_counts.0.count', 1)
-        ->assertJsonPath('data.0.option_counts.1.count', 1);
+        ->assertJsonPath('data.0.option_counts.1.selected_index', 1)
+        ->assertJsonPath('data.0.option_counts.1.count', 2);
 
     activateTestTenantContext($c);
     DB::table('question_bank_item_results')->where('assembly_id', $assemblyId)->where('source', 'server_scored')->where('selected_index', 0)->update(['selected_index' => null]);
     $this->getJson($base.'assemblies/'.$assemblyId.'/analysis', $headers)
         ->assertOk()
-        ->assertJsonPath('data.0.observed_count', 2)
-        ->assertJsonPath('data.0.facility_basis_points', 5000)
-        ->assertJsonPath('data.0.selection_observed_count', 1)
+        ->assertJsonPath('data.0.observed_count', 3)
+        ->assertJsonPath('data.0.facility_basis_points', 6667)
+        ->assertJsonPath('data.0.selection_observed_count', 2)
         ->assertJsonPath('data.0.selection_unavailable_count', 1)
+        ->assertJsonPath('data.0.option_counts.0.selected_index', 0)
         ->assertJsonPath('data.0.option_counts.0.count', 0)
-        ->assertJsonPath('data.0.option_counts.1.count', 1);
+        ->assertJsonPath('data.0.option_counts.1.selected_index', 1)
+        ->assertJsonPath('data.0.option_counts.1.count', 2);
 });
