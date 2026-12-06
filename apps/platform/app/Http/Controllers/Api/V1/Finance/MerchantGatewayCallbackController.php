@@ -12,7 +12,6 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Laravel\Sanctum\PersonalAccessToken;
 
 final class MerchantGatewayCallbackController extends Controller
 {
@@ -39,7 +38,6 @@ final class MerchantGatewayCallbackController extends Controller
             $permissions = $membership->getAttribute('permissions');
             abort_unless(is_array($permissions) && array_values($permissions) === ['finance.gateway_events.ingest'], 403);
             $token = $actor->currentAccessToken();
-            abort_unless($token instanceof PersonalAccessToken, 403);
             abort_unless($token->name === 'gateway-profile-'.$merchant->getKey()
                 && $token->can('tenant:'.$context->tenantId())
                 && $token->can('finance.gateway_events.ingest'), 403);
