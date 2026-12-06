@@ -180,7 +180,7 @@ it('records submitted-attempt item evidence and reports observed facility analys
         ->assertJsonPath('data.0.correct_count', 2)
         ->assertJsonPath('data.0.facility_basis_points', 6667)
         ->assertJsonPath('data.0.unverified_count', 0)
-        ->assertJsonPath('data.0.selection_observed_count', 2)
+        ->assertJsonPath('data.0.selection_observed_count', 3)
         ->assertJsonPath('data.0.selection_unavailable_count', 0)
         ->assertJsonPath('data.0.option_counts.0.selected_index', 0)
         ->assertJsonPath('data.0.option_counts.0.count', 1)
