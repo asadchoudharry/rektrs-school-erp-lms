@@ -82,6 +82,7 @@ use App\Http\Controllers\Api\V1\PublicSite\SchoolSignupController;
 use App\Http\Controllers\Api\V1\PublicSite\SelfServiceSignupController;
 use App\Http\Controllers\Api\V1\Release\ReleaseOperationsController;
 use App\Http\Controllers\Api\V1\Release\ReleaseReadinessQueryController;
+use App\Http\Controllers\Api\V1\Rewards\AwardBadgeController;
 use App\Http\Controllers\Api\V1\Rewards\AwardPointsController;
 use App\Http\Controllers\Api\V1\Rewards\CreateBadgeDefinitionController;
 use App\Http\Controllers\Api\V1\Rewards\RewardsQueryController;
@@ -1480,6 +1481,9 @@ Route::prefix('v1/rewards')
         Route::get('point-entries/{entry}', [RewardsQueryController::class, 'point'])
             ->whereUuid('entry')
             ->name('api.v1.rewards.point-entries.show');
+        Route::get('leaderboard', [RewardsQueryController::class, 'leaderboard'])->name('api.v1.rewards.leaderboard.index');
+        Route::get('badge-awards', [RewardsQueryController::class, 'badgeAwards'])->name('api.v1.rewards.badge-awards.index');
+        Route::post('badge-awards', AwardBadgeController::class)->name('api.v1.rewards.badge-awards.store');
         Route::post('badge-definitions', CreateBadgeDefinitionController::class)
             ->name('api.v1.rewards.badge-definitions.store');
         Route::get('badge-definitions', [RewardsQueryController::class, 'badges'])
