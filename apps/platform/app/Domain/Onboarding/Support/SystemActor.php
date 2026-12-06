@@ -22,14 +22,7 @@ final class SystemActor
         abort_unless(config('onboarding.self_service') && self::$current === null, 403);
         $actorId = (string) config('onboarding.system_actor_id');
         abort_unless(Str::isUuid($actorId), 403);
-        $actor = User::query()->firstOrCreate(['id' => $actorId], [
-            'name' => 'Onboarding automation',
-            'email' => 'onboarding-automation+'.Str::lower($actorId).'@service.invalid',
-            'password' => Str::random(96),
-            'platform_role' => 'platform_system',
-            'status' => 'active',
-        ]);
-        abort_unless($actor->platform_role === 'platform_system' && $actor->email_verified_at === null && $actor->status === 'active', 403);
+        $actor = self::resolve($actorId);
         self::$current = $actor;
 
         try {
@@ -37,5 +30,24 @@ final class SystemActor
         } finally {
             self::$current = null;
         }
+    }
+
+    private static function resolve(string $actorId): User
+    {
+        $email = 'onboarding-automation+'.Str::lower($actorId).'@service.invalid';
+        $actor = User::query()->whereKey($actorId)->first();
+        $byEmail = User::query()->where('email', $email)->first();
+        if ($actor !== null && $byEmail !== null) {
+            abort_unless($actor->getKey() === $byEmail->getKey(), 403);
+        }
+        $actor ??= $byEmail ?? User::query()->firstOrCreate(['email' => $email], [
+            'name' => 'Onboarding automation',
+            'password' => Str::random(96),
+            'platform_role' => 'platform_system',
+            'status' => 'active',
+        ]);
+        abort_unless($actor->platform_role === 'platform_system' && $actor->email_verified_at === null && $actor->status === 'active', 403);
+
+        return $actor;
     }
 }

@@ -1,6 +1,7 @@
 <?php
 
 use App\Domain\Onboarding\Support\SelfServiceIntakeScope;
+use App\Domain\Onboarding\Support\SystemActor;
 use App\Mail\SchoolOwnerClaimMail;
 use App\Models\User;
 use App\Support\Tenancy\PostgresTenantScope;
@@ -62,6 +63,20 @@ it('rejects signup when the mail transport is unavailable', function (): void {
     $this->assertDatabaseCount('tenants', 0);
 });
 
+it('reuses the canonical automation identity under tenant scope', function (): void {
+    config(['onboarding.self_service' => true]);
+    $this->seed(DatabaseSeeder::class);
+    $first = SystemActor::run(static fn (User $actor): string => (string) $actor->getKey());
+    $scope = app(PostgresTenantScope::class);
+    $scope->activate('019b0000-0000-7000-8000-000000000099');
+    try {
+        $second = SystemActor::run(static fn (User $actor): string => (string) $actor->getKey());
+        expect($second)->toBe($first);
+    } finally {
+        $scope->clear();
+    }
+});
+
 it('keeps self service disabled by default', function (): void {
     config(['onboarding.self_service' => false]);
     $this->getJson('/api/v1/public/plans')->assertNotFound();
@@ -79,8 +94,9 @@ it('provisions, emails, claims and activates without an operator', function (): 
         'mail.mailers.smtp.port' => 587,
         'mail.from.address' => 'noreply@school.example.org',
     ]);
-    User::query()->whereKey(config('onboarding.system_actor_id'))->delete();
-    expect(User::query()->whereKey(config('onboarding.system_actor_id'))->exists())->toBeFalse();
+    $email = 'onboarding-automation+'.strtolower((string) config('onboarding.system_actor_id')).'@service.invalid';
+    User::query()->where('email', $email)->delete();
+    expect(User::query()->where('email', $email)->exists())->toBeFalse();
     Mail::fake();
     $this->getJson('/api/v1/public/plans')->assertOk()->assertJsonPath('data.0.code', 'school-starter');
     $this->assertDatabaseCount('tenants', 0);
@@ -117,7 +133,10 @@ it('provisions, emails, claims and activates without an operator', function (): 
     ], ['Authorization' => 'Bearer '.$session->json('data.token'), 'X-Onboarding-Tenant-ID' => $claim['tenant_id']])->assertCreated()->assertJsonPath('data.tenant_status', 'active');
     $this->assertDatabaseHas('tenants', ['id' => $claim['tenant_id'], 'status' => 'active']);
     $this->assertDatabaseCount('tenants', 1);
-    $system = User::query()->whereKey(config('onboarding.system_actor_id'))->firstOrFail();
+    $system = User::query()->where('email', $email)->firstOrFail();
+    expect(User::query()->where('email', $email)->count())->toBe(1);
+    $this->seed(DatabaseSeeder::class);
+    expect(User::query()->where('email', $email)->count())->toBe(1);
     expect(Gate::forUser($system)->allows('platform.tenants.create'))->toBeFalse();
     expect(Gate::forUser($system)->allows('platform.onboarding.approve'))->toBeFalse();
     app(PostgresTenantScope::class)->activate($claim['tenant_id']);

@@ -28,8 +28,7 @@ final class SelfServiceMailTransport
                 && self::filled(config('services.ses.region')),
             'mailgun' => self::filled(config('services.mailgun.domain')) && self::filled(config('services.mailgun.secret')),
             'postmark' => self::filled(config('services.postmark.token')),
-            'resend' => self::filled(config('services.resend.key')),
-            default => false,
+            default => self::filled(config('services.resend.key')),
         };
     }
 
