@@ -222,6 +222,8 @@ final class CommunicationAdminController extends Controller
             'version' => (int) $row->version,
             'created_by' => $row->created_by,
             'published_by' => $row->published_by,
+            'can_edit' => $row->status === 'draft' && (string) $row->created_by === (string) auth()->id() && Gate::allows('communications.templates.manage'),
+            'can_publish' => $row->status === 'draft' && (string) $row->created_by !== (string) auth()->id() && Gate::allows('communications.templates.publish'),
             'published_at' => $row->published_at === null ? null : Carbon::parse($row->published_at)->toIso8601String(),
         ];
     }

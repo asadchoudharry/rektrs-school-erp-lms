@@ -140,3 +140,25 @@ it('lists only dedicated gateway workers from the active tenant', function (): v
         ->assertJsonPath('data.service_actors.0.id', $workerB->getKey())
         ->assertJsonMissing(['id' => $workerA->getKey()]);
 });
+
+it('exposes server-owned template actions and persists an authorized draft edit over HTTP', function (): void {
+    $scope = runtimeTenantContext('template-http-edit');
+    $url = '/api/v1/communications/templates';
+    $created = $this->postJson($url, [
+        'template_key' => 'edit-notice',
+        'channel' => 'sms',
+        'body' => 'Initial notice',
+    ], $scope['headers'])->assertCreated()
+        ->assertJsonPath('data.can_edit', true)
+        ->assertJsonPath('data.can_publish', false);
+    $id = $created->json('data.id');
+
+    $this->putJson($url.'/'.$id, ['body' => 'Revised notice'], $scope['headers'])
+        ->assertOk()
+        ->assertJsonPath('data.version', 2)
+        ->assertJsonPath('data.body', 'Revised notice')
+        ->assertJsonPath('data.content_checksum', hash('sha256', 'Revised notice'));
+
+    $foreign = runtimeTenantContext('template-http-edit-foreign');
+    $this->putJson($url.'/'.$id, ['body' => 'Foreign edit'], $foreign['headers'])->assertNotFound();
+});

@@ -4,7 +4,7 @@
 export type UUID = string;
 export type ISODateTime = string;
 
-export type CommunicationTemplate = { id: UUID; template_key: string; channel: "sms"; body: string; content_checksum: string; status: "draft" | "published"; version: number; created_by: UUID; published_by: UUID | null; published_at: ISODateTime | null };
+export type CommunicationTemplate = { id: UUID; template_key: string; channel: "sms"; body: string; content_checksum: string; status: "draft" | "published"; version: number; created_by: UUID | null; published_by: UUID | null; published_at: ISODateTime | null; can_edit: boolean; can_publish: boolean };
 export type CommunicationTemplateDocument = { data: CommunicationTemplate[] };
 export type CreateCommunicationTemplateRequest = { template_key: string; channel: "sms"; body: string };
 export type ProvisionSendqonSandboxRequest = { api_token: string; merchant_reference: string; service_actor_id: UUID };

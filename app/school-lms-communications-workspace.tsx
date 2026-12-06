@@ -212,6 +212,7 @@ function Communications({ document, capabilities, busyKey, runAction, reload, cl
   const [serviceActors, setServiceActors] = useState<Array<{ id: string; label: string }>>([]);
   const [credentialForm, setCredentialForm] = useState({ merchant: "", token: "", serviceActorId: "" });
   const [templateForm, setTemplateForm] = useState({ key: "", body: "" });
+  const [editing, setEditing] = useState<{ id: string; body: string } | null>(null);
   const [form, setForm] = useState({ name: "", kind: "announcement", templateKey: "", consentBasis: "contract", timezone: "Asia/Karachi", quietStart: "20:00", quietEnd: "08:00", scheduledFor: "", channels: ["sms"] as string[] });
   const toggle = (channel: string) => setForm((current) => ({ ...current, channels: current.channels.includes(channel) ? current.channels.filter((item) => item !== channel) : [...current.channels, channel] }));
   const refreshAdmin = useCallback(async () => {
@@ -242,6 +243,17 @@ function Communications({ document, capabilities, busyKey, runAction, reload, cl
       setTemplateForm({ key: "", body: "" });
       await refreshAdmin();
     }, "Encrypted SMS template saved as draft. A different authorized checker must publish it.");
+  };
+  const saveTemplate = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!editing || !templates.some((item) => item.id === editing.id && item.can_edit)) return;
+    const draft = editing;
+    await runAction("update-template-" + draft.id, async () => {
+      if (!draft.body.trim()) throw new Error("Template body is required.");
+      await client.updateCommunicationTemplate(draft.id, { body: draft.body.trim() });
+      setEditing(null);
+      await refreshAdmin();
+    }, "Draft template updated.");
   };
   const publishTemplate = (id: string) => runAction("publish-template-" + id, async () => {
     await client.publishCommunicationTemplate(id);
@@ -278,7 +290,7 @@ function Communications({ document, capabilities, busyKey, runAction, reload, cl
       <div className="school-learning-list">
         <article><div><strong>Sendqon SMS · Sandbox</strong><small>{profile && profile.has_credentials ? "Tenant credentials are stored encrypted." : "No tenant Sendqon credentials configured."} Provider: Sendqon only.</small></div><Status tone={profile && profile.status === "active" ? "green" : "amber"}>{profile ? profile.status : "Not configured"}</Status><span><LockKeyhole size={16}/></span></article>
       </div>
-      {capabilities.manage_providers && <form className="school-learning-form" onSubmit={(event) => void provision(event)}>
+      {capabilities.manage_providers && capabilities.manage_finance_gateways && <form className="school-learning-form" onSubmit={(event) => void provision(event)}>
         <div className="school-learning-form-grid">
           <Field label="Sendqon workspace reference"><input required value={credentialForm.merchant} onChange={(event) => setCredentialForm({ ...credentialForm, merchant: event.target.value })} autoComplete="off" /></Field>
           <Field label="Sendqon API token"><input required type="password" value={credentialForm.token} onChange={(event) => setCredentialForm({ ...credentialForm, token: event.target.value })} autoComplete="new-password" /></Field>
@@ -303,8 +315,15 @@ function Communications({ document, capabilities, busyKey, runAction, reload, cl
       {templates.length ? <div className="school-learning-list campaigns">{templates.map((template) => <article key={template.id}>
         <div><strong>{template.template_key} · {template.channel.toUpperCase()}</strong><small>{template.body} · Version {template.version}</small></div>
         <Status tone={template.status === "published" ? "green" : "amber"}>{template.status}</Status>
-        {template.status === "draft" && capabilities.publish_templates && <span className="school-learning-inline-actions"><button disabled={busyKey.includes(template.id)} onClick={() => void publishTemplate(template.id)}>Publish</button></span>}
+        <span className="school-learning-inline-actions">
+          {template.can_edit && <button disabled={Boolean(busyKey) || templateState.loading} onClick={() => setEditing({ id: template.id, body: template.body })}>Edit</button>}
+          {template.can_publish && <button disabled={Boolean(busyKey) || templateState.loading || editing?.id === template.id} onClick={() => void publishTemplate(template.id)}>Publish</button>}
+        </span>
       </article>)}</div> : <Empty>No SMS templates configured for this tenant.</Empty>}
+      {editing && templates.some((item) => item.id === editing.id && item.can_edit) && <form className="school-learning-form" onSubmit={(event) => void saveTemplate(event)}>
+        <Field wide label="Edit draft message"><textarea required maxLength={1000} value={editing.body} disabled={Boolean(busyKey)} onChange={(event) => setEditing({ ...editing, body: event.target.value })} /></Field>
+        <div className="school-learning-inline-actions"><button type="submit" disabled={Boolean(busyKey) || templateState.loading || !editing.body.trim()}>Save draft</button><button type="button" disabled={Boolean(busyKey)} onClick={() => setEditing(null)}>Cancel</button></div>
+      </form>}
     </section>
     {capabilities.create_campaign && <form className="school-learning-panel school-learning-form" onSubmit={(event) => void createCampaign(event)}>
       <Heading eyebrow="CONSENT + QUIET HOURS" title="Create governed campaign" detail="Select a published SMS template. Recipients are resolved only by the tenant-scoped worker after maker-checker approval." />
