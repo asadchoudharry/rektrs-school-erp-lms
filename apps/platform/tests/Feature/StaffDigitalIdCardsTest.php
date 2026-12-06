@@ -238,3 +238,26 @@ it('scopes QR release idempotency to the card as well as the tenant and request 
         ->and($released['data']['qr_payload'])->toMatch('/^rektrs-id:v1:[a-f0-9]{64}$/')
         ->and(DB::table('staff_digital_id_cards')->whereNotNull('qr_released_at')->count())->toBe(2);
 });
+
+it('queues staff bulk print atomically and replays the same selection', function (): void {
+    $f = staffDigitalIdFixture('staff-bulk-print');
+    $action = app(StaffDigitalIdCards::class);
+    $first = $action->issue($f['actor'], $f['employee'], $f['template'], $f['valid'], 'staff-bulk-issue-first');
+    $action->releaseQr($f['actor'], $first['data']['id'], 'staff-bulk-qr-first');
+    $second = $action->issue($f['actor'], $f['employee'], $f['template'], $f['valid'], 'staff-bulk-issue-second');
+    $action->releaseQr($f['actor'], $second['data']['id'], 'staff-bulk-qr-second');
+
+    expect(fn () => $action->bulkPrint($f['actor'], [$first['data']['id'], $second['data']['id']], 'staff-bulk-invalid-selection'))
+        ->toThrow(HttpException::class);
+    expect(DB::table('staff_digital_id_print_batches')->count())->toBe(0)
+        ->and(DB::table('tenant_document_render_jobs')->count())->toBe(0);
+
+    $result = $action->bulkPrint($f['actor'], [$second['data']['id']], 'staff-bulk-valid-selection');
+    $replay = $action->bulkPrint($f['actor'], [$second['data']['id']], 'staff-bulk-valid-selection');
+    expect($result['data'][0]['status'])->toBe('queued')
+        ->and($replay['replayed'])->toBeTrue()
+        ->and($replay['data'])->toBe($result['data'])
+        ->and(DB::table('tenant_document_render_jobs')->count())->toBe(1);
+    expect(fn () => $action->bulkPrint($f['actor'], [$first['data']['id']], 'staff-bulk-valid-selection'))
+        ->toThrow(HttpException::class);
+});

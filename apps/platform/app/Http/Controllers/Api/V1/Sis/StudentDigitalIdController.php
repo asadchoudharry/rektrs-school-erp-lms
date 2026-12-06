@@ -38,6 +38,17 @@ final class StudentDigitalIdController extends Controller
         return response()->json($result, $result['replayed'] ? 200 : 200);
     }
 
+    public function bulkPrint(Request $request, StudentDigitalIdCards $cards): JsonResponse
+    {
+        $input = $request->validate([
+            'card_ids' => ['required', 'array', 'min:1', 'max:50'],
+            'card_ids.*' => ['required', 'uuid', 'distinct'],
+        ]);
+        $result = $cards->bulkPrint($request->user(), $input['card_ids'], $this->key($request));
+
+        return response()->json($result, $result['replayed'] ? 200 : 202);
+    }
+
     public function print(Request $request, string $card, StudentDigitalIdCards $cards): JsonResponse
     {
         $result = $cards->print($request->user(), $card, $this->key($request));

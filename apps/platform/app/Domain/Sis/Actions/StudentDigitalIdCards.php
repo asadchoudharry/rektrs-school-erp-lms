@@ -231,6 +231,46 @@ final class StudentDigitalIdCards
         }, attempts: 3);
     }
 
+    /**
+     * @param  list<string>  $cardIds
+     * @return array{data: list<array<string, mixed>>, replayed: bool}
+     */
+    public function bulkPrint(User $actor, array $cardIds, string $key): array
+    {
+        $this->authorizePrint($actor);
+        if ($cardIds === [] || count($cardIds) > 50 || count(array_unique($cardIds)) !== count($cardIds)) {
+            throw ValidationException::withMessages(['card_ids' => 'Select between 1 and 50 distinct cards.']);
+        }
+        sort($cardIds, SORT_STRING);
+        $tenant = $this->context->tenantId();
+        $batchKey = hash('sha256', 'student-id-bulk|'.$tenant.'|'.$key);
+        $fingerprint = hash('sha256', json_encode([$this->context->institutionId(), $actor->getKey(), $cardIds], JSON_THROW_ON_ERROR));
+
+        return DB::transaction(function () use ($actor, $cardIds, $tenant, $batchKey, $fingerprint): array {
+            $this->lock($batchKey);
+            $existing = DB::table('student_digital_id_print_batches')->where('tenant_id', $tenant)->where('request_hash', $batchKey)->first();
+            if ($existing !== null) {
+                abort_unless(hash_equals($existing->fingerprint, $fingerprint), 409, 'Conflicting bulk print replay.');
+            } else {
+                DB::table('student_digital_id_print_batches')->insert([
+                    'id' => (string) Str::uuid7(),
+                    'tenant_id' => $tenant,
+                    'request_hash' => $batchKey,
+                    'fingerprint' => $fingerprint,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            }
+            $results = [];
+            foreach ($cardIds as $cardId) {
+                $result = $this->print($actor, $cardId, hash('sha256', $batchKey.'|'.$cardId));
+                $results[] = ['card_id' => $cardId, ...$result['data']];
+            }
+
+            return ['data' => $results, 'replayed' => $existing !== null];
+        }, attempts: 3);
+    }
+
     /** @return array{data: array<string, mixed>, replayed: bool} */
     public function print(User $actor, string $cardId, string $key): array
     {
@@ -241,7 +281,9 @@ final class StudentDigitalIdCards
         return DB::transaction(function () use ($actor, $cardId, $tenant, $request): array {
             $this->lock($request);
             $card = DB::table('student_digital_id_cards')->where('tenant_id', $tenant)
-                ->where('institution_id', $this->context->institutionId())->where('id', $cardId)->firstOrFail();
+                ->where('institution_id', $this->context->institutionId())->where('id', $cardId)->lockForUpdate()->firstOrFail();
+            abort_unless($card->status === 'active' && $card->qr_released_at !== null, 409, 'Only an active card with a released QR can be printed.');
+            abort_if($card->valid_until < now()->toDateString(), 422, 'Card validity has ended.');
             $existing = DB::table('student_digital_id_prints')->where('tenant_id', $tenant)->where('request_hash', $request)->first();
             if ($existing !== null) {
                 abort_unless($existing->card_id === $cardId && $existing->requested_by === $actor->getKey(), 409, 'Conflicting print replay.');
@@ -251,8 +293,6 @@ final class StudentDigitalIdCards
             }
             $student = $this->student($card->student_id);
             $template = $this->template($card->template_id);
-            abort_unless($card->status === 'active' && $card->qr_released_at !== null, 409, 'Only an active card with a released QR can be printed.');
-            abort_if($card->valid_until < now()->toDateString(), 422, 'Card validity has ended.');
             $checksum = hash('sha256', json_encode([
                 $card->id, $student->getKey(), $student->student_number, $student->given_name,
                 $student->middle_name, $student->family_name, $card->valid_until,

@@ -231,6 +231,46 @@ final class StaffDigitalIdCards
         }, attempts: 3);
     }
 
+    /**
+     * @param  list<string>  $cardIds
+     * @return array{data: list<array<string, mixed>>, replayed: bool}
+     */
+    public function bulkPrint(User $actor, array $cardIds, string $key): array
+    {
+        $this->authorizePrint($actor);
+        if ($cardIds === [] || count($cardIds) > 50 || count(array_unique($cardIds)) !== count($cardIds)) {
+            throw ValidationException::withMessages(['card_ids' => 'Select between 1 and 50 distinct cards.']);
+        }
+        sort($cardIds, SORT_STRING);
+        $tenant = $this->context->tenantId();
+        $batchKey = hash('sha256', 'staff-id-bulk|'.$tenant.'|'.$key);
+        $fingerprint = hash('sha256', json_encode([$this->context->institutionId(), $actor->getKey(), $cardIds], JSON_THROW_ON_ERROR));
+
+        return DB::transaction(function () use ($actor, $cardIds, $tenant, $batchKey, $fingerprint): array {
+            $this->lock($batchKey);
+            $existing = DB::table('staff_digital_id_print_batches')->where('tenant_id', $tenant)->where('request_hash', $batchKey)->first();
+            if ($existing !== null) {
+                abort_unless(hash_equals($existing->fingerprint, $fingerprint), 409, 'Conflicting bulk print replay.');
+            } else {
+                DB::table('staff_digital_id_print_batches')->insert([
+                    'id' => (string) Str::uuid7(),
+                    'tenant_id' => $tenant,
+                    'request_hash' => $batchKey,
+                    'fingerprint' => $fingerprint,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            }
+            $results = [];
+            foreach ($cardIds as $cardId) {
+                $result = $this->print($actor, $cardId, hash('sha256', $batchKey.'|'.$cardId));
+                $results[] = ['card_id' => $cardId, ...$result['data']];
+            }
+
+            return ['data' => $results, 'replayed' => $existing !== null];
+        }, attempts: 3);
+    }
+
     /** @return array{data: array<string, mixed>, replayed: bool} */
     public function print(User $actor, string $cardId, string $key): array
     {
