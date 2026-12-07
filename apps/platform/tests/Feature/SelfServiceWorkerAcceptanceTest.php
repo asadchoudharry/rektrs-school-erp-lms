@@ -1,13 +1,13 @@
 <?php
 
 use App\Domain\Onboarding\Support\SelfServiceIntakeScope;
-use App\Domain\Onboarding\Support\SelfServiceMailTransport;
+use App\Jobs\ProvisionSelfServiceSchool;
 use App\Mail\SchoolOwnerClaimMail;
+use App\Support\Tenancy\PostgresTenantScope;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
@@ -66,50 +66,82 @@ it('processes actual self-service provisioning through a Redis worker', function
     }
 });
 
-it('delivers a synthetic claim message through configured SMTP and verifies independent receipt', function (): void {
-    if (getenv('ONBOARDING_SMTP_ACCEPTANCE') !== '1') {
-        $this->markTestSkipped('External SMTP acceptance requires a dedicated controlled test mailbox and receipt service.');
-    }
-
-    $receiptEndpoint = (string) getenv('ONBOARDING_SMTP_RECEIPT_URL');
-    $receiptToken = (string) getenv('ONBOARDING_SMTP_RECEIPT_TOKEN');
-    $recipient = (string) getenv('ONBOARDING_SMTP_TEST_RECIPIENT');
-    expect(filter_var($recipient, FILTER_VALIDATE_EMAIL))->not->toBeFalse();
-    expect(str_starts_with($receiptEndpoint, 'https://'))->toBeTrue();
-    expect($receiptToken)->not->toBe('');
+it('dispatches provisioning and activates a claimed school without operator actions or external mail', function (): void {
     config([
+        'onboarding.self_service' => true,
+        'onboarding.claim_origin' => 'https://school.example.com',
         'mail.default' => 'smtp',
         'mail.mailers.smtp.transport' => 'smtp',
-        'mail.mailers.smtp.host' => getenv('MAIL_HOST'),
-        'mail.mailers.smtp.port' => (int) (getenv('MAIL_PORT') ?: 587),
-        'mail.mailers.smtp.username' => getenv('MAIL_USERNAME') ?: null,
-        'mail.mailers.smtp.password' => getenv('MAIL_PASSWORD') ?: null,
-        'mail.from.address' => getenv('MAIL_FROM_ADDRESS'),
+        'mail.mailers.smtp.host' => 'smtp.example.com',
+        'mail.mailers.smtp.port' => 587,
+        'mail.mailers.smtp.username' => null,
+        'mail.mailers.smtp.password' => null,
+        'mail.from.address' => 'noreply@school.example.org',
     ]);
-    expect(config('mail.default'))->toBe('smtp');
-    expect(SelfServiceMailTransport::available())->toBeTrue();
+    // A synthetic configuration exercises the production guard. Neither
+    // the mail transport nor the queue sends anything outside this test.
+    $this->seed(DatabaseSeeder::class);
+    Queue::fake();
+    Mail::fake();
 
-    // No invitation token or real school data is sent in this provider probe.
-    $marker = (string) Str::uuid7();
-    $url = 'https://school.example.com/smtp-acceptance#probe='.$marker;
-    $sent = Mail::to($recipient)->send(new SchoolOwnerClaimMail($url));
-    expect($sent)->not->toBeNull();
+    $recipient = 'claim-acceptance@example.com';
+    $response = $this->postJson('/api/v1/public/self-service-signup', [
+        'school_name' => 'Claim Acceptance School',
+        'campus_name' => 'Main Campus',
+        'owner_email' => $recipient,
+        'plan_code' => 'school-starter',
+        'privacy_accepted' => true,
+    ], ['Idempotency-Key' => 'claim-acceptance-'.Str::uuid7()])->assertAccepted();
+    $id = $response->json('data.id');
+    Queue::assertPushed(ProvisionSelfServiceSchool::class, 1);
+    Queue::assertPushed(ProvisionSelfServiceSchool::class, fn (ProvisionSelfServiceSchool $job): bool => $job->requestId === $id);
+    $this->assertDatabaseCount('tenants', 0);
+    Mail::assertNothingSent();
 
-    // The receipt service must inspect the actual recipient mailbox, not
-    // application logs or Laravel's sent-message event.
-    $received = false;
-    for ($attempt = 0; $attempt < 12; $attempt++) {
-        $response = Http::withToken($receiptToken)->timeout(5)->get($receiptEndpoint, [
-            'recipient' => $recipient,
-            'marker' => $marker,
-        ]);
-        if ($response->successful() && $response->json('received') === true
-            && $response->json('marker') === $marker
-            && $response->json('recipient') === $recipient) {
-            $received = true;
-            break;
-        }
-        sleep(5);
+    $job = Queue::pushed(ProvisionSelfServiceSchool::class)->first();
+    app()->call([$job, 'handle']);
+    app()->call([$job, 'handle']);
+
+    Mail::assertSent(SchoolOwnerClaimMail::class, 1);
+    $mail = Mail::sent(SchoolOwnerClaimMail::class)->first();
+    expect($mail->hasTo($recipient))->toBeTrue()
+        ->and(parse_url($mail->claimUrl, PHP_URL_SCHEME))->toBe('https')
+        ->and(parse_url($mail->claimUrl, PHP_URL_PATH))->toBe('/school-owner/onboarding');
+    parse_str((string) parse_url($mail->claimUrl, PHP_URL_FRAGMENT), $claim);
+    $tenantId = SelfServiceIntakeScope::run('request_id', $id, function () use ($id): string {
+        $row = DB::table('self_service_onboarding_requests')->where('id', $id)->firstOrFail();
+        expect($row->emailed_at)->not->toBeNull()
+            ->and($row->claim_ciphertext)->toBeNull();
+
+        return (string) $row->provisioned_tenant_id;
+    });
+    expect($claim['tenant_id'])->toBe($tenantId);
+    $this->assertDatabaseHas('tenants', ['id' => $tenantId, 'status' => 'onboarding']);
+    $password = 'Placeholder-Test-Only!123';
+    $this->postJson('/api/v1/auth/fresh-school-owner/claim', [
+        ...$claim, 'email' => $recipient, 'name' => 'Synthetic Owner', 'password' => $password,
+    ])->assertSuccessful();
+    $this->assertDatabaseHas('tenants', ['id' => $tenantId, 'status' => 'onboarding']);
+    $session = $this->postJson('/api/v1/auth/fresh-school-owner/setup-session', [
+        'tenant_id' => $tenantId, 'email' => $recipient, 'password' => $password,
+    ])->assertCreated();
+    $this->postJson('/api/v1/auth/fresh-school-owner/academic-setup', [
+        'session' => ['code' => '2026-27', 'name' => 'Academic Year', 'starts_on' => '2026-08-01', 'ends_on' => '2027-07-31'],
+        'program' => ['code' => 'PRIMARY', 'name' => 'Primary School'],
+        'classes' => [['code' => 'G1', 'name' => 'Grade One', 'sections' => [['code' => 'A', 'name' => 'Section A']]]],
+    ], ['Authorization' => 'Bearer '.$session->json('data.token'), 'X-Onboarding-Tenant-ID' => $tenantId])
+        ->assertCreated()->assertJsonPath('data.tenant_status', 'active');
+    $this->assertDatabaseHas('tenants', ['id' => $tenantId, 'status' => 'active']);
+    $this->assertDatabaseCount('tenants', 1);
+    app(PostgresTenantScope::class)->activate($tenantId);
+    try {
+        $this->assertDatabaseHas('tenant_onboarding_steps', ['tenant_id' => $tenantId, 'step_key' => 'launch_readiness', 'status' => 'completed']);
+        $this->assertDatabaseHas('tenant_activation_requests', ['tenant_id' => $tenantId, 'status' => 'approved']);
+        $this->assertDatabaseHas('tenant_onboarding_runs', ['tenant_id' => $tenantId, 'status' => 'activated']);
+        $this->assertDatabaseCount('students', 0);
+        $this->assertDatabaseCount('households', 0);
+        $this->assertDatabaseCount('guardians', 0);
+    } finally {
+        app(PostgresTenantScope::class)->clear();
     }
-    expect($received)->toBeTrue('Independent mailbox receipt was not observed.');
 });
