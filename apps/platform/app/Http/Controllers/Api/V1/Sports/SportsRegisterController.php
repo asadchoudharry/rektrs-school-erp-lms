@@ -9,6 +9,7 @@ use App\Domain\Sports\Models\PracticeSchedule;
 use App\Domain\Sports\Models\Sport;
 use App\Domain\Sports\Models\SportAchievement;
 use App\Domain\Sports\Models\SportingEvent;
+use App\Domain\Sports\Models\SportVenue;
 use App\Domain\Sports\Models\Team;
 use App\Domain\Sports\Models\TeamCoachAssignment;
 use App\Domain\Sports\Models\TeamMembership;
@@ -24,7 +25,7 @@ use Illuminate\Validation\ValidationException;
 
 final class SportsRegisterController extends Controller
 {
-    /** @return Builder<Sport>|Builder<Team>|Builder<TeamMembership>|Builder<SportingEvent>|Builder<Competition>|Builder<PracticeSchedule>|Builder<TeamCoachAssignment>|Builder<SportAchievement> */
+    /** @return Builder<Sport>|Builder<Team>|Builder<TeamMembership>|Builder<SportingEvent>|Builder<Competition>|Builder<PracticeSchedule>|Builder<TeamCoachAssignment>|Builder<SportAchievement>|Builder<SportVenue> */
     private function records(string $register, string $institution): Builder
     {
         $query = match ($register) {
@@ -36,6 +37,7 @@ final class SportsRegisterController extends Controller
             'team-memberships' => TeamMembership::query(),
             'team-coaches' => TeamCoachAssignment::query(),
             'achievements' => SportAchievement::query(),
+            'venues' => SportVenue::query(),
             default => abort(404),
         };
 
@@ -56,11 +58,51 @@ final class SportsRegisterController extends Controller
     {
         Gate::authorize('sports.registers.read');
         $scope = $this->institution();
-        $input = $request->validate([
+        $filters = match ($register) {
+            'sports', 'venues' => ['name'],
+            'teams' => ['name', 'sport_id'],
+            'team-memberships' => ['team_id', 'student_id'],
+            'sporting-events' => ['name', 'sport_id', 'venue_id'],
+            'competitions' => ['name', 'sport_id', 'team_id', 'sporting_event_id'],
+            'practice-schedules' => ['sport_id', 'team_id', 'venue_id'],
+            'team-coaches' => ['team_id', 'employee_id', 'role'],
+            'achievements' => ['name', 'sport_id', 'competition_id', 'year', 'medal'],
+            default => abort(404),
+        };
+        $rules = [
             'page' => ['sometimes', 'integer', 'min:1', 'max:100000'],
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
-        ]);
-        $page = $this->records($register, $scope)->orderBy('id')
+        ];
+        foreach ($filters as $filter) {
+            $rules[$filter] = match ($filter) {
+                'name' => ['sometimes', 'string', 'min:1', 'max:120'],
+                'role' => ['sometimes', 'in:head,assistant'],
+                'medal' => ['sometimes', 'in:gold,silver,trophy'],
+                'year' => ['sometimes', 'integer', 'min:1900', 'max:2100'],
+                default => ['sometimes', 'uuid'],
+            };
+        }
+
+        foreach (array_keys($request->query()) as $parameter) {
+            if (! array_key_exists($parameter, $rules)) {
+                throw ValidationException::withMessages([$parameter => 'Unsupported register filter.']);
+            }
+        }
+
+        $input = $request->validate($rules);
+        $query = $this->records($register, $scope);
+        foreach ($filters as $filter) {
+            if (! array_key_exists($filter, $input)) {
+                continue;
+            }
+            if ($filter === 'name') {
+                $query->whereRaw('strpos(lower(name), lower(?)) > 0', [trim((string) $input[$filter])]);
+            } else {
+                $query->where($filter, $input[$filter]);
+            }
+        }
+
+        $page = $query->orderBy('id')
             ->paginate((int) ($input['per_page'] ?? 25), ['*'], 'page', (int) ($input['page'] ?? 1));
 
         return response()->json(['data' => $page->items(), 'meta' => [
@@ -77,7 +119,7 @@ final class SportsRegisterController extends Controller
         return response()->json(['data' => $this->records($register, $this->institution())->findOrFail($record)]);
     }
 
-    /** @param 'sports'|'teams'|'team-memberships'|'sporting-events'|'competitions'|'practice-schedules'|'team-coaches'|'achievements' $register */
+    /** @param 'sports'|'teams'|'team-memberships'|'sporting-events'|'competitions'|'practice-schedules'|'team-coaches'|'achievements'|'venues' $register */
     public function store(Request $request, string $register): JsonResponse
     {
         Gate::authorize('sports.registers.create');
@@ -90,7 +132,7 @@ final class SportsRegisterController extends Controller
         }
 
         $rules = match ($register) {
-            'sports' => ['name' => ['required', 'string', 'max:120']],
+            'sports', 'venues' => ['name' => ['required', 'string', 'max:120']],
             'teams' => ['name' => ['required', 'string', 'max:120'], 'sport_id' => ['required', 'uuid']],
             'team-memberships' => ['team_id' => ['required', 'uuid'], 'student_id' => ['required', 'uuid']],
             'sporting-events' => [
@@ -98,6 +140,7 @@ final class SportsRegisterController extends Controller
                 'sport_id' => ['required', 'uuid'],
                 'starts_at' => ['required', 'date_format:Y-m-d\TH:i:sP'],
                 'ends_at' => ['required', 'date_format:Y-m-d\TH:i:sP', 'after:starts_at'],
+                'venue_id' => ['sometimes', 'required', 'uuid'],
             ],
             'competitions' => [
                 'name' => ['required', 'string', 'max:120'],
@@ -108,6 +151,7 @@ final class SportsRegisterController extends Controller
                 'team_id' => ['required', 'uuid'],
                 'starts_at' => ['required', 'date_format:Y-m-d\TH:i:sP'],
                 'ends_at' => ['required', 'date_format:Y-m-d\TH:i:sP', 'after:starts_at'],
+                'venue_id' => ['sometimes', 'required', 'uuid'],
             ],
             'team-coaches' => [
                 'team_id' => ['required', 'uuid'],
@@ -205,6 +249,13 @@ final class SportsRegisterController extends Controller
                         throw ValidationException::withMessages(['competition_id' => 'Select an available competition.']);
                     }
                     $input['sport_id'] = (string) $competition->getAttribute('sport_id');
+                }
+
+                if (isset($input['venue_id'])) {
+                    $venue = $this->records('venues', $institution)->whereKey($input['venue_id'])->lockForUpdate()->first();
+                    if ($venue === null) {
+                        throw ValidationException::withMessages(['venue_id' => 'Select an available venue in this school.']);
+                    }
                 }
 
                 $record = $query->create([

@@ -35,6 +35,7 @@ final class RewardsQueryController extends Controller
             ->where('points.institution_id', $context->institutionId())
             ->where('points.campus_id', $context->campusId())
             ->where('points.academic_session_id', $context->academicSessionId())
+            ->when($this->teacherStudents($request, $context), fn ($query, $students) => $query->whereIn('points.student_id', $students))
             ->selectRaw('points.student_id, students.student_number, students.given_name, students.family_name, SUM(points.points_delta)::bigint AS total_points')
             ->groupBy('points.student_id', 'students.student_number', 'students.given_name', 'students.family_name')
             ->orderByDesc('total_points')->orderBy('points.student_id')->limit(100)->get();
@@ -45,7 +46,7 @@ final class RewardsQueryController extends Controller
             'student_number' => $row->student_number,
             'student_name' => trim($row->given_name.' '.$row->family_name),
             'total_points' => (int) $row->total_points,
-        ]), 'meta' => ['scope' => 'campus_academic_session', 'count' => $rows->count()]]);
+        ]), 'meta' => ['scope' => $this->isAdmin($request, $context) ? 'campus_academic_session' : 'teacher_assigned_students', 'count' => $rows->count()]]);
     }
 
     public function badgeAwards(Request $request): AnonymousResourceCollection
@@ -60,6 +61,7 @@ final class RewardsQueryController extends Controller
         return RewardBadgeAwardResource::collection(
             RewardBadgeAward::query()->where('institution_id', $context->institutionId())
                 ->where('campus_id', $context->campusId())->where('academic_session_id', $context->academicSessionId())
+                ->when($this->teacherStudents($request, $context), fn ($query, $students) => $query->whereIn('student_id', $students))
                 ->with('badgeDefinition')->orderByDesc('awarded_at')->orderByDesc('id')
                 ->paginate((int) ($filters['per_page'] ?? 25), ['*'], 'page', (int) ($filters['page'] ?? 1))->appends($filters),
         );
@@ -145,7 +147,8 @@ final class RewardsQueryController extends Controller
         }
 
         return RewardPointEntry::query()->where('institution_id', $context->institutionId())
-            ->where('campus_id', $campus)->where('academic_session_id', $session);
+            ->where('campus_id', $campus)->where('academic_session_id', $session)
+            ->when($this->teacherStudents($request, $context), fn ($query, $students) => $query->whereIn('student_id', $students));
     }
 
     /** @return Builder<RewardBadgeDefinition> */
@@ -156,15 +159,57 @@ final class RewardsQueryController extends Controller
         return RewardBadgeDefinition::query()->where('institution_id', $context->institutionId());
     }
 
+    private function isAdmin(Request $request, TenantContext $context): bool
+    {
+        return TenantMembership::query()->where('tenant_id', $context->tenantId())
+            ->where('user_id', $request->user()->getKey())->where('status', 'active')
+            ->where('role_key', 'institution_admin')->exists();
+    }
+
+    private function teacherStudents(Request $request, TenantContext $context): ?\Illuminate\Database\Query\Builder
+    {
+        if ($this->isAdmin($request, $context)) {
+            return null;
+        }
+        $this->validateSession($context);
+
+        return DB::table('enrollments as e')
+            ->join('students as s', function ($join): void {
+                $join->on('s.id', '=', 'e.student_id')->on('s.tenant_id', '=', 'e.tenant_id');
+            })
+            ->join('subject_offerings as o', function ($join): void {
+                $join->on('o.academic_section_id', '=', 'e.academic_section_id')
+                    ->on('o.tenant_id', '=', 'e.tenant_id')->on('o.academic_session_id', '=', 'e.academic_session_id');
+            })
+            ->join('academic_sections as sec', function ($join): void {
+                $join->on('sec.id', '=', 'e.academic_section_id')->on('sec.tenant_id', '=', 'e.tenant_id');
+            })
+            ->join('academic_classes as cls', function ($join): void {
+                $join->on('cls.id', '=', 'sec.academic_class_id')->on('cls.tenant_id', '=', 'sec.tenant_id');
+            })
+            ->join('academic_programs as p', function ($join): void {
+                $join->on('p.id', '=', 'cls.academic_program_id')->on('p.tenant_id', '=', 'cls.tenant_id');
+            })
+            ->where('e.tenant_id', $context->tenantId())
+            ->where('e.campus_id', $context->campusId())
+            ->where('e.academic_session_id', $context->academicSessionId())
+            ->where('e.status', 'active')->where('s.status', 'active')
+            ->where('s.institution_id', $context->institutionId())
+            ->where('p.institution_id', $context->institutionId())
+            ->where('sec.campus_id', $context->campusId())->where('sec.status', 'active')
+            ->where('o.teacher_user_id', $request->user()->getKey())->where('o.status', 'active')
+            ->select('e.student_id')->distinct();
+    }
+
     private function authorizeSchool(Request $request, string $permission): TenantContext
     {
         $actor = $request->user();
         abort_unless($actor instanceof User, 401);
         Gate::forUser($actor)->authorize($permission);
-        abort_unless(TenantMembership::query()->where('user_id', $actor->getKey())
-            ->where('status', 'active')->where('role_key', 'institution_admin')->exists(), 403);
-
         $context = app(TenantContext::class);
+        abort_unless($this->isAdmin($request, $context) || TenantMembership::query()
+            ->where('tenant_id', $context->tenantId())->where('user_id', $actor->getKey())
+            ->where('status', 'active')->where('role_key', 'teacher')->exists(), 403);
         $institution = $context->institutionId();
         if (! is_string($institution) || ! Str::isUuid($institution)
             || ! DB::table('institutions')->where('tenant_id', $context->tenantId())->where('id', $institution)->exists()) {

@@ -38,6 +38,7 @@ use App\Http\Controllers\Api\V1\Finance\FinanceOperationsController;
 use App\Http\Controllers\Api\V1\Finance\MerchantGatewayCallbackController;
 use App\Http\Controllers\Api\V1\Finance\MerchantGatewayProfileController;
 use App\Http\Controllers\Api\V1\Identity\IdentityAccessController;
+use App\Http\Controllers\Api\V1\Intelligence\AiProviderCredentialController;
 use App\Http\Controllers\Api\V1\Intelligence\IntelligenceOperationsController;
 use App\Http\Controllers\Api\V1\Intelligence\IntelligenceQueryController;
 use App\Http\Controllers\Api\V1\Learning\LearningExtensionsController;
@@ -781,6 +782,8 @@ Route::prefix('v1')
     ->group(function (): void {
         Route::post('identity/invitations', [IdentityAccessController::class, 'invite'])
             ->name('api.v1.identity.invitations.store');
+        Route::post('identity/roles/operations-profiles', [IdentityAccessController::class, 'provisionOperationsRoles'])
+            ->name('api.v1.identity.roles.operations-profiles');
         Route::put('identity/roles', [IdentityAccessController::class, 'role'])
             ->name('api.v1.identity.roles.upsert');
         Route::post('identity/memberships/{membership}/role-assignments', [IdentityAccessController::class, 'assignRole'])
@@ -1342,6 +1345,8 @@ Route::prefix('v1')
             ->name('api.v1.operations.procurement-requisitions.decide');
         Route::post('operations/service-desk/tickets', [ExtendedOperationsController::class, 'ticket'])
             ->name('api.v1.operations.service-desk-tickets.store');
+        Route::get('intelligence/provider-credentials', [AiProviderCredentialController::class, 'show'])->name('api.v1.intelligence.provider-credentials.show');
+        Route::post('intelligence/provider-credentials', [AiProviderCredentialController::class, 'store'])->name('api.v1.intelligence.provider-credentials.store');
         Route::get('intelligence/overview', [IntelligenceQueryController::class, 'overview'])
             ->name('api.v1.intelligence.overview');
         Route::get('intelligence/analytics', [IntelligenceQueryController::class, 'analytics'])
@@ -1517,11 +1522,11 @@ Route::prefix('v1/sports')
     ->middleware(['auth:sanctum', 'tenant.context', 'tenant.access'])
     ->group(function (): void {
         Route::get('{register}', [SportsRegisterController::class, 'index'])
-            ->whereIn('register', ['sports', 'teams', 'team-memberships', 'sporting-events', 'competitions', 'practice-schedules', 'team-coaches', 'achievements']);
+            ->whereIn('register', ['sports', 'teams', 'team-memberships', 'sporting-events', 'competitions', 'practice-schedules', 'team-coaches', 'achievements', 'venues']);
         Route::post('{register}', [SportsRegisterController::class, 'store'])
-            ->whereIn('register', ['sports', 'teams', 'team-memberships', 'sporting-events', 'competitions', 'practice-schedules', 'team-coaches', 'achievements']);
+            ->whereIn('register', ['sports', 'teams', 'team-memberships', 'sporting-events', 'competitions', 'practice-schedules', 'team-coaches', 'achievements', 'venues']);
         Route::get('{register}/{record}', [SportsRegisterController::class, 'show'])
-            ->whereIn('register', ['sports', 'teams', 'team-memberships', 'sporting-events', 'competitions', 'practice-schedules', 'team-coaches', 'achievements'])->whereUuid('record');
+            ->whereIn('register', ['sports', 'teams', 'team-memberships', 'sporting-events', 'competitions', 'practice-schedules', 'team-coaches', 'achievements', 'venues'])->whereUuid('record');
     });
 
 Route::prefix('v1/question-bank')
