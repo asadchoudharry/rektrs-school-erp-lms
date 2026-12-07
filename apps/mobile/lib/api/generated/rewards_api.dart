@@ -30,6 +30,12 @@ class RewardsApi {
   final RewardsApiContext context;
   final SisTransport transport;
 
+  Future<JsonMap> students({int page = 1, int perPage = 100}) {
+    _validatePage(page, perPage);
+    final query = Uri(queryParameters: {'page': '$page', 'per_page': '$perPage'}).query;
+    return transport.get('/api/v1/rewards/students?$query', headers: _headers());
+  }
+
   Future<JsonMap> pointEntries({int page = 1, int perPage = 25, String? studentId}) {
     _validatePage(page, perPage);
     final query = <String, String>{'page': '$page', 'per_page': '$perPage', if (studentId != null && studentId.isNotEmpty) 'student_id': studentId};
