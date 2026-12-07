@@ -25,6 +25,24 @@ void main() {
     }
   });
 
+  test('student selector uses reward scope, pagination and authenticated context', () async {
+    final transport = _FakeRewardsTransport();
+    final api = RewardsApi(context: context, transport: transport);
+    await api.students(page: 2, perPage: 50);
+    final call = transport.gets.single;
+    final uri = Uri.parse(call.$1);
+    expect(uri.path, '/api/v1/rewards/students');
+    expect(uri.queryParameters, {'page': '2', 'per_page': '50'});
+    expect(call.$2['Authorization'], 'Bearer token');
+    expect(call.$2['X-Tenant-ID'], 'tenant-1');
+    expect(call.$2['X-Institution-ID'], 'institution-1');
+    expect(call.$2['X-Campus-ID'], 'campus-1');
+    expect(call.$2['X-Academic-Session-ID'], 'session-1');
+    expect(() => api.students(page: 0), throwsArgumentError);
+    expect(() => api.students(perPage: 101), throwsArgumentError);
+    expect(transport.gets, hasLength(1));
+  });
+
   test('write methods serialize award and badge contracts', () async {
     final transport = _FakeRewardsTransport();
     final api = RewardsApi(context: context, transport: transport);
