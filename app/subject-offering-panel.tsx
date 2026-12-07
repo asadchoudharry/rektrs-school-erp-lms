@@ -9,6 +9,13 @@ import { academicError, schoolAcademicPermission } from "./school-academic-runti
 
 type Structure = AcademicStructureDocument["data"]["attributes"];
 const initialSubject: SubjectInput = { code: "", name: "", subject_type: "theory", status: "active" };
+type AssessmentDraft = { title: string; maximumMarks: string; passMarks: string };
+function validAssessmentDraft(draft: AssessmentDraft | undefined): boolean {
+  if (!draft || !draft.title.trim() || draft.title.trim().length > 160) return false;
+  const decimal = /^\d{1,6}(?:\.\d{1,2})?$/;
+  return decimal.test(draft.maximumMarks) && decimal.test(draft.passMarks)
+    && Number(draft.maximumMarks) > 0 && Number(draft.passMarks) <= Number(draft.maximumMarks);
+}
 
 export default function SubjectOfferingPanel({ session, structure, mode, onSaved }: {
   session: SchoolSession; structure?: Structure; mode: "subjects" | "exam"; onSaved: () => Promise<void>;
@@ -36,7 +43,7 @@ export default function SubjectOfferingPanel({ session, structure, mode, onSaved
   const writable = schoolAcademicPermission(session, mode === "exam" ? "exams.setup.manage" : "academics.sessions.manage");
   const sessionId = session.academicSessionId;
   const reload = useCallback(async () => {
-    if (!readable || !sessionId) return;
+    if (!readable || !sessionId) { setSubjects([]); setOfferings([]); setLoading(false); return; }
     setLoading(true); setError("");
     try {
       const subjectRows: SubjectRow[] = [];
@@ -92,9 +99,7 @@ export default function SubjectOfferingPanel({ session, structure, mode, onSaved
           const row = offerings.find(item => item.id === id && item.attributes.status === "active");
           const draft = assessmentDrafts[id];
           if (!row || !draft) throw new Error("Complete every selected assessment.");
-          const maximumMarks = Number(draft.maximumMarks);
-          const passMarks = Number(draft.passMarks);
-          if (!draft.title.trim() || !Number.isFinite(maximumMarks) || maximumMarks <= 0 || !Number.isFinite(passMarks) || passMarks < 0 || passMarks > maximumMarks) {
+          if (!validAssessmentDraft(draft)) {
             throw new Error("Each assessment requires a title and valid pass/maximum marks.");
           }
           return {
@@ -182,7 +187,7 @@ export default function SubjectOfferingPanel({ session, structure, mode, onSaved
       </section>}
       {writable && <form className="school-academic-form" onSubmit={e => void save(e,"offering")}><label>Section<select required value={sectionId} onChange={e => { setSectionId(e.target.value); setSubjectId(""); }}><option value="">Select section</option>{sections.map(s => <option key={s.id} value={s.id}>{s.label}</option>)}</select></label><label>Subject<select required value={subjectId} onChange={e => setSubjectId(e.target.value)}><option value="">Select subject</option>{availableSubjects.map(s => <option key={s.id} value={s.id}>{s.attributes.name} · {s.attributes.code}</option>)}</select></label><label>Credits (optional)<input type="number" min="0" max="9999.99" step="0.01" value={offeringCredits} onChange={e => setOfferingCredits(e.target.value)} disabled={busy}/></label>{sectionId && !availableSubjects.length && <p role="status">No unassigned active subjects for this section.</p>}<button disabled={busy || loading || !sectionId || !availableSubjects.some(subject => subject.id === subjectId) || !validOfferingCredits}>Create offering</button></form>}
     </>}
-    {mode === "exam" && writable && <form className="school-academic-form" onSubmit={e => void save(e,"exam")}><label>Exam name<input required value={examName} onChange={e => setExamName(e.target.value)}/></label><label>Exam code<input required value={examCode} onChange={e => setExamCode(e.target.value)}/></label><label>Start<input required type="date" value={start} onChange={e => setStart(e.target.value)}/></label><label>End<input required type="date" min={start} value={end} onChange={e => setEnd(e.target.value)}/></label><label className="wide">Subject offerings<select multiple required value={selectedOfferings} onChange={e => {
+    {mode === "exam" && writable && <form className="school-academic-form" onSubmit={e => void save(e,"exam")}><label>Exam name<input required maxLength={160} value={examName} onChange={e => setExamName(e.target.value)}/></label><label>Exam code<input required maxLength={60} value={examCode} onChange={e => setExamCode(e.target.value)}/></label><label>Start<input required type="date" value={start} onChange={e => setStart(e.target.value)}/></label><label>End<input required type="date" min={start} value={end} onChange={e => setEnd(e.target.value)}/></label><label className="wide">Subject offerings<select multiple required value={selectedOfferings} onChange={e => {
         const ids = Array.from(e.target.selectedOptions, option => option.value);
         setSelectedOfferings(ids);
         setAssessmentDrafts(current => Object.fromEntries(ids.map(id => [id, current[id] ?? {
@@ -201,13 +206,9 @@ export default function SubjectOfferingPanel({ session, structure, mode, onSaved
           <label>Maximum marks<input required type="number" min="0.01" step="0.01" value={draft.maximumMarks} onChange={event => setAssessmentDrafts(current => ({ ...current, [id]: { ...draft, maximumMarks: event.target.value } }))}/></label>
           <label>Pass marks<input required type="number" min="0" max={draft.maximumMarks} step="0.01" value={draft.passMarks} onChange={event => setAssessmentDrafts(current => ({ ...current, [id]: { ...draft, passMarks: event.target.value } }))}/></label>
         </fieldset>;
-      })}<button disabled={busy || loading || selectedOfferings.length===0 || selectedOfferings.some(id => {
-        const draft = assessmentDrafts[id];
-        if (!draft || !draft.title.trim()) return true;
-        const maximumMarks = Number(draft.maximumMarks);
-        const passMarks = Number(draft.passMarks);
-        return !Number.isFinite(maximumMarks) || maximumMarks <= 0
-          || !Number.isFinite(passMarks) || passMarks < 0 || passMarks > maximumMarks;
+      })}<button disabled={busy || loading || !sessionId || !examName.trim() || !examCode.trim() || !start || !end || end < start || selectedOfferings.length===0 || selectedOfferings.some(id => {
+        return !offerings.some(row => row.id === id && row.attributes.status === "active")
+          || !validAssessmentDraft(assessmentDrafts[id]);
       })}>Create exam</button></form>}
   </section>;
 }
