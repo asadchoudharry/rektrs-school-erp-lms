@@ -59,6 +59,7 @@ use App\Http\Controllers\Api\V1\Operations\HostelOperationsController;
 use App\Http\Controllers\Api\V1\Operations\HostelVisitorController;
 use App\Http\Controllers\Api\V1\Operations\InventoryOperationsController;
 use App\Http\Controllers\Api\V1\Operations\LibraryCategoryController;
+use App\Http\Controllers\Api\V1\Operations\LibraryCirculationRuleController;
 use App\Http\Controllers\Api\V1\Operations\LibraryOperationsController;
 use App\Http\Controllers\Api\V1\Operations\OperationsQueryController;
 use App\Http\Controllers\Api\V1\Operations\PeopleOperationsController;
@@ -1201,6 +1202,8 @@ Route::prefix('v1')
         Route::get('operations/me', StaffSelfServiceController::class)->name('api.v1.operations.me.show');
         Route::get('operations/people', [OperationsQueryController::class, 'people'])
             ->name('api.v1.operations.people.index');
+        Route::get('operations/library-circulation-rules', [LibraryCirculationRuleController::class, 'index'])->name('api.v1.operations.library-circulation-rules.index');
+        Route::put('operations/library-circulation-rules', [LibraryCirculationRuleController::class, 'store'])->name('api.v1.operations.library-circulation-rules.store');
         Route::get('operations/library-categories', [LibraryCategoryController::class, 'index'])->name('api.v1.operations.library-categories.index');
         Route::post('operations/library-categories', [LibraryCategoryController::class, 'store'])->name('api.v1.operations.library-categories.store');
         Route::get('operations/library-categories/{category}', [LibraryCategoryController::class, 'show'])->whereUuid('category')->name('api.v1.operations.library-categories.show');

@@ -24,10 +24,13 @@ final class ReturnLibraryLoan
                 throw ValidationException::withMessages(['loan' => 'Only an issued or overdue loan may be returned.']);
             }
             $item = LibraryItem::query()->lockForUpdate()->findOrFail($locked->library_item_id);
+            $fine = $locked->circulation_rule_snapshot === null
+                ? $input['fine_minor']
+                : app(ManageLibraryCirculationRules::class)->fine($locked, (string) $input['returned_at']);
             $locked->update([
                 'returned_at' => $input['returned_at'],
                 'status' => $input['item_status'] === 'available' ? 'returned' : $input['item_status'],
-                'fine_minor' => $input['fine_minor'],
+                'fine_minor' => $fine,
                 'condition_in_checksum' => $input['condition_in_checksum'],
                 'returned_by' => $actor->getKey(),
             ]);
