@@ -9419,6 +9419,30 @@ paths:
         "200": { description: Scoped register record }
         "403": { description: Permission denied }
         "404": { description: Record unavailable }
+    patch:
+      operationId: updateSportsSport
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: record, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string, minLength: 8, maxLength: 128 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, version]
+              properties:
+                name: { type: string, maxLength: 120 }
+                version: { type: integer, minimum: 1 }
+      responses:
+        "200": { description: Updated sport or original replay response }
+        "403": { description: Permission denied }
+        "404": { description: Sport unavailable }
+        "409": { description: Stale version }
+        "422": { description: Invalid name or conflicting replay }
   /api/v1/sports/teams:
     get:
       operationId: listSportsTeams

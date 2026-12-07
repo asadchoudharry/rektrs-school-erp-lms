@@ -285,4 +285,78 @@ final class SportsRegisterController extends Controller
             throw $exception;
         }
     }
+
+    public function update(Request $request, string $record): JsonResponse
+    {
+        Gate::authorize('sports.registers.update');
+        $institution = $this->institution();
+        $tenant = app(TenantContext::class)->tenantId();
+        $actor = (string) $request->user()?->getAuthIdentifier();
+        $key = $request->header('Idempotency-Key');
+        if (! is_string($key) || strlen($key) < 8 || strlen($key) > 128) {
+            throw ValidationException::withMessages(['Idempotency-Key' => 'A key of 8 to 128 characters is required.']);
+        }
+        $input = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'version' => ['required', 'integer', 'min:1'],
+        ]);
+        $name = trim((string) $input['name']);
+        $version = (int) $input['version'];
+        if ($name === '') {
+            throw ValidationException::withMessages(['name' => 'A name is required.']);
+        }
+        $keyHash = hash('sha256', $key);
+        $checksum = hash('sha256', json_encode([$tenant, $institution, $actor, $record, $name, $version], JSON_THROW_ON_ERROR));
+
+        try {
+            return DB::transaction(function () use ($institution, $tenant, $actor, $record, $name, $version, $keyHash, $checksum): JsonResponse {
+                DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', ["sports:{$tenant}:{$institution}:sports"]);
+                $sport = Sport::query()->where('institution_id', $institution)->lockForUpdate()->findOrFail($record);
+                $receipt = DB::table('sport_edit_receipts')->where('tenant_id', $tenant)
+                    ->where('institution_id', $institution)->where('request_key', $keyHash)->first();
+                if ($receipt !== null) {
+                    if (! hash_equals((string) $receipt->request_checksum, $checksum)) {
+                        throw ValidationException::withMessages(['Idempotency-Key' => 'The key was already used for a different request.']);
+                    }
+
+                    return response()->json(['data' => json_decode((string) $receipt->response_body, true, 512, JSON_THROW_ON_ERROR), 'meta' => ['replayed' => true]]);
+                }
+
+                abort_if((int) $sport->getAttribute('version') !== $version, 409, 'The sport has changed. Reload before editing.');
+                $before = ['name' => $sport->getAttribute('name'), 'version' => $version];
+                $sport->update(['name' => $name, 'version' => $version + 1]);
+                $after = ['name' => $name, 'version' => $version + 1];
+                AuditEvent::query()->create([
+                    'tenant_id' => $tenant,
+                    'actor_id' => $actor,
+                    'action' => 'sports.sports.updated',
+                    'aggregate_type' => 'sports',
+                    'aggregate_id' => $record,
+                    'before' => $before,
+                    'after' => $after,
+                    'metadata' => ['request_checksum' => $checksum],
+                    'occurred_at' => now(),
+                ]);
+                $response = $sport->toArray();
+                DB::table('sport_edit_receipts')->insert([
+                    'id' => (string) Str::uuid7(),
+                    'tenant_id' => $tenant,
+                    'institution_id' => $institution,
+                    'sport_id' => $record,
+                    'request_key' => $keyHash,
+                    'request_checksum' => $checksum,
+                    'response_body' => json_encode($response, JSON_THROW_ON_ERROR),
+                    'created_at' => now(),
+                ]);
+
+                return response()->json(['data' => $response, 'meta' => ['replayed' => false]]);
+            }, attempts: 3);
+        } catch (QueryException $exception) {
+            if ((string) $exception->getCode() === '23505') {
+                throw ValidationException::withMessages(['name' => 'The sport name is already in use.']);
+            }
+
+            throw $exception;
+        }
+    }
 }
