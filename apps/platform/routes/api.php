@@ -1544,6 +1544,8 @@ Route::prefix('v1/sports')
 Route::prefix('v1/question-bank')
     ->middleware(['auth:sanctum', 'tenant.context', 'tenant.access'])
     ->group(function (): void {
+        Route::get('items/{item}/review', [QuestionBankController::class, 'review'])->whereUuid('item');
+        Route::get('quiz-options', [QuestionBankController::class, 'quizOptions']);
         Route::get('{register}', [QuestionBankController::class, 'index'])
             ->whereIn('register', ['items', 'blueprints', 'assemblies']);
         Route::post('{register}', [QuestionBankController::class, 'store'])

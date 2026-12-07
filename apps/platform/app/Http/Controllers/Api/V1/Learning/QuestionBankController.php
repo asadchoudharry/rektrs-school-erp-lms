@@ -54,6 +54,38 @@ final class QuestionBankController extends Controller
         return response()->json(['data' => $page->items(), 'meta' => ['total' => $page->total(), 'page' => $page->currentPage(), 'per_page' => $page->perPage()]]);
     }
 
+    public function review(Request $request, string $item): JsonResponse
+    {
+        Gate::authorize('question_bank.review');
+        $record = $this->records('items', $this->institution())->whereKey($item)->firstOrFail();
+        abort_unless($record->getAttribute('status') === 'in_review'
+            && (string) $record->getAttribute('created_by') !== (string) $request->user()?->getAuthIdentifier(), 403);
+
+        return response()->json(['data' => [
+            'id' => $record->getKey(),
+            'correct_index' => (int) $record->getAttribute('correct_index'),
+        ]])->header('Cache-Control', 'no-store');
+    }
+
+    public function quizOptions(): JsonResponse
+    {
+        Gate::authorize('question_bank.assemble');
+        $institution = $this->institution();
+        $tenant = app(TenantContext::class)->tenantId();
+        $rows = DB::table('lms_quizzes as quizzes')
+            ->join('lms_courses as courses', 'courses.id', '=', 'quizzes.lms_course_id')
+            ->where('quizzes.tenant_id', $tenant)->where('courses.tenant_id', $tenant)
+            ->where('courses.institution_id', $institution)->where('quizzes.status', 'draft')
+            ->whereNotIn('quizzes.id', $this->records('assemblies', $institution)->select('quiz_id'))
+            ->select('quizzes.id', 'quizzes.title', 'courses.title as course_title')
+            ->orderBy('courses.title')->orderBy('quizzes.title')->orderBy('quizzes.id')
+            ->paginate(50);
+
+        return response()->json(['data' => $rows->items(), 'meta' => [
+            'total' => $rows->total(), 'page' => $rows->currentPage(), 'per_page' => $rows->perPage(),
+        ]]);
+    }
+
     public function store(Request $request, string $register): JsonResponse
     {
         Gate::authorize(match ($register) {
