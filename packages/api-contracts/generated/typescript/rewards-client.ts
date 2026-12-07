@@ -42,6 +42,9 @@ export class RewardsApiError extends Error {
 }
 export class RewardsApiClient {
   constructor(private readonly baseUrl: string, private readonly context: RewardsContext, private readonly transport: typeof fetch = (...args) => fetch(...args)) {}
+  listStudents(page: number, signal?: AbortSignal) {
+    return this.read<RewardsPage<{ id: string; attributes: { student_number: string; given_name: string; family_name: string | null } }>>("students", { page, per_page: 100 }, signal);
+  }
   listPoints(filters: { page: number; per_page: number; student_id?: string }, signal?: AbortSignal) {
     return this.read<RewardsPage<PointEntry>>("point-entries", filters, signal);
   }

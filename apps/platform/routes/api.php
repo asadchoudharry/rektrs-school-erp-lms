@@ -1480,6 +1480,7 @@ Route::prefix('v1')
 Route::prefix('v1/rewards')
     ->middleware(['auth:sanctum', 'tenant.context', 'tenant.access'])
     ->group(function (): void {
+        Route::get('students', [RewardsQueryController::class, 'students'])->name('api.v1.rewards.students.index');
         Route::get('point-entries', [RewardsQueryController::class, 'points'])
             ->name('api.v1.rewards.point-entries.index');
         Route::get('point-entries/{entry}', [RewardsQueryController::class, 'point'])
