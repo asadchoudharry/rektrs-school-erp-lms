@@ -19,6 +19,7 @@ export default function SubjectOfferingPanel({ session, structure, mode, onSaved
   const [draft, setDraft] = useState(initialSubject);
   const [subjectId, setSubjectId] = useState("");
   const [sectionId, setSectionId] = useState("");
+  const [offeringCredits, setOfferingCredits] = useState("");
   const [selectedOfferings, setSelectedOfferings] = useState<string[]>([]);
   const [examName, setExamName] = useState("");
   const [examCode, setExamCode] = useState("");
@@ -60,6 +61,10 @@ export default function SubjectOfferingPanel({ session, structure, mode, onSaved
   }, [client, mode, readable, sessionId]);
   useEffect(() => { void reload(); }, [reload]);
   const sections = structure?.programs.flatMap(p => p.classes.flatMap(c => c.sections.filter(s => s.campus_id === session.campusId).map(s => ({ id: s.id, label: c.name + " · " + s.name })))) ?? [];
+  const availableSubjects = subjects.filter(subject => subject.attributes.status === "active"
+    && !offerings.some(offering => offering.attributes.academic_section_id === sectionId
+      && offering.attributes.subject_id === subject.id));
+  const validOfferingCredits = offeringCredits.trim() === "" || /^\d{1,4}(?:\.\d{1,2})?$/.test(offeringCredits.trim());
   async function save(event: FormEvent, kind: "subject" | "offering" | "exam") {
     event.preventDefault();
     if (busy || loading || !writable || !sessionId) return;
@@ -67,9 +72,19 @@ export default function SubjectOfferingPanel({ session, structure, mode, onSaved
     try {
       if (kind === "subject") { await client.createSubject(draft); setDraft(initialSubject); }
       else if (kind === "offering") {
-        if (!sections.some(s => s.id === sectionId) || !subjects.some(s => s.id === subjectId && s.attributes.status === "active")) return;
-        await client.createSubjectOffering({ academic_session_id: sessionId, academic_section_id: sectionId, subject_id: subjectId });
-        setSubjectId(""); setSectionId("");
+        if (!sections.some(s => s.id === sectionId) || !availableSubjects.some(subject => subject.id === subjectId)) {
+          setError("Select an available subject and section. Already assigned subjects are excluded.");
+          return;
+        }
+        if (!validOfferingCredits) {
+          setError("Credits must be between 0 and 9999.99, with at most two decimal places.");
+          return;
+        }
+        await client.createSubjectOffering({
+          academic_session_id: sessionId, academic_section_id: sectionId, subject_id: subjectId,
+          credits: offeringCredits.trim() === "" ? null : Number(offeringCredits),
+        });
+        setSubjectId(""); setSectionId(""); setOfferingCredits("");
       } else {
         if (selectedOfferings.length === 0) return;
         if (new Set(selectedOfferings).size !== selectedOfferings.length) throw new Error("Each subject offering can be selected only once.");
@@ -165,7 +180,7 @@ export default function SubjectOfferingPanel({ session, structure, mode, onSaved
           <button type="button" disabled={busy} onClick={() => setDeleteId(null)}>Cancel</button>
         </div>
       </section>}
-      {writable && <form className="school-academic-form" onSubmit={e => void save(e,"offering")}><label>Section<select required value={sectionId} onChange={e => setSectionId(e.target.value)}><option value="">Select section</option>{sections.map(s => <option key={s.id} value={s.id}>{s.label}</option>)}</select></label><label>Subject<select required value={subjectId} onChange={e => setSubjectId(e.target.value)}><option value="">Select subject</option>{subjects.filter(s => s.attributes.status === "active").map(s => <option key={s.id} value={s.id}>{s.attributes.name} · {s.attributes.code}</option>)}</select></label><button disabled={busy || loading || !sectionId || !subjectId}>Create offering</button></form>}
+      {writable && <form className="school-academic-form" onSubmit={e => void save(e,"offering")}><label>Section<select required value={sectionId} onChange={e => { setSectionId(e.target.value); setSubjectId(""); }}><option value="">Select section</option>{sections.map(s => <option key={s.id} value={s.id}>{s.label}</option>)}</select></label><label>Subject<select required value={subjectId} onChange={e => setSubjectId(e.target.value)}><option value="">Select subject</option>{availableSubjects.map(s => <option key={s.id} value={s.id}>{s.attributes.name} · {s.attributes.code}</option>)}</select></label><label>Credits (optional)<input type="number" min="0" max="9999.99" step="0.01" value={offeringCredits} onChange={e => setOfferingCredits(e.target.value)} disabled={busy}/></label>{sectionId && !availableSubjects.length && <p role="status">No unassigned active subjects for this section.</p>}<button disabled={busy || loading || !sectionId || !availableSubjects.some(subject => subject.id === subjectId) || !validOfferingCredits}>Create offering</button></form>}
     </>}
     {mode === "exam" && writable && <form className="school-academic-form" onSubmit={e => void save(e,"exam")}><label>Exam name<input required value={examName} onChange={e => setExamName(e.target.value)}/></label><label>Exam code<input required value={examCode} onChange={e => setExamCode(e.target.value)}/></label><label>Start<input required type="date" value={start} onChange={e => setStart(e.target.value)}/></label><label>End<input required type="date" min={start} value={end} onChange={e => setEnd(e.target.value)}/></label><label className="wide">Subject offerings<select multiple required value={selectedOfferings} onChange={e => {
         const ids = Array.from(e.target.selectedOptions, option => option.value);
