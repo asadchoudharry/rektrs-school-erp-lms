@@ -29,6 +29,7 @@ use App\Http\Controllers\Api\V1\CampusSafety\CampusSafetyCenterController;
 use App\Http\Controllers\Api\V1\Career\CareerAlumniCenterController;
 use App\Http\Controllers\Api\V1\Communication\CommunicationAdminController;
 use App\Http\Controllers\Api\V1\Communication\CommunicationCampaignController;
+use App\Http\Controllers\Api\V1\Communication\SendqonDeliveryCallbackController;
 use App\Http\Controllers\Api\V1\FamilyEngagement\FamilyEngagementCenterController;
 use App\Http\Controllers\Api\V1\Finance\AdmissionsFinanceQueryController;
 use App\Http\Controllers\Api\V1\Finance\FamilyFinanceController;
@@ -1138,6 +1139,10 @@ Route::prefix('v1')
             'communications/providers/sendqon/sandbox',
             [CommunicationAdminController::class, 'provisionSendqon'],
         )->name('api.v1.communications.providers.sendqon.sandbox.update');
+        Route::post(
+            'communications/providers/sendqon/{profile}/delivery-callbacks',
+            SendqonDeliveryCallbackController::class,
+        )->middleware('throttle:60,1')->whereUuid('profile')->name('api.v1.communications.providers.sendqon.delivery-callbacks.store');
         Route::post(
             'communications/campaigns',
             [CommunicationCampaignController::class, 'store'],
