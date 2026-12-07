@@ -112,3 +112,20 @@ it('rejects a badge with a foreign institution even when the row tenant matches 
 
     expect(DB::table('reward_badge_definitions')->count())->toBe(0);
 });
+
+it('scopes teacher point reads to active assigned learners and revokes detail access when assignment ends', function (): void {
+    $f = rewardsFixture('teacher-reward-read');
+    $entry = app(AwardPoints::class)->handle($f['actor'], $f['input'], 'teacher-read-entry-0001')['entry'];
+    rewardAssignTeacher($f);
+    DB::table('tenant_memberships')->where('user_id', $f['actor']->getKey())->update([
+        'permissions' => json_encode(['rewards.points.read', 'rewards.badges.read', 'rewards.leaderboard.read'], JSON_THROW_ON_ERROR),
+    ]);
+    $url = '/api/v1/rewards/point-entries';
+    $this->getJson($url, $f['headers'])->assertOk()->assertJsonCount(1, 'data');
+    $this->getJson($url.'/'.$entry->getKey(), $f['headers'])->assertOk();
+    app(PostgresTenantScope::class)->activate($f['tenant_id']);
+    expect(DB::table('subject_offerings')->where('teacher_user_id', $f['actor']->getKey())->update(['status' => 'inactive']))->toBe(1);
+    $this->getJson($url, $f['headers'])->assertOk()->assertJsonCount(0, 'data');
+    $this->getJson($url.'/'.$entry->getKey(), $f['headers'])->assertNotFound();
+    $this->getJson('/api/v1/rewards/leaderboard', $f['headers'])->assertOk()->assertJsonCount(0, 'data');
+});

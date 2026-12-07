@@ -180,10 +180,10 @@ function BadgeAwards({ session }: { session: SchoolSession }) {
 }
 
 export default function SchoolRewardsWorkspace({ session }: { session: SchoolSession }) {
-  const allowed = (permission: string) => hasSchoolAbility(session.abilities, "role:institution_admin") && hasSchoolAbility(session.abilities, "permission:" + permission);
+  const allowed = (permission: string) => (hasSchoolAbility(session.abilities, "role:institution_admin") || (hasSchoolAbility(session.abilities, "role:teacher") && permission !== "rewards.badges.manage")) && hasSchoolAbility(session.abilities, "permission:" + permission);
   const [revision, setRevision] = useState(0);
   return <div className="school-rewards-workspace">
-    {["rewards.points.award", "rewards.badges.manage", "rewards.badges.award"].some(allowed) && <RewardsCommands session={session} refresh={() => setRevision(value => value + 1)} />}
+    {hasSchoolAbility(session.abilities, "role:institution_admin") && ["rewards.points.award", "rewards.badges.manage", "rewards.badges.award"].some(allowed) && <RewardsCommands session={session} refresh={() => setRevision(value => value + 1)} />}
     {allowed("rewards.leaderboard.read") && <Leaderboard key={"leaderboard-" + revision} session={session} />}
     {allowed("rewards.badges.read") && <BadgeAwards key={"awards-" + revision} session={session} />}
     {allowed("rewards.points.read") && <Points key={revision} session={session} />}
