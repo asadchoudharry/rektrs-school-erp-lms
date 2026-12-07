@@ -4,6 +4,9 @@ namespace App\Domain\Operations\Models;
 
 use App\Domain\Shared\Models\TenantModel;
 
+/**
+ * @property array<string, mixed>|null $circulation_rule_snapshot
+ */
 final class LibraryLoan extends TenantModel
 {
     protected function casts(): array
