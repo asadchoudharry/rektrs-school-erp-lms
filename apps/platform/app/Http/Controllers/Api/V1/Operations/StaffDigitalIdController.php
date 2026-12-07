@@ -49,6 +49,13 @@ final class StaffDigitalIdController extends Controller
         return response()->json($result, $result['replayed'] ? 200 : 202);
     }
 
+    public function verifyQr(Request $request, StaffDigitalIdCards $cards): JsonResponse
+    {
+        $input = $request->validate(['qr_payload' => ['required', 'string', 'max:100']]);
+
+        return response()->json($cards->verifyQr($request->user(), $input['qr_payload']))->header('Cache-Control', 'no-store');
+    }
+
     public function print(Request $request, string $card, StaffDigitalIdCards $cards): JsonResponse
     {
         $result = $cards->print($request->user(), $card, $this->key($request));

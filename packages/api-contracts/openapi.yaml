@@ -1163,6 +1163,35 @@ paths:
         "404": { description: Card unavailable }
         "409": { description: QR already released under another request or card inactive }
         "422": { description: Card expired or invalid }
+  /api/v1/sis/digital-id-cards/qr-verify:
+    post:
+      operationId: verifyStudentDigitalIdQr
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [qr_payload]
+              properties:
+                qr_payload: { type: string, maxLength: 100 }
+      responses:
+        "200":
+          description: Minimal scoped verification result without personal information
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [valid]
+                properties:
+                  valid: { type: boolean }
+        "403": { description: Dedicated QR verification permission required }
+        "422": { description: Invalid request }
   /api/v1/sis/digital-id-cards/bulk-print:
     post:
       operationId: bulkPrintStudentDigitalIdCards
@@ -1271,6 +1300,35 @@ paths:
         "404": { description: Card unavailable }
         "409": { description: QR already released under another request or card inactive }
         "422": { description: Card expired or invalid }
+  /api/v1/operations/staff-digital-id-cards/qr-verify:
+    post:
+      operationId: verifyStaffDigitalIdQr
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [qr_payload]
+              properties:
+                qr_payload: { type: string, maxLength: 100 }
+      responses:
+        "200":
+          description: Minimal scoped verification result without personal information
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [valid]
+                properties:
+                  valid: { type: boolean }
+        "403": { description: Dedicated QR verification permission required }
+        "422": { description: Invalid request }
   /api/v1/operations/staff-digital-id-cards/bulk-print:
     post:
       operationId: bulkPrintStaffDigitalIdCards

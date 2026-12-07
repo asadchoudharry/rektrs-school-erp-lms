@@ -814,6 +814,7 @@ Route::prefix('v1')
         Route::get('sis/digital-id-cards', [StudentDigitalIdController::class, 'index'])->name('api.v1.sis.digital-id-cards.index');
         Route::get('sis/digital-id-card-templates', [StudentDigitalIdController::class, 'templates'])->name('api.v1.sis.digital-id-card-templates.index');
         Route::post('sis/digital-id-cards', [StudentDigitalIdController::class, 'store'])->name('api.v1.sis.digital-id-cards.store');
+        Route::post('sis/digital-id-cards/qr-verify', [StudentDigitalIdController::class, 'verifyQr'])->name('api.v1.sis.digital-id-cards.qr-verify');
         Route::post('sis/digital-id-cards/bulk-print', [StudentDigitalIdController::class, 'bulkPrint'])->name('api.v1.sis.digital-id-cards.bulk-print');
         Route::post('sis/digital-id-cards/{card}/print', [StudentDigitalIdController::class, 'print'])->whereUuid('card')->name('api.v1.sis.digital-id-cards.print');
         Route::post('sis/digital-id-cards/{card}/qr-release', [StudentDigitalIdController::class, 'releaseQr'])
@@ -1250,6 +1251,7 @@ Route::prefix('v1')
         Route::get('operations/staff-digital-id-cards', [StaffDigitalIdController::class, 'index'])->name('api.v1.operations.staff-digital-id-cards.index');
         Route::get('operations/staff-digital-id-card-templates', [StaffDigitalIdController::class, 'templates'])->name('api.v1.operations.staff-digital-id-card-templates.index');
         Route::post('operations/staff-digital-id-cards', [StaffDigitalIdController::class, 'store'])->name('api.v1.operations.staff-digital-id-cards.store');
+        Route::post('operations/staff-digital-id-cards/qr-verify', [StaffDigitalIdController::class, 'verifyQr'])->name('api.v1.operations.staff-digital-id-cards.qr-verify');
         Route::post('operations/staff-digital-id-cards/bulk-print', [StaffDigitalIdController::class, 'bulkPrint'])->name('api.v1.operations.staff-digital-id-cards.bulk-print');
         Route::post('operations/staff-digital-id-cards/{card}/print', [StaffDigitalIdController::class, 'print'])->whereUuid('card')->name('api.v1.operations.staff-digital-id-cards.print');
         Route::post('operations/staff-digital-id-cards/{card}/qr-release', [StaffDigitalIdController::class, 'releaseQr'])->whereUuid('card')->name('api.v1.operations.staff-digital-id-cards.qr-release');
