@@ -23,6 +23,31 @@ use Illuminate\Validation\ValidationException;
 
 final class RewardsQueryController extends Controller
 {
+    public function students(Request $request): JsonResponse
+    {
+        $actor = $request->user();
+        abort_unless($actor instanceof User, 401);
+        $permission = Gate::forUser($actor)->allows('rewards.points.award') ? 'rewards.points.award' : 'rewards.badges.award';
+        $context = $this->authorizeSchool($request, $permission);
+        $this->validateSession($context);
+        $filters = $request->validate(['page' => ['sometimes', 'integer', 'min:1', 'max:100000'], 'per_page' => ['sometimes', 'integer', 'min:1', 'max:100']]);
+        $rows = DB::table('students as s')
+            ->where('s.tenant_id', $context->tenantId())->where('s.institution_id', $context->institutionId())
+            ->where('s.status', 'active')
+            ->whereIn('s.id', DB::table('enrollments')->where('tenant_id', $context->tenantId())
+                ->where('campus_id', $context->campusId())->where('academic_session_id', $context->academicSessionId())
+                ->where('status', 'active')->select('student_id'))
+            ->when($this->teacherStudents($request, $context), fn ($query, $students) => $query->whereIn('s.id', $students))
+            ->orderBy('s.student_number')->orderBy('s.id')
+            ->paginate((int) ($filters['per_page'] ?? 25), ['s.id', 's.student_number', 's.given_name', 's.family_name'], 'page', (int) ($filters['page'] ?? 1));
+
+        return response()->json([
+            'data' => $rows->getCollection()->map(fn ($row) => ['id' => $row->id, 'attributes' => ['student_number' => $row->student_number, 'given_name' => $row->given_name, 'family_name' => $row->family_name]]),
+            'links' => [],
+            'meta' => ['current_page' => $rows->currentPage(), 'last_page' => $rows->lastPage(), 'total' => $rows->total(), 'per_page' => $rows->perPage()],
+        ]);
+    }
+
     public function leaderboard(Request $request): JsonResponse
     {
         $context = $this->authorizeSchool($request, 'rewards.leaderboard.read');

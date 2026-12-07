@@ -129,3 +129,17 @@ it('scopes teacher point reads to active assigned learners and revokes detail ac
     $this->getJson($url.'/'.$entry->getKey(), $f['headers'])->assertNotFound();
     $this->getJson('/api/v1/rewards/leaderboard', $f['headers'])->assertOk()->assertJsonCount(0, 'data');
 });
+
+it('lists only eligible reward students and denies selection without award permission', function (): void {
+    $f = rewardsFixture('teacher-reward-picker');
+    rewardAssignTeacher($f);
+    $url = '/api/v1/rewards/students';
+    $this->getJson($url, $f['headers'])->assertOk()->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.id', $f['input']['student_id']);
+    app(PostgresTenantScope::class)->activate($f['tenant_id']);
+    expect(DB::table('subject_offerings')->where('teacher_user_id', $f['actor']->getKey())->update(['status' => 'inactive']))->toBe(1);
+    $this->getJson($url, $f['headers'])->assertOk()->assertJsonCount(0, 'data');
+    app(PostgresTenantScope::class)->activate($f['tenant_id']);
+    DB::table('tenant_memberships')->where('user_id', $f['actor']->getKey())->update(['permissions' => '[]']);
+    $this->getJson($url, $f['headers'])->assertForbidden();
+});
