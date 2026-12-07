@@ -20,9 +20,9 @@ final class DigitalIdPdfRenderer
         $size = $matrix->getWidth();
         $unit = 76 / ($size + 8);
         $stream = "0.96 0.97 0.99 rg 0 0 240 330 re f\n0.24 0.48 0.85 rg 0 272 240 58 re f\n";
-        $stream .= "1 1 1 rg ".$this->text('REKTRS', 18, 306, 18);
+        $stream .= '1 1 1 rg '.$this->text('REKTRS', 18, 306, 18);
         $stream .= $this->text(strtoupper($kind).' ID CARD', 18, 286, 10);
-        $stream .= "0.12 0.16 0.23 rg ".$this->text($name, 18, 242, 14);
+        $stream .= '0.12 0.16 0.23 rg '.$this->text($name, 18, 242, 14);
         $stream .= $this->text('ID: '.$number, 18, 213, 12);
         $stream .= $this->text('Valid Till: '.$validUntil, 18, 190, 11);
         $stream .= "0.8 0.83 0.87 RG 18 150 m 222 150 l S\n";
@@ -62,7 +62,7 @@ final class DigitalIdPdfRenderer
     {
         $ascii = iconv('UTF-8', 'Windows-1252//TRANSLIT//IGNORE', $value);
         $safe = substr($ascii === false ? '' : $ascii, 0, 32);
-        $safe = str_replace(["\\", '(', ')', "\r", "\n"], ["\\\\", '\\(', '\\)', ' ', ' '], $safe);
+        $safe = str_replace(['\\', '(', ')', "\r", "\n"], ['\\\\', '\\(', '\\)', ' ', ' '], $safe);
 
         return "BT /F1 {$size} Tf {$x} {$y} Td ({$safe}) Tj ET\n";
     }
