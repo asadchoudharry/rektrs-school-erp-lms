@@ -38,6 +38,7 @@ use App\Http\Controllers\Api\V1\Finance\FinanceOperationsController;
 use App\Http\Controllers\Api\V1\Finance\MerchantGatewayCallbackController;
 use App\Http\Controllers\Api\V1\Finance\MerchantGatewayProfileController;
 use App\Http\Controllers\Api\V1\Identity\IdentityAccessController;
+use App\Http\Controllers\Api\V1\Intelligence\AiProviderCredentialController;
 use App\Http\Controllers\Api\V1\Intelligence\IntelligenceOperationsController;
 use App\Http\Controllers\Api\V1\Intelligence\IntelligenceQueryController;
 use App\Http\Controllers\Api\V1\Learning\LearningExtensionsController;
@@ -1342,6 +1343,8 @@ Route::prefix('v1')
             ->name('api.v1.operations.procurement-requisitions.decide');
         Route::post('operations/service-desk/tickets', [ExtendedOperationsController::class, 'ticket'])
             ->name('api.v1.operations.service-desk-tickets.store');
+        Route::get('intelligence/provider-credentials', [AiProviderCredentialController::class, 'show'])->name('api.v1.intelligence.provider-credentials.show');
+        Route::post('intelligence/provider-credentials', [AiProviderCredentialController::class, 'store'])->name('api.v1.intelligence.provider-credentials.store');
         Route::get('intelligence/overview', [IntelligenceQueryController::class, 'overview'])
             ->name('api.v1.intelligence.overview');
         Route::get('intelligence/analytics', [IntelligenceQueryController::class, 'analytics'])
