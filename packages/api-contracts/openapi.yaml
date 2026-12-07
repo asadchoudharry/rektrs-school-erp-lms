@@ -6633,6 +6633,7 @@ paths:
                   uniqueItems: true
                   items: { type: string, maxLength: 80 }
                 layout_checksum: { type: string, pattern: "^[a-f0-9]{64}$" }
+                digital_id_artwork: { type: string, enum: [preskool-blue, preskool-green, preskool-navy] }
                 policy_checksum: { type: string, pattern: "^[a-f0-9]{64}$" }
       responses:
         "201": { description: Document template staged }

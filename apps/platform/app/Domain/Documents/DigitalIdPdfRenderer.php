@@ -10,7 +10,19 @@ final class DigitalIdPdfRenderer
 {
     public const LAYOUT = 'preskool-card-v1';
 
-    public function render(string $name, string $number, string $kind, string $validUntil, string $qr): string
+    public const ARTWORK = ['preskool-blue', 'preskool-green', 'preskool-navy'];
+
+    public static function artworkColor(string $artwork): string
+    {
+        return match ($artwork) {
+            'preskool-blue' => '0.24 0.48 0.85',
+            'preskool-green' => '0.10 0.45 0.30',
+            'preskool-navy' => '0.13 0.23 0.40',
+            default => throw new InvalidArgumentException('Unknown digital ID artwork.'),
+        };
+    }
+
+    public function render(string $name, string $number, string $kind, string $validUntil, string $qr, string $artwork = 'preskool-blue'): string
     {
         if (! in_array($kind, ['student', 'staff'], true) || preg_match('/^rektrs-id:v1:[a-f0-9]{64}$/D', $qr) !== 1) {
             throw new InvalidArgumentException('Invalid digital ID render input.');
@@ -19,7 +31,8 @@ final class DigitalIdPdfRenderer
         $matrix = Encoder::encode($qr, ErrorCorrectionLevel::M())->getMatrix();
         $size = $matrix->getWidth();
         $unit = 76 / ($size + 8);
-        $stream = "0.96 0.97 0.99 rg 0 0 240 330 re f\n0.24 0.48 0.85 rg 0 272 240 58 re f\n";
+        $stream = "0.96 0.97 0.99 rg 0 0 240 330 re f\n";
+        $stream .= self::artworkColor($artwork)." rg 0 272 240 58 re f\n";
         $stream .= '1 1 1 rg '.$this->text('REKTRS', 18, 306, 18);
         $stream .= $this->text(strtoupper($kind).' ID CARD', 18, 286, 10);
         $stream .= '0.12 0.16 0.23 rg '.$this->text($name, 18, 242, 14);
