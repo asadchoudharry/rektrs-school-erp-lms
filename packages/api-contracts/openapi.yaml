@@ -9693,7 +9693,7 @@ paths:
       parameters:
         - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
         - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
-        - { name: page, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, maximum: 100000 } }
         - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
       responses:
         "200": { description: Institution-scoped team coach assignments }
@@ -9741,7 +9741,7 @@ paths:
       parameters:
         - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
         - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
-        - { name: page, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, maximum: 100000 } }
         - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
       responses:
         "200": { description: Institution-scoped achievements }
@@ -9764,7 +9764,7 @@ paths:
               properties:
                 competition_id: { type: string, format: uuid }
                 name: { type: string, maxLength: 120 }
-                year: { type: integer, minimum: 1900 }
+                year: { type: integer, minimum: 1900, maximum: 2100 }
                 medal: { type: string, enum: [gold, silver, trophy] }
       responses:
         "201": { description: Achievement recorded }

@@ -13,6 +13,10 @@ return new class extends Migration
             $table->unique(['tenant_id', 'institution_id', 'id'], 'sports_employee_scope_unique');
         });
 
+        Schema::table('competitions', function (Blueprint $table): void {
+            $table->unique(['tenant_id', 'institution_id', 'sport_id', 'id'], 'sports_competition_scope_unique');
+        });
+
         Schema::create('team_coach_assignments', function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->uuid('tenant_id');
@@ -26,6 +30,7 @@ return new class extends Migration
             $table->unique(['tenant_id', 'institution_id', 'request_key'], 'sports_coach_request_unique');
             $table->unique(['tenant_id', 'institution_id', 'team_id', 'role'], 'sports_coach_team_role_unique');
             $table->unique(['tenant_id', 'institution_id', 'team_id', 'employee_id'], 'sports_coach_team_employee_unique');
+            $table->index(['tenant_id', 'institution_id', 'employee_id'], 'sports_coach_employee_scope_idx');
             $table->foreign(['tenant_id', 'institution_id', 'team_id'], 'sports_coach_team_fk')
                 ->references(['tenant_id', 'institution_id', 'id'])->on('teams')->restrictOnDelete();
             $table->foreign(['tenant_id', 'institution_id', 'employee_id'], 'sports_coach_employee_fk')
@@ -60,12 +65,16 @@ return new class extends Migration
 
         DB::statement("ALTER TABLE team_coach_assignments ADD CHECK (role IN ('head', 'assistant'))");
         DB::statement("ALTER TABLE sport_achievements ADD CHECK (medal IN ('gold', 'silver', 'trophy'))");
+        DB::statement('ALTER TABLE sport_achievements ADD CHECK (year BETWEEN 1900 AND 2100)');
     }
 
     public function down(): void
     {
         Schema::dropIfExists('sport_achievements');
         Schema::dropIfExists('team_coach_assignments');
+        Schema::table('competitions', function (Blueprint $table): void {
+            $table->dropUnique('sports_competition_scope_unique');
+        });
         Schema::table('employees', function (Blueprint $table): void {
             $table->dropUnique('sports_employee_scope_unique');
         });

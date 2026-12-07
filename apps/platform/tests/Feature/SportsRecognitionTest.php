@@ -37,6 +37,7 @@ it('starts with empty coach and achievement registers and assigns an existing ac
     ]);
 
     $coachPayload = ['team_id' => $team, 'employee_id' => $employee, 'role' => 'head'];
+    $this->postJson($base.'team-coaches', [...$coachPayload, 'role' => 'unknown'], $headers)->assertUnprocessable();
     $coach = $this->postJson($base.'team-coaches', $coachPayload, $headers)->assertCreated()->json('data.id');
     $this->postJson($base.'team-coaches', $coachPayload, $headers)->assertOk()->assertJsonPath('data.id', $coach)->assertJsonPath('meta.replayed', true);
     $this->getJson($base.'team-coaches/'.$coach, $headers)->assertOk()->assertJsonPath('data.role', 'head');
@@ -46,6 +47,8 @@ it('starts with empty coach and achievement registers and assigns an existing ac
     $event = $this->postJson($base.'sporting-events', ['name' => 'Annual athletics', 'sport_id' => $sport, ...$time], $headers)->assertCreated()->json('data.id');
     $competition = $this->postJson($base.'competitions', ['name' => 'District meet', 'sporting_event_id' => $event, 'team_id' => $team], $headers)->assertCreated()->json('data.id');
     $achievementPayload = ['competition_id' => $competition, 'name' => 'Champions', 'year' => 2026, 'medal' => 'gold'];
+    $this->postJson($base.'achievements', [...$achievementPayload, 'year' => 2101], $headers)->assertUnprocessable();
+    $this->postJson($base.'achievements', [...$achievementPayload, 'year' => 1899], $headers)->assertUnprocessable();
     $achievement = $this->postJson($base.'achievements', $achievementPayload, $headers)->assertCreated()->json('data.id');
     $this->postJson($base.'achievements', $achievementPayload, $headers)->assertOk()->assertJsonPath('data.id', $achievement)->assertJsonPath('meta.replayed', true);
     $this->getJson($base.'achievements/'.$achievement, $headers)->assertOk()->assertJsonPath('data.medal', 'gold');

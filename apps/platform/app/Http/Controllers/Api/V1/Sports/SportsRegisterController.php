@@ -77,6 +77,7 @@ final class SportsRegisterController extends Controller
         return response()->json(['data' => $this->records($register, $this->institution())->findOrFail($record)]);
     }
 
+    /** @param 'sports'|'teams'|'team-memberships'|'sporting-events'|'competitions'|'practice-schedules'|'team-coaches'|'achievements' $register */
     public function store(Request $request, string $register): JsonResponse
     {
         Gate::authorize('sports.registers.create');
@@ -108,7 +109,17 @@ final class SportsRegisterController extends Controller
                 'starts_at' => ['required', 'date_format:Y-m-d\TH:i:sP'],
                 'ends_at' => ['required', 'date_format:Y-m-d\TH:i:sP', 'after:starts_at'],
             ],
-            default => abort(404),
+            'team-coaches' => [
+                'team_id' => ['required', 'uuid'],
+                'employee_id' => ['required', 'uuid'],
+                'role' => ['required', 'in:head,assistant'],
+            ],
+            'achievements' => [
+                'competition_id' => ['required', 'uuid'],
+                'name' => ['required', 'string', 'max:120'],
+                'year' => ['required', 'integer', 'min:1900', 'max:2100'],
+                'medal' => ['required', 'in:gold,silver,trophy'],
+            ],
         };
         $input = $request->validate($rules);
         foreach ($input as $field => $value) {
