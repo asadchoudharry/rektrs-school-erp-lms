@@ -1,6 +1,8 @@
 <?php
 
+use App\Contracts\Tenancy\TenantContext;
 use App\Models\User;
+use App\Support\Tenancy\PostgresTenantScope;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -35,8 +37,8 @@ it('separates authenticated teacher authoring from independent question review',
         'created_at' => now(),
         'updated_at' => now(),
     ]);
-    app(\App\Support\Tenancy\PostgresTenantScope::class)->clear();
-    app(\App\Contracts\Tenancy\TenantContext::class)->clear();
+    app(PostgresTenantScope::class)->clear();
+    app(TenantContext::class)->clear();
     Auth::forgetGuards();
     $headers = $scope['headers'];
     $base = '/api/v1/question-bank/';
