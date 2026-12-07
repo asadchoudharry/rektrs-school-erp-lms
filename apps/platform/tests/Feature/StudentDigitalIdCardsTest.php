@@ -325,3 +325,24 @@ it('proves the student ID journey with separated issue, verify and print permiss
     $action->issue($actor, $f['student'], $f['template'], $f['valid'], 'student-journey-replace-001');
     expect($action->verifyQr($actor, $qr))->toBe(['valid' => false]);
 });
+
+it('renders a private student PDF artifact and preserves quarantine on worker replay', function (): void {
+    \Illuminate\Support\Facades\Storage::fake('local');
+    \Illuminate\Support\Facades\Queue::fake();
+    $f = digitalIdFixture('student-pdf-worker');
+    $action = app(StudentDigitalIdCards::class);
+    $card = $action->issue($f['actor'], $f['student'], $f['template'], $f['valid'], 'student-pdf-worker-issue');
+    $action->releaseQr($f['actor'], $card['data']['id'], 'student-pdf-worker-release');
+    $print = $action->print($f['actor'], $card['data']['id'], 'student-pdf-worker-print');
+    $renderId = $print['data']['render_id'];
+    $job = new \App\Jobs\Documents\RenderDigitalId($f['tenant_id'], $f['institution_id'], $renderId, 'student');
+    $job->renderWithinScope(app(\App\Domain\Documents\DigitalIdPdfRenderer::class));
+    $job->renderWithinScope(app(\App\Domain\Documents\DigitalIdPdfRenderer::class));
+    $pdf = \Illuminate\Support\Facades\Storage::disk('local')->get('digital-id/'.$f['tenant_id'].'/'.$renderId.'.pdf');
+    expect($pdf)->toStartWith('%PDF-1.4')
+        ->and($pdf)->toContain('Scan to verify', '/MediaBox', 'xref', '%%EOF')
+        ->and(DB::table('tenant_document_artifacts')->where('render_job_id', $renderId)->count())->toBe(1)
+        ->and(DB::table('tenant_document_artifacts')->where('render_job_id', $renderId)->value('status'))->toBe('quarantined')
+        ->and(DB::table('tenant_document_artifacts')->where('render_job_id', $renderId)->value('content_checksum'))->toBe(hash('sha256', $pdf))
+        ->and(DB::table('tenant_document_render_jobs')->where('id', $renderId)->value('status'))->toBe('rendered');
+});
