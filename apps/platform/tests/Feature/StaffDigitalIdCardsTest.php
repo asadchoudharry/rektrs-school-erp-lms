@@ -1,6 +1,7 @@
 <?php
 
 use App\Domain\Documents\DigitalIdPdfRenderer;
+use App\Domain\Documents\DownloadDigitalId;
 use App\Domain\Operations\Actions\StaffDigitalIdCards;
 use App\Domain\Operations\Models\Employee;
 use App\Jobs\Documents\RenderDigitalId;
@@ -355,4 +356,28 @@ it('renders a private staff PDF artifact and preserves quarantine on worker repl
         ->and(DB::table('tenant_document_artifacts')->where('render_job_id', $renderId)->value('status'))->toBe('quarantined')
         ->and(DB::table('tenant_document_artifacts')->where('render_job_id', $renderId)->value('content_checksum'))->toBe(hash('sha256', $pdf))
         ->and(DB::table('tenant_document_render_jobs')->where('id', $renderId)->value('status'))->toBe('rendered');
+    $download = app(DownloadDigitalId::class);
+    expect(fn () => $download->download($f['actor'], 'staff', $card['data']['id'], $renderId))->toThrow(HttpException::class);
+    $artifact = DB::table('tenant_document_artifacts')->where('render_job_id', $renderId)->firstOrFail();
+    $render = DB::table('tenant_document_render_jobs')->where('id', $renderId)->firstOrFail();
+    DB::table('tenant_document_release_approvals')->insert([
+        'id' => (string) Str::uuid7(),
+        'tenant_id' => $f['tenant_id'],
+        'artifact_id' => $artifact->id,
+        'artifact_checksum' => $artifact->content_checksum,
+        'requested_by_hash' => $render->requested_by_hash,
+        'approved_by_hash' => str_repeat('f', 64),
+        'approval_evidence_checksum' => str_repeat('e', 64),
+        'approved_at' => now(),
+        'created_at' => now(),
+    ]);
+    DB::table('tenant_document_artifacts')->where('id', $artifact->id)->update(['status' => 'released']);
+    expect($download->download($f['actor'], 'staff', $card['data']['id'], $renderId))->toBe($pdf);
+    $path = 'digital-id/'.$f['tenant_id'].'/'.$renderId.'.pdf';
+    Storage::disk('local')->put($path, '%PDF-tampered');
+    expect(fn () => $download->download($f['actor'], 'staff', $card['data']['id'], $renderId))->toThrow(HttpException::class);
+    Storage::disk('local')->put($path, $pdf);
+    $action->issue($f['actor'], $f['employee'], $f['template'], $f['valid'], 'staff-pdf-worker-replace');
+    expect(fn () => $download->download($f['actor'], 'staff', $card['data']['id'], $renderId))->toThrow(HttpException::class);
+
 });
