@@ -175,7 +175,7 @@ export default function SubjectOfferingPanel({ session, structure, mode, onSaved
           maximumMarks: "100",
           passMarks: "40",
         }])));
-      }}>{offerings.filter(o => o.attributes.status === "active").map(o => <option key={o.id} value={o.id}>{o.attributes.subject.attributes.name} · {`${row.attributes.class_name} · ${row.attributes.section_name}`}</option>)}</select></label>{selectedOfferings.map(id => {
+      }}>{offerings.filter(o => o.attributes.status === "active").map(o => <option key={o.id} value={o.id}>{o.attributes.subject.attributes.name} · {`${o.attributes.class_name} · ${o.attributes.section_name}`}</option>)}</select></label>{selectedOfferings.map(id => {
         const row = offerings.find(item => item.id === id);
         const draft = assessmentDrafts[id];
         if (!row || !draft) return null;
