@@ -303,3 +303,31 @@ it('replays staff bulk print with replaced and expired items without queuing new
         ->and(DB::table('tenant_document_render_jobs')->count())->toBe(3)
         ->and(DB::table('staff_digital_id_print_batches')->count())->toBe(1);
 });
+
+it('proves the staff ID journey with separated issue, verify and print permissions', function (): void {
+    $f = staffDigitalIdFixture('staff-id-role-journey');
+    $action = app(StaffDigitalIdCards::class);
+    $actor = $f['actor'];
+    $membership = DB::table('tenant_memberships')->where('tenant_id', $f['tenant_id'])->where('user_id', $actor->getKey());
+    $membership->update(['permissions' => json_encode(['operations.people.read', 'operations.staff_id.issue', 'operations.staff_id.qr.release'], JSON_THROW_ON_ERROR)]);
+    expect(collect($action->templates($actor))->pluck('id')->all())->toContain($f['template']);
+    $card = $action->issue($actor, $f['employee'], $f['template'], $f['valid'], 'staff-journey-issue-001');
+    expect($card['data'])->not->toHaveKey('qr_payload');
+    $qr = $action->releaseQr($actor, $card['data']['id'], 'staff-journey-release-001')['data']['qr_payload'];
+    expect(fn () => $action->verifyQr($actor, $qr))->toThrow(AuthorizationException::class);
+
+    $membership->update(['permissions' => json_encode(['operations.people.read', 'operations.staff_id.qr.verify'], JSON_THROW_ON_ERROR)]);
+    expect($action->verifyQr($actor, $qr))->toBe(['valid' => true])
+        ->and($action->verifyQr($actor, 'invalid'))->toBe(['valid' => false]);
+    expect(fn () => $action->print($actor, $card['data']['id'], 'staff-journey-denied-print'))->toThrow(AuthorizationException::class);
+
+    $membership->update(['permissions' => json_encode(['operations.people.read', 'operations.staff_id.print'], JSON_THROW_ON_ERROR)]);
+    $printed = $action->print($actor, $card['data']['id'], 'staff-journey-print-001');
+    expect($printed['data']['status'])->toBe('queued')
+        ->and(DB::table('tenant_document_render_jobs')->where('id', $printed['data']['render_id'])->count())->toBe(1);
+    expect(fn () => $action->verifyQr($actor, $qr))->toThrow(AuthorizationException::class);
+
+    $membership->update(['permissions' => json_encode(['operations.people.read', 'operations.staff_id.issue', 'operations.staff_id.qr.verify'], JSON_THROW_ON_ERROR)]);
+    $action->issue($actor, $f['employee'], $f['template'], $f['valid'], 'staff-journey-replace-001');
+    expect($action->verifyQr($actor, $qr))->toBe(['valid' => false]);
+});

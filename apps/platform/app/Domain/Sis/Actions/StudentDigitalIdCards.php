@@ -49,6 +49,37 @@ final class StudentDigitalIdCards
         Gate::forUser($actor)->authorize('sis.student_id.qr.release');
     }
 
+    /** @return array{valid: bool} */
+    public function verifyQr(User $actor, string $payload): array
+    {
+        $this->authorizeRead($actor);
+        Gate::forUser($actor)->authorize('sis.student_id.qr.verify');
+        if (preg_match('/^rektrs-id:v1:([a-f0-9]{64})$/D', $payload, $matches) !== 1) {
+            return ['valid' => false];
+        }
+
+        return DB::transaction(function () use ($matches): array {
+            $card = DB::table('student_digital_id_cards')
+                ->where('tenant_id', $this->context->tenantId())
+                ->where('institution_id', $this->context->institutionId())
+                ->where('qr_token', $matches[1])
+                ->where('status', 'active')
+                ->whereNotNull('qr_released_at')
+                ->where('valid_until', '>=', now()->toDateString())
+                ->first();
+            if ($card === null) {
+                return ['valid' => false];
+            }
+
+            $subject = Student::query()->where('institution_id', $this->context->institutionId())
+                ->where('status', 'active')
+                ->whereNotIn('id', StudentIdentityAlias::query()->select('alias_student_id'))
+                ->whereKey($card->student_id)->exists();
+
+            return ['valid' => $subject];
+        });
+    }
+
     private function lock(string $key): void
     {
         DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', [$key]);
