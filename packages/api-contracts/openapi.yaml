@@ -4757,6 +4757,30 @@ paths:
           description: Service ticket created
         "200":
           description: Idempotent ticket replay
+  /api/v1/intelligence/provider-credentials:
+    get:
+      operationId: getAiProviderCredential
+      summary: Read tenant provider catalogue and masked configuration
+      responses:
+        "200":
+          description: Masked institution configuration
+    post:
+      operationId: storeAiProviderCredential
+      summary: Store encrypted credentials pending independent free-tier verification
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [model_key, api_key, configuration_version]
+              properties:
+                model_key: { type: string, enum: [gemini-3.1-flash-lite, gemini-3.8-flash] }
+                api_key: { type: string, writeOnly: true, minLength: 20, maxLength: 4096 }
+                configuration_version: { type: integer, minimum: 0 }
+      responses:
+        "201": { description: Stored with execution disabled }
+        "409": { description: Configuration conflict }
   /api/v1/intelligence/overview:
     get:
       operationId: getIntelligenceOverview
