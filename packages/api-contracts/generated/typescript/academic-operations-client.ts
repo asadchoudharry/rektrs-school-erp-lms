@@ -334,8 +334,10 @@ export class AcademicOperationsApiClient {
     return this.request("POST", "/api/v1/academics/subjects", body);
   }
 
-  getSubjectOfferings(sessionId: UUID, page = 1): Promise<AcademicList<OfferingRow>> {
-    return this.request("GET", this.withQuery("/api/v1/academics/subject-offerings", { academic_session_id: sessionId, page, per_page: 100 }));
+  getSubjectOfferings(sessionId: UUID, page = 1, filters: { academicSectionId?: UUID; subjectId?: UUID } = {}): Promise<AcademicList<OfferingRow>> {
+    return this.request("GET", this.withQuery("/api/v1/academics/subject-offerings", {
+      academic_session_id: sessionId, academic_section_id: filters.academicSectionId, subject_id: filters.subjectId, page, per_page: 100,
+    }));
   }
 
   createSubjectOffering(body: OfferingInput): Promise<{ data: OfferingRow }> {
