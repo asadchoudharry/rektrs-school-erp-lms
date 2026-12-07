@@ -56,11 +56,51 @@ final class SportsRegisterController extends Controller
     {
         Gate::authorize('sports.registers.read');
         $scope = $this->institution();
-        $input = $request->validate([
+        $filters = match ($register) {
+            'sports' => ['name'],
+            'teams' => ['name', 'sport_id'],
+            'team-memberships' => ['team_id', 'student_id'],
+            'sporting-events' => ['name', 'sport_id'],
+            'competitions' => ['name', 'sport_id', 'team_id', 'sporting_event_id'],
+            'practice-schedules' => ['sport_id', 'team_id'],
+            'team-coaches' => ['team_id', 'employee_id', 'role'],
+            'achievements' => ['name', 'sport_id', 'competition_id', 'year', 'medal'],
+            default => abort(404),
+        };
+        $rules = [
             'page' => ['sometimes', 'integer', 'min:1', 'max:100000'],
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
-        ]);
-        $page = $this->records($register, $scope)->orderBy('id')
+        ];
+        foreach ($filters as $filter) {
+            $rules[$filter] = match ($filter) {
+                'name' => ['sometimes', 'string', 'min:1', 'max:120'],
+                'role' => ['sometimes', 'in:head,assistant'],
+                'medal' => ['sometimes', 'in:gold,silver,trophy'],
+                'year' => ['sometimes', 'integer', 'min:1900', 'max:2100'],
+                default => ['sometimes', 'uuid'],
+            };
+        }
+
+        foreach (array_keys($request->query()) as $parameter) {
+            if (! array_key_exists($parameter, $rules)) {
+                throw ValidationException::withMessages([$parameter => 'Unsupported register filter.']);
+            }
+        }
+
+        $input = $request->validate($rules);
+        $query = $this->records($register, $scope);
+        foreach ($filters as $filter) {
+            if (! array_key_exists($filter, $input)) {
+                continue;
+            }
+            if ($filter === 'name') {
+                $query->whereRaw('strpos(lower(name), lower(?)) > 0', [trim((string) $input[$filter])]);
+            } else {
+                $query->where($filter, $input[$filter]);
+            }
+        }
+
+        $page = $query->orderBy('id')
             ->paginate((int) ($input['per_page'] ?? 25), ['*'], 'page', (int) ($input['page'] ?? 1));
 
         return response()->json(['data' => $page->items(), 'meta' => [
