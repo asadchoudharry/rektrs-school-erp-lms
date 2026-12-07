@@ -9744,6 +9744,103 @@ paths:
         "200": { description: Verified facility and option-frequency counts; historical rows without selections and unverified evidence counted separately }
         "403": { description: Permission denied }
         "404": { description: Assembly unavailable }
+  /api/v1/sports/team-coaches:
+    get:
+      operationId: listSportsTeamCoaches
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, maximum: 100000 } }
+        - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
+      responses:
+        "200": { description: Institution-scoped team coach assignments }
+        "403": { description: Permission denied }
+    post:
+      operationId: assignSportsTeamCoach
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string, minLength: 8, maxLength: 128 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [team_id, employee_id, role]
+              properties:
+                team_id: { type: string, format: uuid }
+                employee_id: { type: string, format: uuid }
+                role: { type: string, enum: [head, assistant] }
+      responses:
+        "201": { description: Coach assigned }
+        "200": { description: Exact replay }
+        "403": { description: Permission denied }
+        "422": { description: Invalid team, employee or duplicate role }
+  /api/v1/sports/team-coaches/{record}:
+    get:
+      operationId: readSportsTeamCoach
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: record, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: Team coach assignment }
+        "403": { description: Permission denied }
+        "404": { description: Assignment unavailable }
+  /api/v1/sports/achievements:
+    get:
+      operationId: listSportsAchievements
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, maximum: 100000 } }
+        - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
+      responses:
+        "200": { description: Institution-scoped achievements }
+        "403": { description: Permission denied }
+    post:
+      operationId: createSportsAchievement
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string, minLength: 8, maxLength: 128 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [competition_id, name, year, medal]
+              properties:
+                competition_id: { type: string, format: uuid }
+                name: { type: string, maxLength: 120 }
+                year: { type: integer, minimum: 1900, maximum: 2100 }
+                medal: { type: string, enum: [gold, silver, trophy] }
+      responses:
+        "201": { description: Achievement recorded }
+        "200": { description: Exact replay }
+        "403": { description: Permission denied }
+        "422": { description: Invalid competition or achievement }
+  /api/v1/sports/achievements/{record}:
+    get:
+      operationId: readSportsAchievement
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: record, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: Sport achievement }
+        "403": { description: Permission denied }
+        "404": { description: Achievement unavailable }
 components:
   securitySchemes:
     bearerAuth:
