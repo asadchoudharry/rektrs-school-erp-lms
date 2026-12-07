@@ -4,9 +4,11 @@ namespace App\Domain\Sis\Actions;
 
 use App\Contracts\Tenancy\TenantContext;
 use App\Domain\ControlPlane\Models\AuditEvent;
+use App\Domain\Documents\DigitalIdPdfRenderer;
 use App\Domain\Documents\GovernedDocumentOperations;
 use App\Domain\Sis\Models\Student;
 use App\Domain\Sis\Models\StudentIdentityAlias;
+use App\Jobs\Documents\RenderDigitalId;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -335,11 +337,15 @@ final class StudentDigitalIdCards
             }
             $student = $this->student($card->student_id);
             $template = $this->template($card->template_id);
-            $checksum = hash('sha256', json_encode([
-                $card->id, $student->getKey(), $student->student_number, $student->given_name,
-                $student->middle_name, $student->family_name, $card->valid_until,
-                self::qrPayload($card->qr_token), $template->layout_checksum,
-            ], JSON_THROW_ON_ERROR));
+            $payload = [
+                'layout' => DigitalIdPdfRenderer::LAYOUT,
+                'name' => trim($student->given_name.' '.$student->middle_name.' '.$student->family_name),
+                'number' => $student->student_number,
+                'valid_until' => $card->valid_until,
+                'qr' => self::qrPayload($card->qr_token),
+                'layout_checksum' => $template->layout_checksum,
+            ];
+            $checksum = hash('sha256', json_encode($payload, JSON_THROW_ON_ERROR));
             $expires = now()->addHour();
             $snapshot = $this->documents->captureStudentIdSnapshotForPrint($actor, [
                 'snapshot_key' => 'student-id-'.$request,
@@ -375,6 +381,17 @@ final class StudentDigitalIdCards
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
+
+            DB::table('digital_id_render_inputs')->insert([
+                'id' => (string) Str::uuid7(),
+                'tenant_id' => $tenant,
+                'render_id' => $render['data']->id,
+                'input_checksum' => $checksum,
+                'layout_checksum' => $template->layout_checksum,
+                'encrypted_payload' => encrypt(json_encode($payload, JSON_THROW_ON_ERROR)),
+                'created_at' => now(),
+            ]);
+            RenderDigitalId::dispatch($tenant, $card->institution_id, $render['data']->id, 'student')->afterCommit();
 
             return ['data' => ['render_id' => $render['data']->id, 'status' => $render['data']->status], 'replayed' => false];
         }, attempts: 3);

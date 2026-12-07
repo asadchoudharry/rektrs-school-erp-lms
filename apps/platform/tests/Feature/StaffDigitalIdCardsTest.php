@@ -1,11 +1,15 @@
 <?php
 
+use App\Domain\Documents\DigitalIdPdfRenderer;
 use App\Domain\Operations\Actions\StaffDigitalIdCards;
 use App\Domain\Operations\Models\Employee;
+use App\Jobs\Documents\RenderDigitalId;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
@@ -330,4 +334,25 @@ it('proves the staff ID journey with separated issue, verify and print permissio
     $membership->update(['permissions' => json_encode(['operations.people.read', 'operations.staff_id.issue', 'operations.staff_id.qr.verify'], JSON_THROW_ON_ERROR)]);
     $action->issue($actor, $f['employee'], $f['template'], $f['valid'], 'staff-journey-replace-001');
     expect($action->verifyQr($actor, $qr))->toBe(['valid' => false]);
+});
+
+it('renders a private staff PDF artifact and preserves quarantine on worker replay', function (): void {
+    Storage::fake('local');
+    Queue::fake();
+    $f = staffDigitalIdFixture('staff-pdf-worker');
+    $action = app(StaffDigitalIdCards::class);
+    $card = $action->issue($f['actor'], $f['employee'], $f['template'], $f['valid'], 'staff-pdf-worker-issue');
+    $action->releaseQr($f['actor'], $card['data']['id'], 'staff-pdf-worker-release');
+    $print = $action->print($f['actor'], $card['data']['id'], 'staff-pdf-worker-print');
+    $renderId = $print['data']['render_id'];
+    $job = new RenderDigitalId($f['tenant_id'], $f['institution_id'], $renderId, 'staff');
+    $job->renderWithinScope(app(DigitalIdPdfRenderer::class));
+    $job->renderWithinScope(app(DigitalIdPdfRenderer::class));
+    $pdf = Storage::disk('local')->get('digital-id/'.$f['tenant_id'].'/'.$renderId.'.pdf');
+    expect($pdf)->toStartWith('%PDF-1.4')
+        ->and($pdf)->toContain('Scan to verify', '/MediaBox', 'xref', '%%EOF')
+        ->and(DB::table('tenant_document_artifacts')->where('render_job_id', $renderId)->count())->toBe(1)
+        ->and(DB::table('tenant_document_artifacts')->where('render_job_id', $renderId)->value('status'))->toBe('quarantined')
+        ->and(DB::table('tenant_document_artifacts')->where('render_job_id', $renderId)->value('content_checksum'))->toBe(hash('sha256', $pdf))
+        ->and(DB::table('tenant_document_render_jobs')->where('id', $renderId)->value('status'))->toBe('rendered');
 });
