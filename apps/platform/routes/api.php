@@ -783,6 +783,8 @@ Route::prefix('v1')
     ->group(function (): void {
         Route::post('identity/invitations', [IdentityAccessController::class, 'invite'])
             ->name('api.v1.identity.invitations.store');
+        Route::post('identity/roles/operations-profiles', [IdentityAccessController::class, 'provisionOperationsRoles'])
+            ->name('api.v1.identity.roles.operations-profiles');
         Route::put('identity/roles', [IdentityAccessController::class, 'role'])
             ->name('api.v1.identity.roles.upsert');
         Route::post('identity/memberships/{membership}/role-assignments', [IdentityAccessController::class, 'assignRole'])
