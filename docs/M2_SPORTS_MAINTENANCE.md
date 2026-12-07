@@ -1,0 +1,3 @@
+# M2 Sports — governed sport rename
+
+Backend implementation of the name edit in the reference Sports edit dialog. Existing sports start at version 1; updates require the separate sports.registers.update permission, the observed version and an idempotency key. A stale version returns 409. Edit receipts store the original response for replay even after later edits; audit and update commit atomically. Forced RLS and the composite sport reference protect receipts. This slice intentionally does not implement destructive deletion, coach reassignment, or all fields of the reference dialog. Canonical gate and connected UI remain pending.
