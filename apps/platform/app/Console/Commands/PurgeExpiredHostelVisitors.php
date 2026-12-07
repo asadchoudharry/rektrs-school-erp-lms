@@ -64,6 +64,7 @@ final class PurgeExpiredHostelVisitors extends Command
                 $cutoff = now()->subDays($days);
                 $eligible = HostelVisitor::query()
                     ->where('tenant_id', $tenantId)
+                    ->whereIn('status', ['expected', 'checked_out', 'cancelled'])
                     ->where('retention_expires_at', '<=', now())
                     ->where('created_at', '<=', $cutoff)
                     ->whereNotExists(function ($query): void {

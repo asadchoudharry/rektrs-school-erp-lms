@@ -23,7 +23,10 @@ it('provisions operations role profiles without granting unrelated authority or 
         ->and($library->permissions)->toBe(['operations.library.categories.manage', 'operations.library.read'])
         ->and($calls->is_system)->toBeTrue()
         ->and($library->is_system)->toBeTrue()
-        ->and(DB::table('audit_events')->where('action', 'identity.roles.operations_profile_provisioned')->count())->toBe(2);
+        ->and(DB::table('audit_events')->where('action', 'identity.roles.operations_profile_provisioned')->count())->toBe(3);
+
+    $gate = TenantRole::query()->where('role_key', 'front_office_gate_operator')->firstOrFail();
+    expect($gate->permissions)->toBe(['operations.front_office.read', 'operations.front_office.visits.register', 'operations.front_office.visits.transition']);
 
     $membership = DB::table('tenant_memberships')->where('user_id', $runtime['actor']->getKey());
     $membership->update(['permissions' => json_encode($calls->permissions, JSON_THROW_ON_ERROR)]);
@@ -36,6 +39,12 @@ it('provisions operations role profiles without granting unrelated authority or 
     $this->getJson('/api/v1/operations/library-categories', $runtime['headers'])->assertOk();
     $this->postJson('/api/v1/operations/library-categories', ['name' => 'Science'], $runtime['headers'])->assertSuccessful();
     $this->getJson('/api/v1/operations/front-office/calls', $runtime['headers'])->assertForbidden();
+
+    activateTestTenantContext($runtime);
+    $membership->update(['permissions' => json_encode($gate->permissions, JSON_THROW_ON_ERROR)]);
+    $this->getJson('/api/v1/operations/front-office/gate-passes', $runtime['headers'])->assertOk();
+    $this->getJson('/api/v1/operations/front-office/calls', $runtime['headers'])->assertForbidden();
+    $this->postJson('/api/v1/operations/library-categories', ['name' => 'Forbidden'], $runtime['headers'])->assertForbidden();
 });
 
 it('isolates role provisioning between tenants', function (): void {

@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Gate;
 
 final class ProvisionHostelRoleProfiles
 {
-    /** @return array<string, array{role:TenantRole,created:bool}> */
+    /** @var array<string, array{name: string, permissions: list<string>}> */
     public const PROFILES = [
         'hostel_manager' => [
             'name' => 'Hostel Manager',
@@ -57,6 +57,7 @@ final class ProvisionHostelRoleProfiles
         $tenantId = $this->tenantContext->tenantId();
 
         return DB::transaction(function () use ($actor, $tenantId): array {
+            DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', [$tenantId.':hostel-role-profiles']);
             $provisioned = [];
 
             foreach (self::PROFILES as $roleKey => $profile) {
