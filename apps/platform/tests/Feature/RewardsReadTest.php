@@ -123,7 +123,8 @@ it('scopes teacher point reads to active assigned learners and revokes detail ac
     $url = '/api/v1/rewards/point-entries';
     $this->getJson($url, $f['headers'])->assertOk()->assertJsonCount(1, 'data');
     $this->getJson($url.'/'.$entry->getKey(), $f['headers'])->assertOk();
-    DB::table('subject_offerings')->where('teacher_user_id', $f['actor']->getKey())->update(['status' => 'inactive']);
+    app(PostgresTenantScope::class)->activate($f['tenant_id']);
+    expect(DB::table('subject_offerings')->where('teacher_user_id', $f['actor']->getKey())->update(['status' => 'inactive']))->toBe(1);
     $this->getJson($url, $f['headers'])->assertOk()->assertJsonCount(0, 'data');
     $this->getJson($url.'/'.$entry->getKey(), $f['headers'])->assertNotFound();
     $this->getJson('/api/v1/rewards/leaderboard', $f['headers'])->assertOk()->assertJsonCount(0, 'data');
