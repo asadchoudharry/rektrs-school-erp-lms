@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ConnectedAdmissionsFinanceRuntime } from "./admissions-finance-runtime";
 
 type Profile = { id: string; provider: string; mode: string; status: string; allowed_currencies: string[]; configuration_version: number; verified_at: string | null; system_actor_id: string; credentials_configured: boolean };
@@ -12,10 +12,10 @@ export function MerchantGatewaySettings({ runtime }: { runtime: ConnectedAdmissi
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState("");
   const [credentialsProfile, setCredentialsProfile] = useState<string | null>(null);
-  const [merchant, setMerchant] = useState("");
-  const [secret, setSecret] = useState("");
+  const [credentialToken, setCredentialToken] = useState("");
   const [workerId, setWorkerId] = useState("");
   const [oneTimeToken, setOneTimeToken] = useState("");
+  const pending = useRef(false);
   async function request(path = "", body?: object) {
     const c = runtime.context;
     const response = await fetch(runtime.baseUrl + "/api/v1/finance/gateway-profiles" + path, {
@@ -28,17 +28,19 @@ export function MerchantGatewaySettings({ runtime }: { runtime: ConnectedAdmissi
     return response.json();
   }
   async function run(path?: string, body?: object) {
+    if (pending.current) return;
+    pending.current = true;
     setBusy(true); setError("");
     try {
       if (body) {
         const response = await request(path, body);
         if (path?.endsWith('/service-actors')) { setOneTimeToken(response.data.token); setWorkerId(response.data.service_actor_id); }
-        if (path?.endsWith('/credentials')) { setCredentialsProfile(null); setSecret(''); setMerchant(''); setWorkerId(''); }
+        if (path?.endsWith('/credentials')) { setCredentialsProfile(null); setCredentialToken(''); setWorkerId(''); }
       }
       const result = await request();
       setProfiles(result.data); setLoaded(true);
     } catch (e) { setError(e instanceof Error ? e.message : "Gateway request failed."); }
-    finally { setBusy(false); }
+    finally { pending.current = false; setBusy(false); }
   }
   useEffect(() => { void run(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return <section className="panel fin-stack" aria-busy={busy}>
@@ -56,8 +58,8 @@ export function MerchantGatewaySettings({ runtime }: { runtime: ConnectedAdmissi
     {oneTimeToken && <section className="panel" role="status"><h3>Service token — shown once</h3><input readOnly type="password" value={oneTimeToken} aria-label="One-time gateway service token" /><button type="button" onClick={() => { void navigator.clipboard.writeText(oneTimeToken).then(() => setOneTimeToken('')).catch(() => setError('Copy failed. Token remains available.')); }}>Copy token and close</button></section>}
     {profiles.map(p => <article key={p.id} className="panel">
       <h3>{p.provider} — {p.mode}</h3><p>{p.status} · {p.allowed_currencies.join(", ")} · Version {p.configuration_version}</p>
-      <button className="button" disabled={busy || p.mode !== "sandbox"} onClick={() => { setSecret(''); setMerchant(''); setWorkerId(p.system_actor_id); setCredentialsProfile(credentialsProfile === p.id ? null : p.id); }}>{p.credentials_configured ? 'Replace credentials' : 'Configure credentials'}</button>
-      {credentialsProfile === p.id && <form className="fin-payment-form" onSubmit={e => { e.preventDefault(); void run("/"+p.id+"/credentials", {configuration_version:p.configuration_version, merchant_reference:merchant, secret, service_actor_id:workerId}); }}><label>Merchant reference<input required maxLength={160} value={merchant} onChange={e=>setMerchant(e.target.value)} /></label><label>New secret<input required type="password" minLength={16} maxLength={4096} autoComplete="new-password" value={secret} onChange={e=>setSecret(e.target.value)} /></label><label>Bound service actor<input required readOnly value={workerId} /></label><button className="button primary" disabled={busy || !workerId}>Save encrypted credentials</button></form>}
+      <button className="button" disabled={busy || p.mode !== "sandbox"} onClick={() => { setCredentialToken(''); setWorkerId(p.system_actor_id); setCredentialsProfile(credentialsProfile === p.id ? null : p.id); }}>{p.credentials_configured ? 'Replace credentials' : 'Configure credentials'}</button>
+      {credentialsProfile === p.id && <form className="fin-payment-form" onSubmit={e => { e.preventDefault(); void run("/"+p.id+"/credentials", {configuration_version:p.configuration_version, credential_token:credentialToken, service_actor_id:workerId}); }}><label>Opaque credential vault token<input required type="password" autoComplete="off" value={credentialToken} onChange={e=>setCredentialToken(e.target.value)} /></label><p>Paste a one-time token from the approved credential vault. Do not enter provider secrets here.</p><label>Bound service actor<input required readOnly value={workerId} /></label><button className="button primary" disabled={busy || !workerId}>Save encrypted credentials</button></form>}
       <button className="button" disabled={busy || p.status !== "active"} onClick={() => void run("/"+p.id+"/transitions", {operation:"disable", configuration_version:p.configuration_version})}>Disable</button>
       <button className="button" disabled={busy || p.status !== "disabled"} onClick={() => { if (window.confirm('Issue a new service token? Previous tokens for this actor will be revoked.')) void run("/"+p.id+"/service-actors", {configuration_version:p.configuration_version}); }}>Issue service actor token</button>
       <button className="button" disabled={busy || p.status !== "disabled" || !p.credentials_configured} onClick={() => void run("/"+p.id+"/transitions", {operation:"verify", configuration_version:p.configuration_version})}>Verify</button>

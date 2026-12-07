@@ -34,8 +34,8 @@ final class MerchantGatewayProfileController extends Controller
             ->where(function ($query) use ($context): void {
                 $query->whereNull('campus_id')->orWhere('campus_id', $context->campusId());
             })->orderBy('provider')->orderBy('mode')
-            ->get(['id', 'provider', 'mode', 'status', 'allowed_currencies', 'configuration_version', 'verified_at', 'system_actor_id', 'secret_reference'])->map(static function (PaymentGatewayProfile $profile): array {
-                return [...$profile->toArray(), 'credentials_configured' => $profile->secret_reference !== 'unprovisioned'];
+            ->get(['id', 'provider', 'mode', 'status', 'allowed_currencies', 'configuration_version', 'verified_at', 'system_actor_id'])->map(static function (PaymentGatewayProfile $profile): array {
+                return [...$profile->toArray(), 'credentials_configured' => $profile->encrypted_credentials !== null];
             })]);
     }
 
@@ -72,14 +72,13 @@ final class MerchantGatewayProfileController extends Controller
         Gate::authorize('finance.gateways.manage');
         $input = $request->validate([
             'configuration_version' => ['required', 'integer', 'min:1'],
-            'merchant_reference' => ['required', 'string', 'max:160'],
-            'secret' => ['required', 'string', 'min:16', 'max:4096'],
+            'credential_token' => ['required', 'uuid'],
             'service_actor_id' => ['required', 'uuid'],
         ]);
 
         return response()->json(['data' => $action->handle(
             $request->user(), $profile, (int) $input['configuration_version'],
-            $input['merchant_reference'], $input['secret'], $input['service_actor_id'],
+            $input['credential_token'], $input['service_actor_id'],
         )]);
     }
 

@@ -6,23 +6,23 @@ namespace App\Domain\Finance\Actions;
 
 use App\Contracts\Tenancy\TenantContext;
 use App\Domain\ControlPlane\Models\AuditEvent;
+use App\Domain\Finance\Models\PaymentGatewayCredentialToken;
 use App\Domain\Finance\Models\PaymentGatewayProfile;
 use App\Domain\Identity\Models\TenantMembership;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 final class ProvisionMerchantCredentials
 {
-    public function handle(User $actor, string $id, int $version, string $merchant, string $secret, string $serviceActor): PaymentGatewayProfile
+    public function handle(User $actor, string $id, int $version, string $credentialToken, string $serviceActor): PaymentGatewayProfile
     {
         Gate::forUser($actor)->authorize('finance.gateways.manage');
         $context = app(TenantContext::class);
         $institution = $context->institutionId() ?? throw ValidationException::withMessages(['context' => 'Institution required.']);
 
-        return DB::transaction(function () use ($actor, $id, $version, $merchant, $secret, $serviceActor, $context, $institution): PaymentGatewayProfile {
+        return DB::transaction(function () use ($actor, $id, $version, $credentialToken, $serviceActor, $context, $institution): PaymentGatewayProfile {
             $profile = PaymentGatewayProfile::query()->whereKey($id)->where('institution_id', $institution)
                 ->where(function ($query) use ($context): void {
                     $query->whereNull('campus_id')->orWhere('campus_id', $context->campusId());
@@ -45,15 +45,25 @@ final class ProvisionMerchantCredentials
                 throw ValidationException::withMessages(['service_actor_id' => 'An independent active dedicated gateway worker is required.']);
             }
 
-            $previousCredentials = $profile->getAttribute('encrypted_credentials');
-            if (is_array($previousCredentials) && hash_equals((string) ($previousCredentials['secret'] ?? ''), $secret)) {
+            $credential = PaymentGatewayCredentialToken::query()->whereKey($credentialToken)
+                ->where('tenant_id', $context->tenantId())->where('institution_id', $institution)
+                ->where('payment_gateway_profile_id', $profile->getKey())->where('status', 'active')->lockForUpdate()->first();
+            if ($credential === null || ($credential->expires_at !== null && $credential->expires_at->isPast())) {
+                throw ValidationException::withMessages(['credential_token' => 'Credential token is invalid, expired or outside this profile.']);
+            }
+            $payload = $credential->encrypted_payload;
+            $previousCredentials = $profile->encrypted_credentials;
+            if (is_array($previousCredentials) && hash_equals((string) ($previousCredentials['secret'] ?? ''), (string) ($payload['secret'] ?? ''))) {
                 throw ValidationException::withMessages(['secret' => 'Replacement credentials must contain a different secret.']);
             }
 
+            $oldReference = $profile->secret_reference;
+            if (is_string($oldReference) && $oldReference !== 'unprovisioned') {
+                PaymentGatewayCredentialToken::query()->whereKey($oldReference)->update(['status' => 'revoked', 'revoked_at' => now()]);
+            }
             $profile->forceFill([
-                'merchant_reference_hash' => hash('sha256', $merchant),
-                'secret_reference' => 'encrypted:'.Str::uuid7(),
-                'encrypted_credentials' => ['merchant' => $merchant, 'secret' => $secret],
+                'merchant_reference_hash' => hash('sha256', (string) $payload['merchant']),
+                'secret_reference' => $credential->getKey(),
                 'system_actor_id' => $worker->getKey(),
                 'status' => 'disabled',
                 'verified_at' => null,

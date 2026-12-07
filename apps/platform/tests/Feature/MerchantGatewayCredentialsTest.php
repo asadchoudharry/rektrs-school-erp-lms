@@ -1,6 +1,7 @@
 <?php
 
 use App\Contracts\Tenancy\TenantContext;
+use App\Domain\Finance\Actions\IssueGatewayCredentialToken;
 use App\Domain\Finance\Models\PaymentGatewayProfile;
 use App\Domain\Identity\Models\TenantMembership;
 use App\Models\User;
@@ -20,8 +21,7 @@ it('rejects a human actor as gateway worker and refuses callback admission', fun
         ->assertCreated()->json('data.id');
     $this->postJson($url.'/'.$id.'/credentials', [
         'configuration_version' => 1,
-        'merchant_reference' => 'synthetic-merchant',
-        'secret' => Str::random(40),
+        'credential_token' => (string) Str::uuid(),
         'service_actor_id' => $scope['actor']->getKey(),
     ], $scope['headers'])->assertUnprocessable();
     $this->postJson($url.'/'.$id.'/callbacks', [
@@ -48,35 +48,34 @@ it('encrypts credentials and replaces the actual secret with version protection'
     $id = $this->postJson($url, ['provider' => 'stripe', 'mode' => 'sandbox', 'allowed_currencies' => ['PKR']], $scope['headers'])
         ->assertCreated()->json('data.id');
     $firstSecret = Str::random(40);
-    $input = [
-        'configuration_version' => 1,
-        'merchant_reference' => 'synthetic-merchant',
-        'secret' => $firstSecret,
-        'service_actor_id' => $worker->getKey(),
-    ];
+    app(TenantContext::class)->initialize(tenantId: $scope['tenant_id'], institutionId: $scope['institution_id'], campusId: $scope['campus_id']);
+    app(PostgresTenantScope::class)->activate($scope['tenant_id']);
+    $credentialToken = app(IssueGatewayCredentialToken::class)->handle($id, 'synthetic-merchant', $firstSecret)['token'];
+    $input = ['configuration_version' => 1, 'credential_token' => $credentialToken, 'service_actor_id' => $worker->getKey()];
     $endpoint = $url.'/'.$id.'/credentials';
     $this->postJson($endpoint, $input, $scope['headers'])->assertOk()
         ->assertJsonPath('data.configuration_version', 2)
         ->assertJsonMissingPath('data.encrypted_credentials')
         ->assertJsonMissingPath('data.secret_reference');
     app(PostgresTenantScope::class)->activate($scope['tenant_id']);
-    $first = DB::table('payment_gateway_profiles')->where('id', $id)->first();
-    expect($first->encrypted_credentials)->not->toContain($input['secret']);
+    $first = PaymentGatewayProfile::query()->findOrFail($id);
+    expect(DB::table('payment_gateway_credential_tokens')->where('id', $credentialToken)->value('encrypted_payload'))->not->toContain($firstSecret);
     DB::table('payment_gateway_profiles')->where('id', $id)->update(['status' => 'active', 'verified_at' => now()]);
     $this->postJson($endpoint, $input, $scope['headers'])->assertConflict();
-    $this->postJson($endpoint, [...$input, 'configuration_version' => 2], $scope['headers'])->assertUnprocessable();
+    $sameToken = app(IssueGatewayCredentialToken::class)->handle($id, 'synthetic-merchant', $firstSecret)['token'];
+    $this->postJson($endpoint, [...$input, 'configuration_version' => 2, 'credential_token' => $sameToken], $scope['headers'])->assertUnprocessable();
     $secondSecret = Str::random(40);
-    $this->postJson($endpoint, [...$input, 'configuration_version' => 2, 'secret' => $secondSecret], $scope['headers'])
+    DB::table('payment_gateway_profiles')->where('id', $id)->update(['status' => 'disabled']);
+    $secondToken = app(IssueGatewayCredentialToken::class)->handle($id, 'synthetic-merchant', $secondSecret)['token'];
+    $this->postJson($endpoint, [...$input, 'configuration_version' => 2, 'credential_token' => $secondToken], $scope['headers'])
         ->assertOk()->assertJsonPath('data.configuration_version', 3)
         ->assertJsonPath('data.status', 'disabled')->assertJsonPath('data.verified_at', null)
         ->assertJsonMissingPath('data.encrypted_credentials');
     app(PostgresTenantScope::class)->activate($scope['tenant_id']);
-    $second = DB::table('payment_gateway_profiles')->where('id', $id)->first();
-    expect($second->encrypted_credentials)->not->toBe($first->encrypted_credentials)
-        ->and($second->secret_reference)->not->toBe($first->secret_reference);
-    $model = new PaymentGatewayProfile;
-    $model->setRawAttributes((array) $second);
-    expect($model->getAttribute('encrypted_credentials'))->toBe([
+    $second = PaymentGatewayProfile::query()->findOrFail($id);
+    expect($second->secret_reference)->toBe($secondToken)
+        ->and(DB::table('payment_gateway_credential_tokens')->where('id', $credentialToken)->value('status'))->toBe('revoked');
+    expect($second->getAttribute('encrypted_credentials'))->toBe([
         'merchant' => 'synthetic-merchant', 'secret' => $secondSecret,
     ]);
     app(PostgresTenantScope::class)->clear();
@@ -90,7 +89,7 @@ it('creates a tenant-scoped gateway actor and issues a tenant-bound least-privil
     app(PostgresTenantScope::class)->activate($scope['tenant_id']);
     $worker = User::query()->create(['name' => 'Gateway worker seed', 'email' => Str::uuid7().'@example.test', 'password' => Str::random(64), 'status' => 'active']);
     TenantMembership::query()->create(['user_id' => $worker->getKey(), 'role_key' => 'finance_gateway_worker', 'permissions' => ['finance.gateway_events.ingest'], 'status' => 'active', 'accepted_at' => now()]);
-    $this->postJson($base.'/'.$id.'/credentials', ['configuration_version' => 1, 'merchant_reference' => 'placeholder-merchant', 'secret' => Str::random(40), 'service_actor_id' => $worker->getKey()], $scope['headers'])->assertOk();
+    $this->postJson($base.'/'.$id.'/credentials', ['configuration_version' => 1, 'credential_token' => app(IssueGatewayCredentialToken::class)->handle($id, 'placeholder-merchant', Str::random(40))['token'], 'service_actor_id' => $worker->getKey()], $scope['headers'])->assertOk();
     $issued = $this->postJson($base.'/'.$id.'/service-actors', ['configuration_version' => 2], $scope['headers'])->assertCreated()->assertJsonPath('meta.token_disclosure', 'one_time');
     $actorId = $issued->json('data.service_actor_id');
     $token = $issued->json('data.token');
@@ -120,7 +119,7 @@ it('provisions an actor before credentials and rejects stale and foreign profile
     app(PostgresTenantScope::class)->activate($scope['tenant_id']);
     $worker = User::query()->create(['name' => 'Gateway worker seed', 'email' => Str::uuid7().'@example.test', 'password' => Str::random(64), 'status' => 'active']);
     TenantMembership::query()->create(['user_id' => $worker->getKey(), 'role_key' => 'finance_gateway_worker', 'permissions' => ['finance.gateway_events.ingest'], 'status' => 'active', 'accepted_at' => now()]);
-    $this->postJson($base.'/'.$id.'/credentials', ['configuration_version' => 1, 'merchant_reference' => 'placeholder-merchant', 'secret' => Str::random(40), 'service_actor_id' => $worker->getKey()], $scope['headers'])->assertOk();
+    $this->postJson($base.'/'.$id.'/credentials', ['configuration_version' => 1, 'credential_token' => app(IssueGatewayCredentialToken::class)->handle($id, 'placeholder-merchant', Str::random(40))['token'], 'service_actor_id' => $worker->getKey()], $scope['headers'])->assertOk();
     $this->postJson($base.'/'.$id.'/service-actors', ['configuration_version' => 1], $scope['headers'])->assertConflict();
     $foreign = runtimeTenantContext('gateway-service-actor-foreign');
     $this->postJson($base.'/'.$id.'/service-actors', ['configuration_version' => 2], $foreign['headers'])->assertNotFound();
@@ -134,8 +133,7 @@ it('provisions credentials through the native actor-first flow without a seeded 
     $actorId = $issued->json('data.service_actor_id');
     $this->postJson($base.'/'.$id.'/credentials', [
         'configuration_version' => 1,
-        'merchant_reference' => 'fixture-merchant',
-        'secret' => Str::random(40),
+        'credential_token' => app(IssueGatewayCredentialToken::class)->handle($id, 'fixture-merchant', Str::random(40))['token'],
         'service_actor_id' => $actorId,
     ], $scope['headers'])->assertOk()->assertJsonPath('data.configuration_version', 2);
     $this->getJson($base, $scope['headers'])->assertOk()
