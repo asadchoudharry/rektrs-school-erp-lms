@@ -9528,6 +9528,7 @@ paths:
         - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
         - { name: name, in: query, schema: { type: string, minLength: 1, maxLength: 120 } }
         - { name: sport_id, in: query, schema: { type: string, format: uuid } }
+        - { name: venue_id, in: query, schema: { type: string, format: uuid } }
       responses:
         "200": { description: Scoped paginated register }
         "403": { description: Permission denied }
@@ -9551,6 +9552,7 @@ paths:
                 sport_id: { type: string, format: uuid }
                 starts_at: { type: string, format: date-time }
                 ends_at: { type: string, format: date-time }
+                venue_id: { type: string, format: uuid }
       responses:
         "201": { description: Created }
         "200": { description: Exact replay }
@@ -9631,6 +9633,7 @@ paths:
         - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
         - { name: sport_id, in: query, schema: { type: string, format: uuid } }
         - { name: team_id, in: query, schema: { type: string, format: uuid } }
+        - { name: venue_id, in: query, schema: { type: string, format: uuid } }
       responses:
         "200": { description: Scoped paginated register }
         "403": { description: Permission denied }
@@ -9653,6 +9656,7 @@ paths:
                 team_id: { type: string, format: uuid }
                 starts_at: { type: string, format: date-time }
                 ends_at: { type: string, format: date-time }
+                venue_id: { type: string, format: uuid }
       responses:
         "201": { description: Created }
         "200": { description: Exact replay }
@@ -9912,6 +9916,53 @@ paths:
         "200": { description: Sport achievement }
         "403": { description: Permission denied }
         "404": { description: Achievement unavailable }
+  /api/v1/sports/venues:
+    get:
+      operationId: listSportsVenues
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, maximum: 100000 } }
+        - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
+        - { name: name, in: query, schema: { type: string, minLength: 1, maxLength: 120 } }
+      responses:
+        "200": { description: Scoped paginated register }
+        "403": { description: Permission denied }
+        "422": { description: Invalid or unsupported register filter }
+    post:
+      operationId: createSportsVenues
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string, minLength: 8, maxLength: 128 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string, maxLength: 120 }
+      responses:
+        "201": { description: Created }
+        "200": { description: Exact replay }
+        "403": { description: Permission denied }
+        "422": { description: Invalid reference or duplicate }
+  /api/v1/sports/venues/{record}:
+    get:
+      operationId: readSportsVenue
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: record, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: Scoped register record }
+        "403": { description: Permission denied }
+        "404": { description: Record unavailable }
 components:
   securitySchemes:
     bearerAuth:
