@@ -6,14 +6,14 @@ use App\Jobs\ProvisionSelfServiceSchool;
 use App\Mail\SchoolOwnerClaimMail;
 use App\Support\Tenancy\PostgresTenantScope;
 use Database\Seeders\DatabaseSeeder;
-use Illuminate\Foundation\Testing\DatabaseMigrations;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 
-uses(DatabaseMigrations::class);
+uses(RefreshDatabase::class);
 
 it('enrolls the first student and family as a self-service owner after MFA', function (): void {
     config([
@@ -178,8 +178,16 @@ it('enrolls the first student and family as a self-service owner after MFA', fun
         }
         $ownerId = DB::table('tenant_memberships')->where('role_key', 'tenant_owner')->where('status', 'active')->value('user_id');
         expect($ownerId)->not->toBeNull();
+        $receiptId = DB::table('sis_student_enrollment_receipts')
+            ->where('tenant_id', $tenantId)->where('student_id', $studentId)->value('id');
+        expect($receiptId)->not->toBeNull();
         $this->assertDatabaseHas('audit_events', [
-            'tenant_id' => $tenantId, 'actor_id' => $ownerId, 'action' => 'sis.student.enrolled', 'aggregate_id' => $studentId,
+            'tenant_id' => $tenantId,
+            'actor_id' => $ownerId,
+            'action' => 'sis.student.enrolled',
+            'aggregate_type' => 'sis_student_enrollment_receipt',
+            'aggregate_id' => $receiptId,
+            'after->student_id' => $studentId,
         ]);
     } finally {
         app(PostgresTenantScope::class)->clear();
