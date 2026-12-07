@@ -40,6 +40,7 @@ final class RewardsQueryController extends Controller
             ->when($this->teacherStudents($request, $context), fn ($query, $students) => $query->whereIn('s.id', $students))
             ->orderBy('s.student_number')->orderBy('s.id')
             ->paginate((int) ($filters['per_page'] ?? 25), ['s.id', 's.student_number', 's.given_name', 's.family_name'], 'page', (int) ($filters['page'] ?? 1));
+
         return response()->json([
             'data' => $rows->getCollection()->map(fn ($row) => ['id' => $row->id, 'attributes' => ['student_number' => $row->student_number, 'given_name' => $row->given_name, 'family_name' => $row->family_name]]),
             'links' => [],
