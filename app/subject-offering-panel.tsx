@@ -140,7 +140,7 @@ export default function SubjectOfferingPanel({ session, structure, mode, onSaved
         <table>
           <thead><tr><th>Section</th><th>Subject</th><th>Credits</th><th>Status</th>{writable && <th>Actions</th>}</tr></thead>
           <tbody>{offerings.map(o => <tr key={o.id}>
-            <td>{sections.find(section => section.id === o.attributes.academic_section_id)?.label ?? "Section"}</td>
+            <td>{`${o.attributes.class_name} · ${o.attributes.section_name}`}</td>
             <td>{o.attributes.subject.attributes.name}</td>
             <td>{o.attributes.credits ?? "—"}</td><td>{o.attributes.status}</td>
             {writable && <td>
@@ -175,11 +175,11 @@ export default function SubjectOfferingPanel({ session, structure, mode, onSaved
           maximumMarks: "100",
           passMarks: "40",
         }])));
-      }}>{offerings.filter(o => o.attributes.status === "active").map(o => <option key={o.id} value={o.id}>{o.attributes.subject.attributes.name} · {sections.find(section => section.id === o.attributes.academic_section_id)?.label ?? "Section"}</option>)}</select></label>{selectedOfferings.map(id => {
+      }}>{offerings.filter(o => o.attributes.status === "active").map(o => <option key={o.id} value={o.id}>{o.attributes.subject.attributes.name} · {`${row.attributes.class_name} · ${row.attributes.section_name}`}</option>)}</select></label>{selectedOfferings.map(id => {
         const row = offerings.find(item => item.id === id);
         const draft = assessmentDrafts[id];
         if (!row || !draft) return null;
-        const sectionLabel = sections.find(section => section.id === row.attributes.academic_section_id)?.label ?? "Section";
+        const sectionLabel = `${row.attributes.class_name} · ${row.attributes.section_name}`;
         return <fieldset key={id} className="school-academic-form wide">
           <legend>{row.attributes.subject.attributes.name} · {sectionLabel}</legend>
           <label>Assessment title<input required maxLength={160} value={draft.title} onChange={event => setAssessmentDrafts(current => ({ ...current, [id]: { ...draft, title: event.target.value } }))}/></label>
