@@ -38,7 +38,7 @@ final class SubjectOfferingController extends Controller
             ->whereHas('academicSession', fn (Builder $query) => $query->where('institution_id', $institutionId)->where('campus_id', $campusId))
             ->whereHas('academicSection', fn (Builder $query) => $query->where('campus_id', $campusId))
             ->whereHas('subject', fn (Builder $query) => $query->where('institution_id', $institutionId))
-            ->with('subject');
+            ->with(['subject', 'academicSection.academicClass']);
 
         foreach (['academic_session_id', 'academic_section_id', 'subject_id'] as $field) {
             if (isset($input[$field])) {
