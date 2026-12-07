@@ -20,8 +20,13 @@ export type InvitedStaffRegistrationRequest =
     email_proof: string;
   };
 
+export type ExistingStaffInvitationRequest = InvitedStaffRegistrationProofRequest & {
+  password: string;
+  email_proof: string;
+};
+
 export class StaffInvitationRegistrationClient {
-  constructor(private readonly baseUrl: string) {}
+  constructor(private readonly baseUrl: string, private readonly transport: typeof fetch = fetch) {}
 
   requestEmailProof(input: InvitedStaffRegistrationProofRequest) {
     return this.request("/api/v1/auth/staff-invitations/proof", input);
@@ -31,10 +36,22 @@ export class StaffInvitationRegistrationClient {
     return this.request("/api/v1/auth/staff-invitations/register", input);
   }
 
+  acceptExisting(input: ExistingStaffInvitationRequest) {
+    return this.request("/api/v1/auth/staff-invitations/accept-existing", {
+      tenant_id: input.tenant_id,
+      invitation_id: input.invitation_id,
+      invitation_token: input.invitation_token,
+      email: input.email,
+      password: input.password,
+      email_proof: input.email_proof,
+    });
+  }
+
   private async request(path: string, body: unknown) {
-    const response = await fetch(`${this.baseUrl}${path}`, {
+    const response = await this.transport(`${this.baseUrl}${path}`, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: { "content-type": "application/json", accept: "application/json" },
+      redirect: "error",
       body: JSON.stringify(body),
     });
 
