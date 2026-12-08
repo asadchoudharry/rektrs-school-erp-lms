@@ -1,0 +1,3036 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0">
+	<meta name="description" content="PreSkool is a premium School Management ERP Admin Dashboard Template built with Bootstrap 5. Perfect for schools, colleges, universities, learning centres, and education management systems.">
+	<meta name="keywords" content="school management, school ERP, education admin template, school dashboard, student management, teacher management, attendance, exams, fees management, Bootstrap 5 admin template, education dashboard, LMS admin, school software, responsive admin template">
+	<meta name="author" content="Dreams Technologies">
+	<meta name="robots" content="noindex, nofollow">
+	<title>Exam Types - PreSkool School Management</title>
+
+	<!-- Favicon -->
+	<link rel="shortcut icon" type="image/x-icon" href="assets/img/favicon.png">
+
+	<!-- Theme Script js -->
+	<script src="assets/js/theme-script.js"></script>
+
+	<!-- Bootstrap CSS -->
+	<link rel="stylesheet" href="assets/css/bootstrap.min.css">
+
+	<!-- Tabler Icon CSS -->
+	<link rel="stylesheet" href="assets/plugins/tabler-icons/tabler-icons.css">
+
+
+
+	<!-- Main CSS -->
+	<link rel="stylesheet" href="assets/css/flatpickr-theme.css">
+	<link rel="stylesheet" href="assets/plugins/flatpickr/flatpickr.min.css">
+	<link rel="stylesheet" href="assets/css/choices-theme.css">
+	<link rel="stylesheet" href="assets/plugins/choices/choices.min.css">
+	<link rel="stylesheet" href="assets/css/style.css">
+	
+</head>
+
+<body>
+
+	<div id="global-loader">
+		<div class="page-loader"></div>
+	</div>
+
+	<!-- Main Wrapper -->
+	<div class="main-wrapper">
+
+		<!-- Header -->
+		<div class="header">
+
+			<!-- Logo -->
+			<div class="header-left active">
+				<a href="index.html" class="logo logo-normal">
+					<img src="assets/img/logo.svg" alt="Logo">
+				</a>
+				<a href="index.html" class="logo-small">
+					<img src="assets/img/logo-small.svg" alt="Logo">
+				</a>
+				<a href="index.html" class="dark-logo">
+					<img src="assets/img/logo-dark.svg" alt="Logo">
+				</a>
+				<a id="toggle_btn" href="javascript:void(0);">
+					<i class="ti ti-menu-deep"></i>
+				</a>
+			</div>
+			<!-- /Logo -->
+
+			<a id="mobile_btn" class="mobile_btn" href="#sidebar">
+				<span class="bar-icon">
+					<span></span>
+					<span></span>
+					<span></span>
+				</span>
+			</a>
+
+			<div class="header-user">
+				<div class="nav user-menu">
+
+					<!-- Search -->
+					<div class="nav-item nav-search-inputs me-auto">
+						<div class="top-nav-search">
+							<a href="javascript:void(0);" class="responsive-search">
+								<i class="ti ti-search"></i>
+							</a>
+							<form action="#" class="dropdown">
+								<div class="searchinputs" id="dropdownMenuClickable">
+									<input type="text" placeholder="Search students, staff, invoices..." aria-label="Search students, staff, invoices...">
+									<div class="search-addon">
+										<span class="mui-search-kbd"><span class="mui-kbd-key">&#8984;</span><span class="mui-kbd-key">K</span></span>
+									</div>
+								</div>
+							</form>
+						</div>
+					</div>
+					<!-- /Search -->
+
+					<div class="d-flex align-items-center">
+						<div class="dropdown me-2 mui-hide-sm d-none d-xxl-inline-flex">
+							<a href="#" class="top-year btn btn-outline-light fw-normal bg-white d-flex align-items-center p-2"
+								data-bs-toggle="dropdown" aria-expanded="false">
+								<i class="ti ti-calendar-due me-1"></i>Academic Year : 2026 / 2027
+							</a>
+							<div class="dropdown-menu dropdown-menu-end ay-menu">
+									<div class="ay-head">
+										<h6>Academic Year</h6>
+										<span class="ay-sub">Switch the active session</span>
+									</div>
+									<div class="ay-list">
+										<a href="javascript:void(0);" class="ay-item active">
+											<span class="ay-ic"><i class="ti ti-calendar-star"></i></span>
+											<span class="ay-txt"><span class="ay-yr">2025 / 2026</span><span class="ay-st">Current session</span></span>
+											<span class="ay-badge">Active</span>
+										</a>
+										<a href="javascript:void(0);" class="ay-item">
+											<span class="ay-ic"><i class="ti ti-calendar"></i></span>
+											<span class="ay-txt"><span class="ay-yr">2024 / 2025</span><span class="ay-st">Archived</span></span>
+											<i class="ti ti-chevron-right ay-arrow"></i>
+										</a>
+										<a href="javascript:void(0);" class="ay-item">
+											<span class="ay-ic"><i class="ti ti-calendar"></i></span>
+											<span class="ay-txt"><span class="ay-yr">2023 / 2024</span><span class="ay-st">Archived</span></span>
+											<i class="ti ti-chevron-right ay-arrow"></i>
+										</a>
+										<a href="javascript:void(0);" class="ay-item">
+											<span class="ay-ic"><i class="ti ti-calendar"></i></span>
+											<span class="ay-txt"><span class="ay-yr">2022 / 2023</span><span class="ay-st">Archived</span></span>
+											<i class="ti ti-chevron-right ay-arrow"></i>
+										</a>
+									</div>
+								</div>
+						</div>
+						<div class="pe-1 ms-1">
+							<div class="dropdown">
+								<a href="#"
+									class="btn btn-outline-light bg-white btn-icon d-flex align-items-center me-1 p-2"
+									data-bs-toggle="dropdown" aria-expanded="false">
+									<span class="lang-trigger-flag"><img src="assets/img/flags/us.png" alt="Language"></span>
+								</a>
+								<div class="dropdown-menu dropdown-menu-end lang-menu">
+										<div class="lang-head">
+											<h6>Language</h6>
+											<span class="lang-sub">Choose your language</span>
+										</div>
+										<div class="lang-list">
+											<a href="javascript:void(0);" class="lang-item active">
+												<span class="lang-flag"><img src="assets/img/flags/us.png" alt="English"></span>
+												<span class="lang-txt"><span class="lang-name">English</span><span class="lang-native">United States</span></span>
+												<i class="ti ti-check lang-check"></i>
+											</a>
+											<a href="javascript:void(0);" class="lang-item">
+												<span class="lang-flag"><img src="assets/img/flags/fr.png" alt="French"></span>
+												<span class="lang-txt"><span class="lang-name">French</span><span class="lang-native">France</span></span>
+												<i class="ti ti-check lang-check"></i>
+											</a>
+											<a href="javascript:void(0);" class="lang-item">
+												<span class="lang-flag"><img src="assets/img/flags/es.png" alt="Spanish"></span>
+												<span class="lang-txt"><span class="lang-name">Spanish</span><span class="lang-native">España</span></span>
+												<i class="ti ti-check lang-check"></i>
+											</a>
+											<a href="javascript:void(0);" class="lang-item">
+												<span class="lang-flag"><img src="assets/img/flags/de.png" alt="German"></span>
+												<span class="lang-txt"><span class="lang-name">German</span><span class="lang-native">Deutschland</span></span>
+												<i class="ti ti-check lang-check"></i>
+											</a>
+										</div>
+									</div>
+							</div>
+						</div>
+						<div class="pe-1">
+							<div class="dropdown">
+								<a href="#" class="btn btn-outline-light bg-white btn-icon me-1"
+									data-bs-toggle="dropdown" aria-expanded="false">
+									<i class="ti ti-square-rounded-plus"></i>
+								</a>
+								<div class="dropdown-menu dropdown-menu-right anew-menu">
+										<div class="anew-head">
+											<div>
+												<h6>Add New</h6>
+												<span class="anew-sub">Quickly create a record</span>
+											</div>
+											<span class="anew-badge"><i class="ti ti-bolt"></i></span>
+										</div>
+										<div class="anew-list">
+											<a href="add-student.html" class="anew-item">
+												<span class="anew-ic anew-blue"><i class="ti ti-school"></i></span>
+												<span class="anew-txt"><span class="anew-t">New Student</span><span class="anew-s">Admit &amp; assign to a class</span></span>
+												<i class="ti ti-chevron-right anew-arrow"></i>
+											</a>
+											<a href="add-teacher.html" class="anew-item">
+												<span class="anew-ic anew-green"><i class="ti ti-users"></i></span>
+												<span class="anew-txt"><span class="anew-t">New Teacher</span><span class="anew-s">Add faculty &amp; subjects</span></span>
+												<i class="ti ti-chevron-right anew-arrow"></i>
+											</a>
+											<a href="add-staff.html" class="anew-item">
+												<span class="anew-ic anew-amber"><i class="ti ti-users-group"></i></span>
+												<span class="anew-txt"><span class="anew-t">New Staff</span><span class="anew-s">Onboard a staff member</span></span>
+												<i class="ti ti-chevron-right anew-arrow"></i>
+											</a>
+											<a href="schedule-exam.html" class="anew-item">
+												<span class="anew-ic anew-purple"><i class="ti ti-file-certificate"></i></span>
+												<span class="anew-txt"><span class="anew-t">Create Exam</span><span class="anew-s">Schedule a new examination</span></span>
+												<i class="ti ti-chevron-right anew-arrow"></i>
+											</a>
+											<a href="collect-fees.html" class="anew-item">
+												<span class="anew-ic anew-cyan"><i class="ti ti-cash"></i></span>
+												<span class="anew-txt"><span class="anew-t">Collect Fee</span><span class="anew-s">Record a fee payment</span></span>
+												<i class="ti ti-chevron-right anew-arrow"></i>
+											</a>
+											<a href="add-invoice.html" class="anew-item">
+												<span class="anew-ic anew-pink"><i class="ti ti-license"></i></span>
+												<span class="anew-txt"><span class="anew-t">New Invoice</span><span class="anew-s">Generate a billing invoice</span></span>
+												<i class="ti ti-chevron-right anew-arrow"></i>
+											</a>
+										</div>
+										<div class="anew-foot">
+											<a href="javascript:void(0);">View all options <i class="ti ti-arrow-right"></i></a>
+										</div>
+									</div>
+							</div>
+						</div>
+						<div class="pe-1">
+							<a href="#" id="dark-mode-toggle"
+								class="dark-mode-toggle activate btn btn-outline-light bg-white btn-icon me-1">
+								<i class="ti ti-moon"></i>
+							</a>
+							<a href="#" id="light-mode-toggle"
+								class="dark-mode-toggle btn btn-outline-light bg-white btn-icon me-1">
+								<i class="ti ti-brightness-up"></i>
+							</a>
+						</div>
+						<div class="pe-1" id="notification_item">
+							<a href="#" class="btn btn-outline-light bg-white btn-icon position-relative me-1"
+								id="notification_popup">
+								<i class="ti ti-bell"></i>
+								<span class="notification-status-dot"></span>
+								<span class="mui-count">3</span>
+							</a>
+							<div class="dropdown-menu dropdown-menu-end notification-dropdown ntf-panel">
+									<div class="ntf-head">
+										<div class="ntf-head-top">
+											<div>
+												<h6>Notifications</h6>
+												<span class="ntf-sub">You have 3 unread messages</span>
+											</div>
+											<a href="javascript:void(0);" class="ntf-readall" title="Mark all as read"><i class="ti ti-checks"></i></a>
+										</div>
+										<div class="ntf-tabs">
+											<button type="button" class="ntf-tab active">All</button>
+											<button type="button" class="ntf-tab">Unread <span>3</span></button>
+											<button type="button" class="ntf-tab">Alerts</button>
+										</div>
+									</div>
+									<div class="noti-content ntf-list">
+										<a href="activities.html" class="ntf-item unread">
+											<span class="avatar avatar-42 avatar-rounded"><img src="assets/img/profiles/avatar-27.jpg" alt="Profile"><span class="ntf-badge nb-red"><i class="ti ti-alert-triangle"></i></span></span>
+											<div class="ntf-body"><p><b>Shawn</b>'s performance in Math is below the threshold.</p><span class="ntf-time"><i class="ti ti-clock"></i>Just now</span></div>
+											<span class="ntf-dot"></span>
+										</a>
+										<a href="activities.html" class="ntf-item unread">
+											<span class="avatar avatar-42 avatar-rounded"><img src="assets/img/profiles/avatar-23.jpg" alt="Profile"><span class="ntf-badge nb-blue"><i class="ti ti-calendar-event"></i></span></span>
+											<div class="ntf-body"><p><b>Sylvia</b> requested an appointment at 02:00 PM.</p><span class="ntf-time"><i class="ti ti-clock"></i>10 mins ago</span>
+												<div class="ntf-actions"><span class="btn btn-light btn-sm">Deny</span><span class="btn btn-primary btn-sm">Approve</span></div>
+											</div>
+											<span class="ntf-dot"></span>
+										</a>
+										<a href="activities.html" class="ntf-item unread">
+											<span class="avatar avatar-42 avatar-rounded"><img src="assets/img/profiles/avatar-25.jpg" alt="Profile"><span class="ntf-badge nb-green"><i class="ti ti-user-plus"></i></span></span>
+											<div class="ntf-body"><p>New student record <b>George</b> was created by <b>Teressa</b>.</p><span class="ntf-time"><i class="ti ti-clock"></i>2 hrs ago</span></div>
+											<span class="ntf-dot"></span>
+										</a>
+										<a href="activities.html" class="ntf-item">
+											<span class="avatar avatar-42 avatar-rounded"><img src="assets/img/profiles/avatar-01.jpg" alt="Profile"><span class="ntf-badge nb-purple"><i class="ti ti-chalkboard"></i></span></span>
+											<div class="ntf-body"><p>A new teacher record for <b>Elisa</b> was added.</p><span class="ntf-time"><i class="ti ti-clock"></i>09:45 AM</span></div>
+											<span class="ntf-dot"></span>
+										</a>
+									</div>
+									<div class="ntf-foot">
+										<a href="activities.html">View all notifications <i class="ti ti-arrow-right"></i></a>
+									</div>
+								</div>
+						</div>
+						<!-- Messages -->
+						<div class="pe-1">
+							<div class="dropdown">
+								<a href="javascript:void(0);" class="btn btn-outline-light bg-white btn-icon position-relative me-1" data-bs-toggle="dropdown" aria-expanded="false">
+									<i class="ti ti-brand-hipchat"></i>
+									<span class="chat-status-dot"></span>
+									<span class="mui-count">5</span>
+								</a>
+								<div class="dropdown-menu dropdown-menu-end msg-panel">
+										<div class="msg-head">
+											<div class="msg-head-top">
+												<div>
+													<h6>Messages</h6>
+													<span class="msg-sub">5 unread conversations</span>
+												</div>
+												<a href="chat.html" class="msg-compose" title="New message"><i class="ti ti-pencil-plus"></i></a>
+											</div>
+											<div class="msg-search"><i class="ti ti-search"></i><input type="text" placeholder="Search messages..." aria-label="Search messages..."></div>
+										</div>
+										<div class="noti-content msg-list">
+											<a href="chat.html" class="msg-item unread">
+												<span class="avatar avatar-44 avatar-rounded"><img src="assets/img/profiles/avatar-23.jpg" alt=""><span class="avatar-status avatar-status-sm avatar-status-inset is-online"></span></span>
+												<div class="msg-body"><div class="msg-row1"><span class="msg-name">Sylvia</span><span class="msg-time">2m</span></div><p class="msg-prev">Can we reschedule the meeting?</p></div>
+												<span class="msg-unread">2</span>
+											</a>
+											<a href="chat.html" class="msg-item unread">
+												<span class="avatar avatar-44 avatar-rounded"><img src="assets/img/profiles/avatar-25.jpg" alt=""><span class="avatar-status avatar-status-sm avatar-status-inset is-idle"></span></span>
+												<div class="msg-body"><div class="msg-row1"><span class="msg-name">George</span><span class="msg-time">18m</span></div><p class="msg-prev">Shared the exam results file.</p></div>
+												<span class="msg-unread">1</span>
+											</a>
+											<a href="chat.html" class="msg-item">
+												<span class="avatar avatar-44 avatar-rounded"><img src="assets/img/profiles/avatar-01.jpg" alt=""><span class="avatar-status avatar-status-sm avatar-status-inset is-online"></span></span>
+												<div class="msg-body"><div class="msg-row1"><span class="msg-name">Elisa</span><span class="msg-time">1h</span></div><p class="msg-prev">Thanks for the update!</p></div>
+											</a>
+											<a href="chat.html" class="msg-item">
+												<span class="avatar avatar-44 avatar-rounded"><img src="assets/img/profiles/avatar-05.jpg" alt=""><span class="avatar-status avatar-status-sm avatar-status-inset is-idle"></span></span>
+												<div class="msg-body"><div class="msg-row1"><span class="msg-name">Marcus</span><span class="msg-time">3h</span></div><p class="msg-prev">The transport route has been updated.</p></div>
+											</a>
+										</div>
+										<div class="msg-foot">
+											<a href="chat.html" class="btn btn-primary w-100">Open Inbox</a>
+										</div>
+									</div>
+							</div>
+						</div>
+						<!-- Apps Launcher -->
+						<div class="pe-1 mui-hide-sm">
+							<div class="dropdown">
+								<a href="javascript:void(0);" class="btn btn-outline-light bg-white btn-icon me-1" data-bs-toggle="dropdown" aria-expanded="false" title="Apps">
+									<i class="ti ti-layout-grid"></i>
+								</a>
+								<div class="dropdown-menu dropdown-menu-end apps-panel">
+										<div class="apps-head">
+											<div>
+												<h6>Apps</h6>
+												<span class="apps-sub">Jump to a workspace app</span>
+											</div>
+											<a href="javascript:void(0);" class="apps-custom" title="Customize"><i class="ti ti-settings"></i></a>
+										</div>
+										<div class="apps-grid">
+											<a href="calendar.html" class="apps-tile"><span class="apps-ic ai-blue"><i class="ti ti-calendar"></i></span><span class="apps-lbl">Calendar</span></a>
+											<a href="email.html" class="apps-tile"><span class="apps-ic ai-green"><i class="ti ti-mail"></i></span><span class="apps-lbl">Email</span></a>
+											<a href="chat.html" class="apps-tile"><span class="apps-ic ai-cyan"><i class="ti ti-message"></i></span><span class="apps-lbl">Chat</span></a>
+											<a href="todo.html" class="apps-tile"><span class="apps-ic ai-amber"><i class="ti ti-checklist"></i></span><span class="apps-lbl">To Do</span></a>
+											<a href="file-manager.html" class="apps-tile"><span class="apps-ic ai-red"><i class="ti ti-folder"></i></span><span class="apps-lbl">Files</span></a>
+											<a href="notes.html" class="apps-tile"><span class="apps-ic ai-indigo"><i class="ti ti-notes"></i></span><span class="apps-lbl">Notes</span></a>
+											<a href="call.html" class="apps-tile"><span class="apps-ic ai-purple"><i class="ti ti-phone"></i></span><span class="apps-lbl">Call</span></a>
+											<a href="invoices.html" class="apps-tile"><span class="apps-ic ai-teal"><i class="ti ti-file-invoice"></i></span><span class="apps-lbl">Invoices</span></a>
+											<a href="tickets.html" class="apps-tile"><span class="apps-ic ai-pink"><i class="ti ti-ticket"></i></span><span class="apps-lbl">Tickets</span></a>
+										</div>
+										<div class="apps-foot">
+											<a href="javascript:void(0);">Browse all apps <i class="ti ti-arrow-right"></i></a>
+										</div>
+									</div>
+							</div>
+						</div>
+						<div class="dropdown ms-1">
+							<a href="javascript:void(0);" class="dropdown-toggle mui-profile-toggle d-flex align-items-center"
+								data-bs-toggle="dropdown">
+								<span class="avatar avatar-md rounded online">
+									<img src="assets/img/profiles/avatar-27.jpg" alt="Img" class="img-fluid">
+								</span>
+							</a>
+							<div class="dropdown-menu mui-profile-drop p-0" style="min-width:288px;">
+								<div class="mui-profile-head">
+									<span class="avatar avatar-md online avatar-rounded">
+										<img src="assets/img/profiles/avatar-27.jpg" alt="img">
+									</span>
+									<div class="mui-profile-id">
+										<h6 class="mb-0">Kevin Larry</h6>
+										<span class="mui-profile-mail">kevin.larry@preskool.com</span>
+									</div>
+									<span class="mui-profile-role">Admin</span>
+								</div>
+								<div class="mui-profile-body">
+									<a class="dropdown-item" href="profile.html"><i class="ti ti-user-circle"></i>My Profile</a>
+									<a class="dropdown-item" href="profile-settings.html"><i class="ti ti-settings"></i>Settings</a>
+									<a class="dropdown-item" href="activities.html"><i class="ti ti-activity"></i>Activity<span class="badge bg-primary rounded-pill ms-auto">3</span></a>
+									<a class="dropdown-item" href="membership-transactions.html"><i class="ti ti-wallet"></i>Billing</a>
+									<a class="dropdown-item" href="roles-permission.html"><i class="ti ti-shield-lock"></i>Privacy &amp; Security</a>
+									<hr class="my-2">
+									<a class="dropdown-item" href="https://preschool.dreamstechnologies.com/documentation/index.html"><i class="ti ti-help-circle"></i>Help Center</a>
+									<a class="dropdown-item text-danger" href="login.html"><i class="ti ti-login"></i>Logout</a>
+								</div>
+							</div>
+						</div>
+					</div>
+
+				</div>
+			</div>
+
+			<!-- Mobile Menu -->
+			<div class="dropdown mobile-user-menu">
+				<a href="javascript:void(0);" class="nav-link dropdown-toggle" data-bs-toggle="dropdown"
+					aria-expanded="false"><i class="ti ti-dots-vertical"></i></a>
+				<div class="dropdown-menu dropdown-menu-end">
+					<a class="dropdown-item" href="profile.html">My Profile</a>
+					<a class="dropdown-item" href="profile-settings.html">Settings</a>
+					<a class="dropdown-item" href="login.html">Logout</a>
+				</div>
+			</div>
+			<!-- /Mobile Menu -->
+
+		</div>
+		<!-- /Header -->
+
+		<!-- Sidebar -->
+		<div class="sidebar" id="sidebar">
+			<div class="sidebar-inner mui-native-scroll">
+				<div id="sidebar-menu" class="sidebar-menu">
+
+					<!-- School workspace -->
+					<div class="mui-side-brand dropdown">
+						<button type="button" class="mui-brand-card dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Switch school">
+							<span class="mui-brand-logo"><img src="assets/img/icons/global-img.svg" alt="School"></span>
+							<span class="mui-brand-meta d-flex flex-column gap-1">
+								<span class="mui-brand-name">Global International</span>
+								<span class="mui-brand-sub">School Management</span>
+							</span>
+							<i class="ti ti-selector mui-brand-caret"></i>
+						</button>
+						<div class="dropdown-menu mui-brand-menu">
+							<div class="mui-brand-head">Switch School</div>
+							<a href="index.html" class="mui-brand-item active">
+								<span class="mui-bi-logo"><img src="assets/img/icons/global-img.svg" alt=""></span>
+								<span class="mui-bi-meta"><b>Global International</b><small>Primary campus</small></span>
+								<i class="ti ti-check mui-bi-check"></i>
+							</a>
+							<a href="javascript:void(0);" class="mui-brand-item">
+								<span class="mui-bi-logo mui-bi-letter" style="--bl:#0ca678">S</span>
+								<span class="mui-bi-meta"><b>Sunrise Public School</b><small>North branch</small></span>
+							</a>
+							<a href="javascript:void(0);" class="mui-brand-item">
+								<span class="mui-bi-logo mui-bi-letter" style="--bl:#f39c12">R</span>
+								<span class="mui-bi-meta"><b>Riverside Academy</b><small>West branch</small></span>
+							</a>
+							<div class="mui-brand-divider"></div>
+							<a href="javascript:void(0);" class="mui-brand-add">
+								<span class="mui-bi-add"><i class="ti ti-plus"></i></span>Add new school
+							</a>
+						</div>
+					</div>
+
+					<nav aria-label="Main">
+						<ul>
+							<li>
+								<h6 class="submenu-hdr"><span>Main</span></h6>
+								<ul>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-layout-dashboard"></i><span>Dashboard</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="index.html">Admin Dashboard</a></li>
+											<li><a href="teacher-dashboard.html">Teacher Dashboard</a></li>
+											<li><a href="student-dashboard.html">Student Dashboard</a></li>
+											<li><a href="parent-dashboard.html">Parent Dashboard</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-layout-list"></i><span>Application</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="chat.html">Chat</a></li>
+											<li><a href="call.html">Call</a></li>
+											<li><a href="calendar.html">Calendar</a></li>
+											<li><a href="email.html">Email</a></li>
+											<li><a href="todo.html">To Do</a></li>
+											<li><a href="notes.html">Notes</a></li>
+											<li><a href="file-manager.html">File Manager</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-layout-dashboard"></i><span>Layouts</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="layout-default.html"><i class="ti ti-layout-sidebar"></i><span>Default</span></a></li>
+											<li><a href="layout-mini.html"><i class="ti ti-layout-align-left"></i><span>Mini</span></a></li>
+											<li><a href="layout-rtl.html"><i class="ti ti-text-direction-rtl"></i><span>RTL</span></a></li>
+											<li><a href="layout-box.html"><i class="ti ti-layout-distribute-vertical"></i><span>Box</span></a></li>
+											<li><a href="layout-dark.html"><i class="ti ti-moon"></i><span>Dark</span></a></li>
+										</ul>
+									</li>
+								</ul>
+							</li>
+							<li>
+								<h6 class="submenu-hdr"><span>People &amp; Admission</span></h6>
+								<ul>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-school"></i><span>Students</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="students.html">Students</a></li>
+											<li><a href="student-details.html">Student Profile</a></li>
+											<li><a href="admissions.html">Admissions</a></li>
+											<li><a href="student-promotion.html">Student Promotion</a></li>
+											<li><a href="alumni.html">Alumni</a></li>
+											<li><a href="student-attendance-history.html">Student Attendance History</a></li>
+											<li><a href="student-documents.html">Student Documents</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-users"></i><span>Teachers</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="teachers.html">Teachers</a></li>
+											<li><a href="add-teacher.html">Add Teacher</a></li>
+											<li><a href="teacher-details.html">Teacher Profile</a></li>
+											<li><a href="routine-teachers.html">Routine</a></li>
+										</ul>
+									</li>
+									<li>
+										<a href="parent-grid.html"><i class="ti ti-users-group"></i><span>Parents</span></a>
+									</li>
+									<li>
+										<a href="guardian-grid.html"><i class="ti ti-user-heart"></i><span>Guardians</span></a>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-user-cog"></i><span>Staff</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="staffs.html">Staff List</a></li>
+											<li><a href="departments.html">Departments</a></li>
+											<li><a href="designation.html">Designation</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-users-minus"></i><span>Users</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="users.html">Users</a></li>
+											<li><a href="roles-permission.html">Roles &amp; Permissions</a></li>
+											<li><a href="delete-account.html"><span>Delete Account Request</span></a></li>
+										</ul>
+									</li>
+								</ul>
+							</li>
+							<li>
+								<h6 class="submenu-hdr"><span>Academic</span></h6>
+								<ul>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-school-bell"></i><span>Classes &amp; Sections</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="classes.html">Classes</a></li>
+											<li><a href="classrooms.html">Classrooms</a></li>
+											<li><a href="class-section.html">Sections</a></li>
+											<li><a href="class-routine.html">Class Routine</a></li>
+											<li><a href="class-schedule.html">Class Schedule</a></li>
+											<li><a href="academic-calendar.html">Academic Calendar</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-book"></i><span>Subjects &amp; Curriculum</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="class-subject.html">Subjects</a></li>
+											<li><a href="curriculum.html">Curriculum</a></li>
+											<li><a href="class-syllabus.html">Syllabus Tracking</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-table"></i><span>Timetable</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="class-time-table.html">Class Timetable</a></li>
+											<li><a href="teacher-time-table.html">Teacher Timetable</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-book-2"></i><span>Learning</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="lesson-planning.html">Lesson Planning</a></li>
+											<li><a href="study-materials.html">Study Materials</a></li>
+											<li><a href="homework.html">Homework</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a class="subdrop active" href="javascript:void(0);">
+											<i class="ti ti-certificate"></i>
+											<span>Examination</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="exams.html">Exams</a></li>
+											<li><a href="exam-types.html" class="active" aria-current="page">Exam Types</a></li>
+											<li><a href="schedule-exam.html">Schedule Exam</a></li>
+											<li><a href="admit-card.html">Admit Card</a></li>
+											<li><a href="marks-entry.html">Marks Entry</a></li>
+											<li><a href="grade-setup.html">Grade Setup</a></li>
+											<li><a href="exam-attendance.html">Exam Attendance</a></li>
+											<li><a href="exam-results.html">Exam Results</a></li>
+											<li><a href="report-cards.html">Report Cards</a></li>
+											<li><a href="performance-analytics.html">Performance Analytics</a></li>
+											<li><a href="subject-performance.html">Subject Performance</a></li>
+											<li><a href="progress-reports.html">Progress Reports</a></li>
+											<li><a href="ranking-system.html">Ranking System</a></li>
+										</ul>
+									</li>
+								</ul>
+							</li>
+
+							<li>
+								<h6 class="submenu-hdr"><span>HRM</span></h6>
+								<ul>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-briefcase"></i>
+											<span>HR &amp; Payroll</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="employee-payroll.html">Employee Payroll</a></li>
+											<li><a href="salary-structure.html">Salary Structure</a></li>
+											<li><a href="payslips.html">Payslips</a></li>
+											<li><a href="leave-policies.html">Leave Policies</a></li>
+											<li><a href="attendance-rules.html">Attendance Rules</a></li>
+										</ul>
+									</li>
+									<li><a href="holidays.html"><i class="ti ti-calendar-event"></i><span>Holidays</span></a></li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-calendar-check"></i>
+											<span>Attendance</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="student-attendance.html">Student Attendance</a></li>
+											<li><a href="teacher-attendance.html">Teacher Attendance</a></li>
+											<li><a href="staff-attendance.html">Staff Attendance</a></li>
+											<li><a href="biometric-rfid.html">Biometric / RFID</a></li>
+											<li><a href="leave-list.html">Leave List</a></li>
+										</ul>
+									</li>
+								</ul>
+							</li>
+							<li>
+								<h6 class="submenu-hdr"><span>Finance &amp; Accounts</span></h6>
+								<ul>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-report-money"></i><span>Fees</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="fees-master.html">Fee Structure</a></li>
+											<li><a href="fees-assign.html">Fees Assign</a></li>
+											<li><a href="collect-fees.html">Fee Collection</a></li>
+											<li><a href="fees-type.html">Fees Type (Fee Categories)</a></li>
+											<li><a href="fees-group.html">Fee Groups</a></li>
+											<li><a href="fine-management.html">Fine Management</a></li>
+											<li><a href="scholarships.html">Scholarships</a></li>
+											<li><a href="due-reports.html">Due Reports</a></li>
+											<li><a href="receipts.html">Receipts</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-file-invoice"></i><span>Billing</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="invoices.html">Invoices</a></li>
+											<li><a href="invoice-details.html">Invoice Details</a></li>
+											<li><a href="bank-transactions.html">Bank Transactions</a></li>
+											<li><a href="online-payments.html">Online Payments</a></li>
+											<li><a href="payment-history.html">Payment History</a></li>
+											<li><a href="refunds.html">Refunds</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-receipt-2"></i><span>Accounts</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="expenses.html">Expenses</a></li>
+											<li><a href="expenses-category.html">Expense Category</a></li>
+											<li><a href="accounts-income.html">Income</a></li>
+											<li><a href="ledger.html">Ledger</a></li>
+											<li><a href="financial-reports.html">Financial Reports</a></li>
+											<li><a href="tax-reports.html">Tax Reports</a></li>
+										</ul>
+									</li>
+								</ul>
+							</li>
+
+							<li>
+								<h6 class="submenu-hdr"><span>Campus Operations</span></h6>
+								<ul>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-books"></i>
+											<span>Library</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="library-books.html">Books</a></li>
+											<li><a href="library-categories.html">Categories</a></li>
+											<li><a href="library-issue-book.html">Issue Books</a></li>
+											<li><a href="library-return.html">Return Books</a></li>
+											<li><a href="library-members.html">Members</a></li>
+											<li><a href="library-reports.html">Reports</a></li>
+											<li><a href="library-reservations.html">Reservations</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-bus"></i>
+											<span>Transport</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="transport-routes.html">Routes</a></li>
+											<li><a href="transport-pickup-points.html">Pickup Points</a></li>
+											<li><a href="transport-vehicles.html">Vehicles</a></li>
+											<li><a href="transport-drivers.html">Drivers</a></li>
+											<li><a href="transport-assign-vehicle.html">Assign Vehicle</a></li>
+											<li><a href="transport-assign-students.html">Assign Students</a></li>
+											<li><a href="transport-gps-tracking.html">GPS Tracking</a></li>
+											<li><a href="transport-route-scheduling.html">Route Scheduling</a></li>
+										</ul>
+									</li>
+
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-run"></i><span>Sports</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="sports.html">Sports</a></li>
+											<li><a href="players.html">Players</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-building-fortress"></i><span>Hostel</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="hostel-list.html">Hostel List</a></li>
+											<li><a href="hostel-rooms.html">Hostel Rooms</a></li>
+											<li><a href="hostel-room-type.html">Room Types</a></li>
+											<li><a href="room-allocation.html">Allocation</a></li>
+											<li><a href="hostel-fees.html">Fees</a></li>
+											<li><a href="wardens.html">Wardens</a></li>
+											<li><a href="hostel-visitor-log.html">Visitor Log</a></li>
+										</ul>
+									</li>
+									<!-- Cafeteria -->
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-chef-hat"></i>
+											<span>Cafeteria</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="cafeteria-menu.html">Menu Management</a></li>
+											<li><a href="meal-plans.html">Meal Plans</a></li>
+											<li><a href="cafeteria-orders.html">Orders</a></li>
+											<li><a href="cafeteria-billing.html">Billing</a></li>
+										</ul>
+									</li>
+
+									<!-- Assets -->
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-package"></i>
+											<span>Assets</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="assets.html">Assets</a></li>
+											<li><a href="asset-allocation.html">Asset Allocation</a></li>
+											<li><a href="asset-maintenance.html">Asset Maintenance</a></li>
+											<li><a href="stock-management.html">Stock Management</a></li>
+										</ul>
+									</li>
+
+									<!-- Security -->
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-shield-lock"></i>
+											<span>Security</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="gate-entry.html">Gate Entry</a></li>
+											<li><a href="exit-pass.html">Exit Pass</a></li>
+											<li><a href="staff-entry.html">Staff Entry</a></li>
+											<li><a href="visitor-verification.html">Visitor Verification</a></li>
+											<li><a href="visitor-log.html">Visitor Log</a></li>
+											<li><a href="gate-pass.html">Gate Pass</a></li>
+											<li><a href="appointment-requests.html">Appointment Requests</a></li>
+										</ul>
+									</li>
+
+									<!-- Medical -->
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-first-aid-kit"></i>
+											<span>Medical</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="sick-room-log.html">Sick Room Log</a></li>
+											<li><a href="medical-visits.html">Medical Visits</a></li>
+											<li><a href="health-alerts.html">Health Alerts</a></li>
+										</ul>
+									</li>
+								</ul>
+
+							</li>
+							<li>
+								<h6 class="submenu-hdr"><span>Communication</span></h6>
+								<ul>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-speakerphone"></i>
+											<span>Broadcast</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="announcements.html">Announcements</a></li>
+											<li><a href="notice-board.html">Notice Board</a></li>
+											<li><a href="broadcast-scheduler.html">Broadcast Scheduler</a></li>
+										</ul>
+									</li>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-message-2"></i>
+											<span>SMS</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="send-sms.html">Send SMS</a></li>
+											<li><a href="bulk-sms.html">Bulk SMS</a></li>
+											<li><a href="sms-templates.html">Templates</a></li>
+											<li><a href="sms-logs.html">Logs</a></li>
+										</ul>
+									</li>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-brand-whatsapp"></i>
+											<span>WhatsApp</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="send-whatsapp.html">Send Message</a></li>
+											<li><a href="bulk-whatsapp.html">Bulk Messaging</a></li>
+											<li><a href="whatsapp-templates.html">Templates</a></li>
+											<li><a href="chat-inbox.html">Chat Inbox</a></li>
+										</ul>
+									</li>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-bell-ringing"></i>
+											<span>Notifications</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="email-notifications.html">Email Notifications</a></li>
+											<li><a href="push-notifications.html">Push Notifications</a></li>
+											<li><a href="parent-communication.html">Parent Communication</a></li>
+										</ul>
+									</li>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-bolt"></i>
+											<span>Automation</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="workflow-rules.html">Workflow Rules</a></li>
+											<li><a href="trigger-actions.html">Trigger Actions</a></li>
+											<li><a href="scheduled-tasks.html">Scheduled Tasks</a></li>
+										</ul>
+									</li>
+								</ul>
+							</li>
+
+							<li>
+								<h6 class="submenu-hdr"><span>Reports</span></h6>
+								<ul>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-chart-infographic"></i>
+											<span>Reports &amp; Analytics</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="attendance-reports.html">Attendance Reports</a></li>
+											<li><a href="academic-reports.html">Academic Reports</a></li>
+											<li><a href="student-performance.html">Student Performance</a></li>
+											<li><a href="class-analytics.html">Class Analytics</a></li>
+											<li><a href="grade-reports.html">Grade Reports</a></li>
+											<li><a href="fee-collection-report.html">Fee Collection</a></li>
+											<li><a href="teacher-performance.html">Teacher Performance</a></li>
+											<li><a href="custom-reports.html">Custom Reports</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-sparkles"></i><span>AI Insights</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="ai-command-center.html">AI Command Center</a></li>
+											<li><a href="ai-attendance-predictor.html">Attendance Predictor</a></li>
+											<li><a href="ai-risk-detection.html">Risk Detection</a></li>
+											<li><a href="ai-student-intelligence.html">Student Intelligence</a></li>
+											<li><a href="ai-report-generator.html">Report Generator</a></li>
+											<li><a href="ai-timetable-optimizer.html">Timetable Optimizer</a></li>
+											<li><a href="ai-homework-evaluation.html">Homework Evaluation</a></li>
+											<li><a href="ai-teacher-productivity.html">Teacher Productivity</a></li>
+											<li><a href="ai-parent-insights.html">Parent Insights</a></li>
+											<li><a href="ai-fee-forecast.html">Fee Forecast</a></li>
+											<li><a href="ai-student-assistant.html">Student Assistant</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-trophy"></i>
+											<span>Achievements</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="student-awards.html">Student Awards</a></li>
+											<li><a href="competitions.html">Competitions</a></li>
+											<li><a href="certificate-records.html">Certificate Records</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-certificate"></i>
+											<span>Certificates</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="generate-certificates.html">Generate Certificates</a></li>
+											<li><a href="student-id-cards.html">Student ID Cards</a></li>
+											<li><a href="bonafide-certificate.html">Bonafide Certificate</a></li>
+											<li><a href="transfer-certificate.html">Transfer Certificate</a></li>
+											<li><a href="id-card-templates.html">ID Card Templates</a></li>
+										</ul>
+									</li>
+								</ul>
+							</li>
+
+
+							<li>
+								<h6 class="submenu-hdr"><span>Administration</span></h6>
+								<ul>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-calendar-event"></i>
+											<span>Events</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="events.html">Events</a></li>
+											<li><a href="activities.html">Activities</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-building-community"></i>
+											<span>Multi School</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="tenant-settings.html">Tenant Settings</a></li>
+											<li><a href="subscription-plans.html">Subscription Plans</a></li>
+											<li><a href="plan-features.html">Plan Features</a></li>
+											<li><a href="usage-limits.html">Usage Limits</a></li>
+											<li><a href="branch-management.html">Branch Management</a></li>
+											<li><a href="franchise-setup.html">Franchise Setup</a></li>
+											<li><a href="central-dashboard.html">Central Dashboard</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-device-mobile"></i>
+											<span>Mobile App</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="app-settings.html">App Settings</a></li>
+											<li><a href="api-keys.html">API Keys</a></li>
+											<li><a href="push-configurations.html">Push Configurations</a></li>
+										</ul>
+									</li>
+								</ul>
+							</li>
+
+
+
+							<li>
+								<h6 class="submenu-hdr"><span>Settings</span></h6>
+								<ul>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-settings"></i>
+											<span>General</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="school-profile.html">School Profile</a></li>
+											<li><a href="academic-year.html">Academic Year</a></li>
+											<li><a href="preferences.html">Preferences</a></li>
+										</ul>
+									</li>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-shield-lock"></i>
+											<span>Account &amp; Security</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="profile-settings.html">Profile</a></li>
+											<li><a href="security-settings.html">Security</a></li>
+											<li><a href="otp-settings.html">OTP</a></li>
+											<li><a href="social-authentication.html">Social Authentication</a></li>
+											<li><a href="session-management.html">Session Management</a></li>
+											<li><a href="login-activity.html">Login Activity</a></li>
+											<li><a href="activity-logs.html">Activity Logs</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-school"></i>
+											<span>Academic</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="school-settings.html">School Settings</a></li>
+											<li><a href="class-settings.html">Class Settings</a></li>
+											<li><a href="subject-settings.html">Subject Settings</a></li>
+											<li><a href="grading-rules.html">Grading Rules</a></li>
+											<li><a href="academic-settings.html">Academic Settings</a></li>
+											<li><a href="religion.html">Religion</a></li>
+											<li><a href="section-settings.html">Section Settings</a></li>
+											<li><a href="timetable-settings.html">Timetable Settings</a></li>
+											<li><a href="exam-settings.html">Exam Settings</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-zoom-money"></i>
+											<span>Financial Settings</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="payment-settings.html">Payment Settings</a></li>
+											<li><a href="payment-gateways.html">Payment Gateways</a></li>
+											<li><a href="tax-rates.html">Tax Rates</a></li>
+											<li><a href="invoice-settings.html">Invoice Settings</a></li>
+											<li><a href="fee-rules.html">Fee Rules</a></li>
+											<li><a href="discount-rules.html">Discount Rules</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-file-symlink"></i><span>Communication</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="email-settings.html">Email Settings</a></li>
+											<li><a href="email-templates.html">Email Templates</a></li>
+											<li><a href="sms-settings.html">SMS Settings</a></li>
+											<li><a href="otp-settings.html">OTP</a></li>
+											<li><a href="gdpr-cookies.html">GDPR Cookies</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-world"></i>
+											<span>Localization</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="language.html">Language</a></li>
+											<li><a href="localization.html">Localization</a></li>
+											<li><a href="prefixes.html">Prefixes</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-plug-connected"></i>
+											<span>Integrations</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="connected-apps.html">Connected Apps</a></li>
+											<li><a href="api-keys.html">API Keys</a></li>
+											<li><a href="webhooks.html">Webhooks</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-palette"></i>
+											<span>Appearance</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="theme-settings.html">Theme Settings</a></li>
+											<li><a href="custom-fields.html">Custom Fields</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-server-cog"></i>
+											<span>System</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="backup-restore.html">Backup &amp; Restore</a></li>
+											<li><a href="storage.html">Storage</a></li>
+											<li><a href="ban-ip.html">Ban IP</a></li>
+											<li><a href="gdpr.html">GDPR</a></li>
+											<li><a href="system-logs.html">Logs</a></li>
+											<li><a href="cache.html">Cache</a></li>
+											<li><a href="maintenance-mode.html">Maintenance Mode</a></li>
+										</ul>
+									</li>
+
+								</ul>
+							</li>
+							<li>
+								<h6 class="submenu-hdr"><span>CMS &amp; Pages</span></h6>
+								<ul>
+
+									<li><a href="pages.html"><i class="ti ti-page-break"></i><span>Pages</span></a></li>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-brand-blogger"></i>
+											<span>Blog</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="blog.html">All Blogs</a></li>
+											<li><a href="blog-categories.html">Categories</a></li>
+											<li><a href="blog-comments.html">Comments</a></li>
+											<li><a href="blog-tags.html">Tags</a></li>
+										</ul>
+									</li>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-map-pin-search"></i>
+											<span>Location</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="countries.html">Countries</a></li>
+											<li><a href="states.html">States</a></li>
+											<li><a href="cities.html">Cities</a></li>
+										</ul>
+									</li>
+
+									<li><a href="testimonials.html"><i class="ti ti-quote"></i><span>Testimonials</span></a></li>
+									<li><a href="faq.html"><i class="ti ti-help-circle"></i><span>FAQ</span></a></li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-lifebuoy"></i>
+											<span>Support</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li>
+												<a href="contact-messages.html">
+													<i class="ti ti-message"></i>
+													<span>Contact Messages</span>
+												</a>
+											</li>
+											<li>
+												<a href="tickets.html">
+													<i class="ti ti-ticket"></i>
+													<span>Tickets</span>
+												</a>
+											</li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-user"></i>
+											<span>Profile</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="profile.html">User Profile</a></li>
+											<li><a href="blank-page.html">Blank Page</a></li>
+										</ul>
+									</li>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-lock-open"></i>
+											<span>Authentication</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li class="submenu submenu-two">
+												<a href="javascript:void(0);">Login<span class="menu-arrow inside-submenu"></span></a>
+												<ul>
+													<li><a href="login.html">Cover</a></li>
+													<li><a href="login-2.html">Illustration</a></li>
+													<li><a href="login-3.html">Basic</a></li>
+												</ul>
+											</li>
+
+											<li class="submenu submenu-two">
+												<a href="javascript:void(0);">Register<span class="menu-arrow inside-submenu"></span></a>
+												<ul>
+													<li><a href="register.html">Cover</a></li>
+													<li><a href="register-2.html">Illustration</a></li>
+													<li><a href="register-3.html">Basic</a></li>
+												</ul>
+											</li>
+
+											<li class="submenu submenu-two">
+												<a href="javascript:void(0);">Forgot Password<span class="menu-arrow inside-submenu"></span></a>
+												<ul>
+													<li><a href="forgot-password.html">Cover</a></li>
+													<li><a href="forgot-password-2.html">Illustration</a></li>
+													<li><a href="forgot-password-3.html">Basic</a></li>
+												</ul>
+											</li>
+
+											<li class="submenu submenu-two">
+												<a href="javascript:void(0);">Reset Password<span class="menu-arrow inside-submenu"></span></a>
+												<ul>
+													<li><a href="reset-password.html">Cover</a></li>
+													<li><a href="reset-password-2.html">Illustration</a></li>
+													<li><a href="reset-password-3.html">Basic</a></li>
+												</ul>
+											</li>
+
+											<li class="submenu submenu-two">
+												<a href="javascript:void(0);">Email Verification<span class="menu-arrow inside-submenu"></span></a>
+												<ul>
+													<li><a href="email-verification.html">Cover</a></li>
+													<li><a href="email-verification-2.html">Illustration</a></li>
+													<li><a href="email-verification-3.html">Basic</a></li>
+												</ul>
+											</li>
+
+											<li class="submenu submenu-two">
+												<a href="javascript:void(0);">2 Step Verification<span class="menu-arrow inside-submenu"></span></a>
+												<ul>
+													<li><a href="two-step-verification.html">Cover</a></li>
+													<li><a href="two-step-verification-2.html">Illustration</a></li>
+													<li><a href="two-step-verification-3.html">Basic</a></li>
+												</ul>
+											</li>
+
+											<li><a href="lock-screen.html">Lock Screen</a></li>
+										</ul>
+									</li>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-error-404"></i>
+											<span>Error Pages</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="404-error.html">404 Error</a></li>
+											<li><a href="500-error.html">500 Error</a></li>
+											<li><a href="coming-soon.html">Coming Soon</a></li>
+											<li><a href="under-maintenance.html">Under Maintenance</a></li>
+										</ul>
+									</li>
+
+								</ul>
+							</li>
+							<li>
+								<h6 class="submenu-hdr"><span>UI Interface</span></h6>
+								<ul>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-hierarchy-2"></i><span>Base UI</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="ui-alerts.html">Alerts</a></li>
+											<li><a href="ui-accordion.html">Accordion</a></li>
+											<li><a href="ui-avatar.html">Avatar</a></li>
+											<li><a href="ui-badges.html">Badges</a></li>
+											<li><a href="ui-buttons.html">Buttons</a></li>
+											<li><a href="ui-buttons-group.html">Button Group</a></li>
+											<li><a href="ui-breadcrumb.html">Breadcrumb</a></li>
+											<li><a href="ui-cards.html">Card</a></li>
+											<li><a href="ui-carousel.html">Carousel</a></li>
+											<li><a href="ui-collapse.html">Collapse</a></li>
+											<li><a href="ui-dropdowns.html">Dropdowns</a></li>
+											<li><a href="ui-grid.html">Grid</a></li>
+											<li><a href="ui-images.html">Images</a></li>
+											<li><a href="ui-links.html">Links</a></li>
+											<li><a href="ui-list-group.html">List Group</a></li>
+											<li><a href="ui-modals.html">Modals</a></li>
+											<li><a href="ui-offcanvas.html">Offcanvas</a></li>
+											<li><a href="ui-pagination.html">Pagination</a></li>
+											<li><a href="ui-popovers.html">Popovers</a></li>
+											<li><a href="ui-progress.html">Progress</a></li>
+											<li><a href="ui-placeholders.html">Placeholders</a></li>
+											<li><a href="ui-workspace.html">Workspace</a></li>
+											<li><a href="ui-attendance.html">Attendance</a></li>
+											<li><a href="ui-spinner.html">Spinner</a></li>
+											<li><a href="ui-nav-tabs.html">Tabs</a></li>
+											<li><a href="ui-tooltips.html">Tooltips</a></li>
+											<li><a href="ui-typography.html">Typography</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-layout-dashboard"></i><span>Dashboard UI</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="ui-statistics.html">Statistics</a></li>
+											<li><a href="ui-widgets.html">Widgets</a></li>
+											<li><a href="ui-lists.html">Lists</a></li>
+											<li><a href="ui-activity.html">Activity</a></li>
+											<li><a href="ui-analytics.html">Analytics</a></li>
+											<li><a href="ui-insights.html">Insights</a></li>
+											<li><a href="ui-actions.html">Actions</a></li>
+											<li><a href="ui-dashboard-cards.html">Dashboard Cards</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-hierarchy-3"></i><span>Advanced UI</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="ui-clipboard.html">Clipboard</a></li>
+											<li><a href="ui-drag-drop.html">Drag &amp; Drop</a></li>
+											<li><a href="ui-scrollbar.html">Scrollbar</a></li>
+											<li><a href="ui-sweetalerts.html">Sweet Alerts</a></li>
+											<li><a href="ui-lightbox.html">Lightbox</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-chart-line"></i>
+											<span>Charts</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="chart-apex.html">Apex Charts</a></li>
+											<li><a href="chart-c3.html">Chart C3</a></li>
+											<li><a href="chart-js.html">Chart Js</a></li>
+											<li><a href="chart-morris.html">Morris Charts</a></li>
+											<li><a href="chart-flot.html">Flot Charts</a></li>
+											<li><a href="chart-peity.html">Peity Charts</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-icons"></i>
+											<span>Icons</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="icon-fontawesome.html">Fontawesome Icons</a></li>
+											<li><a href="icon-feather.html">Feather Icons</a></li>
+											<li><a href="icon-ionic.html">Ionic Icons</a></li>
+											<li><a href="icon-material.html">Material Icons</a></li>
+											<li><a href="icon-pe7.html">Pe7 Icons</a></li>
+											<li><a href="icon-simpleline.html">Simpleline Icons</a></li>
+											<li><a href="icon-themify.html">Themify Icons</a></li>
+											<li><a href="icon-weather.html">Weather Icons</a></li>
+											<li><a href="icon-typicon.html">Typicon Icons</a></li>
+											<li><a href="icon-flag.html">Flag Icons</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-input-search"></i><span>Forms</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li class="submenu submenu-two">
+												<a href="javascript:void(0);">Form Elements<span class="menu-arrow inside-submenu"></span></a>
+												<ul>
+													<li><a href="form-basic-inputs.html">Basic Inputs</a></li>
+													<li><a href="form-checkbox-radios.html">Checkbox &amp; Radios</a></li>
+													<li><a href="form-input-groups.html">Input Groups</a></li>
+													<li><a href="form-grid-gutters.html">Grid &amp; Gutters</a></li>
+													<li><a href="form-select.html">Form Select</a></li>
+													<li><a href="form-mask.html">Input Masks</a></li>
+													<li><a href="form-fileupload.html">File Uploads</a></li>
+												</ul>
+											</li>
+											<li class="submenu submenu-two">
+												<a href="javascript:void(0);">Layouts<span class="menu-arrow inside-submenu"></span></a>
+												<ul>
+													<li><a href="form-horizontal.html">Horizontal Form</a></li>
+													<li><a href="form-vertical.html">Vertical Form</a></li>
+													<li><a href="form-floating-labels.html">Floating Labels</a></li>
+												</ul>
+											</li>
+											<li><a href="form-validation.html">Form Validation</a></li>
+											<li><a href="form-select2.html">Select2</a></li>
+											<li><a href="form-wizard.html">Form Wizard</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-table-plus"></i><span>Tables</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="tables-basic.html">Basic Tables </a></li>
+											<li><a href="data-tables.html">Data Table </a></li>
+										</ul>
+									</li>
+								</ul>
+							</li>
+							<li>
+								<h6 class="submenu-hdr"><span>Help</span></h6>
+								<ul>
+									<li><a href="https://preschool.dreamstechnologies.com/documentation/index.html"><i class="ti ti-file-text"></i><span>Documentation</span></a></li>
+									<li><a href="https://preschool.dreamstechnologies.com/documentation/changelog.html"><i class="ti ti-exchange"></i><span>Changelog</span><span class="badge-soft-bordered ms-auto">v2.0</span></a></li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-menu-2"></i><span>Multi Level</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="javascript:void(0);">Multilevel 1</a></li>
+											<li class="submenu submenu-two"><a href="javascript:void(0);">Multilevel 2<span class="menu-arrow inside-submenu"></span></a>
+												<ul>
+													<li><a href="javascript:void(0);">Multilevel 2.1</a></li>
+													<li class="submenu submenu-two submenu-three"><a href="javascript:void(0);">Multilevel 2.2<span class="menu-arrow inside-submenu inside-submenu-two"></span></a>
+														<ul>
+															<li><a href="javascript:void(0);">Multilevel 2.2.1</a></li>
+															<li><a href="javascript:void(0);">Multilevel 2.2.2</a></li>
+														</ul>
+													</li>
+												</ul>
+											</li>
+											<li><a href="javascript:void(0);">Multilevel 3</a></li>
+										</ul>
+									</li>
+								</ul>
+							</li>
+						</ul>
+					</nav>
+				</div>
+			</div>
+
+			<!-- Sidebar Footer — user profile -->
+			<div class="mui-side-footer">
+				<div class="dropdown">
+					<button type="button" class="mui-side-user dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account menu">
+						<img src="assets/img/profiles/avatar-27.jpg" alt="User avatar">
+						<span class="mui-su-meta">
+							<span class="mui-su-name">Kevin Larry</span>
+							<span class="mui-su-role">Administrator</span>
+						</span>
+						<i class="ti ti-selector mui-su-caret"></i>
+					</button>
+					<div class="dropdown-menu dropdown-menu-end p-2" style="min-width:220px;">
+						<a class="dropdown-item rounded-2 d-flex align-items-center" href="profile.html"><i class="ti ti-user-circle me-2"></i>My Profile</a>
+						<a class="dropdown-item rounded-2 d-flex align-items-center" href="profile-settings.html"><i class="ti ti-settings me-2"></i>Settings</a>
+						<hr class="my-2">
+						<a class="dropdown-item rounded-2 d-flex align-items-center text-danger" href="login.html"><i class="ti ti-logout me-2"></i>Logout</a>
+					</div>
+				</div>
+			</div>
+		</div>
+		<!-- /Sidebar -->
+
+		<!-- Page Wrapper -->
+		<div class="page-wrapper">
+			<div class="content">
+
+				<!-- Page Header -->
+				<div class="d-md-flex d-block align-items-center justify-content-between flex-wrap gap-2 mb-3">
+					<div class="my-auto mb-2">
+						<h3 class="page-title mb-1">Exam Types</h3>
+						<nav>
+							<ol class="breadcrumb mb-0">
+								<li class="breadcrumb-item"><a href="index.html">Dashboard</a></li>
+								<li class="breadcrumb-item"><a href="javascript:void(0);">Academic</a></li>
+								<li class="breadcrumb-item active" aria-current="page">Exam Types</li>
+							</ol>
+						</nav>
+					</div>
+					<div class="d-flex my-xl-auto right-content align-items-center flex-wrap">
+						<button type="button" class="btn btn-primary mb-2 me-2 d-inline-flex align-items-center" data-bs-toggle="modal" data-bs-target="#add_item"><i class="ti ti-square-rounded-plus me-1"></i>Add Exam Type</button>
+					</div>
+				</div>
+				<!-- /Page Header -->
+
+				<!-- Top Toolbar -->
+				<div class="data-workspace page-toolbar-compact">
+					<div class="card">
+						<div class="card-header border-bottom">
+							<div class="page-toolbar">
+
+								<!-- Advanced Search -->
+								<div class="search-toolbar">
+									<i class="ti ti-search search-toolbar-icon"></i>
+									<input type="text" placeholder="Search exam type, code or category…" aria-label="Search exam types">
+									<span class="search-toolbar-kbd">&#8984;K</span>
+								</div>
+
+								<!-- Saved Views -->
+								<div class="dropdown">
+									<button type="button" class="workspace-button dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+										<i class="ti ti-bookmark"></i>Saved Views
+									</button>
+									<ul class="dropdown-menu">
+										<li class="context-menu-head">My Views</li>
+										<li><a class="dropdown-item" href="javascript:void(0);"><i class="ti ti-layout-list"></i>All Exam Types<span class="view-count">12</span></a></li>
+										<li><a class="dropdown-item" href="javascript:void(0);"><i class="ti ti-circle-check"></i>Active Types<span class="view-count">10</span></a></li>
+										<li><a class="dropdown-item" href="javascript:void(0);"><i class="ti ti-scale"></i>Summative Only<span class="view-count">4</span></a></li>
+										<li><a class="dropdown-item" href="javascript:void(0);"><i class="ti ti-pencil"></i>Drafts<span class="view-count">1</span></a></li>
+										<li><a class="dropdown-item" href="javascript:void(0);"><i class="ti ti-archive"></i>Archived<span class="view-count">1</span></a></li>
+										<li><hr class="dropdown-divider"></li>
+										<li><a class="dropdown-item text-primary" href="javascript:void(0);"><i class="ti ti-plus"></i>Save current view</a></li>
+									</ul>
+								</div>
+
+								<!-- Advanced Filter -->
+								<div class="dropdown">
+									<button type="button" class="workspace-button dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+										<i class="ti ti-adjustments-horizontal"></i>Filters<span class="result-count">2</span>
+									</button>
+									<div class="dropdown-menu p-3 filter-menu">
+										<div class="row g-3">
+											<div class="col-6">
+												<label class="form-label mb-1" for="academic-year">Academic Year</label>
+												<select class="form-select" id="academic-year"><option>2026 / 2027</option><option>2025 / 2026</option><option>2024 / 2025</option></select>
+											</div>
+											<div class="col-6">
+												<label class="form-label mb-1" for="assessment-category">Assessment Category</label>
+												<select class="form-select" id="assessment-category"><option value="">All</option><option>Formative</option><option>Summative</option><option>Practical</option><option>Continuous</option></select>
+											</div>
+											<div class="col-6">
+												<label class="form-label mb-1" for="status">Status</label>
+												<select class="form-select" id="status"><option value="">All</option><option>Active</option><option>Draft</option><option>Archived</option></select>
+											</div>
+											<div class="col-6">
+												<label class="form-label mb-1" for="term">Term</label>
+												<select class="form-select" id="term"><option value="">All</option><option>Term I</option><option>Term II</option><option>Full Year</option></select>
+											</div>
+											<div class="col-6">
+												<label class="form-label mb-1" for="applicable-classes">Applicable Classes</label>
+												<select class="form-select" id="applicable-classes"><option value="">All</option><option>Primary (I &ndash; V)</option><option>Middle (VI &ndash; VIII)</option><option>Secondary (IX &ndash; X)</option><option>Senior (XI &ndash; XII)</option></select>
+											</div>
+											<div class="col-6">
+												<label class="form-label mb-1" for="weightage">Weightage</label>
+												<select class="form-select" id="weightage"><option value="">All</option><option>Under 10%</option><option>10% &ndash; 20%</option><option>Over 20%</option></select>
+											</div>
+											<div class="col-6">
+												<label class="form-label mb-1" for="grading-system">Grading System</label>
+												<select class="form-select" id="grading-system"><option value="">All</option><option>CBSE 8-Point</option><option>Percentage</option><option>Pass / Fail</option></select>
+											</div>
+											<div class="col-6">
+												<label class="form-label mb-1" for="practical-component">Practical Component</label>
+												<select class="form-select" id="practical-component"><option value="">All</option><option>Required</option><option>Optional</option><option>Not applicable</option></select>
+											</div>
+										</div>
+										<div class="d-flex align-items-center justify-content-between gap-2 mt-3 pt-3 border-top">
+											<span class="fs-12 text-muted"><b>10</b> of 12 exam types match</span>
+											<div class="d-flex gap-2">
+												<button type="button" class="btn btn-light btn-sm">Reset</button>
+												<button type="button" class="btn btn-primary btn-sm">Apply</button>
+											</div>
+										</div>
+									</div>
+								</div>
+
+								<!-- Group By -->
+								<div class="dropdown">
+									<button type="button" class="workspace-button dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+										<i class="ti ti-layout-columns"></i>Group By
+									</button>
+									<ul class="dropdown-menu column-menu">
+										<li class="context-menu-head">Group exam types</li>
+										<li><a class="dropdown-item active" href="javascript:void(0);"><i class="ti ti-category"></i>Assessment Category</a></li>
+										<li><a class="dropdown-item" href="javascript:void(0);"><i class="ti ti-calendar-stats"></i>Term</a></li>
+										<li><a class="dropdown-item" href="javascript:void(0);"><i class="ti ti-school"></i>Class Group</a></li>
+										<li><a class="dropdown-item" href="javascript:void(0);"><i class="ti ti-circle-check"></i>Status</a></li>
+										<li><hr class="dropdown-divider"></li>
+										<li><a class="dropdown-item text-primary" href="javascript:void(0);"><i class="ti ti-rotate"></i>Clear grouping</a></li>
+									</ul>
+								</div>
+
+								<span class="flex-grow-1"></span>
+
+								<!-- Import -->
+								<button type="button" class="workspace-button workspace-button-icon" data-bs-toggle="tooltip" aria-label="Import" title="Import"><i class="ti ti-file-import"></i></button>
+
+								<!-- Export -->
+								<div class="dropdown">
+									<button type="button" class="workspace-button workspace-button-icon" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Export"><i class="ti ti-file-export"></i></button>
+									<ul class="dropdown-menu dropdown-menu-end">
+										<li class="context-menu-head">Export as</li>
+										<li><a class="dropdown-item" href="javascript:void(0);"><i class="ti ti-file-type-pdf"></i>PDF Document</a></li>
+										<li><a class="dropdown-item" href="javascript:void(0);"><i class="ti ti-file-type-xls"></i>Excel Workbook</a></li>
+										<li><a class="dropdown-item" href="javascript:void(0);"><i class="ti ti-file-type-csv"></i>CSV File</a></li>
+									</ul>
+								</div>
+
+								<!-- Print -->
+								<button type="button" class="workspace-button workspace-button-icon" data-bs-toggle="tooltip" aria-label="Print" title="Print"><i class="ti ti-printer"></i></button>
+
+								<!-- Refresh -->
+								<button type="button" class="workspace-button workspace-button-icon" data-bs-toggle="tooltip" aria-label="Refresh" title="Refresh"><i class="ti ti-refresh"></i></button>
+
+								<!-- Fullscreen -->
+								<button type="button" class="workspace-button workspace-button-icon" data-bs-toggle="tooltip" aria-label="Toggle fullscreen" title="Fullscreen"><i class="ti ti-arrows-maximize"></i></button>
+							</div>
+
+
+							<!-- Quick filters -->
+							<div class="quick-filters">
+								<span class="text-muted fs-12 fw-semibold me-1">Quick:</span>
+								<button type="button" class="quick-filter active"><i class="ti ti-circle-check"></i>Active <span class="quick-filter-count">10</span></button>
+								<button type="button" class="quick-filter"><i class="ti ti-scale"></i>Summative <span class="quick-filter-count">4</span></button>
+								<button type="button" class="quick-filter"><i class="ti ti-progress"></i>Formative <span class="quick-filter-count">2</span></button>
+								<button type="button" class="quick-filter"><i class="ti ti-flask"></i>Practical <span class="quick-filter-count">1</span></button>
+								<button type="button" class="quick-filter"><i class="ti ti-pencil"></i>Draft <span class="quick-filter-count">1</span></button>
+								<button type="button" class="quick-filter"><i class="ti ti-archive"></i>Archived <span class="quick-filter-count">1</span></button>
+
+								<!-- Sort -->
+								<div class="dropdown ms-auto">
+									<button type="button" class="workspace-button dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+										<i class="ti ti-sort-ascending-2"></i>Sort
+									</button>
+									<ul class="dropdown-menu dropdown-menu-end">
+										<li class="context-menu-head">Sort by</li>
+										<li><a class="dropdown-item" href="javascript:void(0);"><i class="ti ti-abc"></i>Exam type name (A&ndash;Z)</a></li>
+										<li><a class="dropdown-item" href="javascript:void(0);"><i class="ti ti-hash"></i>Short code</a></li>
+										<li><a class="dropdown-item" href="javascript:void(0);"><i class="ti ti-chart-pie"></i>Weightage</a></li>
+										<li><a class="dropdown-item" href="javascript:void(0);"><i class="ti ti-category"></i>Assessment category</a></li>
+										<li><a class="dropdown-item active" href="javascript:void(0);"><i class="ti ti-clock"></i>Recently updated</a></li>
+									</ul>
+								</div>
+							</div>
+
+							<!-- Active filter chips -->
+							<div class="filter-chips" aria-live="polite">
+								<span class="filter-chip-item">Academic Year: 2026 / 2027<button type="button" aria-label="Remove filter"><i class="ti ti-x"></i></button></span>
+								<span class="filter-chip-item">Status: Active<button type="button" aria-label="Remove filter"><i class="ti ti-x"></i></button></span>
+								<a href="javascript:void(0);" class="filter-chip-clear fs-12">Clear all</a>
+							</div>
+						</div>
+						<div class="card-footer d-flex align-items-center justify-content-between flex-wrap gap-2 border-top-0">
+							<p class="mb-0 fs-13 text-muted d-inline-flex align-items-center"><i class="ti ti-info-circle me-1"></i>Configuration applies to the active academic session. Changes are versioned and audited.</p>
+							<span class="badge badge-soft-success d-inline-flex align-items-center"><i class="ti ti-circle-filled fs-5 me-1"></i>Session Locked for Editing</span>
+						</div>
+					</div>
+				</div>
+				<!-- /Top Toolbar -->
+
+				<!-- Exam Type Cards -->
+				<div class="d-flex align-items-center justify-content-between mb-3">
+					<div>
+						<h4 class="mb-1 fs-16 fw-medium">Configured Exam Types</h4>
+						<p class="mb-0 fs-13 text-muted">Assessment formats defined for the 2026 / 2027 academic session</p>
+					</div>
+					<a href="javascript:void(0);" class="fs-13 fw-medium d-none d-sm-inline-flex align-items-center">View Catalogue<i class="ti ti-arrow-right ms-1"></i></a>
+				</div>
+
+				<div class="row">
+
+					<div class="col-12 col-xxl-3 col-xl-4 col-md-6 d-flex">
+						<div class="card flex-fill">
+							<div class="card-body">
+								<div class="d-flex align-items-start justify-content-between mb-3">
+									<div class="d-flex align-items-center">
+										<span class="avatar avatar-lg bg-primary-transparent text-primary rounded me-2"><i class="ti ti-pencil-check fs-20"></i></span>
+										<div>
+											<h5 class="fs-14 mb-1">Unit Test</h5>
+											<div class="d-flex align-items-center flex-wrap gap-1">
+												<span class="badge badge-soft-bordered fs-10">UT-01</span>
+												<span class="badge badge-soft-success d-inline-flex align-items-center"><i class="ti ti-circle-filled fs-5 me-1"></i>Active</span>
+											</div>
+										</div>
+									</div>
+									<div class="dropdown">
+										<a href="javascript:void(0);" class="btn btn-icon btn-sm rounded-circle flex-shrink-0" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Exam type actions"><i class="ti ti-dots-vertical"></i></a>
+										<ul class="dropdown-menu dropdown-menu-end p-2">
+											<li><a class="dropdown-item rounded-1" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#config_settings"><i class="ti ti-eye me-2"></i>View Exam Type</a></li>
+											<li><a class="dropdown-item rounded-1" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#edit_item"><i class="ti ti-edit me-2"></i>Edit</a></li>
+											<li><a class="dropdown-item rounded-1" href="javascript:void(0);"><i class="ti ti-copy me-2"></i>Duplicate</a></li>
+											<li><a class="dropdown-item rounded-1" href="javascript:void(0);"><i class="ti ti-printer me-2"></i>Print</a></li>
+											<li><hr class="dropdown-divider"></li>
+											<li><a class="dropdown-item rounded-1 text-danger" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#delete_modal"><i class="ti ti-archive me-2"></i>Archive</a></li>
+										</ul>
+									</div>
+								</div>
+								<p class="fs-12 text-muted mb-3 d-flex align-items-center"><i class="ti ti-category-2 me-1"></i>Formative Assessment</p>
+								<div class="border rounded p-2 mb-3">
+									<div class="row g-0 text-center">
+										<div class="col-4 border-end">
+											<p class="fs-11 text-muted mb-1">Total</p>
+											<h6 class="fs-14 mb-0">25</h6>
+										</div>
+										<div class="col-4 border-end">
+											<p class="fs-11 text-muted mb-1">Pass</p>
+											<h6 class="fs-14 mb-0">09</h6>
+										</div>
+										<div class="col-4">
+											<p class="fs-11 text-muted mb-1">Duration</p>
+											<h6 class="fs-14 mb-0">45m</h6>
+										</div>
+									</div>
+								</div>
+								<div class="d-flex align-items-center justify-content-between">
+									<span class="fs-12 text-muted">Weightage</span>
+									<span class="fs-12 fw-medium">10%</span>
+								</div>
+								<div class="progress progress-sm mt-2">
+									<div class="progress-bar bg-primary" role="progressbar" style="width: 10%" aria-valuenow="10" aria-valuemin="0" aria-valuemax="100"></div>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<div class="col-12 col-xxl-3 col-xl-4 col-md-6 d-flex">
+						<div class="card flex-fill">
+							<div class="card-body">
+								<div class="d-flex align-items-start justify-content-between mb-3">
+									<div class="d-flex align-items-center">
+										<span class="avatar avatar-lg bg-info-transparent text-info rounded me-2"><i class="ti ti-calendar-week fs-20"></i></span>
+										<div>
+											<h6 class="fs-14 mb-1">Weekly Test</h6>
+											<div class="d-flex align-items-center flex-wrap gap-1">
+												<span class="badge badge-soft-bordered fs-10">WT-02</span>
+												<span class="badge badge-soft-success d-inline-flex align-items-center"><i class="ti ti-circle-filled fs-5 me-1"></i>Active</span>
+											</div>
+										</div>
+									</div>
+									<div class="dropdown">
+										<a href="javascript:void(0);" class="btn btn-icon btn-sm rounded-circle flex-shrink-0" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Exam type actions"><i class="ti ti-dots-vertical"></i></a>
+										<ul class="dropdown-menu dropdown-menu-end p-2">
+											<li><a class="dropdown-item rounded-1" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#config_settings"><i class="ti ti-eye me-2"></i>View Exam Type</a></li>
+											<li><a class="dropdown-item rounded-1" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#edit_item"><i class="ti ti-edit me-2"></i>Edit</a></li>
+											<li><a class="dropdown-item rounded-1" href="javascript:void(0);"><i class="ti ti-copy me-2"></i>Duplicate</a></li>
+											<li><a class="dropdown-item rounded-1" href="javascript:void(0);"><i class="ti ti-printer me-2"></i>Print</a></li>
+											<li><hr class="dropdown-divider"></li>
+											<li><a class="dropdown-item rounded-1 text-danger" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#delete_modal"><i class="ti ti-archive me-2"></i>Archive</a></li>
+										</ul>
+									</div>
+								</div>
+								<p class="fs-12 text-muted mb-3 d-flex align-items-center"><i class="ti ti-category-2 me-1"></i>Continuous Assessment</p>
+								<div class="border rounded p-2 mb-3">
+									<div class="row g-0 text-center">
+										<div class="col-4 border-end">
+											<p class="fs-11 text-muted mb-1">Total</p>
+											<h6 class="fs-14 mb-0">20</h6>
+										</div>
+										<div class="col-4 border-end">
+											<p class="fs-11 text-muted mb-1">Pass</p>
+											<h6 class="fs-14 mb-0">07</h6>
+										</div>
+										<div class="col-4">
+											<p class="fs-11 text-muted mb-1">Duration</p>
+											<h6 class="fs-14 mb-0">30m</h6>
+										</div>
+									</div>
+								</div>
+								<div class="d-flex align-items-center justify-content-between">
+									<span class="fs-12 text-muted">Weightage</span>
+									<span class="fs-12 fw-medium">05%</span>
+								</div>
+								<div class="progress progress-sm mt-2">
+									<div class="progress-bar bg-info" role="progressbar" style="width: 5%" aria-valuenow="5" aria-valuemin="0" aria-valuemax="100"></div>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<div class="col-12 col-xxl-3 col-xl-4 col-md-6 d-flex">
+						<div class="card flex-fill">
+							<div class="card-body">
+								<div class="d-flex align-items-start justify-content-between mb-3">
+									<div class="d-flex align-items-center">
+										<span class="avatar avatar-lg bg-warning-transparent text-warning rounded me-2"><i class="ti ti-calendar-month fs-20"></i></span>
+										<div>
+											<h6 class="fs-14 mb-1">Monthly Test</h6>
+											<div class="d-flex align-items-center flex-wrap gap-1">
+												<span class="badge badge-soft-bordered fs-10">MT-03</span>
+												<span class="badge badge-soft-success d-inline-flex align-items-center"><i class="ti ti-circle-filled fs-5 me-1"></i>Active</span>
+											</div>
+										</div>
+									</div>
+									<div class="dropdown">
+										<a href="javascript:void(0);" class="btn btn-icon btn-sm rounded-circle flex-shrink-0" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Exam type actions"><i class="ti ti-dots-vertical"></i></a>
+										<ul class="dropdown-menu dropdown-menu-end p-2">
+											<li><a class="dropdown-item rounded-1" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#config_settings"><i class="ti ti-eye me-2"></i>View Exam Type</a></li>
+											<li><a class="dropdown-item rounded-1" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#edit_item"><i class="ti ti-edit me-2"></i>Edit</a></li>
+											<li><a class="dropdown-item rounded-1" href="javascript:void(0);"><i class="ti ti-copy me-2"></i>Duplicate</a></li>
+											<li><a class="dropdown-item rounded-1" href="javascript:void(0);"><i class="ti ti-printer me-2"></i>Print</a></li>
+											<li><hr class="dropdown-divider"></li>
+											<li><a class="dropdown-item rounded-1 text-danger" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#delete_modal"><i class="ti ti-archive me-2"></i>Archive</a></li>
+										</ul>
+									</div>
+								</div>
+								<p class="fs-12 text-muted mb-3 d-flex align-items-center"><i class="ti ti-category-2 me-1"></i>Formative Assessment</p>
+								<div class="border rounded p-2 mb-3">
+									<div class="row g-0 text-center">
+										<div class="col-4 border-end">
+											<p class="fs-11 text-muted mb-1">Total</p>
+											<h6 class="fs-14 mb-0">50</h6>
+										</div>
+										<div class="col-4 border-end">
+											<p class="fs-11 text-muted mb-1">Pass</p>
+											<h6 class="fs-14 mb-0">18</h6>
+										</div>
+										<div class="col-4">
+											<p class="fs-11 text-muted mb-1">Duration</p>
+											<h6 class="fs-14 mb-0">1h 30m</h6>
+										</div>
+									</div>
+								</div>
+								<div class="d-flex align-items-center justify-content-between">
+									<span class="fs-12 text-muted">Weightage</span>
+									<span class="fs-12 fw-medium">10%</span>
+								</div>
+								<div class="progress progress-sm mt-2">
+									<div class="progress-bar bg-warning" role="progressbar" style="width: 10%" aria-valuenow="10" aria-valuemin="0" aria-valuemax="100"></div>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<div class="col-12 col-xxl-3 col-xl-4 col-md-6 d-flex">
+						<div class="card flex-fill">
+							<div class="card-body">
+								<div class="d-flex align-items-start justify-content-between mb-3">
+									<div class="d-flex align-items-center">
+										<span class="avatar avatar-lg bg-purple-transparent text-purple rounded me-2"><i class="ti ti-clipboard-text fs-20"></i></span>
+										<div>
+											<h6 class="fs-14 mb-1">Quarterly Exam</h6>
+											<div class="d-flex align-items-center flex-wrap gap-1">
+												<span class="badge badge-soft-bordered fs-10">QE-04</span>
+												<span class="badge badge-soft-success d-inline-flex align-items-center"><i class="ti ti-circle-filled fs-5 me-1"></i>Active</span>
+											</div>
+										</div>
+									</div>
+									<div class="dropdown">
+										<a href="javascript:void(0);" class="btn btn-icon btn-sm rounded-circle flex-shrink-0" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Exam type actions"><i class="ti ti-dots-vertical"></i></a>
+										<ul class="dropdown-menu dropdown-menu-end p-2">
+											<li><a class="dropdown-item rounded-1" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#config_settings"><i class="ti ti-eye me-2"></i>View Exam Type</a></li>
+											<li><a class="dropdown-item rounded-1" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#edit_item"><i class="ti ti-edit me-2"></i>Edit</a></li>
+											<li><a class="dropdown-item rounded-1" href="javascript:void(0);"><i class="ti ti-copy me-2"></i>Duplicate</a></li>
+											<li><a class="dropdown-item rounded-1" href="javascript:void(0);"><i class="ti ti-printer me-2"></i>Print</a></li>
+											<li><hr class="dropdown-divider"></li>
+											<li><a class="dropdown-item rounded-1 text-danger" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#delete_modal"><i class="ti ti-archive me-2"></i>Archive</a></li>
+										</ul>
+									</div>
+								</div>
+								<p class="fs-12 text-muted mb-3 d-flex align-items-center"><i class="ti ti-category-2 me-1"></i>Summative Assessment</p>
+								<div class="border rounded p-2 mb-3">
+									<div class="row g-0 text-center">
+										<div class="col-4 border-end">
+											<p class="fs-11 text-muted mb-1">Total</p>
+											<h6 class="fs-14 mb-0">100</h6>
+										</div>
+										<div class="col-4 border-end">
+											<p class="fs-11 text-muted mb-1">Pass</p>
+											<h6 class="fs-14 mb-0">35</h6>
+										</div>
+										<div class="col-4">
+											<p class="fs-11 text-muted mb-1">Duration</p>
+											<h6 class="fs-14 mb-0">3h</h6>
+										</div>
+									</div>
+								</div>
+								<div class="d-flex align-items-center justify-content-between">
+									<span class="fs-12 text-muted">Weightage</span>
+									<span class="fs-12 fw-medium">15%</span>
+								</div>
+								<div class="progress progress-sm mt-2">
+									<div class="progress-bar bg-purple" role="progressbar" style="width: 15%" aria-valuenow="15" aria-valuemin="0" aria-valuemax="100"></div>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<div class="col-12 col-xxl-3 col-xl-4 col-md-6 d-flex">
+						<div class="card flex-fill">
+							<div class="card-body">
+								<div class="d-flex align-items-start justify-content-between mb-3">
+									<div class="d-flex align-items-center">
+										<span class="avatar avatar-lg bg-teal-transparent text-teal rounded me-2"><i class="ti ti-book-2 fs-20"></i></span>
+										<div>
+											<h6 class="fs-14 mb-1">Half-Yearly Exam</h6>
+											<div class="d-flex align-items-center flex-wrap gap-1">
+												<span class="badge badge-soft-bordered fs-10">HY-05</span>
+												<span class="badge badge-soft-success d-inline-flex align-items-center"><i class="ti ti-circle-filled fs-5 me-1"></i>Active</span>
+											</div>
+										</div>
+									</div>
+									<div class="dropdown">
+										<a href="javascript:void(0);" class="btn btn-icon btn-sm rounded-circle flex-shrink-0" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Exam type actions"><i class="ti ti-dots-vertical"></i></a>
+										<ul class="dropdown-menu dropdown-menu-end p-2">
+											<li><a class="dropdown-item rounded-1" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#config_settings"><i class="ti ti-eye me-2"></i>View Exam Type</a></li>
+											<li><a class="dropdown-item rounded-1" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#edit_item"><i class="ti ti-edit me-2"></i>Edit</a></li>
+											<li><a class="dropdown-item rounded-1" href="javascript:void(0);"><i class="ti ti-copy me-2"></i>Duplicate</a></li>
+											<li><a class="dropdown-item rounded-1" href="javascript:void(0);"><i class="ti ti-printer me-2"></i>Print</a></li>
+											<li><hr class="dropdown-divider"></li>
+											<li><a class="dropdown-item rounded-1 text-danger" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#delete_modal"><i class="ti ti-archive me-2"></i>Archive</a></li>
+										</ul>
+									</div>
+								</div>
+								<p class="fs-12 text-muted mb-3 d-flex align-items-center"><i class="ti ti-category-2 me-1"></i>Summative Assessment</p>
+								<div class="border rounded p-2 mb-3">
+									<div class="row g-0 text-center">
+										<div class="col-4 border-end">
+											<p class="fs-11 text-muted mb-1">Total</p>
+											<h6 class="fs-14 mb-0">100</h6>
+										</div>
+										<div class="col-4 border-end">
+											<p class="fs-11 text-muted mb-1">Pass</p>
+											<h6 class="fs-14 mb-0">35</h6>
+										</div>
+										<div class="col-4">
+											<p class="fs-11 text-muted mb-1">Duration</p>
+											<h6 class="fs-14 mb-0">3h</h6>
+										</div>
+									</div>
+								</div>
+								<div class="d-flex align-items-center justify-content-between">
+									<span class="fs-12 text-muted">Weightage</span>
+									<span class="fs-12 fw-medium">20%</span>
+								</div>
+								<div class="progress progress-sm mt-2">
+									<div class="progress-bar bg-teal" role="progressbar" style="width: 20%" aria-valuenow="20" aria-valuemin="0" aria-valuemax="100"></div>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<div class="col-12 col-xxl-3 col-xl-4 col-md-6 d-flex">
+						<div class="card flex-fill">
+							<div class="card-body">
+								<div class="d-flex align-items-start justify-content-between mb-3">
+									<div class="d-flex align-items-center">
+										<span class="avatar avatar-lg bg-danger-transparent text-danger rounded me-2"><i class="ti ti-certificate fs-20"></i></span>
+										<div>
+											<h6 class="fs-14 mb-1">Annual Examination</h6>
+											<div class="d-flex align-items-center flex-wrap gap-1">
+												<span class="badge badge-soft-bordered fs-10">AE-06</span>
+												<span class="badge badge-soft-success d-inline-flex align-items-center"><i class="ti ti-circle-filled fs-5 me-1"></i>Active</span>
+											</div>
+										</div>
+									</div>
+									<div class="dropdown">
+										<a href="javascript:void(0);" class="btn btn-icon btn-sm rounded-circle flex-shrink-0" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Exam type actions"><i class="ti ti-dots-vertical"></i></a>
+										<ul class="dropdown-menu dropdown-menu-end p-2">
+											<li><a class="dropdown-item rounded-1" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#config_settings"><i class="ti ti-eye me-2"></i>View Exam Type</a></li>
+											<li><a class="dropdown-item rounded-1" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#edit_item"><i class="ti ti-edit me-2"></i>Edit</a></li>
+											<li><a class="dropdown-item rounded-1" href="javascript:void(0);"><i class="ti ti-copy me-2"></i>Duplicate</a></li>
+											<li><a class="dropdown-item rounded-1" href="javascript:void(0);"><i class="ti ti-printer me-2"></i>Print</a></li>
+											<li><hr class="dropdown-divider"></li>
+											<li><a class="dropdown-item rounded-1 text-danger" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#delete_modal"><i class="ti ti-archive me-2"></i>Archive</a></li>
+										</ul>
+									</div>
+								</div>
+								<p class="fs-12 text-muted mb-3 d-flex align-items-center"><i class="ti ti-category-2 me-1"></i>Summative Assessment</p>
+								<div class="border rounded p-2 mb-3">
+									<div class="row g-0 text-center">
+										<div class="col-4 border-end">
+											<p class="fs-11 text-muted mb-1">Total</p>
+											<h6 class="fs-14 mb-0">100</h6>
+										</div>
+										<div class="col-4 border-end">
+											<p class="fs-11 text-muted mb-1">Pass</p>
+											<h6 class="fs-14 mb-0">35</h6>
+										</div>
+										<div class="col-4">
+											<p class="fs-11 text-muted mb-1">Duration</p>
+											<h6 class="fs-14 mb-0">3h</h6>
+										</div>
+									</div>
+								</div>
+								<div class="d-flex align-items-center justify-content-between">
+									<span class="fs-12 text-muted">Weightage</span>
+									<span class="fs-12 fw-medium">25%</span>
+								</div>
+								<div class="progress progress-sm mt-2">
+									<div class="progress-bar bg-danger" role="progressbar" style="width: 25%" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100"></div>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<div class="col-12 col-xxl-3 col-xl-4 col-md-6 d-flex">
+						<div class="card flex-fill">
+							<div class="card-body">
+								<div class="d-flex align-items-start justify-content-between mb-3">
+									<div class="d-flex align-items-center">
+										<span class="avatar avatar-lg bg-skyblue-transparent text-skyblue rounded me-2"><i class="ti ti-flask fs-20"></i></span>
+										<div>
+											<h6 class="fs-14 mb-1">Practical Exam</h6>
+											<div class="d-flex align-items-center flex-wrap gap-1">
+												<span class="badge badge-soft-bordered fs-10">PE-07</span>
+												<span class="badge badge-soft-success d-inline-flex align-items-center"><i class="ti ti-circle-filled fs-5 me-1"></i>Active</span>
+											</div>
+										</div>
+									</div>
+									<div class="dropdown">
+										<a href="javascript:void(0);" class="btn btn-icon btn-sm rounded-circle flex-shrink-0" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Exam type actions"><i class="ti ti-dots-vertical"></i></a>
+										<ul class="dropdown-menu dropdown-menu-end p-2">
+											<li><a class="dropdown-item rounded-1" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#config_settings"><i class="ti ti-eye me-2"></i>View Exam Type</a></li>
+											<li><a class="dropdown-item rounded-1" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#edit_item"><i class="ti ti-edit me-2"></i>Edit</a></li>
+											<li><a class="dropdown-item rounded-1" href="javascript:void(0);"><i class="ti ti-copy me-2"></i>Duplicate</a></li>
+											<li><a class="dropdown-item rounded-1" href="javascript:void(0);"><i class="ti ti-printer me-2"></i>Print</a></li>
+											<li><hr class="dropdown-divider"></li>
+											<li><a class="dropdown-item rounded-1 text-danger" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#delete_modal"><i class="ti ti-archive me-2"></i>Archive</a></li>
+										</ul>
+									</div>
+								</div>
+								<p class="fs-12 text-muted mb-3 d-flex align-items-center"><i class="ti ti-category-2 me-1"></i>Practical Assessment</p>
+								<div class="border rounded p-2 mb-3">
+									<div class="row g-0 text-center">
+										<div class="col-4 border-end">
+											<p class="fs-11 text-muted mb-1">Total</p>
+											<h6 class="fs-14 mb-0">30</h6>
+										</div>
+										<div class="col-4 border-end">
+											<p class="fs-11 text-muted mb-1">Pass</p>
+											<h6 class="fs-14 mb-0">12</h6>
+										</div>
+										<div class="col-4">
+											<p class="fs-11 text-muted mb-1">Duration</p>
+											<h6 class="fs-14 mb-0">2h</h6>
+										</div>
+									</div>
+								</div>
+								<div class="d-flex align-items-center justify-content-between">
+									<span class="fs-12 text-muted">Weightage</span>
+									<span class="fs-12 fw-medium">10%</span>
+								</div>
+								<div class="progress progress-sm mt-2">
+									<div class="progress-bar bg-skyblue" role="progressbar" style="width: 10%" aria-valuenow="10" aria-valuemin="0" aria-valuemax="100"></div>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<div class="col-12 col-xxl-3 col-xl-4 col-md-6 d-flex">
+						<div class="card flex-fill">
+							<div class="card-body">
+								<div class="d-flex align-items-start justify-content-between mb-3">
+									<div class="d-flex align-items-center">
+										<span class="avatar avatar-lg bg-pink-transparent text-pink rounded me-2"><i class="ti ti-microphone-2 fs-20"></i></span>
+										<div>
+											<h6 class="fs-14 mb-1">Viva Voce</h6>
+											<div class="d-flex align-items-center flex-wrap gap-1">
+												<span class="badge badge-soft-bordered fs-10">VV-08</span>
+												<span class="badge badge-soft-warning d-inline-flex align-items-center"><i class="ti ti-circle-filled fs-5 me-1"></i>Draft</span>
+											</div>
+										</div>
+									</div>
+									<div class="dropdown">
+										<a href="javascript:void(0);" class="btn btn-icon btn-sm rounded-circle flex-shrink-0" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Exam type actions"><i class="ti ti-dots-vertical"></i></a>
+										<ul class="dropdown-menu dropdown-menu-end p-2">
+											<li><a class="dropdown-item rounded-1" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#config_settings"><i class="ti ti-eye me-2"></i>View Exam Type</a></li>
+											<li><a class="dropdown-item rounded-1" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#edit_item"><i class="ti ti-edit me-2"></i>Edit</a></li>
+											<li><a class="dropdown-item rounded-1" href="javascript:void(0);"><i class="ti ti-copy me-2"></i>Duplicate</a></li>
+											<li><a class="dropdown-item rounded-1" href="javascript:void(0);"><i class="ti ti-printer me-2"></i>Print</a></li>
+											<li><hr class="dropdown-divider"></li>
+											<li><a class="dropdown-item rounded-1 text-danger" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#delete_modal"><i class="ti ti-archive me-2"></i>Archive</a></li>
+										</ul>
+									</div>
+								</div>
+								<p class="fs-12 text-muted mb-3 d-flex align-items-center"><i class="ti ti-category-2 me-1"></i>Oral Assessment</p>
+								<div class="border rounded p-2 mb-3">
+									<div class="row g-0 text-center">
+										<div class="col-4 border-end">
+											<p class="fs-11 text-muted mb-1">Total</p>
+											<h6 class="fs-14 mb-0">20</h6>
+										</div>
+										<div class="col-4 border-end">
+											<p class="fs-11 text-muted mb-1">Pass</p>
+											<h6 class="fs-14 mb-0">08</h6>
+										</div>
+										<div class="col-4">
+											<p class="fs-11 text-muted mb-1">Duration</p>
+											<h6 class="fs-14 mb-0">15m</h6>
+										</div>
+									</div>
+								</div>
+								<div class="d-flex align-items-center justify-content-between">
+									<span class="fs-12 text-muted">Weightage</span>
+									<span class="fs-12 fw-medium">05%</span>
+								</div>
+								<div class="progress progress-sm mt-2">
+									<div class="progress-bar bg-pink" role="progressbar" style="width: 5%" aria-valuenow="5" aria-valuemin="0" aria-valuemax="100"></div>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<div class="col-12 col-xxl-3 col-xl-4 col-md-6 d-flex">
+						<div class="card flex-fill">
+							<div class="card-body">
+								<div class="d-flex align-items-start justify-content-between mb-3">
+									<div class="d-flex align-items-center">
+										<span class="avatar avatar-lg bg-secondary-transparent text-secondary rounded me-2"><i class="ti ti-presentation fs-20"></i></span>
+										<div>
+											<h6 class="fs-14 mb-1">Project Evaluation</h6>
+											<div class="d-flex align-items-center flex-wrap gap-1">
+												<span class="badge badge-soft-bordered fs-10">PJ-09</span>
+												<span class="badge badge-soft-success d-inline-flex align-items-center"><i class="ti ti-circle-filled fs-5 me-1"></i>Active</span>
+											</div>
+										</div>
+									</div>
+									<div class="dropdown">
+										<a href="javascript:void(0);" class="btn btn-icon btn-sm rounded-circle flex-shrink-0" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Exam type actions"><i class="ti ti-dots-vertical"></i></a>
+										<ul class="dropdown-menu dropdown-menu-end p-2">
+											<li><a class="dropdown-item rounded-1" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#config_settings"><i class="ti ti-eye me-2"></i>View Exam Type</a></li>
+											<li><a class="dropdown-item rounded-1" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#edit_item"><i class="ti ti-edit me-2"></i>Edit</a></li>
+											<li><a class="dropdown-item rounded-1" href="javascript:void(0);"><i class="ti ti-copy me-2"></i>Duplicate</a></li>
+											<li><a class="dropdown-item rounded-1" href="javascript:void(0);"><i class="ti ti-printer me-2"></i>Print</a></li>
+											<li><hr class="dropdown-divider"></li>
+											<li><a class="dropdown-item rounded-1 text-danger" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#delete_modal"><i class="ti ti-archive me-2"></i>Archive</a></li>
+										</ul>
+									</div>
+								</div>
+								<p class="fs-12 text-muted mb-3 d-flex align-items-center"><i class="ti ti-category-2 me-1"></i>Internal Assessment</p>
+								<div class="border rounded p-2 mb-3">
+									<div class="row g-0 text-center">
+										<div class="col-4 border-end">
+											<p class="fs-11 text-muted mb-1">Total</p>
+											<h6 class="fs-14 mb-0">40</h6>
+										</div>
+										<div class="col-4 border-end">
+											<p class="fs-11 text-muted mb-1">Pass</p>
+											<h6 class="fs-14 mb-0">16</h6>
+										</div>
+										<div class="col-4">
+											<p class="fs-11 text-muted mb-1">Duration</p>
+											<h6 class="fs-14 mb-0">Term</h6>
+										</div>
+									</div>
+								</div>
+								<div class="d-flex align-items-center justify-content-between">
+									<span class="fs-12 text-muted">Weightage</span>
+									<span class="fs-12 fw-medium">05%</span>
+								</div>
+								<div class="progress progress-sm mt-2">
+									<div class="progress-bar bg-secondary" role="progressbar" style="width: 5%" aria-valuenow="5" aria-valuemin="0" aria-valuemax="100"></div>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<div class="col-12 col-xxl-3 col-xl-4 col-md-6 d-flex">
+						<div class="card flex-fill">
+							<div class="card-body">
+								<div class="d-flex align-items-start justify-content-between mb-3">
+									<div class="d-flex align-items-center">
+										<span class="avatar avatar-lg bg-light-transparent text-dark rounded me-2"><i class="ti ti-notebook fs-20"></i></span>
+										<div>
+											<h6 class="fs-14 mb-1">Assignment</h6>
+											<div class="d-flex align-items-center flex-wrap gap-1">
+												<span class="badge badge-soft-bordered fs-10">AS-10</span>
+												<span class="badge badge-soft-danger d-inline-flex align-items-center"><i class="ti ti-circle-filled fs-5 me-1"></i>Archived</span>
+											</div>
+										</div>
+									</div>
+									<div class="dropdown">
+										<a href="javascript:void(0);" class="btn btn-icon btn-sm rounded-circle flex-shrink-0" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Exam type actions"><i class="ti ti-dots-vertical"></i></a>
+										<ul class="dropdown-menu dropdown-menu-end p-2">
+											<li><a class="dropdown-item rounded-1" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#config_settings"><i class="ti ti-eye me-2"></i>View Exam Type</a></li>
+											<li><a class="dropdown-item rounded-1" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#edit_item"><i class="ti ti-edit me-2"></i>Edit</a></li>
+											<li><a class="dropdown-item rounded-1" href="javascript:void(0);"><i class="ti ti-copy me-2"></i>Duplicate</a></li>
+											<li><a class="dropdown-item rounded-1" href="javascript:void(0);"><i class="ti ti-printer me-2"></i>Print</a></li>
+											<li><hr class="dropdown-divider"></li>
+											<li><a class="dropdown-item rounded-1 text-danger" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#delete_modal"><i class="ti ti-archive me-2"></i>Archive</a></li>
+										</ul>
+									</div>
+								</div>
+								<p class="fs-12 text-muted mb-3 d-flex align-items-center"><i class="ti ti-category-2 me-1"></i>Continuous Assessment</p>
+								<div class="border rounded p-2 mb-3">
+									<div class="row g-0 text-center">
+										<div class="col-4 border-end">
+											<p class="fs-11 text-muted mb-1">Total</p>
+											<h6 class="fs-14 mb-0">10</h6>
+										</div>
+										<div class="col-4 border-end">
+											<p class="fs-11 text-muted mb-1">Pass</p>
+											<h6 class="fs-14 mb-0">04</h6>
+										</div>
+										<div class="col-4">
+											<p class="fs-11 text-muted mb-1">Duration</p>
+											<h6 class="fs-14 mb-0">Weekly</h6>
+										</div>
+									</div>
+								</div>
+								<div class="d-flex align-items-center justify-content-between">
+									<span class="fs-12 text-muted">Weightage</span>
+									<span class="fs-12 fw-medium">05%</span>
+								</div>
+								<div class="progress progress-sm mt-2">
+									<div class="progress-bar bg-dark" role="progressbar" style="width: 5%" aria-valuenow="5" aria-valuemin="0" aria-valuemax="100"></div>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<div class="col-12 col-xxl-3 col-xl-4 col-md-6 d-flex">
+						<div class="card flex-fill">
+							<div class="card-body">
+								<div class="d-flex align-items-start justify-content-between mb-3">
+									<div class="d-flex align-items-center">
+										<span class="avatar avatar-lg bg-success-transparent text-success rounded me-2"><i class="ti ti-clipboard-list fs-20"></i></span>
+										<div>
+											<h6 class="fs-14 mb-1">Pre-Board Exam</h6>
+											<div class="d-flex align-items-center flex-wrap gap-1">
+												<span class="badge badge-soft-bordered fs-10">PB-11</span>
+												<span class="badge badge-soft-success d-inline-flex align-items-center"><i class="ti ti-circle-filled fs-5 me-1"></i>Active</span>
+											</div>
+										</div>
+									</div>
+									<div class="dropdown">
+										<a href="javascript:void(0);" class="btn btn-icon btn-sm rounded-circle flex-shrink-0" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Exam type actions"><i class="ti ti-dots-vertical"></i></a>
+										<ul class="dropdown-menu dropdown-menu-end p-2">
+											<li><a class="dropdown-item rounded-1" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#config_settings"><i class="ti ti-eye me-2"></i>View Exam Type</a></li>
+											<li><a class="dropdown-item rounded-1" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#edit_item"><i class="ti ti-edit me-2"></i>Edit</a></li>
+											<li><a class="dropdown-item rounded-1" href="javascript:void(0);"><i class="ti ti-copy me-2"></i>Duplicate</a></li>
+											<li><a class="dropdown-item rounded-1" href="javascript:void(0);"><i class="ti ti-printer me-2"></i>Print</a></li>
+											<li><hr class="dropdown-divider"></li>
+											<li><a class="dropdown-item rounded-1 text-danger" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#delete_modal"><i class="ti ti-archive me-2"></i>Archive</a></li>
+										</ul>
+									</div>
+								</div>
+								<p class="fs-12 text-muted mb-3 d-flex align-items-center"><i class="ti ti-category-2 me-1"></i>Summative Assessment</p>
+								<div class="border rounded p-2 mb-3">
+									<div class="row g-0 text-center">
+										<div class="col-4 border-end">
+											<p class="fs-11 text-muted mb-1">Total</p>
+											<h6 class="fs-14 mb-0">100</h6>
+										</div>
+										<div class="col-4 border-end">
+											<p class="fs-11 text-muted mb-1">Pass</p>
+											<h6 class="fs-14 mb-0">35</h6>
+										</div>
+										<div class="col-4">
+											<p class="fs-11 text-muted mb-1">Duration</p>
+											<h6 class="fs-14 mb-0">3h</h6>
+										</div>
+									</div>
+								</div>
+								<div class="d-flex align-items-center justify-content-between">
+									<span class="fs-12 text-muted">Weightage</span>
+									<span class="fs-12 fw-medium">15%</span>
+								</div>
+								<div class="progress progress-sm mt-2">
+									<div class="progress-bar bg-success" role="progressbar" style="width: 15%" aria-valuenow="15" aria-valuemin="0" aria-valuemax="100"></div>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<div class="col-12 col-xxl-3 col-xl-4 col-md-6 d-flex">
+						<div class="card flex-fill">
+							<div class="card-body">
+								<div class="d-flex align-items-start justify-content-between mb-3">
+									<div class="d-flex align-items-center">
+										<span class="avatar avatar-lg bg-primary-transparent text-primary rounded me-2"><i class="ti ti-repeat fs-20"></i></span>
+										<div>
+											<h6 class="fs-14 mb-1">Remedial Test</h6>
+											<div class="d-flex align-items-center flex-wrap gap-1">
+												<span class="badge badge-soft-bordered fs-10">RT-12</span>
+												<span class="badge badge-soft-success d-inline-flex align-items-center"><i class="ti ti-circle-filled fs-5 me-1"></i>Active</span>
+											</div>
+										</div>
+									</div>
+									<div class="dropdown">
+										<a href="javascript:void(0);" class="btn btn-icon btn-sm rounded-circle flex-shrink-0" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Exam type actions"><i class="ti ti-dots-vertical"></i></a>
+										<ul class="dropdown-menu dropdown-menu-end p-2">
+											<li><a class="dropdown-item rounded-1" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#config_settings"><i class="ti ti-eye me-2"></i>View Exam Type</a></li>
+											<li><a class="dropdown-item rounded-1" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#edit_item"><i class="ti ti-edit me-2"></i>Edit</a></li>
+											<li><a class="dropdown-item rounded-1" href="javascript:void(0);"><i class="ti ti-copy me-2"></i>Duplicate</a></li>
+											<li><a class="dropdown-item rounded-1" href="javascript:void(0);"><i class="ti ti-printer me-2"></i>Print</a></li>
+											<li><hr class="dropdown-divider"></li>
+											<li><a class="dropdown-item rounded-1 text-danger" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#delete_modal"><i class="ti ti-archive me-2"></i>Archive</a></li>
+										</ul>
+									</div>
+								</div>
+								<p class="fs-12 text-muted mb-3 d-flex align-items-center"><i class="ti ti-category-2 me-1"></i>Remedial Assessment</p>
+								<div class="border rounded p-2 mb-3">
+									<div class="row g-0 text-center">
+										<div class="col-4 border-end">
+											<p class="fs-11 text-muted mb-1">Total</p>
+											<h6 class="fs-14 mb-0">25</h6>
+										</div>
+										<div class="col-4 border-end">
+											<p class="fs-11 text-muted mb-1">Pass</p>
+											<h6 class="fs-14 mb-0">10</h6>
+										</div>
+										<div class="col-4">
+											<p class="fs-11 text-muted mb-1">Duration</p>
+											<h6 class="fs-14 mb-0">1h</h6>
+										</div>
+									</div>
+								</div>
+								<div class="d-flex align-items-center justify-content-between">
+									<span class="fs-12 text-muted">Weightage</span>
+									<span class="fs-12 fw-medium">05%</span>
+								</div>
+								<div class="progress progress-sm mt-2">
+									<div class="progress-bar bg-primary" role="progressbar" style="width: 5%" aria-valuenow="5" aria-valuemin="0" aria-valuemax="100"></div>
+								</div>
+							</div>
+						</div>
+					</div>
+
+				</div>
+				<!-- /Exam Type Cards -->
+
+
+			</div>
+		</div>
+		<!-- /Page Wrapper -->
+
+			<!-- Configuration Settings -->
+			<div class="modal fade" id="config_settings">
+				<div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl">
+					<div class="modal-content">
+						<div class="modal-header">
+							<div class="d-flex align-items-center">
+								<span class="avatar avatar-lg bg-purple-transparent text-purple rounded me-2"><i class="ti ti-settings fs-20"></i></span>
+								<div>
+									<h4 class="modal-title mb-1">Configuration Settings</h4>
+									<p class="mb-0 fs-13 text-muted">Quarterly Exam &nbsp;&#8226;&nbsp; QE-04 &nbsp;&#8226;&nbsp; Academic Year 2026 / 2027</p>
+								</div>
+							</div>
+							<button type="button" class="btn-close custom-btn-close" data-bs-dismiss="modal" aria-label="Close"><i class="ti ti-x"></i></button>
+						</div>
+						<div class="modal-body">
+							<div class="d-flex align-items-center justify-content-between mb-3">
+								<p class="mb-0 fs-13 text-muted">Rules applied to every examination created under this exam type</p>
+								<span class="badge badge-soft-info d-none d-sm-inline-flex align-items-center"><i class="ti ti-lock me-1"></i>Read Only Preview</span>
+							</div>
+							<div class="row">
+
+								<!-- General Information -->
+								<div class="col-12 col-xl-4 col-lg-6 d-flex">
+									<div class="card flex-fill">
+										<div class="card-header d-flex align-items-center">
+											<span class="avatar avatar-sm bg-primary-transparent text-primary rounded me-2"><i class="ti ti-info-circle"></i></span>
+											<h5 class="mb-0 fs-15">General Information</h5>
+										</div>
+										<ul class="list-group list-group-flush">
+											<li class="list-group-item d-flex align-items-center justify-content-between"><span class="fs-13 text-muted">Exam Type Name</span><span class="fs-13 fw-medium">Quarterly Exam</span></li>
+											<li class="list-group-item d-flex align-items-center justify-content-between"><span class="fs-13 text-muted">Short Code</span><span class="fs-13 fw-medium">QE-04</span></li>
+											<li class="list-group-item d-flex align-items-center justify-content-between"><span class="fs-13 text-muted">Assessment Category</span><span class="fs-13 fw-medium">Summative</span></li>
+											<li class="list-group-item d-flex align-items-center justify-content-between"><span class="fs-13 text-muted">Academic Year</span><span class="fs-13 fw-medium">2026 / 2027</span></li>
+											<li class="list-group-item d-flex align-items-center justify-content-between"><span class="fs-13 text-muted">Term</span><span class="fs-13 fw-medium">Term I</span></li>
+											<li class="list-group-item d-flex align-items-center justify-content-between"><span class="fs-13 text-muted">Status</span><span class="badge badge-soft-success d-inline-flex align-items-center"><i class="ti ti-circle-filled fs-5 me-1"></i>Active</span></li>
+										</ul>
+									</div>
+								</div>
+
+								<!-- Marks Configuration -->
+								<div class="col-12 col-xl-4 col-lg-6 d-flex">
+									<div class="card flex-fill">
+										<div class="card-header d-flex align-items-center">
+											<span class="avatar avatar-sm bg-info-transparent text-info rounded me-2"><i class="ti ti-math-symbols"></i></span>
+											<h6 class="mb-0">Marks Configuration</h6>
+										</div>
+										<ul class="list-group list-group-flush">
+											<li class="list-group-item d-flex align-items-center justify-content-between"><span class="fs-13 text-muted">Total Marks</span><span class="fs-13 fw-medium">100</span></li>
+											<li class="list-group-item d-flex align-items-center justify-content-between"><span class="fs-13 text-muted">Theory Marks</span><span class="fs-13 fw-medium">70</span></li>
+											<li class="list-group-item d-flex align-items-center justify-content-between"><span class="fs-13 text-muted">Practical Marks</span><span class="fs-13 fw-medium">20</span></li>
+											<li class="list-group-item d-flex align-items-center justify-content-between"><span class="fs-13 text-muted">Internal Marks</span><span class="fs-13 fw-medium">10</span></li>
+											<li class="list-group-item d-flex align-items-center justify-content-between"><span class="fs-13 text-muted">Decimal Places</span><span class="fs-13 fw-medium">2</span></li>
+											<li class="list-group-item d-flex align-items-center justify-content-between"><span class="fs-13 text-muted">Rounding Method</span><span class="fs-13 fw-medium">Round Half Up</span></li>
+										</ul>
+									</div>
+								</div>
+
+								<!-- Grading System -->
+								<div class="col-12 col-xl-4 col-lg-6 d-flex">
+									<div class="card flex-fill">
+										<div class="card-header d-flex align-items-center justify-content-between">
+											<div class="d-flex align-items-center">
+												<span class="avatar avatar-sm bg-purple-transparent text-purple rounded me-2"><i class="ti ti-award"></i></span>
+												<h6 class="mb-0">Grading System</h6>
+											</div>
+											<span class="badge badge-soft-bordered fs-10">CBSE 8-Point</span>
+										</div>
+										<div class="card-body">
+											<div class="d-flex align-items-center justify-content-between mb-3">
+												<span class="fs-13 text-muted">Grade Scale</span>
+												<span class="fs-13 fw-medium">A1 &ndash; E</span>
+											</div>
+											<div class="d-flex flex-wrap gap-2">
+												<span class="badge badge-soft-success">A1 &nbsp;91-100</span>
+												<span class="badge badge-soft-success">A2 &nbsp;81-90</span>
+												<span class="badge badge-soft-info">B1 &nbsp;71-80</span>
+												<span class="badge badge-soft-info">B2 &nbsp;61-70</span>
+												<span class="badge badge-soft-warning">C1 &nbsp;51-60</span>
+												<span class="badge badge-soft-warning">C2 &nbsp;41-50</span>
+												<span class="badge badge-soft-secondary">D &nbsp;33-40</span>
+												<span class="badge badge-soft-danger">E &nbsp;Below 33</span>
+											</div>
+											<hr class="my-3">
+											<div class="d-flex align-items-center justify-content-between mb-2">
+												<span class="fs-13 text-muted">Grade Points Enabled</span>
+												<span class="badge badge-soft-success">Yes</span>
+											</div>
+											<div class="d-flex align-items-center justify-content-between">
+												<span class="fs-13 text-muted">CGPA Calculation</span>
+												<span class="fs-13 fw-medium">Weighted Average</span>
+											</div>
+										</div>
+									</div>
+								</div>
+
+								<!-- Passing Criteria -->
+								<div class="col-12 col-xl-4 col-lg-6 d-flex">
+									<div class="card flex-fill">
+										<div class="card-header d-flex align-items-center">
+											<span class="avatar avatar-sm bg-success-transparent text-success rounded me-2"><i class="ti ti-checkup-list"></i></span>
+											<h6 class="mb-0">Passing Criteria</h6>
+										</div>
+										<ul class="list-group list-group-flush">
+											<li class="list-group-item d-flex align-items-center justify-content-between"><span class="fs-13 text-muted">Overall Pass Mark</span><span class="fs-13 fw-medium">35 / 100</span></li>
+											<li class="list-group-item d-flex align-items-center justify-content-between"><span class="fs-13 text-muted">Theory Minimum</span><span class="fs-13 fw-medium">24 / 70</span></li>
+											<li class="list-group-item d-flex align-items-center justify-content-between"><span class="fs-13 text-muted">Practical Minimum</span><span class="fs-13 fw-medium">07 / 20</span></li>
+											<li class="list-group-item d-flex align-items-center justify-content-between"><span class="fs-13 text-muted">Subject Wise Pass</span><span class="badge badge-soft-success">Mandatory</span></li>
+											<li class="list-group-item d-flex align-items-center justify-content-between"><span class="fs-13 text-muted">Aggregate Pass</span><span class="fs-13 fw-medium">40%</span></li>
+											<li class="list-group-item d-flex align-items-center justify-content-between"><span class="fs-13 text-muted">Grace Marks Limit</span><span class="fs-13 fw-medium">05 Marks</span></li>
+										</ul>
+									</div>
+								</div>
+
+								<!-- Weightage -->
+								<div class="col-12 col-xl-4 col-lg-6 d-flex">
+									<div class="card flex-fill">
+										<div class="card-header d-flex align-items-center justify-content-between">
+											<div class="d-flex align-items-center">
+												<span class="avatar avatar-sm bg-warning-transparent text-warning rounded me-2"><i class="ti ti-chart-pie"></i></span>
+												<h6 class="mb-0">Weightage</h6>
+											</div>
+											<span class="badge badge-soft-bordered fs-10">Total 100%</span>
+										</div>
+										<div class="card-body">
+											<div class="mb-3">
+												<div class="d-flex align-items-center justify-content-between mb-1">
+													<span class="fs-13 text-muted">Theory Component</span>
+													<span class="fs-13 fw-medium">70%</span>
+												</div>
+												<div class="progress progress-sm">
+													<div class="progress-bar bg-primary" role="progressbar" style="width: 70%" aria-valuenow="70" aria-valuemin="0" aria-valuemax="100"></div>
+												</div>
+											</div>
+											<div class="mb-3">
+												<div class="d-flex align-items-center justify-content-between mb-1">
+													<span class="fs-13 text-muted">Practical Component</span>
+													<span class="fs-13 fw-medium">20%</span>
+												</div>
+												<div class="progress progress-sm">
+													<div class="progress-bar bg-info" role="progressbar" style="width: 20%" aria-valuenow="20" aria-valuemin="0" aria-valuemax="100"></div>
+												</div>
+											</div>
+											<div class="mb-3">
+												<div class="d-flex align-items-center justify-content-between mb-1">
+													<span class="fs-13 text-muted">Internal Assessment</span>
+													<span class="fs-13 fw-medium">10%</span>
+												</div>
+												<div class="progress progress-sm">
+													<div class="progress-bar bg-success" role="progressbar" style="width: 10%" aria-valuenow="10" aria-valuemin="0" aria-valuemax="100"></div>
+												</div>
+											</div>
+											<div class="d-flex align-items-center justify-content-between">
+												<span class="fs-13 text-muted">Contribution to Final Result</span>
+												<span class="fs-13 fw-medium">15%</span>
+											</div>
+										</div>
+									</div>
+								</div>
+
+								<!-- Practical Assessment -->
+								<div class="col-12 col-xl-4 col-lg-6 d-flex">
+									<div class="card flex-fill">
+										<div class="card-header d-flex align-items-center">
+											<span class="avatar avatar-sm bg-skyblue-transparent text-skyblue rounded me-2"><i class="ti ti-flask-2"></i></span>
+											<h6 class="mb-0">Practical Assessment</h6>
+										</div>
+										<ul class="list-group list-group-flush">
+											<li class="list-group-item d-flex align-items-center justify-content-between"><span class="fs-13 text-muted">Practical Enabled</span><span class="badge badge-soft-success">Enabled</span></li>
+											<li class="list-group-item d-flex align-items-center justify-content-between"><span class="fs-13 text-muted">Applicable Subjects</span><span class="fs-13 fw-medium">Science, Computer</span></li>
+											<li class="list-group-item d-flex align-items-center justify-content-between"><span class="fs-13 text-muted">Lab Session Duration</span><span class="fs-13 fw-medium">2 Hours</span></li>
+											<li class="list-group-item d-flex align-items-center justify-content-between"><span class="fs-13 text-muted">External Examiner</span><span class="badge badge-soft-info">Required</span></li>
+											<li class="list-group-item d-flex align-items-center justify-content-between"><span class="fs-13 text-muted">Record Book Marks</span><span class="fs-13 fw-medium">05</span></li>
+											<li class="list-group-item d-flex align-items-center justify-content-between"><span class="fs-13 text-muted">Viva Component</span><span class="fs-13 fw-medium">05</span></li>
+										</ul>
+									</div>
+								</div>
+
+								<!-- Internal Assessment -->
+								<div class="col-12 col-xl-4 col-lg-6 d-flex">
+									<div class="card flex-fill">
+										<div class="card-header d-flex align-items-center">
+											<span class="avatar avatar-sm bg-pink-transparent text-pink rounded me-2"><i class="ti ti-clipboard-check"></i></span>
+											<h6 class="mb-0">Internal Assessment</h6>
+										</div>
+										<ul class="list-group list-group-flush">
+											<li class="list-group-item d-flex align-items-center justify-content-between"><span class="fs-13 text-muted">Included in Result</span><span class="badge badge-soft-success">Yes</span></li>
+											<li class="list-group-item d-flex align-items-center justify-content-between"><span class="fs-13 text-muted">Class Participation</span><span class="fs-13 fw-medium">03 Marks</span></li>
+											<li class="list-group-item d-flex align-items-center justify-content-between"><span class="fs-13 text-muted">Homework &amp; Assignment</span><span class="fs-13 fw-medium">04 Marks</span></li>
+											<li class="list-group-item d-flex align-items-center justify-content-between"><span class="fs-13 text-muted">Portfolio Submission</span><span class="fs-13 fw-medium">03 Marks</span></li>
+											<li class="list-group-item d-flex align-items-center justify-content-between"><span class="fs-13 text-muted">Evaluated By</span><span class="fs-13 fw-medium">Subject Teacher</span></li>
+											<li class="list-group-item d-flex align-items-center justify-content-between"><span class="fs-13 text-muted">Entry Deadline</span><span class="fs-13 fw-medium">3 Days Before</span></li>
+										</ul>
+									</div>
+								</div>
+
+								<!-- Attendance Requirement -->
+								<div class="col-12 col-xl-4 col-lg-6 d-flex">
+									<div class="card flex-fill">
+										<div class="card-header d-flex align-items-center">
+											<span class="avatar avatar-sm bg-teal-transparent text-teal rounded me-2"><i class="ti ti-calendar-check"></i></span>
+											<h6 class="mb-0">Attendance Requirement</h6>
+										</div>
+										<div class="card-body">
+											<div class="d-flex align-items-center justify-content-between mb-1">
+												<span class="fs-13 text-muted">Minimum Attendance to Appear</span>
+												<span class="fs-13 fw-medium">75%</span>
+											</div>
+											<div class="progress progress-sm mb-3">
+												<div class="progress-bar bg-teal" role="progressbar" style="width: 75%" aria-valuenow="75" aria-valuemin="0" aria-valuemax="100"></div>
+											</div>
+											<ul class="list-group list-group-flush">
+												<li class="list-group-item px-0 d-flex align-items-center justify-content-between"><span class="fs-13 text-muted">Medical Exemption</span><span class="badge badge-soft-success">Allowed</span></li>
+												<li class="list-group-item px-0 d-flex align-items-center justify-content-between"><span class="fs-13 text-muted">Condonation Limit</span><span class="fs-13 fw-medium">10%</span></li>
+												<li class="list-group-item px-0 d-flex align-items-center justify-content-between"><span class="fs-13 text-muted">Approval Authority</span><span class="fs-13 fw-medium">Principal</span></li>
+												<li class="list-group-item px-0 border-0 pb-0 d-flex align-items-center justify-content-between"><span class="fs-13 text-muted">Shortage Notification</span><span class="badge badge-soft-warning">Auto Alert</span></li>
+											</ul>
+										</div>
+									</div>
+								</div>
+
+								<!-- Result Publishing -->
+								<div class="col-12 col-xl-4 col-lg-6 d-flex">
+									<div class="card flex-fill">
+										<div class="card-header d-flex align-items-center">
+											<span class="avatar avatar-sm bg-secondary-transparent text-secondary rounded me-2"><i class="ti ti-send"></i></span>
+											<h6 class="mb-0">Result Publishing</h6>
+										</div>
+										<ul class="list-group list-group-flush">
+											<li class="list-group-item d-flex align-items-center justify-content-between"><span class="fs-13 text-muted">Publishing Mode</span><span class="fs-13 fw-medium">Scheduled</span></li>
+											<li class="list-group-item d-flex align-items-center justify-content-between"><span class="fs-13 text-muted">Publish Date</span><span class="fs-13 fw-medium">28 Sep 2026</span></li>
+											<li class="list-group-item d-flex align-items-center justify-content-between"><span class="fs-13 text-muted">Approval Workflow</span><span class="badge badge-soft-info">2 Level</span></li>
+											<li class="list-group-item d-flex align-items-center justify-content-between"><span class="fs-13 text-muted">Parent Portal Visibility</span><span class="badge badge-soft-success">Enabled</span></li>
+											<li class="list-group-item d-flex align-items-center justify-content-between"><span class="fs-13 text-muted">SMS &amp; Email Alert</span><span class="badge badge-soft-success">Enabled</span></li>
+											<li class="list-group-item d-flex align-items-center justify-content-between"><span class="fs-13 text-muted">Report Card Template</span><span class="fs-13 fw-medium">Standard Term</span></li>
+										</ul>
+									</div>
+								</div>
+
+								<!-- Promotion Rules -->
+								<div class="col-12 col-xl-4 col-lg-6 d-flex">
+									<div class="card flex-fill">
+										<div class="card-header d-flex align-items-center">
+											<span class="avatar avatar-sm bg-danger-transparent text-danger rounded me-2"><i class="ti ti-stairs-up"></i></span>
+											<h6 class="mb-0">Promotion Rules</h6>
+										</div>
+										<ul class="list-group list-group-flush">
+											<li class="list-group-item d-flex align-items-center justify-content-between"><span class="fs-13 text-muted">Counts Toward Promotion</span><span class="badge badge-soft-success">Yes</span></li>
+											<li class="list-group-item d-flex align-items-center justify-content-between"><span class="fs-13 text-muted">Minimum Aggregate</span><span class="fs-13 fw-medium">40%</span></li>
+											<li class="list-group-item d-flex align-items-center justify-content-between"><span class="fs-13 text-muted">Maximum Failed Subjects</span><span class="fs-13 fw-medium">02</span></li>
+											<li class="list-group-item d-flex align-items-center justify-content-between"><span class="fs-13 text-muted">Compartment Exam</span><span class="badge badge-soft-info">Permitted</span></li>
+											<li class="list-group-item d-flex align-items-center justify-content-between"><span class="fs-13 text-muted">Detention Policy</span><span class="fs-13 fw-medium">After 2 Attempts</span></li>
+											<li class="list-group-item d-flex align-items-center justify-content-between"><span class="fs-13 text-muted">Promotion Committee</span><span class="badge badge-soft-warning">Review Required</span></li>
+										</ul>
+									</div>
+								</div>
+
+							</div>
+						</div>
+						<div class="modal-footer justify-content-between flex-wrap gap-2">
+							<p class="mb-0 fs-12 text-muted"><i class="ti ti-history me-1"></i>Last updated on 12 Jul 2026 by Kevin Larry</p>
+							<div class="d-flex align-items-center gap-2">
+								<button type="button" class="btn btn-outline-light bg-white d-inline-flex align-items-center"><i class="ti ti-printer me-1"></i>Print</button>
+								<a href="javascript:void(0);" class="btn btn-light" data-bs-dismiss="modal">Close</a>
+								<button type="button" class="btn btn-primary" data-bs-dismiss="modal" data-bs-toggle="modal" data-bs-target="#edit_config">Edit Configuration</button>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<!-- Edit Configuration -->
+			<div class="modal fade" id="edit_config">
+				<div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl">
+					<div class="modal-content">
+						<div class="modal-header">
+							<div class="d-flex align-items-center">
+								<span class="avatar avatar-lg bg-primary-transparent text-primary rounded me-2"><i class="ti ti-adjustments fs-20"></i></span>
+								<div>
+									<h4 class="modal-title mb-1">Edit Configuration</h4>
+									<p class="mb-0 fs-13 text-muted">Quarterly Exam &nbsp;&#8226;&nbsp; QE-04 &nbsp;&#8226;&nbsp; Academic Year 2026 / 2027</p>
+								</div>
+							</div>
+							<button type="button" class="btn-close custom-btn-close" data-bs-dismiss="modal" aria-label="Close"><i class="ti ti-x"></i></button>
+						</div>
+						<form action="exam-types.html" class="d-flex flex-column overflow-hidden">
+							<div class="modal-body">
+								<div class="alert alert-warning d-flex align-items-center mb-3" role="alert">
+									<i class="ti ti-alert-triangle me-2"></i>
+									<span class="fs-13">Changes apply to all 18 examinations linked to this exam type and are recorded in the audit log.</span>
+								</div>
+
+								<div class="row">
+
+									<!-- General Information -->
+									<div class="col-12 col-lg-6 d-flex">
+										<div class="card flex-fill">
+											<div class="card-header d-flex align-items-center">
+												<span class="avatar avatar-sm bg-primary-transparent text-primary rounded me-2"><i class="ti ti-info-circle"></i></span>
+												<h5 class="mb-0 fs-15">General Information</h5>
+											</div>
+											<div class="card-body">
+												<div class="row">
+													<div class="col-md-6"><div class="mb-3"><label class="form-label" for="exam-type-name">Exam Type Name</label><input type="text" class="form-control" value="Quarterly Exam" id="exam-type-name"></div></div>
+													<div class="col-md-6"><div class="mb-3"><label class="form-label" for="short-code">Short Code</label><input type="text" class="form-control" value="QE-04" id="short-code"></div></div>
+													<div class="col-md-6"><div class="mb-3"><label class="form-label" for="assessment-category-2">Assessment Category</label><select class="form-select" id="assessment-category-2"><option selected>Summative</option><option>Formative</option><option>Practical</option><option>Continuous</option></select></div></div>
+													<div class="col-md-6"><div class="mb-3"><label class="form-label" for="academic-year-2">Academic Year</label><select class="form-select" id="academic-year-2"><option selected>2026 / 2027</option><option>2025 / 2026</option></select></div></div>
+													<div class="col-md-6"><div class="mb-3"><label class="form-label" for="term-2">Term</label><select class="form-select" id="term-2"><option selected>Term I</option><option>Term II</option><option>Full Year</option></select></div></div>
+													<div class="col-md-6"><div class="mb-0"><label class="form-label" for="status-2">Status</label><select class="form-select" id="status-2"><option selected>Active</option><option>Draft</option><option>Archived</option></select></div></div>
+												</div>
+											</div>
+										</div>
+									</div>
+
+									<!-- Marks Configuration -->
+									<div class="col-12 col-lg-6 d-flex">
+										<div class="card flex-fill">
+											<div class="card-header d-flex align-items-center">
+												<span class="avatar avatar-sm bg-info-transparent text-info rounded me-2"><i class="ti ti-math-symbols"></i></span>
+												<h6 class="mb-0">Marks Configuration</h6>
+											</div>
+											<div class="card-body">
+												<div class="row">
+													<div class="col-md-6"><div class="mb-3"><label class="form-label" for="total-marks">Total Marks</label><input type="text" class="form-control" value="100" id="total-marks"></div></div>
+													<div class="col-md-6"><div class="mb-3"><label class="form-label" for="theory-marks">Theory Marks</label><input type="text" class="form-control" value="70" id="theory-marks"></div></div>
+													<div class="col-md-6"><div class="mb-3"><label class="form-label" for="practical-marks">Practical Marks</label><input type="text" class="form-control" value="20" id="practical-marks"></div></div>
+													<div class="col-md-6"><div class="mb-3"><label class="form-label" for="internal-marks">Internal Marks</label><input type="text" class="form-control" value="10" id="internal-marks"></div></div>
+													<div class="col-md-6"><div class="mb-3"><label class="form-label" for="decimal-places">Decimal Places</label><select class="form-select" id="decimal-places"><option>0</option><option>1</option><option selected>2</option></select></div></div>
+													<div class="col-md-6"><div class="mb-0"><label class="form-label" for="rounding-method">Rounding Method</label><select class="form-select" id="rounding-method"><option selected>Round Half Up</option><option>Round Half Down</option><option>Truncate</option></select></div></div>
+												</div>
+											</div>
+										</div>
+									</div>
+
+									<!-- Grading System -->
+									<div class="col-12 col-lg-6 d-flex">
+										<div class="card flex-fill">
+											<div class="card-header d-flex align-items-center">
+												<span class="avatar avatar-sm bg-purple-transparent text-purple rounded me-2"><i class="ti ti-award"></i></span>
+												<h6 class="mb-0">Grading System</h6>
+											</div>
+											<div class="card-body">
+												<div class="row">
+													<div class="col-md-6"><div class="mb-3"><label class="form-label" for="grade-scale">Grade Scale</label><select class="form-select" id="grade-scale"><option selected>CBSE 8-Point (A1 &ndash; E)</option><option>Percentage</option><option>Pass / Fail</option></select></div></div>
+													<div class="col-md-6"><div class="mb-3"><label class="form-label" for="cgpa-calculation">CGPA Calculation</label><select class="form-select" id="cgpa-calculation"><option selected>Weighted Average</option><option>Simple Average</option><option>Best of Five</option></select></div></div>
+													<div class="col-md-6"><div class="mb-3"><label class="form-label" for="highest-grade-boundary">Highest Grade Boundary</label><input type="text" class="form-control" value="91 - 100" id="highest-grade-boundary"></div></div>
+													<div class="col-md-6"><div class="mb-3"><label class="form-label" for="lowest-grade-boundary">Lowest Grade Boundary</label><input type="text" class="form-control" value="Below 33" id="lowest-grade-boundary"></div></div>
+													<div class="col-md-12">
+														<div class="form-check form-switch mb-0">
+															<input class="form-check-input" type="checkbox" role="switch" id="cfg_grade_points" checked>
+															<label class="form-check-label fs-13" for="cfg_grade_points">Enable grade points on report cards</label>
+														</div>
+													</div>
+												</div>
+											</div>
+										</div>
+									</div>
+
+									<!-- Passing Criteria -->
+									<div class="col-12 col-lg-6 d-flex">
+										<div class="card flex-fill">
+											<div class="card-header d-flex align-items-center">
+												<span class="avatar avatar-sm bg-success-transparent text-success rounded me-2"><i class="ti ti-checkup-list"></i></span>
+												<h6 class="mb-0">Passing Criteria</h6>
+											</div>
+											<div class="card-body">
+												<div class="row">
+													<div class="col-md-6"><div class="mb-3"><label class="form-label" for="overall-pass-mark">Overall Pass Mark</label><input type="text" class="form-control" value="35" id="overall-pass-mark"></div></div>
+													<div class="col-md-6"><div class="mb-3"><label class="form-label" for="aggregate-pass">Aggregate Pass (%)</label><input type="text" class="form-control" value="40" id="aggregate-pass"></div></div>
+													<div class="col-md-6"><div class="mb-3"><label class="form-label" for="theory-minimum">Theory Minimum</label><input type="text" class="form-control" value="24" id="theory-minimum"></div></div>
+													<div class="col-md-6"><div class="mb-3"><label class="form-label" for="practical-minimum">Practical Minimum</label><input type="text" class="form-control" value="07" id="practical-minimum"></div></div>
+													<div class="col-md-6"><div class="mb-3"><label class="form-label" for="grace-marks-limit">Grace Marks Limit</label><input type="text" class="form-control" value="05" id="grace-marks-limit"></div></div>
+													<div class="col-md-6">
+														<div class="form-check form-switch mt-md-4 pt-md-1 mb-0">
+															<input class="form-check-input" type="checkbox" role="switch" id="cfg_subject_pass" checked>
+															<label class="form-check-label fs-13" for="cfg_subject_pass">Subject wise pass mandatory</label>
+														</div>
+													</div>
+												</div>
+											</div>
+										</div>
+									</div>
+
+									<!-- Weightage -->
+									<div class="col-12 col-lg-6 d-flex">
+										<div class="card flex-fill">
+											<div class="card-header d-flex align-items-center justify-content-between">
+												<div class="d-flex align-items-center">
+													<span class="avatar avatar-sm bg-warning-transparent text-warning rounded me-2"><i class="ti ti-chart-pie"></i></span>
+													<h6 class="mb-0">Weightage</h6>
+												</div>
+												<span class="badge badge-soft-bordered fs-10">Must total 100%</span>
+											</div>
+											<div class="card-body">
+												<div class="row">
+													<div class="col-md-6"><div class="mb-3"><label class="form-label" for="theory-component">Theory Component (%)</label><input type="text" class="form-control" value="70" id="theory-component"></div></div>
+													<div class="col-md-6"><div class="mb-3"><label class="form-label" for="practical-component-2">Practical Component (%)</label><input type="text" class="form-control" value="20" id="practical-component-2"></div></div>
+													<div class="col-md-6"><div class="mb-3"><label class="form-label" for="internal-assessment">Internal Assessment (%)</label><input type="text" class="form-control" value="10" id="internal-assessment"></div></div>
+													<div class="col-md-6"><div class="mb-0"><label class="form-label" for="contribution-to-final-result">Contribution to Final Result (%)</label><input type="text" class="form-control" value="15" id="contribution-to-final-result"></div></div>
+												</div>
+											</div>
+										</div>
+									</div>
+
+									<!-- Practical Assessment -->
+									<div class="col-12 col-lg-6 d-flex">
+										<div class="card flex-fill">
+											<div class="card-header d-flex align-items-center">
+												<span class="avatar avatar-sm bg-skyblue-transparent text-skyblue rounded me-2"><i class="ti ti-flask-2"></i></span>
+												<h6 class="mb-0">Practical Assessment</h6>
+											</div>
+											<div class="card-body">
+												<div class="row">
+													<div class="col-md-6"><div class="mb-3"><label class="form-label" for="applicable-subjects">Applicable Subjects</label><select class="form-select" id="applicable-subjects"><option selected>Science, Computer</option><option>Science Only</option><option>All Subjects</option></select></div></div>
+													<div class="col-md-6"><div class="mb-3"><label class="form-label" for="lab-session-duration">Lab Session Duration</label><select class="form-select" id="lab-session-duration"><option>1 Hour</option><option selected>2 Hours</option><option>3 Hours</option></select></div></div>
+													<div class="col-md-6"><div class="mb-3"><label class="form-label" for="record-book-marks">Record Book Marks</label><input type="text" class="form-control" value="05" id="record-book-marks"></div></div>
+													<div class="col-md-6"><div class="mb-3"><label class="form-label" for="viva-component">Viva Component</label><input type="text" class="form-control" value="05" id="viva-component"></div></div>
+													<div class="col-md-6">
+														<div class="form-check form-switch mb-2 mb-md-0">
+															<input class="form-check-input" type="checkbox" role="switch" id="cfg_practical" checked>
+															<label class="form-check-label fs-13" for="cfg_practical">Practical enabled</label>
+														</div>
+													</div>
+													<div class="col-md-6">
+														<div class="form-check form-switch mb-0">
+															<input class="form-check-input" type="checkbox" role="switch" id="cfg_external" checked>
+															<label class="form-check-label fs-13" for="cfg_external">External examiner required</label>
+														</div>
+													</div>
+												</div>
+											</div>
+										</div>
+									</div>
+
+									<!-- Internal Assessment -->
+									<div class="col-12 col-lg-6 d-flex">
+										<div class="card flex-fill">
+											<div class="card-header d-flex align-items-center">
+												<span class="avatar avatar-sm bg-pink-transparent text-pink rounded me-2"><i class="ti ti-clipboard-check"></i></span>
+												<h6 class="mb-0">Internal Assessment</h6>
+											</div>
+											<div class="card-body">
+												<div class="row">
+													<div class="col-md-4"><div class="mb-3"><label class="form-label" for="class-participation">Class Participation</label><input type="text" class="form-control" value="03" id="class-participation"></div></div>
+													<div class="col-md-4"><div class="mb-3"><label class="form-label" for="homework">Homework</label><input type="text" class="form-control" value="04" id="homework"></div></div>
+													<div class="col-md-4"><div class="mb-3"><label class="form-label" for="portfolio">Portfolio</label><input type="text" class="form-control" value="03" id="portfolio"></div></div>
+													<div class="col-md-6"><div class="mb-3"><label class="form-label" for="evaluated-by">Evaluated By</label><select class="form-select" id="evaluated-by"><option selected>Subject Teacher</option><option>Class Teacher</option><option>Department Head</option></select></div></div>
+													<div class="col-md-6"><div class="mb-3"><label class="form-label" for="entry-deadline">Entry Deadline</label><select class="form-select" id="entry-deadline"><option>1 Day Before</option><option selected>3 Days Before</option><option>7 Days Before</option></select></div></div>
+													<div class="col-md-12">
+														<div class="form-check form-switch mb-0">
+															<input class="form-check-input" type="checkbox" role="switch" id="cfg_internal" checked>
+															<label class="form-check-label fs-13" for="cfg_internal">Include internal assessment in final result</label>
+														</div>
+													</div>
+												</div>
+											</div>
+										</div>
+									</div>
+
+									<!-- Attendance Requirement -->
+									<div class="col-12 col-lg-6 d-flex">
+										<div class="card flex-fill">
+											<div class="card-header d-flex align-items-center">
+												<span class="avatar avatar-sm bg-teal-transparent text-teal rounded me-2"><i class="ti ti-calendar-check"></i></span>
+												<h6 class="mb-0">Attendance Requirement</h6>
+											</div>
+											<div class="card-body">
+												<div class="row">
+													<div class="col-md-6"><div class="mb-3"><label class="form-label" for="minimum-attendance">Minimum Attendance (%)</label><input type="text" class="form-control" value="75" id="minimum-attendance"></div></div>
+													<div class="col-md-6"><div class="mb-3"><label class="form-label" for="condonation-limit">Condonation Limit (%)</label><input type="text" class="form-control" value="10" id="condonation-limit"></div></div>
+													<div class="col-md-6"><div class="mb-3"><label class="form-label" for="approval-authority">Approval Authority</label><select class="form-select" id="approval-authority"><option selected>Principal</option><option>Vice Principal</option><option>Class Teacher</option></select></div></div>
+													<div class="col-md-6"><div class="mb-3"><label class="form-label" for="shortage-notification">Shortage Notification</label><select class="form-select" id="shortage-notification"><option selected>Auto Alert</option><option>Manual</option><option>Disabled</option></select></div></div>
+													<div class="col-md-12">
+														<div class="form-check form-switch mb-0">
+															<input class="form-check-input" type="checkbox" role="switch" id="cfg_medical" checked>
+															<label class="form-check-label fs-13" for="cfg_medical">Allow medical exemption</label>
+														</div>
+													</div>
+												</div>
+											</div>
+										</div>
+									</div>
+
+									<!-- Result Publishing -->
+									<div class="col-12 col-lg-6 d-flex">
+										<div class="card flex-fill">
+											<div class="card-header d-flex align-items-center">
+												<span class="avatar avatar-sm bg-secondary-transparent text-secondary rounded me-2"><i class="ti ti-send"></i></span>
+												<h6 class="mb-0">Result Publishing</h6>
+											</div>
+											<div class="card-body">
+												<div class="row">
+													<div class="col-md-6"><div class="mb-3"><label class="form-label" for="publishing-mode">Publishing Mode</label><select class="form-select" id="publishing-mode"><option selected>Scheduled</option><option>Immediate</option><option>Manual</option></select></div></div>
+													<div class="col-md-6">
+														<div class="mb-3">
+															<label class="form-label" for="publish-date">Publish Date</label>
+															<div class="input-icon position-relative">
+																<input type="text" class="form-control datetimepicker" value="28-09-2026" placeholder="dd-mm-yyyy" id="publish-date">
+																<span class="input-icon-addon"><i class="ti ti-calendar"></i></span>
+															</div>
+														</div>
+													</div>
+													<div class="col-md-6"><div class="mb-3"><label class="form-label" for="approval-workflow">Approval Workflow</label><select class="form-select" id="approval-workflow"><option>Single Level</option><option selected>2 Level</option><option>3 Level</option></select></div></div>
+													<div class="col-md-6"><div class="mb-3"><label class="form-label" for="report-card-template">Report Card Template</label><select class="form-select" id="report-card-template"><option selected>Standard Term</option><option>Detailed Term</option><option>Consolidated</option></select></div></div>
+													<div class="col-md-6">
+														<div class="form-check form-switch mb-2 mb-md-0">
+															<input class="form-check-input" type="checkbox" role="switch" id="cfg_parent_portal" checked>
+															<label class="form-check-label fs-13" for="cfg_parent_portal">Parent portal visibility</label>
+														</div>
+													</div>
+													<div class="col-md-6">
+														<div class="form-check form-switch mb-0">
+															<input class="form-check-input" type="checkbox" role="switch" id="cfg_alerts" checked>
+															<label class="form-check-label fs-13" for="cfg_alerts">SMS &amp; email alerts</label>
+														</div>
+													</div>
+												</div>
+											</div>
+										</div>
+									</div>
+
+									<!-- Promotion Rules -->
+									<div class="col-12 col-lg-6 d-flex">
+										<div class="card flex-fill">
+											<div class="card-header d-flex align-items-center">
+												<span class="avatar avatar-sm bg-danger-transparent text-danger rounded me-2"><i class="ti ti-stairs-up"></i></span>
+												<h6 class="mb-0">Promotion Rules</h6>
+											</div>
+											<div class="card-body">
+												<div class="row">
+													<div class="col-md-6"><div class="mb-3"><label class="form-label" for="minimum-aggregate">Minimum Aggregate (%)</label><input type="text" class="form-control" value="40" id="minimum-aggregate"></div></div>
+													<div class="col-md-6"><div class="mb-3"><label class="form-label" for="maximum-failed-subjects">Maximum Failed Subjects</label><input type="text" class="form-control" value="02" id="maximum-failed-subjects"></div></div>
+													<div class="col-md-6"><div class="mb-3"><label class="form-label" for="detention-policy">Detention Policy</label><select class="form-select" id="detention-policy"><option>After 1 Attempt</option><option selected>After 2 Attempts</option><option>Not Applicable</option></select></div></div>
+													<div class="col-md-6"><div class="mb-3"><label class="form-label" for="compartment-exam">Compartment Exam</label><select class="form-select" id="compartment-exam"><option selected>Permitted</option><option>Not Permitted</option></select></div></div>
+													<div class="col-md-6">
+														<div class="form-check form-switch mb-2 mb-md-0">
+															<input class="form-check-input" type="checkbox" role="switch" id="cfg_promotion" checked>
+															<label class="form-check-label fs-13" for="cfg_promotion">Counts toward promotion</label>
+														</div>
+													</div>
+													<div class="col-md-6">
+														<div class="form-check form-switch mb-0">
+															<input class="form-check-input" type="checkbox" role="switch" id="cfg_committee" checked>
+															<label class="form-check-label fs-13" for="cfg_committee">Promotion committee review</label>
+														</div>
+													</div>
+												</div>
+											</div>
+										</div>
+									</div>
+
+									<!-- Examination Rules -->
+									<div class="col-12 d-flex">
+										<div class="card flex-fill">
+											<div class="card-header d-flex align-items-center justify-content-between">
+												<div class="d-flex align-items-center">
+													<span class="avatar avatar-sm bg-primary-transparent text-primary rounded me-2"><i class="ti ti-gavel"></i></span>
+													<h6 class="mb-0">Examination Rules</h6>
+												</div>
+												<span class="badge badge-soft-bordered fs-10">Policy v2.4</span>
+											</div>
+											<div class="card-body">
+												<div class="row">
+													<div class="col-12 col-lg-4 col-md-6">
+														<div class="form-check form-switch mb-3">
+															<input class="form-check-input" type="checkbox" role="switch" id="cfg_grace" checked>
+															<label class="form-check-label fs-13" for="cfg_grace">Grace marks allowed</label>
+														</div>
+													</div>
+													<div class="col-12 col-lg-4 col-md-6">
+														<div class="form-check form-switch mb-3">
+															<input class="form-check-input" type="checkbox" role="switch" id="cfg_retest" checked>
+															<label class="form-check-label fs-13" for="cfg_retest">Retest allowed</label>
+														</div>
+													</div>
+													<div class="col-12 col-lg-4 col-md-6">
+														<div class="form-check form-switch mb-3">
+															<input class="form-check-input" type="checkbox" role="switch" id="cfg_improvement" checked>
+															<label class="form-check-label fs-13" for="cfg_improvement">Improvement exam</label>
+														</div>
+													</div>
+													<div class="col-12 col-lg-4 col-md-6">
+														<div class="form-check form-switch mb-3 mb-lg-0">
+															<input class="form-check-input" type="checkbox" role="switch" id="cfg_revaluation" checked>
+															<label class="form-check-label fs-13" for="cfg_revaluation">Revaluation on request</label>
+														</div>
+													</div>
+													<div class="col-12 col-lg-4 col-md-6">
+														<div class="form-check form-switch mb-3 mb-lg-0">
+															<input class="form-check-input" type="checkbox" role="switch" id="cfg_practical_mandatory" checked>
+															<label class="form-check-label fs-13" for="cfg_practical_mandatory">Practical mandatory</label>
+														</div>
+													</div>
+													<div class="col-12 col-lg-4 col-md-6">
+														<div class="form-check form-switch mb-0">
+															<input class="form-check-input" type="checkbox" role="switch" id="cfg_malpractice" checked>
+															<label class="form-check-label fs-13" for="cfg_malpractice">Strict malpractice policy</label>
+														</div>
+													</div>
+												</div>
+											</div>
+										</div>
+									</div>
+
+								</div>
+							</div>
+							<div class="modal-footer justify-content-between flex-wrap gap-2">
+								<p class="mb-0 fs-12 text-muted"><i class="ti ti-history me-1"></i>Last updated on 12 Jul 2026 by Kevin Larry</p>
+								<div class="d-flex align-items-center gap-2">
+									<a href="javascript:void(0);" class="btn btn-light" data-bs-dismiss="modal">Cancel</a>
+									<button type="submit" class="btn btn-primary">Save Configuration</button>
+								</div>
+							</div>
+						</form>
+					</div>
+				</div>
+			</div>
+			<!-- Add Exam Type -->
+			<div class="modal fade" id="add_item">
+				<div class="modal-dialog modal-dialog-centered modal-lg">
+					<div class="modal-content">
+						<div class="modal-header"><h4 class="modal-title">Add Exam Type</h4><button type="button" class="btn-close custom-btn-close" data-bs-dismiss="modal" aria-label="Close"><i class="ti ti-x"></i></button></div>
+						<form action="exam-types.html">
+							<div class="modal-body pb-1">
+								<div class="row">
+									<div class="col-md-6"><div class="mb-3"><label class="form-label" for="exam-type-name-2">Exam Type Name</label><input type="text" class="form-control" placeholder="Enter exam type name" id="exam-type-name-2"></div></div>
+									<div class="col-md-6"><div class="mb-3"><label class="form-label" for="short-code-2">Short Code</label><input type="text" class="form-control" placeholder="e.g. QE-04" id="short-code-2"></div></div>
+									<div class="col-md-6"><div class="mb-3"><label class="form-label" for="assessment-category-3">Assessment Category</label><select class="select" id="assessment-category-3"><option>Formative</option><option>Summative</option><option>Practical</option><option>Continuous</option></select></div></div>
+									<div class="col-md-6"><div class="mb-3"><label class="form-label" for="academic-year-3">Academic Year</label><select class="select" id="academic-year-3"><option>2026 / 2027</option><option>2025 / 2026</option></select></div></div>
+									<div class="col-md-4"><div class="mb-3"><label class="form-label" for="total-marks-2">Total Marks</label><input type="text" class="form-control" placeholder="100" id="total-marks-2"></div></div>
+									<div class="col-md-4"><div class="mb-3"><label class="form-label" for="pass-marks">Pass Marks</label><input type="text" class="form-control" placeholder="35" id="pass-marks"></div></div>
+									<div class="col-md-4"><div class="mb-3"><label class="form-label" for="duration">Duration</label><input type="text" class="form-control" placeholder="3 Hours" id="duration"></div></div>
+									<div class="col-md-6"><div class="mb-3"><label class="form-label" for="weightage-2">Weightage (%)</label><input type="text" class="form-control" placeholder="15" id="weightage-2"></div></div>
+									<div class="col-md-6"><div class="mb-3"><label class="form-label" for="status-3">Status</label><select class="select" id="status-3"><option>Active</option><option>Draft</option><option>Archived</option></select></div></div>
+									<div class="col-md-12"><div class="mb-3"><label class="form-label" for="description">Description</label><textarea class="form-control" rows="3" placeholder="Brief description of this exam type" id="description"></textarea></div></div>
+								</div>
+							</div>
+							<div class="modal-footer"><a href="#" class="btn btn-light me-2" data-bs-dismiss="modal">Cancel</a><button type="submit" class="btn btn-primary">Add Exam Type</button></div>
+						</form>
+					</div>
+				</div>
+			</div>
+			<!-- Edit Exam Type -->
+			<div class="modal fade" id="edit_item">
+				<div class="modal-dialog modal-dialog-centered modal-lg">
+					<div class="modal-content">
+						<div class="modal-header"><h4 class="modal-title">Edit Exam Type</h4><button type="button" class="btn-close custom-btn-close" data-bs-dismiss="modal" aria-label="Close"><i class="ti ti-x"></i></button></div>
+						<form action="exam-types.html">
+							<div class="modal-body pb-1">
+								<div class="row">
+									<div class="col-md-6"><div class="mb-3"><label class="form-label" for="exam-type-name-3">Exam Type Name</label><input type="text" class="form-control" value="Quarterly Exam" id="exam-type-name-3"></div></div>
+									<div class="col-md-6"><div class="mb-3"><label class="form-label" for="short-code-3">Short Code</label><input type="text" class="form-control" value="QE-04" id="short-code-3"></div></div>
+									<div class="col-md-6"><div class="mb-3"><label class="form-label" for="assessment-category-4">Assessment Category</label><select class="select" id="assessment-category-4"><option>Summative</option><option>Formative</option><option>Practical</option><option>Continuous</option></select></div></div>
+									<div class="col-md-6"><div class="mb-3"><label class="form-label" for="academic-year-4">Academic Year</label><select class="select" id="academic-year-4"><option>2026 / 2027</option><option>2025 / 2026</option></select></div></div>
+									<div class="col-md-4"><div class="mb-3"><label class="form-label" for="total-marks-3">Total Marks</label><input type="text" class="form-control" value="100" id="total-marks-3"></div></div>
+									<div class="col-md-4"><div class="mb-3"><label class="form-label" for="pass-marks-2">Pass Marks</label><input type="text" class="form-control" value="35" id="pass-marks-2"></div></div>
+									<div class="col-md-4"><div class="mb-3"><label class="form-label" for="duration-2">Duration</label><input type="text" class="form-control" value="3 Hours" id="duration-2"></div></div>
+									<div class="col-md-6"><div class="mb-3"><label class="form-label" for="weightage-3">Weightage (%)</label><input type="text" class="form-control" value="15" id="weightage-3"></div></div>
+									<div class="col-md-6"><div class="mb-3"><label class="form-label" for="status-4">Status</label><select class="select" id="status-4"><option>Active</option><option>Draft</option><option>Archived</option></select></div></div>
+									<div class="col-md-12"><div class="mb-3"><label class="form-label" for="description-2">Description</label><textarea class="form-control" rows="3" id="description-2">Term-end summative assessment conducted at the close of the first quarter.</textarea></div></div>
+								</div>
+							</div>
+							<div class="modal-footer"><a href="#" class="btn btn-light me-2" data-bs-dismiss="modal">Cancel</a><button type="submit" class="btn btn-primary">Save Changes</button></div>
+						</form>
+					</div>
+				</div>
+			</div>
+			<!-- Delete Modal -->
+			<div class="modal fade" id="delete_modal">
+				<div class="modal-dialog modal-dialog-centered">
+					<div class="modal-content">
+						<form action="exam-types.html">
+							<div class="modal-body text-center">
+								<span class="delete-icon"><i class="ti ti-trash-x"></i></span>
+								<h4>Confirm Deletion</h4>
+								<p>You want to delete all the marked items, this cant be undone once you delete.</p>
+								<div class="d-flex justify-content-center">
+									<a href="javascript:void(0);" class="btn btn-light me-3" data-bs-dismiss="modal">Cancel</a>
+									<button type="submit" class="btn btn-danger">Yes, Delete</button>
+								</div>
+							</div>
+						</form>
+					</div>
+				</div>
+			</div>
+			<!-- /Delete Modal -->
+		</div>
+		<!-- /Main Wrapper -->
+
+	<!-- Global Search Popup (index2) -->
+	<div class="mui-search-modal" id="muiSearchModal" role="dialog" aria-modal="true" aria-label="Search" hidden>
+		<div class="mui-search-backdrop" data-search-close></div>
+		<div class="mui-search-panel">
+			<div class="mui-search-top">
+				<i class="ti ti-search"></i>
+				<input type="text" id="muiSearchInput" placeholder="Search students, staff, classes, invoices..." autocomplete="off" aria-label="Search">
+				<span class="mui-search-esc">ESC</span>
+			</div>
+			<div class="mui-search-body">
+				<div class="mui-search-sec" data-search-recent>
+					<div class="mui-search-sec-hdr">Recent</div>
+					<a href="fees-master.html" class="mui-search-row"><span class="msr-ic"><i class="ti ti-clock"></i></span><span class="msr-txt">Fee collection report</span><i class="ti ti-corner-down-left msr-go"></i></a>
+					<a href="student-attendance.html" class="mui-search-row"><span class="msr-ic"><i class="ti ti-clock"></i></span><span class="msr-txt">Today's attendance</span><i class="ti ti-corner-down-left msr-go"></i></a>
+					<a href="schedule-exam.html" class="mui-search-row"><span class="msr-ic"><i class="ti ti-clock"></i></span><span class="msr-txt">Term-1 exam schedule</span><i class="ti ti-corner-down-left msr-go"></i></a>
+				</div>
+				<div class="mui-search-sec">
+					<div class="mui-search-sec-hdr">Quick links</div>
+					<a href="students.html" class="mui-search-row"><span class="msr-ic ic-blue"><i class="ti ti-users-group"></i></span><span class="msr-txt">Students</span><span class="msr-tag">Page</span></a>
+					<a href="teachers.html" class="mui-search-row"><span class="msr-ic ic-green"><i class="ti ti-chalkboard"></i></span><span class="msr-txt">Teachers</span><span class="msr-tag">Page</span></a>
+					<a href="fees-master.html" class="mui-search-row"><span class="msr-ic ic-amber"><i class="ti ti-report-money"></i></span><span class="msr-txt">Fees</span><span class="msr-tag">Page</span></a>
+					<a href="exams.html" class="mui-search-row"><span class="msr-ic ic-purple"><i class="ti ti-file-certificate"></i></span><span class="msr-txt">Examinations</span><span class="msr-tag">Page</span></a>
+					<a href="library-books.html" class="mui-search-row"><span class="msr-ic ic-teal"><i class="ti ti-books"></i></span><span class="msr-txt">Library</span><span class="msr-tag">Page</span></a>
+				</div>
+				<div class="mui-search-empty" data-search-empty><i class="ti ti-search-off"></i>No results found</div>
+			</div>
+			<div class="mui-search-foot">
+				<span><span class="mui-kbd">&#8593;</span><span class="mui-kbd">&#8595;</span>navigate</span>
+				<span><span class="mui-kbd">&#8629;</span>open</span>
+				<span><span class="mui-kbd">esc</span>close</span>
+			</div>
+		</div>
+	</div>
+
+
+	<!-- Bootstrap Core JS -->
+	<script src="assets/js/bootstrap.bundle.min.js"></script>
+
+
+	<!-- Feather Icon JS -->
+	<script src="assets/js/feather.min.js"></script>
+
+
+	<!-- Custom JS -->
+	<script src="assets/plugins/flatpickr/flatpickr.min.js"></script>
+	<script src="assets/plugins/choices/choices.min.js"></script>
+	<script src="assets/js/script.js"></script>
+	<h1 class="visually-hidden">Exam Types</h1>
+
+</body>
+
+</html>

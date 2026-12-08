@@ -1,0 +1,2135 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0">
+	<meta name="description" content="Preskool - Bootstrap Admin Template">
+	<meta name="keywords" content="admin, estimates, bootstrap, business, html5, responsive, Projects">
+	<meta name="author" content="Dreams technologies - Bootstrap Admin Template">
+	<meta name="robots" content="noindex, nofollow">
+	<title>Status Cards - Preskool Admin Template</title>
+
+	<!-- Favicon -->
+	<link rel="shortcut icon" type="image/x-icon" href="assets/img/favicon.png">
+
+	<!-- Theme Script js -->
+	<script src="assets/js/theme-script.js"></script>
+
+	<!-- Bootstrap CSS -->
+	<link rel="stylesheet" href="assets/css/bootstrap.min.css">
+
+	<!-- Feather CSS -->
+	<link rel="stylesheet" href="assets/plugins/icons/feather/feather.css">
+
+	<!-- Tabler Icon CSS -->
+	<link rel="stylesheet" href="assets/plugins/tabler-icons/tabler-icons.css">
+
+	<!-- Daterangepikcer CSS -->
+
+	<!-- Fontawesome CSS -->
+	<link rel="stylesheet" href="assets/plugins/fontawesome/css/fontawesome.min.css">
+	<link rel="stylesheet" href="assets/plugins/fontawesome/css/all.min.css">
+
+
+
+
+	<!-- Main CSS -->
+	<link rel="stylesheet" href="assets/css/style.css">
+
+
+	<!-- Extra showcase-only stat card designs -->
+	<style>
+		.scx{ --scx:#3577f1; --scx-rgb:53,119,241; --scx-bg:#fff; --scx-text:#1f2937; --scx-muted:#8f9bb3; --scx-border:rgba(17,24,39,.08);
+			position:relative; width:100%; background:var(--scx-bg); border:1px solid var(--scx-border); border-radius:18px; padding:1.25rem; overflow:hidden;
+			transition:transform .25s ease, box-shadow .25s ease; }
+		.scx:hover{ transform:translateY(-5px); box-shadow:0 .9rem 2rem rgba(17,24,39,.12); }
+		.scx .scx-label{ color:var(--scx-muted); font-size:.8rem; margin:0; }
+		.scx .scx-value{ color:var(--scx-text); font-size:1.7rem; font-weight:700; line-height:1.1; margin:.1rem 0 0; letter-spacing:-.02em; }
+		.scx .scx-ic{ display:inline-flex; align-items:center; justify-content:center; font-size:22px; }
+		.scx .scx-chip{ display:inline-flex; align-items:center; gap:.2rem; font-size:.68rem; font-weight:700; padding:.2rem .5rem; border-radius:50rem; background:rgba(var(--scx-rgb),.12); color:var(--scx); }
+		/* accents */
+		.a-primary{--scx:#3577f1;--scx-rgb:53,119,241;} .a-success{--scx:#0ca678;--scx-rgb:12,166,120;}
+		.a-info{--scx:#3b7ddd;--scx-rgb:59,125,221;} .a-warning{--scx:#f39c12;--scx-rgb:243,156,18;}
+		.a-danger{--scx:#e7515a;--scx-rgb:231,81,90;} .a-purple{--scx:#7c3aed;--scx-rgb:124,58,237;}
+		.a-teal{--scx:#12b3b3;--scx-rgb:18,179,179;} .a-pink{--scx:#e83e8c;--scx-rgb:232,62,140;}
+
+		/* 9. GLASS */
+		.scx-glass{ background:rgba(var(--scx-rgb),.08); backdrop-filter:blur(6px); border:1px solid rgba(var(--scx-rgb),.25); }
+		.scx-glass .scx-ic{ width:46px;height:46px;border-radius:14px;background:rgba(var(--scx-rgb),.18);color:var(--scx); margin-bottom:.6rem; }
+
+		/* 10. GRADIENT FILL */
+		.scx-grad{ background:linear-gradient(135deg,var(--scx),rgba(var(--scx-rgb),.75)); border:0; color:#fff; }
+		.scx-grad .scx-label{ color:rgba(255,255,255,.85); } .scx-grad .scx-value{ color:#fff; }
+		.scx-grad .scx-ic{ width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.2);color:#fff; }
+		.scx-grad .scx-chip{ background:rgba(255,255,255,.22); color:#fff; }
+		.scx-grad::after{ content:"";position:absolute;right:-24px;bottom:-24px;width:96px;height:96px;border-radius:50%;background:rgba(255,255,255,.12); }
+
+		/* 11. NEUMORPHIC */
+		.scx-neu{ background:#eef1f7; border:0; box-shadow:6px 6px 14px rgba(174,180,197,.6), -6px -6px 14px #fff; }
+		.scx-neu:hover{ box-shadow:8px 8px 18px rgba(174,180,197,.7), -8px -8px 18px #fff; }
+		.scx-neu .scx-ic{ width:48px;height:48px;border-radius:50%;color:var(--scx); background:#eef1f7; box-shadow:inset 3px 3px 6px rgba(174,180,197,.6), inset -3px -3px 6px #fff; margin-bottom:.6rem; }
+
+		/* 12. WATERMARK ICON */
+		.scx-water .scx-bg{ position:absolute; right:-6px; bottom:-14px; font-size:88px; color:rgba(var(--scx-rgb),.1); line-height:1; }
+		.scx-water .scx-chip{ margin-top:.5rem; }
+
+		/* 13. DONUT PROGRESS */
+		.scx-donut{ display:flex; align-items:center; gap:1rem; }
+		.scx-donut .scx-ring{ flex:0 0 66px; width:66px; height:66px; border-radius:50%; position:relative; display:flex; align-items:center; justify-content:center;
+			background:conic-gradient(var(--scx) calc(var(--p,70)*1%), rgba(var(--scx-rgb),.15) 0); }
+		.scx-donut .scx-ring::before{ content:""; position:absolute; width:50px;height:50px;border-radius:50%; background:var(--scx-bg); }
+		.scx-donut .scx-ring b{ position:relative; z-index:2; font-size:.85rem; color:var(--scx); }
+
+		/* 14. SPARK AREA */
+		.scx-spark .scx-bars{ display:flex; align-items:flex-end; gap:5px; height:40px; margin-top:.8rem; }
+		.scx-spark .scx-bars span{ flex:1; border-radius:4px 4px 0 0; background:linear-gradient(var(--scx), rgba(var(--scx-rgb),.25)); }
+
+		/* 15. GRADIENT-BORDER OUTLINE */
+		.scx-gborder{ border:0; background:
+			linear-gradient(var(--scx-bg),var(--scx-bg)) padding-box,
+			linear-gradient(135deg,var(--scx),#7c3aed) border-box; border:2px solid transparent; }
+		.scx-gborder .scx-ic{ width:46px;height:46px;border-radius:14px;background:rgba(var(--scx-rgb),.12);color:var(--scx); margin-bottom:.6rem; }
+
+		/* 16. SPLIT DUAL-METRIC */
+		.scx-split .scx-sub{ display:flex; align-items:center; justify-content:space-between; border-top:1px solid var(--scx-border); margin-top:.85rem; padding-top:.7rem; }
+		.scx-split .scx-ic{ width:44px;height:44px;border-radius:12px;background:rgba(var(--scx-rgb),.12);color:var(--scx); }
+
+		/* dark mode */
+		[data-theme="dark"] .scx{ --scx-bg:#1a2233; --scx-text:#e9edf5; --scx-muted:#8a94a6; --scx-border:rgba(255,255,255,.08); }
+		[data-theme="dark"] .scx-neu{ background:#1a2233; box-shadow:6px 6px 14px rgba(0,0,0,.45), -6px -6px 14px rgba(255,255,255,.03); }
+		[data-theme="dark"] .scx-neu .scx-ic{ background:#1a2233; box-shadow:inset 3px 3px 6px rgba(0,0,0,.5), inset -3px -3px 6px rgba(255,255,255,.04); }
+		[data-theme="dark"] .scx-glass{ background:rgba(var(--scx-rgb),.12); }
+
+		/* 17. GAUGE KPI */
+		.scx-gauge{ display:flex; align-items:center; justify-content:space-between; gap:1rem; }
+		.scx-gauge .scx-g{ flex:0 0 62px; width:62px; height:62px; border-radius:50%; position:relative; display:flex; align-items:center; justify-content:center; background:conic-gradient(var(--scx) calc(var(--p,70)*3.6deg), rgba(var(--scx-rgb),.15) 0); }
+		.scx-gauge .scx-g::before{ content:""; position:absolute; width:46px; height:46px; border-radius:50%; background:var(--scx-bg); }
+		.scx-gauge .scx-g i{ position:relative; z-index:2; color:var(--scx); font-size:18px; }
+		/* 18. TREND LINE */
+		.scx-tline .scx-line{ margin-top:.7rem; height:46px; }
+		.scx-tline .scx-line svg{ width:100%; height:100%; display:block; }
+		/* 19. AVATAR GROUP */
+		.scx-people .scx-ppl{ display:flex; align-items:center; margin-top:.75rem; }
+		.scx-people .scx-ppl img{ width:34px; height:34px; border-radius:50%; border:2px solid var(--scx-bg); margin-left:-10px; object-fit:cover; }
+		.scx-people .scx-ppl img:first-child{ margin-left:0; }
+		.scx-people .scx-ppl .more{ width:34px; height:34px; border-radius:50%; margin-left:-10px; background:rgba(var(--scx-rgb),.15); color:var(--scx); display:flex; align-items:center; justify-content:center; font-size:.7rem; font-weight:700; border:2px solid var(--scx-bg); }
+		/* 20. LEADERBOARD */
+		.scx-rank .rankrow{ display:flex; align-items:center; gap:.5rem; padding:.4rem 0; }
+		.scx-rank .rankrow + .rankrow{ border-top:1px solid var(--scx-border); }
+		.scx-rank .rk{ width:22px; height:22px; border-radius:6px; display:inline-flex; align-items:center; justify-content:center; font-size:.7rem; font-weight:700; background:rgba(var(--scx-rgb),.15); color:var(--scx); flex-shrink:0; }
+		.scx-rank img{ width:26px; height:26px; border-radius:50%; }
+		/* 21. BIG GRADIENT TILE */
+		.scx-bigtile{ display:flex; align-items:center; gap:1rem; }
+		.scx-bigtile .bt{ width:64px; height:64px; border-radius:18px; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:28px; color:#fff; background:linear-gradient(135deg,var(--scx),rgba(var(--scx-rgb),.7)); box-shadow:0 .5rem 1rem rgba(var(--scx-rgb),.3); }
+		/* 22. COMPARE */
+		.scx-compare .cmp{ display:inline-flex; align-items:center; gap:.3rem; margin-top:.5rem; font-size:.75rem; }
+		.scx-compare .cmp .up{ color:#0ca678; font-weight:700; } .scx-compare .cmp .down{ color:#e7515a; font-weight:700; }
+		/* 23. PULSE STATUS */
+		.scx-pulse .dot{ width:10px; height:10px; border-radius:50%; background:var(--scx); position:relative; display:inline-block; margin-right:.45rem; }
+		.scx-pulse .dot::after{ content:""; position:absolute; inset:0; border-radius:50%; background:var(--scx); animation:scxPulse 1.6s ease-out infinite; }
+		@keyframes scxPulse{ 0%{transform:scale(1);opacity:.6} 100%{transform:scale(3.2);opacity:0} }
+		/* 24. DISTRIBUTION */
+		.scx-dist .distbar{ display:flex; height:9px; border-radius:50rem; overflow:hidden; margin-top:.85rem; gap:2px; }
+		.scx-dist .distbar span{ display:block; }
+		.scx-dist .distlegend{ display:flex; flex-wrap:wrap; gap:.85rem; margin-top:.6rem; font-size:.72rem; color:var(--scx-muted); }
+		.scx-dist .distlegend i{ font-size:8px; margin-right:.25rem; }
+
+		/* 25. GOAL TARGET */
+		.scx-goal .goalbar{ height:8px; border-radius:50rem; background:rgba(var(--scx-rgb),.15); margin-top:.8rem; overflow:hidden; }
+		.scx-goal .goalbar span{ display:block; height:100%; border-radius:50rem; background:linear-gradient(90deg,var(--scx),rgba(var(--scx-rgb),.6)); }
+		.scx-goal .goaltxt{ display:flex; justify-content:space-between; font-size:.72rem; color:var(--scx-muted); margin-top:.4rem; }
+		.scx-goal .scx-ic{ width:44px;height:44px;border-radius:12px;background:rgba(var(--scx-rgb),.12);color:var(--scx); }
+		/* 26. HEATMAP */
+		.scx-heat .hm{ display:grid; grid-template-columns:repeat(10,1fr); gap:4px; margin-top:.85rem; }
+		.scx-heat .hm i{ aspect-ratio:1; border-radius:3px; background:rgba(var(--scx-rgb),.15); }
+		.scx-heat .hm i.l1{ background:rgba(var(--scx-rgb),.3); } .scx-heat .hm i.l2{ background:rgba(var(--scx-rgb),.55); }
+		.scx-heat .hm i.l3{ background:rgba(var(--scx-rgb),.8); } .scx-heat .hm i.l4{ background:var(--scx); }
+		/* 27. CONCENTRIC RINGS */
+		.scx-rings{ display:flex; align-items:center; gap:1rem; }
+		.scx-rings .ring{ width:72px;height:72px;border-radius:50%;position:relative;display:flex;align-items:center;justify-content:center; background:conic-gradient(var(--scx) calc(var(--p1,60)*3.6deg), rgba(var(--scx-rgb),.15) 0); }
+		.scx-rings .ring::before{ content:"";position:absolute;width:52px;height:52px;border-radius:50%; background:conic-gradient(#f39c12 calc(var(--p2,40)*3.6deg), rgba(243,156,18,.18) 0); }
+		.scx-rings .ring::after{ content:"";position:absolute;width:34px;height:34px;border-radius:50%;background:var(--scx-bg); }
+		/* 28. RIBBON CORNER */
+		.scx-ribbon .rib{ position:absolute; top:16px; right:-36px; transform:rotate(45deg); background:var(--scx); color:#fff; font-size:.62rem; font-weight:700; letter-spacing:.03em; padding:.22rem 2.6rem; }
+		.scx-ribbon .scx-ic{ width:46px;height:46px;border-radius:14px;background:rgba(var(--scx-rgb),.12);color:var(--scx); margin-bottom:.6rem; }
+		/* 29. DIAGONAL TWO-TONE */
+		.scx-diag{ border:0; color:#fff; background:linear-gradient(115deg, var(--scx) 46%, rgba(var(--scx-rgb),.72) 46%); }
+		.scx-diag .scx-label{ color:rgba(255,255,255,.85); } .scx-diag .scx-value{ color:#fff; }
+		.scx-diag .scx-ic{ width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.2);color:#fff; }
+		/* 30. FOOTER ACTION */
+		.scx-action .act{ display:flex; align-items:center; justify-content:space-between; border-top:1px solid var(--scx-border); margin-top:.85rem; padding-top:.6rem; }
+		.scx-action .act a{ color:var(--scx); font-size:.78rem; font-weight:600; text-decoration:none; display:inline-flex; align-items:center; gap:.2rem; }
+		.scx-action .scx-ic{ width:44px;height:44px;border-radius:12px;background:rgba(var(--scx-rgb),.12);color:var(--scx); }
+		/* 31. VERTICAL BAR + BIG NUMBER */
+		.scx-vbar{ padding-left:1.65rem; }
+		.scx-vbar::before{ content:""; position:absolute; left:0; top:1rem; bottom:1rem; width:6px; border-radius:50rem; background:linear-gradient(var(--scx), rgba(var(--scx-rgb),.5)); }
+		.scx-vbar .scx-value{ font-size:2.3rem; }
+		/* 32. CHIP STACK */
+		.scx-chips .cs{ display:flex; flex-wrap:wrap; gap:.4rem; margin-top:.75rem; }
+		.scx-chips .cs .b{ font-size:.68rem; font-weight:600; padding:.22rem .55rem; border-radius:50rem; background:rgba(var(--scx-rgb),.12); color:var(--scx); }
+		.scx-chips .scx-ic{ width:44px;height:44px;border-radius:12px;background:rgba(var(--scx-rgb),.12);color:var(--scx); }
+
+		/* 33. GRADIENT TEXT */
+		.scx-gtext .scx-value{ background:linear-gradient(135deg,var(--scx),#7c3aed); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; color:transparent; font-size:2.3rem; }
+		.scx-gtext .scx-ic{ width:46px;height:46px;border-radius:14px;background:rgba(var(--scx-rgb),.12);color:var(--scx); margin-bottom:.6rem; }
+		/* 34. NEON GLOW (always dark) */
+		.scx-neon{ background:#141b2d; border:1px solid rgba(var(--scx-rgb),.5); box-shadow:0 0 20px rgba(var(--scx-rgb),.32), inset 0 0 22px rgba(var(--scx-rgb),.08); color:#e9edf5; }
+		.scx-neon .scx-label{ color:#8a94a6; } .scx-neon .scx-value{ color:#fff; }
+		.scx-neon .scx-ic{ width:46px;height:46px;border-radius:12px;background:rgba(var(--scx-rgb),.2);color:var(--scx); box-shadow:0 0 14px rgba(var(--scx-rgb),.5); }
+		.scx-neon .scx-chip{ background:rgba(var(--scx-rgb),.22); }
+		/* 35. STEPPED GAUGE */
+		.scx-steps .st{ display:flex; gap:4px; margin-top:.85rem; }
+		.scx-steps .st span{ flex:1; height:10px; border-radius:3px; background:rgba(var(--scx-rgb),.15); }
+		.scx-steps .st span.on{ background:var(--scx); }
+		/* 36. BULLET CHART */
+		.scx-bullet .bl{ position:relative; height:12px; border-radius:50rem; background:rgba(var(--scx-rgb),.15); margin-top:.9rem; }
+		.scx-bullet .bl .fill{ position:absolute; left:0; top:0; bottom:0; border-radius:50rem; background:var(--scx); }
+		.scx-bullet .bl .tgt{ position:absolute; top:-3px; bottom:-3px; width:3px; border-radius:2px; background:#1f2937; }
+		[data-theme="dark"] .scx-bullet .bl .tgt{ background:#e9edf5; }
+		.scx-bullet .blt{ display:flex; justify-content:space-between; font-size:.72rem; color:var(--scx-muted); margin-top:.4rem; }
+		/* 37. AVATAR IN RING */
+		.scx-avring{ display:flex; align-items:center; gap:1rem; }
+		.scx-avring .ar{ width:64px;height:64px;border-radius:50%;position:relative;display:flex;align-items:center;justify-content:center;flex-shrink:0; background:conic-gradient(var(--scx) calc(var(--p,70)*3.6deg), rgba(var(--scx-rgb),.15) 0); }
+		.scx-avring .ar img{ width:50px;height:50px;border-radius:50%;position:relative;z-index:2;border:3px solid var(--scx-bg);object-fit:cover; }
+		.scx-avring .ar b{ position:absolute; bottom:-2px; right:-2px; z-index:3; font-size:.6rem; font-weight:700; color:#fff; background:var(--scx); border:2px solid var(--scx-bg); border-radius:50rem; padding:0 .3rem; }
+		/* 38. CALENDAR TILE */
+		.scx-cal{ display:flex; align-items:center; gap:1rem; }
+		.scx-cal .cal{ width:58px;flex-shrink:0;border-radius:12px;overflow:hidden;border:1px solid var(--scx-border);text-align:center; }
+		.scx-cal .cal .m{ background:var(--scx); color:#fff; font-size:.64rem; font-weight:700; padding:.18rem; text-transform:uppercase; letter-spacing:.05em; }
+		.scx-cal .cal .d{ font-size:1.35rem; font-weight:700; padding:.15rem; color:var(--scx-text); }
+		/* 39. SPLIT DUO */
+		.scx-duo{ display:flex; align-items:center; }
+		.scx-duo > div{ flex:1; text-align:center; }
+		.scx-duo .sep{ flex:0 0 1px; align-self:stretch; background:var(--scx-border); margin:.2rem .5rem; }
+		.scx-duo .scx-value{ font-size:1.5rem; }
+		/* 40. PROGRESS STACK */
+		.scx-pstack .pr{ margin-top:.7rem; }
+		.scx-pstack .pr .lbl{ display:flex; justify-content:space-between; font-size:.72rem; color:var(--scx-muted); margin-bottom:.22rem; }
+		.scx-pstack .pr .bar{ height:6px; border-radius:50rem; background:rgba(var(--scx-rgb),.12); overflow:hidden; }
+		.scx-pstack .pr .bar span{ display:block; height:100%; border-radius:50rem; }
+
+		/* 41. FLAT MINIMAL */
+		.scx-flat{ border:0; box-shadow:none; background:transparent; padding:.5rem .25rem; }
+		.scx-flat:hover{ transform:none; box-shadow:none; }
+		.scx-flat .scx-ic{ width:48px;height:48px;border-radius:14px;background:rgba(var(--scx-rgb),.12);color:var(--scx); margin-bottom:.55rem; }
+		/* 42. WAVE BOTTOM */
+		.scx-wave{ padding-bottom:2.8rem; }
+		.scx-wave .wv{ position:absolute; left:0; right:0; bottom:0; height:42px; }
+		.scx-wave .wv svg{ width:100%; height:100%; display:block; }
+		.scx-wave .scx-ic{ width:46px;height:46px;border-radius:14px;background:rgba(var(--scx-rgb),.12);color:var(--scx); margin-bottom:.6rem; }
+		/* 43. MESH BLOBS */
+		.scx-mesh{ overflow:hidden; }
+		.scx-mesh::before{ content:""; position:absolute; width:120px;height:120px;border-radius:50%; background:var(--scx); filter:blur(42px); opacity:.28; top:-42px; right:-18px; }
+		.scx-mesh::after{ content:""; position:absolute; width:100px;height:100px;border-radius:50%; background:#7c3aed; filter:blur(42px); opacity:.2; bottom:-30px; left:-12px; }
+		.scx-mesh > *{ position:relative; z-index:1; }
+		.scx-mesh .scx-ic{ width:46px;height:46px;border-radius:14px;background:rgba(var(--scx-rgb),.15);color:var(--scx); margin-bottom:.6rem; }
+		/* 44. INLINE DELTA */
+		.scx-idelta .row1{ display:flex; align-items:baseline; gap:.5rem; }
+		.scx-idelta .row1 .d{ font-size:.8rem; font-weight:700; }
+		.scx-idelta .up{ color:#0ca678; } .scx-idelta .down{ color:#e7515a; }
+		.scx-idelta .scx-ic{ width:46px;height:46px;border-radius:14px;background:rgba(var(--scx-rgb),.12);color:var(--scx); }
+		/* 45. CENTERED */
+		.scx-center{ text-align:center; }
+		.scx-center .scx-ic{ width:54px;height:54px;border-radius:50%;background:rgba(var(--scx-rgb),.12);color:var(--scx); margin:0 auto .6rem; }
+		.scx-center .scx-chip{ margin-top:.5rem; }
+		/* 46. SIDE PANEL */
+		.scx-panel{ padding:0; display:flex; overflow:hidden; }
+		.scx-panel .pnl{ flex:0 0 42%; background:linear-gradient(160deg,var(--scx),rgba(var(--scx-rgb),.75)); color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:1rem; }
+		.scx-panel .pnl i{ font-size:24px; margin-bottom:.25rem; }
+		.scx-panel .pnl b{ font-size:1.35rem; line-height:1; }
+		.scx-panel .bdy{ padding:1rem 1.1rem; display:flex; flex-direction:column; justify-content:center; }
+		/* 47. BIG PERCENT */
+		.scx-bigpct .scx-value{ font-size:2.7rem; }
+		.scx-bigpct .mini{ height:5px; border-radius:50rem; background:rgba(var(--scx-rgb),.15); margin-top:.7rem; overflow:hidden; }
+		.scx-bigpct .mini span{ display:block; height:100%; background:var(--scx); border-radius:50rem; }
+		.scx-bigpct .scx-ic{ width:44px;height:44px;border-radius:12px;background:rgba(var(--scx-rgb),.12);color:var(--scx); }
+		/* 48. MINI LEGEND */
+		.scx-leg .lg{ margin-top:.75rem; }
+		.scx-leg .lg .r{ display:flex; align-items:center; justify-content:space-between; font-size:.76rem; padding:.18rem 0; }
+		.scx-leg .lg .r span:first-child{ color:var(--scx-muted); }
+		.scx-leg .lg .r i{ font-size:8px; margin-right:.35rem; }
+		.scx-leg .scx-ic{ width:44px;height:44px;border-radius:12px;background:rgba(var(--scx-rgb),.12);color:var(--scx); }
+	</style>
+
+</head>
+
+<body>
+
+	<!-- Main Wrapper -->
+	<div class="main-wrapper">
+
+		<!-- Header -->
+		<div class="header">
+
+			<!-- Logo -->
+			<div class="header-left active">
+				<a href="index.html" class="logo logo-normal">
+					<img src="assets/img/logo.svg" alt="Logo">
+				</a>
+				<a href="index.html" class="logo-small">
+					<img src="assets/img/logo-small.svg" alt="Logo">
+				</a>
+				<a href="index.html" class="dark-logo">
+					<img src="assets/img/logo-dark.svg" alt="Logo">
+				</a>
+				<a id="toggle_btn" href="javascript:void(0);">
+					<i class="ti ti-menu-deep"></i>
+				</a>
+			</div>
+			<!-- /Logo -->
+
+			<a id="mobile_btn" class="mobile_btn" href="#sidebar">
+				<span class="bar-icon">
+					<span></span>
+					<span></span>
+					<span></span>
+				</span>
+			</a>
+
+			<div class="header-user">
+				<div class="nav user-menu">
+
+					<!-- Search -->
+					<div class="nav-item nav-search-inputs me-auto">
+						<div class="top-nav-search">
+							<a href="javascript:void(0);" class="responsive-search">
+								<i class="fa fa-search"></i>
+							</a>
+							<form action="#" class="dropdown">
+								<div class="searchinputs" id="dropdownMenuClickable">
+									<input type="text" placeholder="Search students, staff, invoices..." aria-label="Search students, staff, invoices...">
+									<div class="search-addon">
+										<span class="mui-search-kbd"><span class="mui-kbd-key">&#8984;</span><span class="mui-kbd-key">K</span></span>
+									</div>
+								</div>
+							</form>
+						</div>
+					</div>
+					<!-- /Search -->
+
+					<div class="d-flex align-items-center">
+						<div class="dropdown me-2 mui-hide-sm d-none d-xxl-inline-flex">
+							<a href="#" class="top-year btn btn-outline-light fw-normal bg-white d-flex align-items-center p-2"
+								data-bs-toggle="dropdown" aria-expanded="false">
+								<i class="ti ti-calendar-due me-1"></i>Academic Year : 2024 / 2025
+							</a>
+							<div class="dropdown-menu dropdown-menu-end ay-menu">
+									<div class="ay-head">
+										<h6>Academic Year</h6>
+										<span class="ay-sub">Switch the active session</span>
+									</div>
+									<div class="ay-list">
+										<a href="javascript:void(0);" class="ay-item active">
+											<span class="ay-ic"><i class="ti ti-calendar-star"></i></span>
+											<span class="ay-txt"><span class="ay-yr">2024 / 2025</span><span class="ay-st">Current session</span></span>
+											<span class="ay-badge">Active</span>
+										</a>
+										<a href="javascript:void(0);" class="ay-item">
+											<span class="ay-ic"><i class="ti ti-calendar"></i></span>
+											<span class="ay-txt"><span class="ay-yr">2023 / 2024</span><span class="ay-st">Archived</span></span>
+											<i class="ti ti-chevron-right ay-arrow"></i>
+										</a>
+										<a href="javascript:void(0);" class="ay-item">
+											<span class="ay-ic"><i class="ti ti-calendar"></i></span>
+											<span class="ay-txt"><span class="ay-yr">2022 / 2023</span><span class="ay-st">Archived</span></span>
+											<i class="ti ti-chevron-right ay-arrow"></i>
+										</a>
+										<a href="javascript:void(0);" class="ay-item">
+											<span class="ay-ic"><i class="ti ti-calendar"></i></span>
+											<span class="ay-txt"><span class="ay-yr">2021 / 2022</span><span class="ay-st">Archived</span></span>
+											<i class="ti ti-chevron-right ay-arrow"></i>
+										</a>
+									</div>
+								</div>
+						</div>
+						<div class="pe-1 ms-1">
+							<div class="dropdown">
+								<a href="#"
+									class="btn btn-outline-light bg-white btn-icon d-flex align-items-center me-1 p-2"
+									data-bs-toggle="dropdown" aria-expanded="false">
+									<span class="lang-trigger-flag"><img src="assets/img/flags/us.png" alt="Language"></span>
+								</a>
+								<div class="dropdown-menu dropdown-menu-end lang-menu">
+										<div class="lang-head">
+											<h6>Language</h6>
+											<span class="lang-sub">Choose your language</span>
+										</div>
+										<div class="lang-list">
+											<a href="javascript:void(0);" class="lang-item active">
+												<span class="lang-flag"><img src="assets/img/flags/us.png" alt="English"></span>
+												<span class="lang-txt"><span class="lang-name">English</span><span class="lang-native">United States</span></span>
+												<i class="ti ti-check lang-check"></i>
+											</a>
+											<a href="javascript:void(0);" class="lang-item">
+												<span class="lang-flag"><img src="assets/img/flags/fr.png" alt="French"></span>
+												<span class="lang-txt"><span class="lang-name">French</span><span class="lang-native">France</span></span>
+												<i class="ti ti-check lang-check"></i>
+											</a>
+											<a href="javascript:void(0);" class="lang-item">
+												<span class="lang-flag"><img src="assets/img/flags/es.png" alt="Spanish"></span>
+												<span class="lang-txt"><span class="lang-name">Spanish</span><span class="lang-native">España</span></span>
+												<i class="ti ti-check lang-check"></i>
+											</a>
+											<a href="javascript:void(0);" class="lang-item">
+												<span class="lang-flag"><img src="assets/img/flags/de.png" alt="German"></span>
+												<span class="lang-txt"><span class="lang-name">German</span><span class="lang-native">Deutschland</span></span>
+												<i class="ti ti-check lang-check"></i>
+											</a>
+										</div>
+									</div>
+							</div>
+						</div>
+						<div class="pe-1">
+							<div class="dropdown">
+								<a href="#" class="btn btn-outline-light bg-white btn-icon me-1"
+									data-bs-toggle="dropdown" aria-expanded="false">
+									<i class="ti ti-square-rounded-plus"></i>
+								</a>
+								<div class="dropdown-menu dropdown-menu-right anew-menu">
+										<div class="anew-head">
+											<div>
+												<h6>Add New</h6>
+												<span class="anew-sub">Quickly create a record</span>
+											</div>
+											<span class="anew-badge"><i class="ti ti-bolt"></i></span>
+										</div>
+										<div class="anew-list">
+											<a href="add-student.html" class="anew-item">
+												<span class="anew-ic anew-blue"><i class="ti ti-school"></i></span>
+												<span class="anew-txt"><span class="anew-t">New Student</span><span class="anew-s">Admit &amp; assign to a class</span></span>
+												<i class="ti ti-chevron-right anew-arrow"></i>
+											</a>
+											<a href="add-teacher.html" class="anew-item">
+												<span class="anew-ic anew-green"><i class="ti ti-users"></i></span>
+												<span class="anew-txt"><span class="anew-t">New Teacher</span><span class="anew-s">Add faculty &amp; subjects</span></span>
+												<i class="ti ti-chevron-right anew-arrow"></i>
+											</a>
+											<a href="add-staff.html" class="anew-item">
+												<span class="anew-ic anew-amber"><i class="ti ti-users-group"></i></span>
+												<span class="anew-txt"><span class="anew-t">New Staff</span><span class="anew-s">Onboard a staff member</span></span>
+												<i class="ti ti-chevron-right anew-arrow"></i>
+											</a>
+											<a href="schedule-exam.html" class="anew-item">
+												<span class="anew-ic anew-purple"><i class="ti ti-file-certificate"></i></span>
+												<span class="anew-txt"><span class="anew-t">Create Exam</span><span class="anew-s">Schedule a new examination</span></span>
+												<i class="ti ti-chevron-right anew-arrow"></i>
+											</a>
+											<a href="collect-fees.html" class="anew-item">
+												<span class="anew-ic anew-cyan"><i class="ti ti-cash"></i></span>
+												<span class="anew-txt"><span class="anew-t">Collect Fee</span><span class="anew-s">Record a fee payment</span></span>
+												<i class="ti ti-chevron-right anew-arrow"></i>
+											</a>
+											<a href="add-invoice.html" class="anew-item">
+												<span class="anew-ic anew-pink"><i class="ti ti-license"></i></span>
+												<span class="anew-txt"><span class="anew-t">New Invoice</span><span class="anew-s">Generate a billing invoice</span></span>
+												<i class="ti ti-chevron-right anew-arrow"></i>
+											</a>
+										</div>
+										<div class="anew-foot">
+											<a href="javascript:void(0);">View all options <i class="ti ti-arrow-right"></i></a>
+										</div>
+									</div>
+							</div>
+						</div>
+						<div class="pe-1">
+							<a href="#" id="dark-mode-toggle"
+								class="dark-mode-toggle activate btn btn-outline-light bg-white btn-icon me-1">
+								<i class="ti ti-moon"></i>
+							</a>
+							<a href="#" id="light-mode-toggle"
+								class="dark-mode-toggle btn btn-outline-light bg-white btn-icon me-1">
+								<i class="ti ti-brightness-up"></i>
+							</a>
+						</div>
+						<div class="pe-1" id="notification_item">
+							<a href="#" class="btn btn-outline-light bg-white btn-icon position-relative me-1"
+								id="notification_popup">
+								<i class="ti ti-bell"></i>
+								<span class="notification-status-dot"></span>
+								<span class="mui-count">3</span>
+							</a>
+							<div class="dropdown-menu dropdown-menu-end notification-dropdown ntf-panel">
+									<div class="ntf-head">
+										<div class="ntf-head-top">
+											<div>
+												<h6>Notifications</h6>
+												<span class="ntf-sub">You have 3 unread messages</span>
+											</div>
+											<a href="javascript:void(0);" class="ntf-readall" title="Mark all as read"><i class="ti ti-checks"></i></a>
+										</div>
+										<div class="ntf-tabs">
+											<button type="button" class="ntf-tab active">All</button>
+											<button type="button" class="ntf-tab">Unread <span>3</span></button>
+											<button type="button" class="ntf-tab">Alerts</button>
+										</div>
+									</div>
+									<div class="noti-content ntf-list">
+										<a href="activities.html" class="ntf-item unread">
+											<span class="ntf-av"><img src="assets/img/profiles/avatar-27.jpg" alt="Profile"><span class="ntf-badge nb-red"><i class="ti ti-alert-triangle"></i></span></span>
+											<div class="ntf-body"><p><b>Shawn</b>'s performance in Math is below the threshold.</p><span class="ntf-time"><i class="ti ti-clock"></i>Just now</span></div>
+											<span class="ntf-dot"></span>
+										</a>
+										<a href="activities.html" class="ntf-item unread">
+											<span class="ntf-av"><img src="assets/img/profiles/avatar-23.jpg" alt="Profile"><span class="ntf-badge nb-blue"><i class="ti ti-calendar-event"></i></span></span>
+											<div class="ntf-body"><p><b>Sylvia</b> requested an appointment at 02:00 PM.</p><span class="ntf-time"><i class="ti ti-clock"></i>10 mins ago</span>
+												<div class="ntf-actions"><span class="btn btn-light btn-sm">Deny</span><span class="btn btn-primary btn-sm">Approve</span></div>
+											</div>
+											<span class="ntf-dot"></span>
+										</a>
+										<a href="activities.html" class="ntf-item unread">
+											<span class="ntf-av"><img src="assets/img/profiles/avatar-25.jpg" alt="Profile"><span class="ntf-badge nb-green"><i class="ti ti-user-plus"></i></span></span>
+											<div class="ntf-body"><p>New student record <b>George</b> was created by <b>Teressa</b>.</p><span class="ntf-time"><i class="ti ti-clock"></i>2 hrs ago</span></div>
+											<span class="ntf-dot"></span>
+										</a>
+										<a href="activities.html" class="ntf-item">
+											<span class="ntf-av"><img src="assets/img/profiles/avatar-01.jpg" alt="Profile"><span class="ntf-badge nb-purple"><i class="ti ti-chalkboard"></i></span></span>
+											<div class="ntf-body"><p>A new teacher record for <b>Elisa</b> was added.</p><span class="ntf-time"><i class="ti ti-clock"></i>09:45 AM</span></div>
+											<span class="ntf-dot"></span>
+										</a>
+									</div>
+									<div class="ntf-foot">
+										<a href="activities.html">View all notifications <i class="ti ti-arrow-right"></i></a>
+									</div>
+								</div>
+						</div>
+						<!-- Messages -->
+						<div class="pe-1">
+							<div class="dropdown">
+								<a href="javascript:void(0);" class="btn btn-outline-light bg-white btn-icon position-relative me-1" data-bs-toggle="dropdown" aria-expanded="false">
+									<i class="ti ti-brand-hipchat"></i>
+									<span class="chat-status-dot"></span>
+									<span class="mui-count">5</span>
+								</a>
+								<div class="dropdown-menu dropdown-menu-end msg-panel">
+										<div class="msg-head">
+											<div class="msg-head-top">
+												<div>
+													<h6>Messages</h6>
+													<span class="msg-sub">5 unread conversations</span>
+												</div>
+												<a href="chat.html" class="msg-compose" title="New message"><i class="ti ti-pencil-plus"></i></a>
+											</div>
+											<div class="msg-search"><i class="ti ti-search"></i><input type="text" placeholder="Search messages..." aria-label="Search messages..."></div>
+										</div>
+										<div class="noti-content msg-list">
+											<a href="chat.html" class="msg-item unread">
+												<span class="msg-av online"><img src="assets/img/profiles/avatar-23.jpg" alt=""></span>
+												<div class="msg-body"><div class="msg-row1"><span class="msg-name">Sylvia</span><span class="msg-time">2m</span></div><p class="msg-prev">Can we reschedule the meeting?</p></div>
+												<span class="msg-unread">2</span>
+											</a>
+											<a href="chat.html" class="msg-item unread">
+												<span class="msg-av"><img src="assets/img/profiles/avatar-25.jpg" alt=""></span>
+												<div class="msg-body"><div class="msg-row1"><span class="msg-name">George</span><span class="msg-time">18m</span></div><p class="msg-prev">Shared the exam results file.</p></div>
+												<span class="msg-unread">1</span>
+											</a>
+											<a href="chat.html" class="msg-item">
+												<span class="msg-av online"><img src="assets/img/profiles/avatar-01.jpg" alt=""></span>
+												<div class="msg-body"><div class="msg-row1"><span class="msg-name">Elisa</span><span class="msg-time">1h</span></div><p class="msg-prev">Thanks for the update!</p></div>
+											</a>
+											<a href="chat.html" class="msg-item">
+												<span class="msg-av"><img src="assets/img/profiles/avatar-05.jpg" alt=""></span>
+												<div class="msg-body"><div class="msg-row1"><span class="msg-name">Marcus</span><span class="msg-time">3h</span></div><p class="msg-prev">The transport route has been updated.</p></div>
+											</a>
+										</div>
+										<div class="msg-foot">
+											<a href="chat.html" class="btn btn-primary w-100">Open Inbox</a>
+										</div>
+									</div>
+							</div>
+						</div>
+						<!-- Apps Launcher -->
+						<div class="pe-1 mui-hide-sm">
+							<div class="dropdown">
+								<a href="javascript:void(0);" class="btn btn-outline-light bg-white btn-icon me-1" data-bs-toggle="dropdown" aria-expanded="false" title="Apps">
+									<i class="ti ti-layout-grid"></i>
+								</a>
+								<div class="dropdown-menu dropdown-menu-end apps-panel">
+										<div class="apps-head">
+											<div>
+												<h6>Apps</h6>
+												<span class="apps-sub">Jump to a workspace app</span>
+											</div>
+											<a href="javascript:void(0);" class="apps-custom" title="Customize"><i class="ti ti-settings"></i></a>
+										</div>
+										<div class="apps-grid">
+											<a href="calendar.html" class="apps-tile"><span class="apps-ic ai-blue"><i class="ti ti-calendar"></i></span><span class="apps-lbl">Calendar</span></a>
+											<a href="email.html" class="apps-tile"><span class="apps-ic ai-green"><i class="ti ti-mail"></i></span><span class="apps-lbl">Email</span></a>
+											<a href="chat.html" class="apps-tile"><span class="apps-ic ai-cyan"><i class="ti ti-message"></i></span><span class="apps-lbl">Chat</span></a>
+											<a href="todo.html" class="apps-tile"><span class="apps-ic ai-amber"><i class="ti ti-checklist"></i></span><span class="apps-lbl">To Do</span></a>
+											<a href="file-manager.html" class="apps-tile"><span class="apps-ic ai-red"><i class="ti ti-folder"></i></span><span class="apps-lbl">Files</span></a>
+											<a href="notes.html" class="apps-tile"><span class="apps-ic ai-indigo"><i class="ti ti-notes"></i></span><span class="apps-lbl">Notes</span></a>
+											<a href="call.html" class="apps-tile"><span class="apps-ic ai-purple"><i class="ti ti-phone"></i></span><span class="apps-lbl">Call</span></a>
+											<a href="invoices.html" class="apps-tile"><span class="apps-ic ai-teal"><i class="ti ti-file-invoice"></i></span><span class="apps-lbl">Invoices</span></a>
+											<a href="tickets.html" class="apps-tile"><span class="apps-ic ai-pink"><i class="ti ti-ticket"></i></span><span class="apps-lbl">Tickets</span></a>
+										</div>
+										<div class="apps-foot">
+											<a href="javascript:void(0);">Browse all apps <i class="ti ti-arrow-right"></i></a>
+										</div>
+									</div>
+							</div>
+						</div>
+						<div class="dropdown ms-1">
+							<a href="javascript:void(0);" class="dropdown-toggle mui-profile-toggle d-flex align-items-center"
+								data-bs-toggle="dropdown">
+								<span class="avatar avatar-md rounded online">
+									<img src="assets/img/profiles/avatar-27.jpg" alt="Img" class="img-fluid">
+								</span>
+							</a>
+							<div class="dropdown-menu mui-profile-drop p-0" style="min-width:288px;">
+								<div class="mui-profile-head">
+									<span class="avatar avatar-md online avatar-rounded">
+										<img src="assets/img/profiles/avatar-27.jpg" alt="img">
+									</span>
+									<div class="mui-profile-id">
+										<h6 class="mb-0">Kevin Larry</h6>
+										<span class="mui-profile-mail">kevin.larry@preskool.com</span>
+									</div>
+									<span class="mui-profile-role">Admin</span>
+								</div>
+								<div class="mui-profile-body">
+									<a class="dropdown-item" href="profile.html"><i class="ti ti-user-circle"></i>My Profile</a>
+									<a class="dropdown-item" href="profile-settings.html"><i class="ti ti-settings"></i>Settings</a>
+									<a class="dropdown-item" href="activities.html"><i class="ti ti-activity"></i>Activity<span class="badge bg-primary rounded-pill ms-auto">3</span></a>
+									<a class="dropdown-item" href="membership-transactions.html"><i class="ti ti-wallet"></i>Billing</a>
+									<a class="dropdown-item" href="roles-permission.html"><i class="ti ti-shield-lock"></i>Privacy &amp; Security</a>
+									<hr class="my-2">
+									<a class="dropdown-item" href="https://preschool.dreamstechnologies.com/documentation/index.html"><i class="ti ti-help-circle"></i>Help Center</a>
+									<a class="dropdown-item text-danger" href="login.html"><i class="ti ti-login"></i>Logout</a>
+								</div>
+							</div>
+						</div>
+					</div>
+
+				</div>
+			</div>
+
+			<!-- Mobile Menu -->
+			<div class="dropdown mobile-user-menu">
+				<a href="javascript:void(0);" class="nav-link dropdown-toggle" data-bs-toggle="dropdown"
+					aria-expanded="false"><i class="fa fa-ellipsis-v"></i></a>
+				<div class="dropdown-menu dropdown-menu-end">
+					<a class="dropdown-item" href="profile.html">My Profile</a>
+					<a class="dropdown-item" href="profile-settings.html">Settings</a>
+					<a class="dropdown-item" href="login.html">Logout</a>
+				</div>
+			</div>
+			<!-- /Mobile Menu -->
+
+		</div>
+		<!-- /Header -->
+
+		<!-- Sidebar -->
+		<div class="sidebar" id="sidebar">
+			<div class="sidebar-inner mui-native-scroll">
+				<div id="sidebar-menu" class="sidebar-menu">
+
+					<!-- School workspace -->
+					<div class="mui-side-brand dropdown">
+						<button type="button" class="mui-brand-card dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Switch school">
+							<span class="mui-brand-logo"><img src="assets/img/icons/global-img.svg" alt="School"></span>
+							<span class="mui-brand-meta d-flex flex-column gap-1">
+								<span class="mui-brand-name">Global International</span>
+								<span class="mui-brand-sub">School Management</span>
+							</span>
+							<i class="ti ti-selector mui-brand-caret"></i>
+						</button>
+						<div class="dropdown-menu mui-brand-menu">
+							<div class="mui-brand-head">Switch School</div>
+							<a href="index.html" class="mui-brand-item active">
+								<span class="mui-bi-logo"><img src="assets/img/icons/global-img.svg" alt=""></span>
+								<span class="mui-bi-meta"><b>Global International</b><small>Primary campus</small></span>
+								<i class="ti ti-check mui-bi-check"></i>
+							</a>
+							<a href="javascript:void(0);" class="mui-brand-item">
+								<span class="mui-bi-logo mui-bi-letter" style="--bl:#0ca678">S</span>
+								<span class="mui-bi-meta"><b>Sunrise Public School</b><small>North branch</small></span>
+							</a>
+							<a href="javascript:void(0);" class="mui-brand-item">
+								<span class="mui-bi-logo mui-bi-letter" style="--bl:#f39c12">R</span>
+								<span class="mui-bi-meta"><b>Riverside Academy</b><small>West branch</small></span>
+							</a>
+							<div class="mui-brand-divider"></div>
+							<a href="javascript:void(0);" class="mui-brand-add">
+								<span class="mui-bi-add"><i class="ti ti-plus"></i></span>Add new school
+							</a>
+						</div>
+					</div>
+
+					<nav aria-label="Main">
+						<ul>
+							<li>
+								<h6 class="submenu-hdr"><span>Main</span></h6>
+								<ul>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-layout-dashboard"></i><span>Dashboard</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="index.html">Admin Dashboard</a></li>
+											<li><a href="teacher-dashboard.html">Teacher Dashboard</a></li>
+											<li><a href="student-dashboard.html">Student Dashboard</a></li>
+											<li><a href="parent-dashboard.html">Parent Dashboard</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-layout-list"></i><span>Application</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="chat.html">Chat</a></li>
+											<li><a href="call.html">Call</a></li>
+											<li><a href="calendar.html">Calendar</a></li>
+											<li><a href="email.html">Email</a></li>
+											<li><a href="todo.html">To Do</a></li>
+											<li><a href="notes.html">Notes</a></li>
+											<li><a href="file-manager.html">File Manager</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-layout-dashboard"></i><span>Layouts</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="layout-default.html"><i class="ti ti-layout-sidebar"></i><span>Default</span></a></li>
+											<li><a href="layout-mini.html"><i class="ti ti-layout-align-left"></i><span>Mini</span></a></li>
+											<li><a href="layout-rtl.html"><i class="ti ti-text-direction-rtl"></i><span>RTL</span></a></li>
+											<li><a href="layout-box.html"><i class="ti ti-layout-distribute-vertical"></i><span>Box</span></a></li>
+											<li><a href="layout-dark.html"><i class="ti ti-moon"></i><span>Dark</span></a></li>
+										</ul>
+									</li>
+								</ul>
+							</li>
+							<li>
+								<h6 class="submenu-hdr"><span>People &amp; Admission</span></h6>
+								<ul>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-school"></i><span>Students</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="students.html">Students</a></li>
+											<li><a href="student-details.html">Student Profile</a></li>
+											<li><a href="admissions.html">Admissions</a></li>
+											<li><a href="student-promotion.html">Student Promotion</a></li>
+											<li><a href="alumni.html">Alumni</a></li>
+											<li><a href="student-attendance-history.html">Student Attendance History</a></li>
+											<li><a href="student-documents.html">Student Documents</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-users"></i><span>Teachers</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="teachers.html">Teachers</a></li>
+											<li><a href="add-teacher.html">Add Teacher</a></li>
+											<li><a href="teacher-details.html">Teacher Profile</a></li>
+											<li><a href="routine-teachers.html">Routine</a></li>
+										</ul>
+									</li>
+									<li>
+										<a href="parent-grid.html"><i class="ti ti-users-group"></i><span>Parents</span></a>
+									</li>
+									<li>
+										<a href="guardian-grid.html"><i class="ti ti-user-heart"></i><span>Guardians</span></a>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-user-cog"></i><span>Staff</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="staffs.html">Staff List</a></li>
+											<li><a href="departments.html">Departments</a></li>
+											<li><a href="designation.html">Designation</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-users-minus"></i><span>Users</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="users.html">Users</a></li>
+											<li><a href="roles-permission.html">Roles &amp; Permissions</a></li>
+											<li><a href="delete-account.html"><span>Delete Account Request</span></a></li>
+										</ul>
+									</li>
+								</ul>
+							</li>
+							<li>
+								<h6 class="submenu-hdr"><span>Academic</span></h6>
+								<ul>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-school-bell"></i><span>Classes &amp; Sections</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="classes.html">Classes</a></li>
+											<li><a href="classrooms.html">Classrooms</a></li>
+											<li><a href="class-section.html">Sections</a></li>
+											<li><a href="class-routine.html">Class Routine</a></li>
+											<li><a href="class-schedule.html">Class Schedule</a></li>
+											<li><a href="academic-calendar.html">Academic Calendar</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-book"></i><span>Subjects &amp; Curriculum</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="class-subject.html">Subjects</a></li>
+											<li><a href="curriculum.html">Curriculum</a></li>
+											<li><a href="class-syllabus.html">Syllabus Tracking</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-table"></i><span>Timetable</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="class-time-table.html">Class Timetable</a></li>
+											<li><a href="teacher-time-table.html">Teacher Timetable</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-book-2"></i><span>Learning</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="lesson-planning.html">Lesson Planning</a></li>
+											<li><a href="study-materials.html">Study Materials</a></li>
+											<li><a href="homework.html">Homework</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-certificate"></i>
+											<span>Examination</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="exams.html">Exams</a></li>
+											<li><a href="exam-types.html">Exam Types</a></li>
+											<li><a href="schedule-exam.html">Schedule Exam</a></li>
+											<li><a href="admit-card.html">Admit Card</a></li>
+											<li><a href="marks-entry.html">Marks Entry</a></li>
+											<li><a href="grade-setup.html">Grade Setup</a></li>
+											<li><a href="exam-attendance.html">Exam Attendance</a></li>
+											<li><a href="exam-results.html">Exam Results</a></li>
+											<li><a href="report-cards.html">Report Cards</a></li>
+											<li><a href="performance-analytics.html">Performance Analytics</a></li>
+											<li><a href="subject-performance.html">Subject Performance</a></li>
+											<li><a href="progress-reports.html">Progress Reports</a></li>
+											<li><a href="ranking-system.html">Ranking System</a></li>
+										</ul>
+									</li>
+								</ul>
+							</li>
+
+							<li>
+								<h6 class="submenu-hdr"><span>HRM</span></h6>
+								<ul>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-briefcase"></i>
+											<span>HR &amp; Payroll</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="employee-payroll.html">Employee Payroll</a></li>
+											<li><a href="salary-structure.html">Salary Structure</a></li>
+											<li><a href="payslips.html">Payslips</a></li>
+											<li><a href="leave-policies.html">Leave Policies</a></li>
+											<li><a href="attendance-rules.html">Attendance Rules</a></li>
+										</ul>
+									</li>
+									<li><a href="holidays.html"><i class="ti ti-calendar-event"></i><span>Holidays</span></a></li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-calendar-check"></i>
+											<span>Attendance</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="student-attendance.html">Student Attendance</a></li>
+											<li><a href="teacher-attendance.html">Teacher Attendance</a></li>
+											<li><a href="staff-attendance.html">Staff Attendance</a></li>
+											<li><a href="biometric-rfid.html">Biometric / RFID</a></li>
+											<li><a href="leave-list.html">Leave List</a></li>
+										</ul>
+									</li>
+								</ul>
+							</li>
+							<li>
+								<h6 class="submenu-hdr"><span>Finance &amp; Accounts</span></h6>
+								<ul>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-report-money"></i><span>Fees</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="fees-master.html">Fee Structure</a></li>
+											<li><a href="fees-assign.html">Fees Assign</a></li>
+											<li><a href="collect-fees.html">Fee Collection</a></li>
+											<li><a href="fees-type.html">Fees Type (Fee Categories)</a></li>
+											<li><a href="fees-group.html">Fee Groups</a></li>
+											<li><a href="fine-management.html">Fine Management</a></li>
+											<li><a href="scholarships.html">Scholarships</a></li>
+											<li><a href="due-reports.html">Due Reports</a></li>
+											<li><a href="receipts.html">Receipts</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-file-invoice"></i><span>Billing</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="invoices.html">Invoices</a></li>
+											<li><a href="invoice-details.html">Invoice Details</a></li>
+											<li><a href="bank-transactions.html">Bank Transactions</a></li>
+											<li><a href="online-payments.html">Online Payments</a></li>
+											<li><a href="payment-history.html">Payment History</a></li>
+											<li><a href="refunds.html">Refunds</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-receipt-2"></i><span>Accounts</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="expenses.html">Expenses</a></li>
+											<li><a href="expenses-category.html">Expense Category</a></li>
+											<li><a href="accounts-income.html">Income</a></li>
+											<li><a href="ledger.html">Ledger</a></li>
+											<li><a href="financial-reports.html">Financial Reports</a></li>
+											<li><a href="tax-reports.html">Tax Reports</a></li>
+										</ul>
+									</li>
+								</ul>
+							</li>
+
+							<li>
+								<h6 class="submenu-hdr"><span>Campus Operations</span></h6>
+								<ul>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-books"></i>
+											<span>Library</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="library-books.html">Books</a></li>
+											<li><a href="library-categories.html">Categories</a></li>
+											<li><a href="library-issue-book.html">Issue Books</a></li>
+											<li><a href="library-return.html">Return Books</a></li>
+											<li><a href="library-members.html">Members</a></li>
+											<li><a href="library-reports.html">Reports</a></li>
+											<li><a href="library-reservations.html">Reservations</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-bus"></i>
+											<span>Transport</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="transport-routes.html">Routes</a></li>
+											<li><a href="transport-pickup-points.html">Pickup Points</a></li>
+											<li><a href="transport-vehicles.html">Vehicles</a></li>
+											<li><a href="transport-drivers.html">Drivers</a></li>
+											<li><a href="transport-assign-vehicle.html">Assign Vehicle</a></li>
+											<li><a href="transport-assign-students.html">Assign Students</a></li>
+											<li><a href="transport-gps-tracking.html">GPS Tracking</a></li>
+											<li><a href="transport-route-scheduling.html">Route Scheduling</a></li>
+										</ul>
+									</li>
+
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-run"></i><span>Sports</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="sports.html">Sports</a></li>
+											<li><a href="players.html">Players</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-building-fortress"></i><span>Hostel</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="hostel-list.html">Hostel List</a></li>
+											<li><a href="hostel-rooms.html">Hostel Rooms</a></li>
+											<li><a href="hostel-room-type.html">Room Types</a></li>
+											<li><a href="room-allocation.html">Allocation</a></li>
+											<li><a href="hostel-fees.html">Fees</a></li>
+											<li><a href="wardens.html">Wardens</a></li>
+											<li><a href="hostel-visitor-log.html">Visitor Log</a></li>
+										</ul>
+									</li>
+									<!-- Cafeteria -->
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-chef-hat"></i>
+											<span>Cafeteria</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="cafeteria-menu.html">Menu Management</a></li>
+											<li><a href="meal-plans.html">Meal Plans</a></li>
+											<li><a href="cafeteria-orders.html">Orders</a></li>
+											<li><a href="cafeteria-billing.html">Billing</a></li>
+										</ul>
+									</li>
+
+									<!-- Assets -->
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-package"></i>
+											<span>Assets</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="assets.html">Assets</a></li>
+											<li><a href="asset-allocation.html">Asset Allocation</a></li>
+											<li><a href="asset-maintenance.html">Asset Maintenance</a></li>
+											<li><a href="stock-management.html">Stock Management</a></li>
+										</ul>
+									</li>
+
+									<!-- Security -->
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-shield-lock"></i>
+											<span>Security</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="gate-entry.html">Gate Entry</a></li>
+											<li><a href="exit-pass.html">Exit Pass</a></li>
+											<li><a href="staff-entry.html">Staff Entry</a></li>
+											<li><a href="visitor-verification.html">Visitor Verification</a></li>
+											<li><a href="visitor-log.html">Visitor Log</a></li>
+											<li><a href="gate-pass.html">Gate Pass</a></li>
+											<li><a href="appointment-requests.html">Appointment Requests</a></li>
+										</ul>
+									</li>
+
+									<!-- Medical -->
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-first-aid-kit"></i>
+											<span>Medical</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="sick-room-log.html">Sick Room Log</a></li>
+											<li><a href="medical-visits.html">Medical Visits</a></li>
+											<li><a href="health-alerts.html">Health Alerts</a></li>
+										</ul>
+									</li>
+								</ul>
+
+							</li>
+							<li>
+								<h6 class="submenu-hdr"><span>Communication</span></h6>
+								<ul>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-speakerphone"></i>
+											<span>Broadcast</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="announcements.html">Announcements</a></li>
+											<li><a href="notice-board.html">Notice Board</a></li>
+											<li><a href="broadcast-scheduler.html">Broadcast Scheduler</a></li>
+										</ul>
+									</li>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-message-2"></i>
+											<span>SMS</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="send-sms.html">Send SMS</a></li>
+											<li><a href="bulk-sms.html">Bulk SMS</a></li>
+											<li><a href="sms-templates.html">Templates</a></li>
+											<li><a href="sms-logs.html">Logs</a></li>
+										</ul>
+									</li>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-brand-whatsapp"></i>
+											<span>WhatsApp</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="send-whatsapp.html">Send Message</a></li>
+											<li><a href="bulk-whatsapp.html">Bulk Messaging</a></li>
+											<li><a href="whatsapp-templates.html">Templates</a></li>
+											<li><a href="chat-inbox.html">Chat Inbox</a></li>
+										</ul>
+									</li>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-bell-ringing"></i>
+											<span>Notifications</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="email-notifications.html">Email Notifications</a></li>
+											<li><a href="push-notifications.html">Push Notifications</a></li>
+											<li><a href="parent-communication.html">Parent Communication</a></li>
+										</ul>
+									</li>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-bolt"></i>
+											<span>Automation</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="workflow-rules.html">Workflow Rules</a></li>
+											<li><a href="trigger-actions.html">Trigger Actions</a></li>
+											<li><a href="scheduled-tasks.html">Scheduled Tasks</a></li>
+										</ul>
+									</li>
+								</ul>
+							</li>
+
+							<li>
+								<h6 class="submenu-hdr"><span>Reports</span></h6>
+								<ul>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-chart-infographic"></i>
+											<span>Reports &amp; Analytics</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="attendance-reports.html">Attendance Reports</a></li>
+											<li><a href="academic-reports.html">Academic Reports</a></li>
+											<li><a href="student-performance.html">Student Performance</a></li>
+											<li><a href="class-analytics.html">Class Analytics</a></li>
+											<li><a href="grade-reports.html">Grade Reports</a></li>
+											<li><a href="fee-collection-report.html">Fee Collection</a></li>
+											<li><a href="teacher-performance.html">Teacher Performance</a></li>
+											<li><a href="custom-reports.html">Custom Reports</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-sparkles"></i><span>AI Insights</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="ai-command-center.html">AI Command Center</a></li>
+											<li><a href="ai-attendance-predictor.html">Attendance Predictor</a></li>
+											<li><a href="ai-risk-detection.html">Risk Detection</a></li>
+											<li><a href="ai-student-intelligence.html">Student Intelligence</a></li>
+											<li><a href="ai-report-generator.html">Report Generator</a></li>
+											<li><a href="ai-timetable-optimizer.html">Timetable Optimizer</a></li>
+											<li><a href="ai-homework-evaluation.html">Homework Evaluation</a></li>
+											<li><a href="ai-teacher-productivity.html">Teacher Productivity</a></li>
+											<li><a href="ai-parent-insights.html">Parent Insights</a></li>
+											<li><a href="ai-fee-forecast.html">Fee Forecast</a></li>
+											<li><a href="ai-student-assistant.html">Student Assistant</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-trophy"></i>
+											<span>Achievements</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="student-awards.html">Student Awards</a></li>
+											<li><a href="competitions.html">Competitions</a></li>
+											<li><a href="certificate-records.html">Certificate Records</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-certificate"></i>
+											<span>Certificates</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="generate-certificates.html">Generate Certificates</a></li>
+											<li><a href="student-id-cards.html">Student ID Cards</a></li>
+											<li><a href="bonafide-certificate.html">Bonafide Certificate</a></li>
+											<li><a href="transfer-certificate.html">Transfer Certificate</a></li>
+											<li><a href="id-card-templates.html">ID Card Templates</a></li>
+										</ul>
+									</li>
+								</ul>
+							</li>
+
+
+							<li>
+								<h6 class="submenu-hdr"><span>Administration</span></h6>
+								<ul>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-calendar-event"></i>
+											<span>Events</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="events.html">Events</a></li>
+											<li><a href="activities.html">Activities</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-building-community"></i>
+											<span>Multi School</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="tenant-settings.html">Tenant Settings</a></li>
+											<li><a href="subscription-plans.html">Subscription Plans</a></li>
+											<li><a href="plan-features.html">Plan Features</a></li>
+											<li><a href="usage-limits.html">Usage Limits</a></li>
+											<li><a href="branch-management.html">Branch Management</a></li>
+											<li><a href="franchise-setup.html">Franchise Setup</a></li>
+											<li><a href="central-dashboard.html">Central Dashboard</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-device-mobile"></i>
+											<span>Mobile App</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="app-settings.html">App Settings</a></li>
+											<li><a href="api-keys.html">API Keys</a></li>
+											<li><a href="push-configurations.html">Push Configurations</a></li>
+										</ul>
+									</li>
+								</ul>
+							</li>
+
+
+
+							<li>
+								<h6 class="submenu-hdr"><span>Settings</span></h6>
+								<ul>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-settings"></i>
+											<span>General</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="school-profile.html">School Profile</a></li>
+											<li><a href="academic-year.html">Academic Year</a></li>
+											<li><a href="preferences.html">Preferences</a></li>
+										</ul>
+									</li>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-shield-lock"></i>
+											<span>Account &amp; Security</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="profile-settings.html">Profile</a></li>
+											<li><a href="security-settings.html">Security</a></li>
+											<li><a href="otp-settings.html">OTP</a></li>
+											<li><a href="social-authentication.html">Social Authentication</a></li>
+											<li><a href="session-management.html">Session Management</a></li>
+											<li><a href="login-activity.html">Login Activity</a></li>
+											<li><a href="activity-logs.html">Activity Logs</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-school"></i>
+											<span>Academic</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="school-settings.html">School Settings</a></li>
+											<li><a href="class-settings.html">Class Settings</a></li>
+											<li><a href="subject-settings.html">Subject Settings</a></li>
+											<li><a href="grading-rules.html">Grading Rules</a></li>
+											<li><a href="academic-settings.html">Academic Settings</a></li>
+											<li><a href="religion.html">Religion</a></li>
+											<li><a href="section-settings.html">Section Settings</a></li>
+											<li><a href="timetable-settings.html">Timetable Settings</a></li>
+											<li><a href="exam-settings.html">Exam Settings</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-zoom-money"></i>
+											<span>Financial Settings</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="payment-settings.html">Payment Settings</a></li>
+											<li><a href="payment-gateways.html">Payment Gateways</a></li>
+											<li><a href="tax-rates.html">Tax Rates</a></li>
+											<li><a href="invoice-settings.html">Invoice Settings</a></li>
+											<li><a href="fee-rules.html">Fee Rules</a></li>
+											<li><a href="discount-rules.html">Discount Rules</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-file-symlink"></i><span>Communication</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="email-settings.html">Email Settings</a></li>
+											<li><a href="email-templates.html">Email Templates</a></li>
+											<li><a href="sms-settings.html">SMS Settings</a></li>
+											<li><a href="otp-settings.html">OTP</a></li>
+											<li><a href="gdpr-cookies.html">GDPR Cookies</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-world"></i>
+											<span>Localization</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="language.html">Language</a></li>
+											<li><a href="localization.html">Localization</a></li>
+											<li><a href="prefixes.html">Prefixes</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-plug-connected"></i>
+											<span>Integrations</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="connected-apps.html">Connected Apps</a></li>
+											<li><a href="api-keys.html">API Keys</a></li>
+											<li><a href="webhooks.html">Webhooks</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-palette"></i>
+											<span>Appearance</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="theme-settings.html">Theme Settings</a></li>
+											<li><a href="custom-fields.html">Custom Fields</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-server-cog"></i>
+											<span>System</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="backup-restore.html">Backup &amp; Restore</a></li>
+											<li><a href="storage.html">Storage</a></li>
+											<li><a href="ban-ip.html">Ban IP</a></li>
+											<li><a href="gdpr.html">GDPR</a></li>
+											<li><a href="system-logs.html">Logs</a></li>
+											<li><a href="cache.html">Cache</a></li>
+											<li><a href="maintenance-mode.html">Maintenance Mode</a></li>
+										</ul>
+									</li>
+
+								</ul>
+							</li>
+							<li>
+								<h6 class="submenu-hdr"><span>CMS &amp; Pages</span></h6>
+								<ul>
+
+									<li><a href="pages.html"><i class="ti ti-page-break"></i><span>Pages</span></a></li>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-brand-blogger"></i>
+											<span>Blog</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="blog.html">All Blogs</a></li>
+											<li><a href="blog-categories.html">Categories</a></li>
+											<li><a href="blog-comments.html">Comments</a></li>
+											<li><a href="blog-tags.html">Tags</a></li>
+										</ul>
+									</li>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-map-pin-search"></i>
+											<span>Location</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="countries.html">Countries</a></li>
+											<li><a href="states.html">States</a></li>
+											<li><a href="cities.html">Cities</a></li>
+										</ul>
+									</li>
+
+									<li><a href="testimonials.html"><i class="ti ti-quote"></i><span>Testimonials</span></a></li>
+									<li><a href="faq.html"><i class="ti ti-help-circle"></i><span>FAQ</span></a></li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-lifebuoy"></i>
+											<span>Support</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li>
+												<a href="contact-messages.html">
+													<i class="ti ti-message"></i>
+													<span>Contact Messages</span>
+												</a>
+											</li>
+											<li>
+												<a href="tickets.html">
+													<i class="ti ti-ticket"></i>
+													<span>Tickets</span>
+												</a>
+											</li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-user"></i>
+											<span>Profile</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="profile.html">User Profile</a></li>
+											<li><a href="blank-page.html">Blank Page</a></li>
+										</ul>
+									</li>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-lock-open"></i>
+											<span>Authentication</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li class="submenu submenu-two">
+												<a href="javascript:void(0);">Login<span class="menu-arrow inside-submenu"></span></a>
+												<ul>
+													<li><a href="login.html">Cover</a></li>
+													<li><a href="login-2.html">Illustration</a></li>
+													<li><a href="login-3.html">Basic</a></li>
+												</ul>
+											</li>
+
+											<li class="submenu submenu-two">
+												<a href="javascript:void(0);">Register<span class="menu-arrow inside-submenu"></span></a>
+												<ul>
+													<li><a href="register.html">Cover</a></li>
+													<li><a href="register-2.html">Illustration</a></li>
+													<li><a href="register-3.html">Basic</a></li>
+												</ul>
+											</li>
+
+											<li class="submenu submenu-two">
+												<a href="javascript:void(0);">Forgot Password<span class="menu-arrow inside-submenu"></span></a>
+												<ul>
+													<li><a href="forgot-password.html">Cover</a></li>
+													<li><a href="forgot-password-2.html">Illustration</a></li>
+													<li><a href="forgot-password-3.html">Basic</a></li>
+												</ul>
+											</li>
+
+											<li class="submenu submenu-two">
+												<a href="javascript:void(0);">Reset Password<span class="menu-arrow inside-submenu"></span></a>
+												<ul>
+													<li><a href="reset-password.html">Cover</a></li>
+													<li><a href="reset-password-2.html">Illustration</a></li>
+													<li><a href="reset-password-3.html">Basic</a></li>
+												</ul>
+											</li>
+
+											<li class="submenu submenu-two">
+												<a href="javascript:void(0);">Email Verification<span class="menu-arrow inside-submenu"></span></a>
+												<ul>
+													<li><a href="email-verification.html">Cover</a></li>
+													<li><a href="email-verification-2.html">Illustration</a></li>
+													<li><a href="email-verification-3.html">Basic</a></li>
+												</ul>
+											</li>
+
+											<li class="submenu submenu-two">
+												<a href="javascript:void(0);">2 Step Verification<span class="menu-arrow inside-submenu"></span></a>
+												<ul>
+													<li><a href="two-step-verification.html">Cover</a></li>
+													<li><a href="two-step-verification-2.html">Illustration</a></li>
+													<li><a href="two-step-verification-3.html">Basic</a></li>
+												</ul>
+											</li>
+
+											<li><a href="lock-screen.html">Lock Screen</a></li>
+										</ul>
+									</li>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-error-404"></i>
+											<span>Error Pages</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="404-error.html">404 Error</a></li>
+											<li><a href="500-error.html">500 Error</a></li>
+											<li><a href="coming-soon.html">Coming Soon</a></li>
+											<li><a href="under-maintenance.html">Under Maintenance</a></li>
+										</ul>
+									</li>
+
+								</ul>
+							</li>
+							<li>
+								<h6 class="submenu-hdr"><span>UI Interface</span></h6>
+								<ul>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-hierarchy-2"></i><span>Base UI</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="ui-alerts.html">Alerts</a></li>
+											<li><a href="ui-accordion.html">Accordion</a></li>
+											<li><a href="ui-avatar.html">Avatar</a></li>
+											<li><a href="ui-badges.html">Badges</a></li>
+											<li><a href="ui-buttons.html">Buttons</a></li>
+											<li><a href="ui-buttons-group.html">Button Group</a></li>
+											<li><a href="ui-breadcrumb.html">Breadcrumb</a></li>
+											<li><a href="ui-cards.html">Card</a></li>
+											<li><a href="ui-carousel.html">Carousel</a></li>
+											<li><a href="ui-collapse.html">Collapse</a></li>
+											<li><a href="ui-dropdowns.html">Dropdowns</a></li>
+											<li><a href="ui-grid.html">Grid</a></li>
+											<li><a href="ui-images.html">Images</a></li>
+											<li><a href="ui-links.html">Links</a></li>
+											<li><a href="ui-list-group.html">List Group</a></li>
+											<li><a href="ui-modals.html">Modals</a></li>
+											<li><a href="ui-offcanvas.html">Offcanvas</a></li>
+											<li><a href="ui-pagination.html">Pagination</a></li>
+											<li><a href="ui-popovers.html">Popovers</a></li>
+											<li><a href="ui-progress.html">Progress</a></li>
+											<li><a href="ui-placeholders.html">Placeholders</a></li>
+											<li><a href="ui-workspace.html">Workspace</a></li>
+											<li><a href="ui-attendance.html">Attendance</a></li>
+											<li><a href="ui-spinner.html">Spinner</a></li>
+											<li><a href="ui-nav-tabs.html">Tabs</a></li>
+											<li><a href="ui-tooltips.html">Tooltips</a></li>
+											<li><a href="ui-typography.html">Typography</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a class="subdrop active" href="javascript:void(0);">
+											<i class="ti ti-layout-dashboard"></i><span>Dashboard UI</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="ui-statistics.html">Statistics</a></li>
+											<li><a href="ui-widgets.html">Widgets</a></li>
+											<li><a href="ui-lists.html">Lists</a></li>
+											<li><a href="ui-activity.html">Activity</a></li>
+											<li><a href="ui-analytics.html">Analytics</a></li>
+											<li><a href="ui-insights.html">Insights</a></li>
+											<li><a href="ui-actions.html">Actions</a></li>
+											<li><a href="ui-dashboard-cards.html">Dashboard Cards</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-hierarchy-3"></i><span>Advanced UI</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="ui-clipboard.html">Clipboard</a></li>
+											<li><a href="ui-drag-drop.html">Drag &amp; Drop</a></li>
+											<li><a href="ui-scrollbar.html">Scrollbar</a></li>
+											<li><a href="ui-sweetalerts.html">Sweet Alerts</a></li>
+											<li><a href="ui-lightbox.html">Lightbox</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-chart-line"></i>
+											<span>Charts</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="chart-apex.html">Apex Charts</a></li>
+											<li><a href="chart-c3.html">Chart C3</a></li>
+											<li><a href="chart-js.html">Chart Js</a></li>
+											<li><a href="chart-morris.html">Morris Charts</a></li>
+											<li><a href="chart-flot.html">Flot Charts</a></li>
+											<li><a href="chart-peity.html">Peity Charts</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-icons"></i>
+											<span>Icons</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="icon-fontawesome.html">Fontawesome Icons</a></li>
+											<li><a href="icon-feather.html">Feather Icons</a></li>
+											<li><a href="icon-ionic.html">Ionic Icons</a></li>
+											<li><a href="icon-material.html">Material Icons</a></li>
+											<li><a href="icon-pe7.html">Pe7 Icons</a></li>
+											<li><a href="icon-simpleline.html">Simpleline Icons</a></li>
+											<li><a href="icon-themify.html">Themify Icons</a></li>
+											<li><a href="icon-weather.html">Weather Icons</a></li>
+											<li><a href="icon-typicon.html">Typicon Icons</a></li>
+											<li><a href="icon-flag.html">Flag Icons</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-input-search"></i><span>Forms</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li class="submenu submenu-two">
+												<a href="javascript:void(0);">Form Elements<span class="menu-arrow inside-submenu"></span></a>
+												<ul>
+													<li><a href="form-basic-inputs.html">Basic Inputs</a></li>
+													<li><a href="form-checkbox-radios.html">Checkbox &amp; Radios</a></li>
+													<li><a href="form-input-groups.html">Input Groups</a></li>
+													<li><a href="form-grid-gutters.html">Grid &amp; Gutters</a></li>
+													<li><a href="form-select.html">Form Select</a></li>
+													<li><a href="form-mask.html">Input Masks</a></li>
+													<li><a href="form-fileupload.html">File Uploads</a></li>
+												</ul>
+											</li>
+											<li class="submenu submenu-two">
+												<a href="javascript:void(0);">Layouts<span class="menu-arrow inside-submenu"></span></a>
+												<ul>
+													<li><a href="form-horizontal.html">Horizontal Form</a></li>
+													<li><a href="form-vertical.html">Vertical Form</a></li>
+													<li><a href="form-floating-labels.html">Floating Labels</a></li>
+												</ul>
+											</li>
+											<li><a href="form-validation.html">Form Validation</a></li>
+											<li><a href="form-select2.html">Select2</a></li>
+											<li><a href="form-wizard.html">Form Wizard</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-table-plus"></i><span>Tables</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="tables-basic.html">Basic Tables </a></li>
+											<li><a href="data-tables.html">Data Table </a></li>
+										</ul>
+									</li>
+								</ul>
+							</li>
+							<li>
+								<h6 class="submenu-hdr"><span>Help</span></h6>
+								<ul>
+									<li><a href="https://preschool.dreamstechnologies.com/documentation/index.html"><i class="ti ti-file-text"></i><span>Documentation</span></a></li>
+									<li><a href="https://preschool.dreamstechnologies.com/documentation/changelog.html"><i class="ti ti-exchange"></i><span>Changelog</span><span class="badge-soft-bordered ms-auto">v2.0</span></a></li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-menu-2"></i><span>Multi Level</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="javascript:void(0);">Multilevel 1</a></li>
+											<li class="submenu submenu-two"><a href="javascript:void(0);">Multilevel 2<span class="menu-arrow inside-submenu"></span></a>
+												<ul>
+													<li><a href="javascript:void(0);">Multilevel 2.1</a></li>
+													<li class="submenu submenu-two submenu-three"><a href="javascript:void(0);">Multilevel 2.2<span class="menu-arrow inside-submenu inside-submenu-two"></span></a>
+														<ul>
+															<li><a href="javascript:void(0);">Multilevel 2.2.1</a></li>
+															<li><a href="javascript:void(0);">Multilevel 2.2.2</a></li>
+														</ul>
+													</li>
+												</ul>
+											</li>
+											<li><a href="javascript:void(0);">Multilevel 3</a></li>
+										</ul>
+									</li>
+								</ul>
+							</li>
+						</ul>
+					</nav>
+				</div>
+			</div>
+
+			<!-- Sidebar Footer — user profile -->
+			<div class="mui-side-footer">
+				<div class="dropdown">
+					<button type="button" class="mui-side-user dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account menu">
+						<img src="assets/img/profiles/avatar-27.jpg" alt="User avatar">
+						<span class="mui-su-meta">
+							<span class="mui-su-name">Kevin Larry</span>
+							<span class="mui-su-role">Administrator</span>
+						</span>
+						<i class="ti ti-selector mui-su-caret"></i>
+					</button>
+					<div class="dropdown-menu dropdown-menu-end p-2" style="min-width:220px;">
+						<a class="dropdown-item rounded-2 d-flex align-items-center" href="profile.html"><i class="ti ti-user-circle me-2"></i>My Profile</a>
+						<a class="dropdown-item rounded-2 d-flex align-items-center" href="profile-settings.html"><i class="ti ti-settings me-2"></i>Settings</a>
+						<hr class="my-2">
+						<a class="dropdown-item rounded-2 d-flex align-items-center text-danger" href="login.html"><i class="ti ti-logout me-2"></i>Logout</a>
+					</div>
+				</div>
+			</div>
+		</div>
+		<!-- /Sidebar -->
+
+		<!-- Page Wrapper -->
+		<div class="page-wrapper">
+			<div class="content">
+
+				<div class="d-md-flex d-block align-items-center justify-content-between flex-wrap gap-2 mb-3">
+					<div class="my-auto mb-2">
+						<h3 class="page-title mb-1">Status Cards — Design System</h3>
+						<nav><ol class="breadcrumb mb-0"><li class="breadcrumb-item"><a href="index.html">Dashboard</a></li><li class="breadcrumb-item active">Status Cards</li></ol></nav>
+					</div>
+					<div class="d-flex my-xl-auto right-content align-items-center flex-wrap"><span class="badge badge-soft-primary fs-13 mb-2"><i class="ti ti-palette me-1"></i>48 card styles</span></div>
+				</div>
+				<div class="alert alert-info d-flex align-items-center" role="alert"><i class="ti ti-info-circle me-2 fs-16"></i><span>Each module has its own distinct status-card identity while sharing one cohesive system. Toggle dark mode to preview both themes.</span></div>
+
+				<!-- STUDENTS -->
+				<h4 class="mb-2 mt-2 fs-16 fw-medium">Students <span class="text-muted fs-13">— gradient band + overlapping icon</span></h4>
+				<div class="row g-3 mb-3">
+					<div class="col-xl-3 col-md-6 d-flex"><div class="status-card status-card-students primary"><span class="status-card-icon"><i class="ti ti-users"></i></span><p class="status-card-label">Total Students</p><h3 class="status-card-value">3,654</h3><span class="status-card-trend up"><i class="ti ti-arrow-up-right"></i>+2.1%</span></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="status-card status-card-students success"><span class="status-card-icon"><i class="ti ti-user-check"></i></span><p class="status-card-label">Active</p><h3 class="status-card-value">3,540</h3><span class="status-card-trend up"><i class="ti ti-arrow-up-right"></i>+1.4%</span></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="status-card status-card-students warning"><span class="status-card-icon"><i class="ti ti-user-plus"></i></span><p class="status-card-label">New Admissions</p><h3 class="status-card-value">218</h3><span class="status-card-trend flat">This term</span></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="status-card status-card-students danger"><span class="status-card-icon"><i class="ti ti-user-x"></i></span><p class="status-card-label">Inactive</p><h3 class="status-card-value">114</h3><span class="status-card-trend down"><i class="ti ti-arrow-down-right"></i>-0.6%</span></div></div>
+				</div>
+
+				<!-- TEACHERS -->
+				<h4 class="mb-2 fs-16 fw-medium">Teachers <span class="text-muted fs-13">— split card with colored rail</span></h4>
+				<div class="row g-3 mb-3">
+					<div class="col-xl-3 col-md-6 d-flex"><div class="status-card status-card-teachers primary"><div class="status-card-rail"><i class="ti ti-users-group"></i></div><div class="status-card-body"><p class="status-card-label">Total Teachers</p><h3 class="status-card-value">412</h3></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="status-card status-card-teachers success"><div class="status-card-rail"><i class="ti ti-calendar-check"></i></div><div class="status-card-body"><p class="status-card-label">Present Today</p><h3 class="status-card-value">388</h3></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="status-card status-card-teachers info"><div class="status-card-rail"><i class="ti ti-notebook"></i></div><div class="status-card-body"><p class="status-card-label">Lesson Plans</p><h3 class="status-card-value">1,204</h3></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="status-card status-card-teachers warning"><div class="status-card-rail"><i class="ti ti-star"></i></div><div class="status-card-body"><p class="status-card-label">Avg Rating</p><h3 class="status-card-value">4.5</h3></div></div></div>
+				</div>
+
+				<!-- FEES -->
+				<h4 class="mb-2 fs-16 fw-medium">Fees / Finance <span class="text-muted fs-13">— conic progress ring</span></h4>
+				<div class="row g-3 mb-3">
+					<div class="col-xl-3 col-md-6 d-flex"><div class="status-card status-card-fees success" style="--sc-pct:88"><div class="status-card-ring"><span class="status-card-icon"><i class="ti ti-cash"></i></span></div><div><p class="status-card-label">Collected</p><h3 class="status-card-value">88%</h3></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="status-card status-card-fees danger" style="--sc-pct:12"><div class="status-card-ring"><span class="status-card-icon"><i class="ti ti-alert-triangle"></i></span></div><div><p class="status-card-label">Outstanding</p><h3 class="status-card-value">12%</h3></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="status-card status-card-fees primary" style="--sc-pct:64"><div class="status-card-ring"><span class="status-card-icon"><i class="ti ti-receipt"></i></span></div><div><p class="status-card-label">Receipts</p><h3 class="status-card-value">1,240</h3></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="status-card status-card-fees warning" style="--sc-pct:40"><div class="status-card-ring"><span class="status-card-icon"><i class="ti ti-clock"></i></span></div><div><p class="status-card-label">Pending</p><h3 class="status-card-value">$48K</h3></div></div></div>
+				</div>
+
+				<!-- EXAMS -->
+				<h4 class="mb-2 fs-16 fw-medium">Exams <span class="text-muted fs-13">— value + mini sparkline</span></h4>
+				<div class="row g-3 mb-3">
+					<div class="col-xl-3 col-md-6 d-flex"><div class="status-card status-card-exams primary"><div class="status-card-top"><div><p class="status-card-label">Exams Held</p><h3 class="status-card-value">128</h3></div><span class="status-card-icon"><i class="ti ti-file-check"></i></span></div><div class="status-card-spark"><span style="height:40%"></span><span style="height:60%"></span><span style="height:45%"></span><span style="height:80%"></span><span style="height:65%"></span><span style="height:90%"></span></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="status-card status-card-exams success"><div class="status-card-top"><div><p class="status-card-label">Pass %</p><h3 class="status-card-value">91.2%</h3></div><span class="status-card-icon"><i class="ti ti-award"></i></span></div><div class="status-card-spark"><span style="height:70%"></span><span style="height:75%"></span><span style="height:72%"></span><span style="height:85%"></span><span style="height:88%"></span><span style="height:92%"></span></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="status-card status-card-exams info"><div class="status-card-top"><div><p class="status-card-label">Avg Score</p><h3 class="status-card-value">76.4</h3></div><span class="status-card-icon"><i class="ti ti-chart-bar"></i></span></div><div class="status-card-spark"><span style="height:55%"></span><span style="height:50%"></span><span style="height:65%"></span><span style="height:60%"></span><span style="height:72%"></span><span style="height:78%"></span></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="status-card status-card-exams danger"><div class="status-card-top"><div><p class="status-card-label">Failed</p><h3 class="status-card-value">8.8%</h3></div><span class="status-card-icon"><i class="ti ti-circle-x"></i></span></div><div class="status-card-spark"><span style="height:40%"></span><span style="height:35%"></span><span style="height:38%"></span><span style="height:28%"></span><span style="height:24%"></span><span style="height:20%"></span></div></div></div>
+				</div>
+
+				<!-- LIBRARY -->
+				<h4 class="mb-2 fs-16 fw-medium">Library <span class="text-muted fs-13">— minimalist outlined</span></h4>
+				<div class="row g-3 mb-3">
+					<div class="col-xl-3 col-md-6 d-flex"><div class="status-card status-card-library primary"><span class="status-card-icon"><i class="ti ti-books"></i></span><p class="status-card-label">Total Books</p><h3 class="status-card-value">12,480</h3></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="status-card status-card-library info"><span class="status-card-icon"><i class="ti ti-book-upload"></i></span><p class="status-card-label">Issued</p><h3 class="status-card-value">1,204</h3></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="status-card status-card-library warning"><span class="status-card-icon"><i class="ti ti-clock-hour-4"></i></span><p class="status-card-label">Overdue</p><h3 class="status-card-value">86</h3></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="status-card status-card-library success"><span class="status-card-icon"><i class="ti ti-users"></i></span><p class="status-card-label">Members</p><h3 class="status-card-value">3,540</h3></div></div>
+				</div>
+
+				<!-- TRANSPORT -->
+				<h4 class="mb-2 fs-16 fw-medium">Transport <span class="text-muted fs-13">— diagonal corner accent</span></h4>
+				<div class="row g-3 mb-3">
+					<div class="col-xl-3 col-md-6 d-flex"><div class="status-card status-card-transport primary"><span class="status-card-icon"><i class="ti ti-bus"></i></span><p class="status-card-label">Buses Running</p><h3 class="status-card-value">18</h3></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="status-card status-card-transport success"><span class="status-card-icon"><i class="ti ti-route"></i></span><p class="status-card-label">On-Route</p><h3 class="status-card-value">15</h3></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="status-card status-card-transport warning"><span class="status-card-icon"><i class="ti ti-clock-exclamation"></i></span><p class="status-card-label">Delayed</p><h3 class="status-card-value">2</h3></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="status-card status-card-transport info"><span class="status-card-icon"><i class="ti ti-users"></i></span><p class="status-card-label">Onboard</p><h3 class="status-card-value">642</h3></div></div>
+				</div>
+
+				<!-- HOSTEL -->
+				<h4 class="mb-2 fs-16 fw-medium">Hostel <span class="text-muted fs-13">— dotted pattern panel</span></h4>
+				<div class="row g-3 mb-3">
+					<div class="col-xl-3 col-md-6 d-flex"><div class="status-card status-card-hostel primary"><div class="status-card-inner"><div><p class="status-card-label">Total Rooms</p><h3 class="status-card-value">240</h3></div><span class="status-card-icon"><i class="ti ti-building-fortress"></i></span></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="status-card status-card-hostel success"><div class="status-card-inner"><div><p class="status-card-label">Occupied</p><h3 class="status-card-value">198</h3></div><span class="status-card-icon"><i class="ti ti-bed"></i></span></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="status-card status-card-hostel info"><div class="status-card-inner"><div><p class="status-card-label">Available</p><h3 class="status-card-value">42</h3></div><span class="status-card-icon"><i class="ti ti-door"></i></span></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="status-card status-card-hostel warning"><div class="status-card-inner"><div><p class="status-card-label">Maintenance</p><h3 class="status-card-value">6</h3></div><span class="status-card-icon"><i class="ti ti-tools"></i></span></div></div></div>
+				</div>
+
+				<!-- HR -->
+				<h4 class="mb-2 fs-16 fw-medium">HR / Staff <span class="text-muted fs-13">— inline + animated underline (hover)</span></h4>
+				<div class="row g-3 mb-2">
+					<div class="col-xl-3 col-md-6 d-flex"><div class="status-card status-card-hr primary"><span class="status-card-icon"><i class="ti ti-users-group"></i></span><div><p class="status-card-label">Total Staff</p><h3 class="status-card-value">412</h3></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="status-card status-card-hr success"><span class="status-card-icon"><i class="ti ti-calendar-check"></i></span><div><p class="status-card-label">Present</p><h3 class="status-card-value">386</h3></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="status-card status-card-hr warning"><span class="status-card-icon"><i class="ti ti-plane-departure"></i></span><div><p class="status-card-label">On Leave</p><h3 class="status-card-value">18</h3></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="status-card status-card-hr purple"><span class="status-card-icon"><i class="ti ti-moneybag"></i></span><div><p class="status-card-label">Payroll</p><h3 class="status-card-value">$482K</h3></div></div></div>
+				</div>
+
+				<hr class="my-4">
+				<h4 class="mb-1">Extra Card Styles</h4>
+				<p class="text-muted mb-3">8 additional premium stat-card designs (showcase only).</p>
+
+				<!-- 9. GLASS -->
+				<h5 class="mb-2">Glassmorphism <span class="text-muted fs-13">— translucent blur + gradient border</span></h5>
+				<div class="row g-3 mb-3">
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-glass a-primary"><span class="scx-ic"><i class="ti ti-users"></i></span><p class="scx-label">Total Students</p><h3 class="scx-value">3,654</h3></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-glass a-success"><span class="scx-ic"><i class="ti ti-user-check"></i></span><p class="scx-label">Active</p><h3 class="scx-value">3,540</h3></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-glass a-warning"><span class="scx-ic"><i class="ti ti-clock-hour-4"></i></span><p class="scx-label">Pending</p><h3 class="scx-value">218</h3></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-glass a-purple"><span class="scx-ic"><i class="ti ti-award"></i></span><p class="scx-label">Toppers</p><h3 class="scx-value">96</h3></div></div>
+				</div>
+
+				<!-- 10. GRADIENT FILL -->
+				<h4 class="mb-2 fs-16 fw-medium">Gradient Fill <span class="text-muted fs-13">— solid gradient, white content</span></h4>
+				<div class="row g-3 mb-3">
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-grad a-primary"><div class="d-flex align-items-start justify-content-between"><span class="scx-ic"><i class="ti ti-cash"></i></span><span class="scx-chip"><i class="ti ti-arrow-up-right"></i>8%</span></div><h3 class="scx-value mt-3">$1.9M</h3><p class="scx-label">Fees Collected</p></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-grad a-success"><div class="d-flex align-items-start justify-content-between"><span class="scx-ic"><i class="ti ti-calendar-check"></i></span><span class="scx-chip"><i class="ti ti-arrow-up-right"></i>1%</span></div><h3 class="scx-value mt-3">93.7%</h3><p class="scx-label">Attendance</p></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-grad a-purple"><div class="d-flex align-items-start justify-content-between"><span class="scx-ic"><i class="ti ti-school"></i></span><span class="scx-chip"><i class="ti ti-arrow-up-right"></i>5%</span></div><h3 class="scx-value mt-3">6,248</h3><p class="scx-label">Enrollment</p></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-grad a-teal"><div class="d-flex align-items-start justify-content-between"><span class="scx-ic"><i class="ti ti-briefcase"></i></span><span class="scx-chip">Staff</span></div><h3 class="scx-value mt-3">412</h3><p class="scx-label">Employees</p></div></div>
+				</div>
+
+				<!-- 11. NEUMORPHIC -->
+				<h4 class="mb-2 fs-16 fw-medium">Neumorphic <span class="text-muted fs-13">— soft embossed surface</span></h4>
+				<div class="row g-3 mb-3">
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-neu a-primary"><span class="scx-ic"><i class="ti ti-books"></i></span><p class="scx-label">Library Books</p><h3 class="scx-value">12,480</h3></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-neu a-info"><span class="scx-ic"><i class="ti ti-bus"></i></span><p class="scx-label">Buses</p><h3 class="scx-value">18</h3></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-neu a-warning"><span class="scx-ic"><i class="ti ti-building-fortress"></i></span><p class="scx-label">Hostel Rooms</p><h3 class="scx-value">240</h3></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-neu a-danger"><span class="scx-ic"><i class="ti ti-first-aid-kit"></i></span><p class="scx-label">Infirmary</p><h3 class="scx-value">12</h3></div></div>
+				</div>
+
+				<!-- 12. WATERMARK -->
+				<h4 class="mb-2 fs-16 fw-medium">Watermark Icon <span class="text-muted fs-13">— oversized faded background glyph</span></h4>
+				<div class="row g-3 mb-3">
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-water a-primary"><p class="scx-label">Total Students</p><h3 class="scx-value">3,654</h3><span class="scx-chip"><i class="ti ti-arrow-up-right"></i>2.1%</span><i class="ti ti-users scx-bg"></i></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-water a-success"><p class="scx-label">Revenue</p><h3 class="scx-value">$482K</h3><span class="scx-chip"><i class="ti ti-arrow-up-right"></i>6%</span><i class="ti ti-cash scx-bg"></i></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-water a-warning"><p class="scx-label">Pending Fees</p><h3 class="scx-value">$248K</h3><span class="scx-chip"><i class="ti ti-clock"></i>Due</span><i class="ti ti-receipt-tax scx-bg"></i></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-water a-danger"><p class="scx-label">At Risk</p><h3 class="scx-value">128</h3><span class="scx-chip">Review</span><i class="ti ti-alert-triangle scx-bg"></i></div></div>
+				</div>
+
+				<!-- 13. DONUT PROGRESS -->
+				<h4 class="mb-2 fs-16 fw-medium">Donut Progress <span class="text-muted fs-13">— conic ring with % center</span></h4>
+				<div class="row g-3 mb-3">
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-donut a-success" style="--p:88"><div class="scx-ring"><b>88%</b></div><div><p class="scx-label">Fees Collected</p><h3 class="scx-value">$1.9M</h3></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-donut a-primary" style="--p:94"><div class="scx-ring"><b>94%</b></div><div><p class="scx-label">Attendance</p><h3 class="scx-value">93.7%</h3></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-donut a-warning" style="--p:72"><div class="scx-ring"><b>72%</b></div><div><p class="scx-label">Syllabus</p><h3 class="scx-value">72%</h3></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-donut a-danger" style="--p:9"><div class="scx-ring"><b>9%</b></div><div><p class="scx-label">Defaulters</p><h3 class="scx-value">84</h3></div></div></div>
+				</div>
+
+				<!-- 14. SPARKLINE -->
+				<h4 class="mb-2 fs-16 fw-medium">Sparkline <span class="text-muted fs-13">— value + gradient mini bars</span></h4>
+				<div class="row g-3 mb-3">
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-spark a-primary"><div class="d-flex align-items-center justify-content-between"><div><p class="scx-label">Applications</p><h3 class="scx-value">3,654</h3></div><span class="scx-chip"><i class="ti ti-arrow-up-right"></i>2.1%</span></div><div class="scx-bars"><span style="height:40%"></span><span style="height:65%"></span><span style="height:50%"></span><span style="height:80%"></span><span style="height:60%"></span><span style="height:95%"></span></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-spark a-success"><div class="d-flex align-items-center justify-content-between"><div><p class="scx-label">Pass %</p><h3 class="scx-value">91.2%</h3></div><span class="scx-chip"><i class="ti ti-arrow-up-right"></i>1.4</span></div><div class="scx-bars"><span style="height:70%"></span><span style="height:74%"></span><span style="height:72%"></span><span style="height:85%"></span><span style="height:88%"></span><span style="height:92%"></span></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-spark a-info"><div class="d-flex align-items-center justify-content-between"><div><p class="scx-label">Avg Score</p><h3 class="scx-value">76.4</h3></div><span class="scx-chip">B+</span></div><div class="scx-bars"><span style="height:55%"></span><span style="height:50%"></span><span style="height:65%"></span><span style="height:60%"></span><span style="height:72%"></span><span style="height:78%"></span></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-spark a-danger"><div class="d-flex align-items-center justify-content-between"><div><p class="scx-label">Absentees</p><h3 class="scx-value">8.8%</h3></div><span class="scx-chip"><i class="ti ti-arrow-down-right"></i>0.6</span></div><div class="scx-bars"><span style="height:60%"></span><span style="height:50%"></span><span style="height:45%"></span><span style="height:35%"></span><span style="height:28%"></span><span style="height:22%"></span></div></div></div>
+				</div>
+
+				<!-- 15. GRADIENT BORDER -->
+				<h4 class="mb-2 fs-16 fw-medium">Gradient Border <span class="text-muted fs-13">— outlined with gradient stroke</span></h4>
+				<div class="row g-3 mb-3">
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-gborder a-primary"><span class="scx-ic"><i class="ti ti-file-description"></i></span><p class="scx-label">Applications</p><h3 class="scx-value">3,654</h3></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-gborder a-success"><span class="scx-ic"><i class="ti ti-checks"></i></span><p class="scx-label">Approved</p><h3 class="scx-value">2,845</h3></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-gborder a-warning"><span class="scx-ic"><i class="ti ti-hourglass"></i></span><p class="scx-label">Waitlisted</p><h3 class="scx-value">217</h3></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-gborder a-purple"><span class="scx-ic"><i class="ti ti-user-check"></i></span><p class="scx-label">Enrolled</p><h3 class="scx-value">32</h3></div></div>
+				</div>
+
+				<!-- 16. SPLIT DUAL-METRIC -->
+				<h4 class="mb-2 fs-16 fw-medium">Dual Metric <span class="text-muted fs-13">— primary value + split sub-metrics</span></h4>
+				<div class="row g-3 mb-2">
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-split a-primary"><div class="d-flex align-items-center justify-content-between"><div><p class="scx-label">Total Students</p><h3 class="scx-value">3,654</h3></div><span class="scx-ic"><i class="ti ti-users"></i></span></div><div class="scx-sub"><span class="fs-12"><span class="text-dark fw-semibold">3,643</span> Active</span><span class="fs-12 text-muted">11 Inactive</span></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-split a-success"><div class="d-flex align-items-center justify-content-between"><div><p class="scx-label">Teachers</p><h3 class="scx-value">284</h3></div><span class="scx-ic"><i class="ti ti-users-group"></i></span></div><div class="scx-sub"><span class="fs-12"><span class="text-dark fw-semibold">254</span> Active</span><span class="fs-12 text-muted">30 Leave</span></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-split a-warning"><div class="d-flex align-items-center justify-content-between"><div><p class="scx-label">Fees</p><h3 class="scx-value">$1.9M</h3></div><span class="scx-ic"><i class="ti ti-report-money"></i></span></div><div class="scx-sub"><span class="fs-12"><span class="text-dark fw-semibold">88%</span> Paid</span><span class="fs-12 text-muted">12% Due</span></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-split a-info"><div class="d-flex align-items-center justify-content-between"><div><p class="scx-label">Transport</p><h3 class="scx-value">18</h3></div><span class="scx-ic"><i class="ti ti-bus"></i></span></div><div class="scx-sub"><span class="fs-12"><span class="text-dark fw-semibold">15</span> On-route</span><span class="fs-12 text-muted">3 Idle</span></div></div></div>
+				</div>
+.
+				<hr class="my-4">
+				<h4 class="mb-1">Premium Card Styles</h4>
+				<p class="text-muted mb-3">8 more advanced designs — gauges, trends, avatars, leaderboards &amp; more.</p>
+
+				<!-- 17. GAUGE KPI -->
+				<h5 class="mb-2">Gauge KPI <span class="text-muted fs-13">— conic gauge + icon</span></h5>
+				<div class="row g-3 mb-3">
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-gauge a-primary" style="--p:82"><div><p class="scx-label">Attendance</p><h3 class="scx-value">82%</h3></div><span class="scx-g"><i class="ti ti-calendar-check"></i></span></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-gauge a-success" style="--p:88"><div><p class="scx-label">Fees Paid</p><h3 class="scx-value">88%</h3></div><span class="scx-g"><i class="ti ti-cash"></i></span></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-gauge a-warning" style="--p:64"><div><p class="scx-label">Syllabus</p><h3 class="scx-value">64%</h3></div><span class="scx-g"><i class="ti ti-book"></i></span></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-gauge a-purple" style="--p:91"><div><p class="scx-label">Pass Rate</p><h3 class="scx-value">91%</h3></div><span class="scx-g"><i class="ti ti-award"></i></span></div></div>
+				</div>
+
+				<!-- 18. TREND LINE -->
+				<h4 class="mb-2 fs-16 fw-medium">Trend Line <span class="text-muted fs-13">— value + inline area line</span></h4>
+				<div class="row g-3 mb-3">
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-tline a-primary"><div class="d-flex align-items-center justify-content-between"><div><p class="scx-label">Enrollment</p><h3 class="scx-value">6,248</h3></div><span class="scx-chip"><i class="ti ti-arrow-up-right"></i>5%</span></div><div class="scx-line"><svg viewBox="0 0 100 40" preserveAspectRatio="none"><polyline fill="rgba(var(--scx-rgb),.12)" points="0,30 20,24 40,26 60,14 80,18 100,6 100,40 0,40"/><polyline fill="none" stroke="var(--scx)" stroke-width="2.5" points="0,30 20,24 40,26 60,14 80,18 100,6"/></svg></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-tline a-success"><div class="d-flex align-items-center justify-content-between"><div><p class="scx-label">Revenue</p><h3 class="scx-value">$482K</h3></div><span class="scx-chip"><i class="ti ti-arrow-up-right"></i>6%</span></div><div class="scx-line"><svg viewBox="0 0 100 40" preserveAspectRatio="none"><polyline fill="rgba(var(--scx-rgb),.12)" points="0,32 20,28 40,20 60,22 80,12 100,8 100,40 0,40"/><polyline fill="none" stroke="var(--scx)" stroke-width="2.5" points="0,32 20,28 40,20 60,22 80,12 100,8"/></svg></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-tline a-info"><div class="d-flex align-items-center justify-content-between"><div><p class="scx-label">Applications</p><h3 class="scx-value">3,654</h3></div><span class="scx-chip"><i class="ti ti-arrow-up-right"></i>2%</span></div><div class="scx-line"><svg viewBox="0 0 100 40" preserveAspectRatio="none"><polyline fill="rgba(var(--scx-rgb),.12)" points="0,26 20,30 40,22 60,24 80,16 100,18 100,40 0,40"/><polyline fill="none" stroke="var(--scx)" stroke-width="2.5" points="0,26 20,30 40,22 60,24 80,16 100,18"/></svg></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-tline a-danger"><div class="d-flex align-items-center justify-content-between"><div><p class="scx-label">Dropouts</p><h3 class="scx-value">1.2%</h3></div><span class="scx-chip"><i class="ti ti-arrow-down-right"></i>0.3</span></div><div class="scx-line"><svg viewBox="0 0 100 40" preserveAspectRatio="none"><polyline fill="rgba(var(--scx-rgb),.12)" points="0,14 20,18 40,16 60,24 80,26 100,32 100,40 0,40"/><polyline fill="none" stroke="var(--scx)" stroke-width="2.5" points="0,14 20,18 40,16 60,24 80,26 100,32"/></svg></div></div></div>
+				</div>
+
+				<!-- 19. AVATAR GROUP -->
+				<h4 class="mb-2 fs-16 fw-medium">Avatar Group <span class="text-muted fs-13">— people-based metric</span></h4>
+				<div class="row g-3 mb-3">
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-people a-primary"><div class="d-flex align-items-center justify-content-between"><div><p class="scx-label">New Enrollments</p><h3 class="scx-value">48</h3></div><span class="scx-chip">This week</span></div><div class="scx-ppl"><img src="assets/img/students/student-01.jpg" alt=""><img src="assets/img/students/student-02.jpg" alt=""><img src="assets/img/students/student-03.jpg" alt=""><img src="assets/img/students/student-04.jpg" alt=""><span class="more">+44</span></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-people a-success"><div class="d-flex align-items-center justify-content-between"><div><p class="scx-label">Online Now</p><h3 class="scx-value">126</h3></div><span class="scx-chip">Live</span></div><div class="scx-ppl"><img src="assets/img/profiles/avatar-27.jpg" alt=""><img src="assets/img/profiles/avatar-23.jpg" alt=""><img src="assets/img/profiles/avatar-25.jpg" alt=""><span class="more">+123</span></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-people a-warning"><div class="d-flex align-items-center justify-content-between"><div><p class="scx-label">Absent Today</p><h3 class="scx-value">14</h3></div><span class="scx-chip">Flagged</span></div><div class="scx-ppl"><img src="assets/img/students/student-05.jpg" alt=""><img src="assets/img/students/student-09.jpg" alt=""><span class="more">+12</span></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-people a-purple"><div class="d-flex align-items-center justify-content-between"><div><p class="scx-label">Toppers</p><h3 class="scx-value">18</h3></div><span class="scx-chip">Term 2</span></div><div class="scx-ppl"><img src="assets/img/students/student-10.jpg" alt=""><img src="assets/img/students/student-11.jpg" alt=""><img src="assets/img/students/student-12.jpg" alt=""><span class="more">+15</span></div></div></div>
+				</div>
+
+				<!-- 20. LEADERBOARD -->
+				<h4 class="mb-2 fs-16 fw-medium">Leaderboard <span class="text-muted fs-13">— ranked mini-list</span></h4>
+				<div class="row g-3 mb-3">
+					<div class="col-xl-4 col-md-6 d-flex"><div class="scx scx-rank a-warning"><div class="d-flex align-items-center justify-content-between mb-2"><p class="scx-label mb-0">Top Classes</p><span class="scx-ic"><i class="ti ti-trophy"></i></span></div><div class="rankrow"><span class="rk">1</span><span class="flex-grow-1 fs-13 text-truncate">Class III-A</span><span class="fw-semibold">94.2%</span></div><div class="rankrow"><span class="rk">2</span><span class="flex-grow-1 fs-13 text-truncate">Class V-B</span><span class="fw-semibold">92.8%</span></div><div class="rankrow"><span class="rk">3</span><span class="flex-grow-1 fs-13 text-truncate">Class IV-C</span><span class="fw-semibold">90.6%</span></div></div></div>
+					<div class="col-xl-4 col-md-6 d-flex"><div class="scx scx-rank a-primary"><div class="d-flex align-items-center justify-content-between mb-2"><p class="scx-label mb-0">Top Students</p><span class="scx-ic"><i class="ti ti-medal"></i></span></div><div class="rankrow"><span class="rk">1</span><img src="assets/img/students/student-01.jpg" alt=""><span class="flex-grow-1 fs-13 text-truncate">Janet Daniel</span><span class="fw-semibold">2,480</span></div><div class="rankrow"><span class="rk">2</span><img src="assets/img/students/student-03.jpg" alt=""><span class="flex-grow-1 fs-13 text-truncate">Sophia Reyes</span><span class="fw-semibold">2,210</span></div><div class="rankrow"><span class="rk">3</span><img src="assets/img/students/student-05.jpg" alt=""><span class="flex-grow-1 fs-13 text-truncate">Mia Bennett</span><span class="fw-semibold">1,980</span></div></div></div>
+					<div class="col-xl-4 col-md-6 d-flex"><div class="scx scx-rank a-success"><div class="d-flex align-items-center justify-content-between mb-2"><p class="scx-label mb-0">Fee Collection</p><span class="scx-ic"><i class="ti ti-report-money"></i></span></div><div class="rankrow"><span class="rk">1</span><span class="flex-grow-1 fs-13 text-truncate">Main Campus</span><span class="fw-semibold">$1.2M</span></div><div class="rankrow"><span class="rk">2</span><span class="flex-grow-1 fs-13 text-truncate">North Branch</span><span class="fw-semibold">$480K</span></div><div class="rankrow"><span class="rk">3</span><span class="flex-grow-1 fs-13 text-truncate">City Annexe</span><span class="fw-semibold">$210K</span></div></div></div>
+				</div>
+
+				<!-- 21. BIG GRADIENT TILE -->
+				<h5 class="mb-2">Big Gradient Tile <span class="text-muted fs-13">— large icon + metric</span></h5>
+				<div class="row g-3 mb-3">
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-bigtile a-primary"><span class="bt"><i class="ti ti-users"></i></span><div><p class="scx-label">Students</p><h3 class="scx-value">3,654</h3></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-bigtile a-success"><span class="bt"><i class="ti ti-users-group"></i></span><div><p class="scx-label">Teachers</p><h3 class="scx-value">284</h3></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-bigtile a-warning"><span class="bt"><i class="ti ti-briefcase"></i></span><div><p class="scx-label">Staff</p><h3 class="scx-value">162</h3></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-bigtile a-teal"><span class="bt"><i class="ti ti-book"></i></span><div><p class="scx-label">Subjects</p><h3 class="scx-value">82</h3></div></div></div>
+				</div>
+
+				<!-- 22. COMPARE -->
+				<h4 class="mb-2 fs-16 fw-medium">Comparison <span class="text-muted fs-13">— vs previous period</span></h4>
+				<div class="row g-3 mb-3">
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-compare a-primary"><div class="d-flex align-items-start justify-content-between"><div><p class="scx-label">Applications</p><h3 class="scx-value">3,654</h3></div><span class="scx-ic"><i class="ti ti-file-description"></i></span></div><div class="cmp"><span class="up"><i class="ti ti-arrow-up-right"></i>12.4%</span><span class="text-muted">vs last month (3,250)</span></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-compare a-success"><div class="d-flex align-items-start justify-content-between"><div><p class="scx-label">Revenue</p><h3 class="scx-value">$482K</h3></div><span class="scx-ic"><i class="ti ti-cash"></i></span></div><div class="cmp"><span class="up"><i class="ti ti-arrow-up-right"></i>6.1%</span><span class="text-muted">vs last month</span></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-compare a-danger"><div class="d-flex align-items-start justify-content-between"><div><p class="scx-label">Outstanding</p><h3 class="scx-value">$248K</h3></div><span class="scx-ic"><i class="ti ti-alert-triangle"></i></span></div><div class="cmp"><span class="down"><i class="ti ti-arrow-down-right"></i>3.0%</span><span class="text-muted">vs last month</span></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-compare a-info"><div class="d-flex align-items-start justify-content-between"><div><p class="scx-label">Attendance</p><h3 class="scx-value">93.7%</h3></div><span class="scx-ic"><i class="ti ti-calendar-check"></i></span></div><div class="cmp"><span class="up"><i class="ti ti-arrow-up-right"></i>1.1%</span><span class="text-muted">vs last week</span></div></div></div>
+				</div>
+
+				<!-- 23. PULSE STATUS -->
+				<h4 class="mb-2 fs-16 fw-medium">Live Status <span class="text-muted fs-13">— pulsing indicator</span></h4>
+				<div class="row g-3 mb-3">
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-pulse a-success"><div class="d-flex align-items-center justify-content-between"><div><p class="scx-label"><span class="dot"></span>Buses Running</p><h3 class="scx-value">18</h3></div><span class="scx-ic"><i class="ti ti-bus"></i></span></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-pulse a-primary"><div class="d-flex align-items-center justify-content-between"><div><p class="scx-label"><span class="dot"></span>Online Classes</p><h3 class="scx-value">6</h3></div><span class="scx-ic"><i class="ti ti-video"></i></span></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-pulse a-warning"><div class="d-flex align-items-center justify-content-between"><div><p class="scx-label"><span class="dot"></span>Pending Approvals</p><h3 class="scx-value">12</h3></div><span class="scx-ic"><i class="ti ti-checks"></i></span></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-pulse a-danger"><div class="d-flex align-items-center justify-content-between"><div><p class="scx-label"><span class="dot"></span>Active Alerts</p><h3 class="scx-value">3</h3></div><span class="scx-ic"><i class="ti ti-bell-ringing"></i></span></div></div></div>
+				</div>
+
+				<!-- 24. DISTRIBUTION -->
+				<h4 class="mb-2 fs-16 fw-medium">Distribution <span class="text-muted fs-13">— segmented multi-metric bar</span></h4>
+				<div class="row g-3 mb-2">
+					<div class="col-xl-6 d-flex"><div class="scx a-primary scx-dist"><div class="d-flex align-items-center justify-content-between"><div><p class="scx-label">Attendance Breakdown</p><h3 class="scx-value">3,654</h3></div><span class="scx-ic"><i class="ti ti-users"></i></span></div><div class="distbar"><span style="width:82%;background:#0ca678"></span><span style="width:8%;background:#e7515a"></span><span style="width:6%;background:#f39c12"></span><span style="width:4%;background:#3b7ddd"></span></div><div class="distlegend"><span><i class="ti ti-circle-filled" style="color:#0ca678"></i>Present 82%</span><span><i class="ti ti-circle-filled" style="color:#e7515a"></i>Absent 8%</span><span><i class="ti ti-circle-filled" style="color:#f39c12"></i>Late 6%</span><span><i class="ti ti-circle-filled" style="color:#3b7ddd"></i>Leave 4%</span></div></div></div>
+					<div class="col-xl-6 d-flex"><div class="scx a-primary scx-dist"><div class="d-flex align-items-center justify-content-between"><div><p class="scx-label">Fee Status</p><h3 class="scx-value">$2.15M</h3></div><span class="scx-ic"><i class="ti ti-report-money"></i></span></div><div class="distbar"><span style="width:70%;background:#0ca678"></span><span style="width:18%;background:#f39c12"></span><span style="width:12%;background:#e7515a"></span></div><div class="distlegend"><span><i class="ti ti-circle-filled" style="color:#0ca678"></i>Paid 70%</span><span><i class="ti ti-circle-filled" style="color:#f39c12"></i>Partial 18%</span><span><i class="ti ti-circle-filled" style="color:#e7515a"></i>Unpaid 12%</span></div></div></div>
+				</div>
+.
+				<hr class="my-4">
+				<h4 class="mb-1">Advanced Card Styles</h4>
+				<p class="text-muted mb-3">8 more variants — goals, heatmaps, rings, ribbons &amp; more.</p>
+
+				<!-- 25. GOAL TARGET -->
+				<h5 class="mb-2">Goal Target <span class="text-muted fs-13">— progress toward a goal</span></h5>
+				<div class="row g-3 mb-3">
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-goal a-primary"><div class="d-flex align-items-center justify-content-between"><div><p class="scx-label">Enrollment</p><h3 class="scx-value">6,248</h3></div><span class="scx-ic"><i class="ti ti-target-arrow"></i></span></div><div class="goalbar"><span style="width:83%"></span></div><div class="goaltxt"><span>83% of goal</span><span>Goal 7,500</span></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-goal a-success"><div class="d-flex align-items-center justify-content-between"><div><p class="scx-label">Fees Collected</p><h3 class="scx-value">$1.9M</h3></div><span class="scx-ic"><i class="ti ti-cash"></i></span></div><div class="goalbar"><span style="width:88%"></span></div><div class="goaltxt"><span>88% of target</span><span>Target $2.15M</span></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-goal a-warning"><div class="d-flex align-items-center justify-content-between"><div><p class="scx-label">Admissions</p><h3 class="scx-value">2,410</h3></div><span class="scx-ic"><i class="ti ti-user-plus"></i></span></div><div class="goalbar"><span style="width:60%"></span></div><div class="goaltxt"><span>60% of goal</span><span>Goal 4,000</span></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-goal a-purple"><div class="d-flex align-items-center justify-content-between"><div><p class="scx-label">Library Issued</p><h3 class="scx-value">1,204</h3></div><span class="scx-ic"><i class="ti ti-book-upload"></i></span></div><div class="goalbar"><span style="width:48%"></span></div><div class="goaltxt"><span>48% of capacity</span><span>Cap 2,500</span></div></div></div>
+				</div>
+
+				<!-- 26. HEATMAP -->
+				<h4 class="mb-2 fs-16 fw-medium">Heatmap Tile <span class="text-muted fs-13">— activity intensity grid</span></h4>
+				<div class="row g-3 mb-3">
+					<div class="col-xl-4 col-md-6 d-flex"><div class="scx scx-heat a-success"><div class="d-flex align-items-center justify-content-between"><div><p class="scx-label">Attendance (30 days)</p><h3 class="scx-value">93.7%</h3></div><span class="scx-chip">Month</span></div><div class="hm"><i class="l4"></i><i class="l3"></i><i class="l4"></i><i class="l2"></i><i class="l4"></i><i class="l3"></i><i class="l4"></i><i class="l1"></i><i class="l4"></i><i class="l3"></i><i class="l4"></i><i class="l4"></i><i class="l2"></i><i class="l4"></i><i class="l3"></i><i class="l4"></i><i class="l4"></i><i class="l1"></i><i class="l3"></i><i class="l4"></i></div></div></div>
+					<div class="col-xl-4 col-md-6 d-flex"><div class="scx scx-heat a-primary"><div class="d-flex align-items-center justify-content-between"><div><p class="scx-label">Logins</p><h3 class="scx-value">18.4K</h3></div><span class="scx-chip">Active</span></div><div class="hm"><i class="l2"></i><i class="l4"></i><i class="l3"></i><i class="l4"></i><i class="l1"></i><i class="l4"></i><i class="l3"></i><i class="l4"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><i class="l1"></i><i class="l4"></i><i class="l3"></i><i class="l4"></i><i class="l2"></i><i class="l4"></i><i class="l4"></i><i class="l3"></i><i class="l4"></i></div></div></div>
+					<div class="col-xl-4 col-md-6 d-flex"><div class="scx scx-heat a-warning"><div class="d-flex align-items-center justify-content-between"><div><p class="scx-label">Late Arrivals</p><h3 class="scx-value">142</h3></div><span class="scx-chip">Month</span></div><div class="hm"><i class="l1"></i><i class="l2"></i><i></i><i class="l3"></i><i class="l1"></i><i class="l2"></i><i></i><i class="l4"></i><i class="l1"></i><i></i><i class="l2"></i><i class="l3"></i><i></i><i class="l1"></i><i class="l2"></i><i></i><i class="l3"></i><i class="l1"></i><i></i><i class="l2"></i></div></div></div>
+				</div>
+
+				<!-- 27. CONCENTRIC RINGS -->
+				<h4 class="mb-2 fs-16 fw-medium">Concentric Rings <span class="text-muted fs-13">— dual-metric radial</span></h4>
+				<div class="row g-3 mb-3">
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-rings a-primary" style="--p1:88;--p2:64"><div class="ring"></div><div><p class="scx-label">Attendance / Syllabus</p><h3 class="scx-value">88%</h3><span class="fs-12" style="color:#f39c12">64% syllabus</span></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-rings a-success" style="--p1:92;--p2:70"><div class="ring"></div><div><p class="scx-label">Pass / Distinction</p><h3 class="scx-value">92%</h3><span class="fs-12" style="color:#f39c12">70% distinction</span></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-rings a-info" style="--p1:76;--p2:52"><div class="ring"></div><div><p class="scx-label">Collected / Target</p><h3 class="scx-value">76%</h3><span class="fs-12" style="color:#f39c12">52% advance</span></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-rings a-purple" style="--p1:60;--p2:35"><div class="ring"></div><div><p class="scx-label">Occupancy / Booked</p><h3 class="scx-value">60%</h3><span class="fs-12" style="color:#f39c12">35% booked</span></div></div></div>
+				</div>
+
+				<!-- 28. RIBBON CORNER -->
+				<h4 class="mb-2 fs-16 fw-medium">Ribbon Corner <span class="text-muted fs-13">— corner status ribbon</span></h4>
+				<div class="row g-3 mb-3">
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-ribbon a-success"><span class="rib">NEW</span><span class="scx-ic"><i class="ti ti-user-plus"></i></span><p class="scx-label">Admissions</p><h3 class="scx-value">218</h3></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-ribbon a-danger"><span class="rib">URGENT</span><span class="scx-ic"><i class="ti ti-alert-triangle"></i></span><p class="scx-label">Overdue Fees</p><h3 class="scx-value">$248K</h3></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-ribbon a-primary"><span class="rib">TOP</span><span class="scx-ic"><i class="ti ti-award"></i></span><p class="scx-label">Best Class</p><h3 class="scx-value">III-A</h3></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-ribbon a-warning"><span class="rib">LIVE</span><span class="scx-ic"><i class="ti ti-broadcast"></i></span><p class="scx-label">Online Exams</p><h3 class="scx-value">3</h3></div></div>
+				</div>
+
+				<!-- 29. DIAGONAL TWO-TONE -->
+				<h4 class="mb-2 fs-16 fw-medium">Diagonal Two-Tone <span class="text-muted fs-13">— angled split fill</span></h4>
+				<div class="row g-3 mb-3">
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-diag a-primary"><div class="d-flex align-items-start justify-content-between"><span class="scx-ic"><i class="ti ti-users"></i></span><span class="scx-chip"><i class="ti ti-arrow-up-right"></i>2%</span></div><h3 class="scx-value mt-3">3,654</h3><p class="scx-label">Students</p></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-diag a-success"><div class="d-flex align-items-start justify-content-between"><span class="scx-ic"><i class="ti ti-cash"></i></span><span class="scx-chip"><i class="ti ti-arrow-up-right"></i>6%</span></div><h3 class="scx-value mt-3">$482K</h3><p class="scx-label">Revenue</p></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-diag a-purple"><div class="d-flex align-items-start justify-content-between"><span class="scx-ic"><i class="ti ti-calendar-check"></i></span><span class="scx-chip"><i class="ti ti-arrow-up-right"></i>1%</span></div><h3 class="scx-value mt-3">93.7%</h3><p class="scx-label">Attendance</p></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-diag a-teal"><div class="d-flex align-items-start justify-content-between"><span class="scx-ic"><i class="ti ti-award"></i></span><span class="scx-chip">A+</span></div><h3 class="scx-value mt-3">91.2%</h3><p class="scx-label">Pass Rate</p></div></div>
+				</div>
+
+				<!-- 30. FOOTER ACTION -->
+				<h4 class="mb-2 fs-16 fw-medium">Footer Action <span class="text-muted fs-13">— metric + inline link</span></h4>
+				<div class="row g-3 mb-3">
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-action a-primary"><div class="d-flex align-items-center justify-content-between"><div><p class="scx-label">Pending Review</p><h3 class="scx-value">218</h3></div><span class="scx-ic"><i class="ti ti-clock-hour-4"></i></span></div><div class="act"><span class="fs-12 text-muted">Needs action</span><a href="javascript:void(0);">Review <i class="ti ti-arrow-right"></i></a></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-action a-danger"><div class="d-flex align-items-center justify-content-between"><div><p class="scx-label">Defaulters</p><h3 class="scx-value">84</h3></div><span class="scx-ic"><i class="ti ti-user-x"></i></span></div><div class="act"><span class="fs-12 text-muted">Send reminders</span><a href="javascript:void(0);">Notify <i class="ti ti-arrow-right"></i></a></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-action a-success"><div class="d-flex align-items-center justify-content-between"><div><p class="scx-label">Applications</p><h3 class="scx-value">3,654</h3></div><span class="scx-ic"><i class="ti ti-file-description"></i></span></div><div class="act"><span class="fs-12 text-muted">This term</span><a href="javascript:void(0);">View all <i class="ti ti-arrow-right"></i></a></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-action a-info"><div class="d-flex align-items-center justify-content-between"><div><p class="scx-label">Messages</p><h3 class="scx-value">42</h3></div><span class="scx-ic"><i class="ti ti-mail"></i></span></div><div class="act"><span class="fs-12 text-muted">Unread</span><a href="javascript:void(0);">Open <i class="ti ti-arrow-right"></i></a></div></div></div>
+				</div>
+
+				<!-- 31. VERTICAL BAR + BIG NUMBER -->
+				<h4 class="mb-2 fs-16 fw-medium">Vertical Accent <span class="text-muted fs-13">— gradient bar + oversized value</span></h4>
+				<div class="row g-3 mb-3">
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-vbar a-primary"><p class="scx-label">Total Students</p><h3 class="scx-value">3,654</h3><span class="scx-chip"><i class="ti ti-arrow-up-right"></i>2.1%</span></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-vbar a-success"><p class="scx-label">Revenue</p><h3 class="scx-value">$482K</h3><span class="scx-chip"><i class="ti ti-arrow-up-right"></i>6%</span></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-vbar a-warning"><p class="scx-label">Staff</p><h3 class="scx-value">412</h3><span class="scx-chip">HR</span></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-vbar a-purple"><p class="scx-label">Subjects</p><h3 class="scx-value">82</h3><span class="scx-chip">Academic</span></div></div>
+				</div>
+
+				<!-- 32. CHIP STACK -->
+				<h4 class="mb-2 fs-16 fw-medium">Chip Stack <span class="text-muted fs-13">— metric + status breakdown chips</span></h4>
+				<div class="row g-3 mb-2">
+					<div class="col-xl-4 col-md-6 d-flex"><div class="scx scx-chips a-primary"><div class="d-flex align-items-center justify-content-between"><div><p class="scx-label">Admissions</p><h3 class="scx-value">3,654</h3></div><span class="scx-ic"><i class="ti ti-file-description"></i></span></div><div class="cs"><span class="b">Approved 2,845</span><span class="b">Pending 218</span><span class="b">Waitlist 217</span><span class="b">Rejected 374</span></div></div></div>
+					<div class="col-xl-4 col-md-6 d-flex"><div class="scx scx-chips a-success"><div class="d-flex align-items-center justify-content-between"><div><p class="scx-label">Documents</p><h3 class="scx-value">9,842</h3></div><span class="scx-ic"><i class="ti ti-files"></i></span></div><div class="cs"><span class="b">Verified 8,120</span><span class="b">Pending 1,240</span><span class="b">Expired 92</span></div></div></div>
+					<div class="col-xl-4 col-md-6 d-flex"><div class="scx scx-chips a-warning"><div class="d-flex align-items-center justify-content-between"><div><p class="scx-label">Tickets</p><h3 class="scx-value">168</h3></div><span class="scx-ic"><i class="ti ti-ticket"></i></span></div><div class="cs"><span class="b">Open 42</span><span class="b">In Progress 30</span><span class="b">Resolved 96</span></div></div></div>
+				</div>
+.
+				<hr class="my-4">
+				<h4 class="mb-1">Creative Card Styles</h4>
+				<p class="text-muted mb-3">8 more variants — gradient text, neon, gauges, bullet charts &amp; more.</p>
+
+				<!-- 33. GRADIENT TEXT -->
+				<h5 class="mb-2">Gradient Text <span class="text-muted fs-13">— gradient-filled value</span></h5>
+				<div class="row g-3 mb-3">
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-gtext a-primary"><span class="scx-ic"><i class="ti ti-users"></i></span><h3 class="scx-value">3,654</h3><p class="scx-label">Total Students</p></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-gtext a-success"><span class="scx-ic"><i class="ti ti-cash"></i></span><h3 class="scx-value">$482K</h3><p class="scx-label">Revenue</p></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-gtext a-info"><span class="scx-ic"><i class="ti ti-calendar-check"></i></span><h3 class="scx-value">93.7%</h3><p class="scx-label">Attendance</p></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-gtext a-danger"><span class="scx-ic"><i class="ti ti-award"></i></span><h3 class="scx-value">91.2%</h3><p class="scx-label">Pass Rate</p></div></div>
+				</div>
+
+				<!-- 34. NEON GLOW -->
+				<h4 class="mb-2 fs-16 fw-medium">Neon Glow <span class="text-muted fs-13">— dark premium with glow</span></h4>
+				<div class="row g-3 mb-3">
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-neon a-primary"><div class="d-flex align-items-start justify-content-between"><span class="scx-ic"><i class="ti ti-robot"></i></span><span class="scx-chip">Live</span></div><h3 class="scx-value mt-3">9</h3><p class="scx-label">AI Models</p></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-neon a-success"><div class="d-flex align-items-start justify-content-between"><span class="scx-ic"><i class="ti ti-bolt"></i></span><span class="scx-chip">On</span></div><h3 class="scx-value mt-3">142</h3><p class="scx-label">Insights Today</p></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-neon a-teal"><div class="d-flex align-items-start justify-content-between"><span class="scx-ic"><i class="ti ti-target-arrow"></i></span><span class="scx-chip">94%</span></div><h3 class="scx-value mt-3">94.2%</h3><p class="scx-label">Accuracy</p></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-neon a-danger"><div class="d-flex align-items-start justify-content-between"><span class="scx-ic"><i class="ti ti-alert-triangle"></i></span><span class="scx-chip">Review</span></div><h3 class="scx-value mt-3">7</h3><p class="scx-label">Alerts</p></div></div>
+				</div>
+
+				<!-- 35. STEPPED GAUGE -->
+				<h4 class="mb-2 fs-16 fw-medium">Stepped Gauge <span class="text-muted fs-13">— segmented level bars</span></h4>
+				<div class="row g-3 mb-3">
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-steps a-success"><div class="d-flex align-items-center justify-content-between"><div><p class="scx-label">Server Health</p><h3 class="scx-value">Good</h3></div><span class="scx-chip">92%</span></div><div class="st"><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span></span></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-steps a-primary"><div class="d-flex align-items-center justify-content-between"><div><p class="scx-label">Syllabus</p><h3 class="scx-value">4 / 6</h3></div><span class="scx-chip">Units</span></div><div class="st"><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span></span><span></span></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-steps a-warning"><div class="d-flex align-items-center justify-content-between"><div><p class="scx-label">Fee Term</p><h3 class="scx-value">2 / 3</h3></div><span class="scx-chip">Paid</span></div><div class="st"><span class="on"></span><span class="on"></span><span></span></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-steps a-danger"><div class="d-flex align-items-center justify-content-between"><div><p class="scx-label">Capacity</p><h3 class="scx-value">High</h3></div><span class="scx-chip">88%</span></div><div class="st"><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span></div></div></div>
+				</div>
+
+				<!-- 36. BULLET CHART -->
+				<h4 class="mb-2 fs-16 fw-medium">Bullet Chart <span class="text-muted fs-13">— actual vs target marker</span></h4>
+				<div class="row g-3 mb-3">
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-bullet a-primary"><div class="d-flex align-items-center justify-content-between"><div><p class="scx-label">Enrollment</p><h3 class="scx-value">6,248</h3></div><span class="scx-ic"><i class="ti ti-users"></i></span></div><div class="bl"><div class="fill" style="width:83%"></div><div class="tgt" style="left:92%"></div></div><div class="blt"><span>Actual 83%</span><span>Target 7,500</span></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-bullet a-success"><div class="d-flex align-items-center justify-content-between"><div><p class="scx-label">Fees</p><h3 class="scx-value">$1.9M</h3></div><span class="scx-ic"><i class="ti ti-cash"></i></span></div><div class="bl"><div class="fill" style="width:88%"></div><div class="tgt" style="left:100%"></div></div><div class="blt"><span>Actual 88%</span><span>Target $2.15M</span></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-bullet a-warning"><div class="d-flex align-items-center justify-content-between"><div><p class="scx-label">Attendance</p><h3 class="scx-value">93.7%</h3></div><span class="scx-ic"><i class="ti ti-calendar-check"></i></span></div><div class="bl"><div class="fill" style="width:94%"></div><div class="tgt" style="left:95%"></div></div><div class="blt"><span>Actual 94%</span><span>Target 95%</span></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-bullet a-info"><div class="d-flex align-items-center justify-content-between"><div><p class="scx-label">Placements</p><h3 class="scx-value">312</h3></div><span class="scx-ic"><i class="ti ti-briefcase"></i></span></div><div class="bl"><div class="fill" style="width:62%"></div><div class="tgt" style="left:80%"></div></div><div class="blt"><span>Actual 62%</span><span>Target 500</span></div></div></div>
+				</div>
+
+				<!-- 37. AVATAR IN RING -->
+				<h4 class="mb-2 fs-16 fw-medium">Avatar Ring <span class="text-muted fs-13">— avatar inside progress ring</span></h4>
+				<div class="row g-3 mb-3">
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-avring a-primary" style="--p:82"><div class="ar"><img src="assets/img/students/student-01.jpg" alt=""><b>82%</b></div><div><p class="scx-label">Top Student</p><h3 class="scx-value">Janet</h3><span class="fs-12 text-muted">Class III-A</span></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-avring a-success" style="--p:96"><div class="ar"><img src="assets/img/profiles/avatar-27.jpg" alt=""><b>96%</b></div><div><p class="scx-label">Top Teacher</p><h3 class="scx-value">Teena</h3><span class="fs-12 text-muted">Mathematics</span></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-avring a-warning" style="--p:74"><div class="ar"><img src="assets/img/students/student-03.jpg" alt=""><b>74%</b></div><div><p class="scx-label">Attendance</p><h3 class="scx-value">Sophia</h3><span class="fs-12 text-muted">Class III-A</span></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-avring a-purple" style="--p:88"><div class="ar"><img src="assets/img/students/student-05.jpg" alt=""><b>88%</b></div><div><p class="scx-label">Best Sports</p><h3 class="scx-value">Mia</h3><span class="fs-12 text-muted">Class II-A</span></div></div></div>
+				</div>
+
+				<!-- 38. CALENDAR TILE -->
+				<h4 class="mb-2 fs-16 fw-medium">Calendar Tile <span class="text-muted fs-13">— date-based metric</span></h4>
+				<div class="row g-3 mb-3">
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-cal a-primary"><div class="cal"><div class="m">Jul</div><div class="d">15</div></div><div><p class="scx-label">Next Exam</p><h3 class="scx-value">Maths</h3><span class="fs-12 text-muted">Class III-A</span></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-cal a-danger"><div class="cal"><div class="m">Jul</div><div class="d">20</div></div><div><p class="scx-label">Fee Due</p><h3 class="scx-value">Term 2</h3><span class="fs-12 text-muted">$1,050</span></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-cal a-success"><div class="cal"><div class="m">Jul</div><div class="d">22</div></div><div><p class="scx-label">Event</p><h3 class="scx-value">Annual Day</h3><span class="fs-12 text-muted">Auditorium</span></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-cal a-warning"><div class="cal"><div class="m">Jul</div><div class="d">28</div></div><div><p class="scx-label">Holiday</p><h3 class="scx-value">Break</h3><span class="fs-12 text-muted">Summer</span></div></div></div>
+				</div>
+
+				<!-- 39. SPLIT DUO -->
+				<h4 class="mb-2 fs-16 fw-medium">Split Duo <span class="text-muted fs-13">— two metrics in one card</span></h4>
+				<div class="row g-3 mb-3">
+					<div class="col-xl-4 col-md-6 d-flex"><div class="scx scx-duo a-primary"><div><p class="scx-label">Present</p><h3 class="scx-value text-success">3,540</h3></div><div class="sep"></div><div><p class="scx-label">Absent</p><h3 class="scx-value text-danger">114</h3></div></div></div>
+					<div class="col-xl-4 col-md-6 d-flex"><div class="scx scx-duo a-success"><div><p class="scx-label">Paid</p><h3 class="scx-value text-success">$1.9M</h3></div><div class="sep"></div><div><p class="scx-label">Due</p><h3 class="scx-value text-warning">$248K</h3></div></div></div>
+					<div class="col-xl-4 col-md-6 d-flex"><div class="scx scx-duo a-info"><div><p class="scx-label">Male</p><h3 class="scx-value">1,980</h3></div><div class="sep"></div><div><p class="scx-label">Female</p><h3 class="scx-value">1,674</h3></div></div></div>
+				</div>
+
+				<!-- 40. PROGRESS STACK -->
+				<h4 class="mb-2 fs-16 fw-medium">Progress Stack <span class="text-muted fs-13">— multiple labeled bars</span></h4>
+				<div class="row g-3 mb-2">
+					<div class="col-xl-4 col-md-6 d-flex"><div class="scx scx-pstack a-primary"><div class="d-flex align-items-center justify-content-between"><div><p class="scx-label">Class Performance</p><h3 class="scx-value">Grade Avg</h3></div><span class="scx-ic"><i class="ti ti-chart-bar"></i></span></div><div class="pr"><div class="lbl"><span>Maths</span><span>92%</span></div><div class="bar"><span style="width:92%;background:#3577f1"></span></div></div><div class="pr"><div class="lbl"><span>Science</span><span>85%</span></div><div class="bar"><span style="width:85%;background:#0ca678"></span></div></div><div class="pr"><div class="lbl"><span>English</span><span>78%</span></div><div class="bar"><span style="width:78%;background:#f39c12"></span></div></div></div></div>
+					<div class="col-xl-4 col-md-6 d-flex"><div class="scx scx-pstack a-success"><div class="d-flex align-items-center justify-content-between"><div><p class="scx-label">Fee Collection</p><h3 class="scx-value">By Class</h3></div><span class="scx-ic"><i class="ti ti-report-money"></i></span></div><div class="pr"><div class="lbl"><span>Class I</span><span>95%</span></div><div class="bar"><span style="width:95%;background:#0ca678"></span></div></div><div class="pr"><div class="lbl"><span>Class II</span><span>82%</span></div><div class="bar"><span style="width:82%;background:#3577f1"></span></div></div><div class="pr"><div class="lbl"><span>Class III</span><span>70%</span></div><div class="bar"><span style="width:70%;background:#f39c12"></span></div></div></div></div>
+					<div class="col-xl-4 col-md-6 d-flex"><div class="scx scx-pstack a-info"><div class="d-flex align-items-center justify-content-between"><div><p class="scx-label">Transport Usage</p><h3 class="scx-value">By Route</h3></div><span class="scx-ic"><i class="ti ti-bus"></i></span></div><div class="pr"><div class="lbl"><span>Route 12</span><span>88%</span></div><div class="bar"><span style="width:88%;background:#3577f1"></span></div></div><div class="pr"><div class="lbl"><span>Route 05</span><span>64%</span></div><div class="bar"><span style="width:64%;background:#12b3b3"></span></div></div><div class="pr"><div class="lbl"><span>Route 08</span><span>45%</span></div><div class="bar"><span style="width:45%;background:#e7515a"></span></div></div></div></div>
+				</div>
+.
+				<hr class="my-4">
+				<h4 class="mb-1">More Card Styles</h4>
+				<p class="text-muted mb-3">8 more variants — flat, wave, mesh, side panels &amp; more.</p>
+
+				<!-- 42. WAVE BOTTOM -->
+				<h5 class="mb-2">Wave Bottom <span class="text-muted fs-13">— accent wave footer</span></h5>
+				<div class="row g-3 mb-3">
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-wave a-primary"><span class="scx-ic"><i class="ti ti-cash"></i></span><h3 class="scx-value">$482K</h3><p class="scx-label">Revenue</p><div class="wv"><svg viewBox="0 0 100 40" preserveAspectRatio="none"><path fill="rgba(var(--scx-rgb),.18)" d="M0,20 C25,4 45,34 70,18 C85,9 95,20 100,16 L100,40 L0,40 Z"/></svg></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-wave a-success"><span class="scx-ic"><i class="ti ti-calendar-check"></i></span><h3 class="scx-value">93.7%</h3><p class="scx-label">Attendance</p><div class="wv"><svg viewBox="0 0 100 40" preserveAspectRatio="none"><path fill="rgba(var(--scx-rgb),.18)" d="M0,24 C20,10 40,26 60,14 C80,4 92,22 100,12 L100,40 L0,40 Z"/></svg></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-wave a-info"><span class="scx-ic"><i class="ti ti-users"></i></span><h3 class="scx-value">6,248</h3><p class="scx-label">Enrollment</p><div class="wv"><svg viewBox="0 0 100 40" preserveAspectRatio="none"><path fill="rgba(var(--scx-rgb),.18)" d="M0,16 C25,28 45,8 70,22 C85,30 95,16 100,20 L100,40 L0,40 Z"/></svg></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-wave a-danger"><span class="scx-ic"><i class="ti ti-alert-triangle"></i></span><h3 class="scx-value">$248K</h3><p class="scx-label">Outstanding</p><div class="wv"><svg viewBox="0 0 100 40" preserveAspectRatio="none"><path fill="rgba(var(--scx-rgb),.18)" d="M0,20 C20,12 40,24 60,16 C80,8 92,24 100,18 L100,40 L0,40 Z"/></svg></div></div></div>
+				</div>
+
+				<!-- 43. MESH BLOBS -->
+				<h4 class="mb-2 fs-16 fw-medium">Mesh Blobs <span class="text-muted fs-13">— soft blurred gradient orbs</span></h4>
+				<div class="row g-3 mb-3">
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-mesh a-primary"><span class="scx-ic"><i class="ti ti-sparkles"></i></span><h3 class="scx-value">142</h3><p class="scx-label">AI Insights</p></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-mesh a-success"><span class="scx-ic"><i class="ti ti-trending-up"></i></span><h3 class="scx-value">+8.4%</h3><p class="scx-label">Growth</p></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-mesh a-teal"><span class="scx-ic"><i class="ti ti-world"></i></span><h3 class="scx-value">3</h3><p class="scx-label">Branches</p></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-mesh a-pink"><span class="scx-ic"><i class="ti ti-heart"></i></span><h3 class="scx-value">4.6</h3><p class="scx-label">Satisfaction</p></div></div>
+				</div>
+
+				<!-- 44. INLINE DELTA -->
+				<h4 class="mb-2 fs-16 fw-medium">Inline Delta <span class="text-muted fs-13">— value with adjacent change</span></h4>
+				<div class="row g-3 mb-3">
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-idelta a-primary"><div class="d-flex align-items-start justify-content-between"><div><p class="scx-label">Applications</p><div class="row1"><h3 class="scx-value">3,654</h3><span class="d up"><i class="ti ti-arrow-up-right"></i>12%</span></div></div><span class="scx-ic"><i class="ti ti-file-description"></i></span></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-idelta a-success"><div class="d-flex align-items-start justify-content-between"><div><p class="scx-label">Revenue</p><div class="row1"><h3 class="scx-value">$482K</h3><span class="d up"><i class="ti ti-arrow-up-right"></i>6%</span></div></div><span class="scx-ic"><i class="ti ti-cash"></i></span></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-idelta a-danger"><div class="d-flex align-items-start justify-content-between"><div><p class="scx-label">Dropouts</p><div class="row1"><h3 class="scx-value">1.2%</h3><span class="d down"><i class="ti ti-arrow-down-right"></i>0.3%</span></div></div><span class="scx-ic"><i class="ti ti-user-x"></i></span></div></div></div>
+					<div class="col-xl-3 col-md-6 d-flex"><div class="scx scx-idelta a-info"><div class="d-flex align-items-start justify-content-between"><div><p class="scx-label">Attendance</p><div class="row1"><h3 class="scx-value">93.7%</h3><span class="d up"><i class="ti ti-arrow-up-right"></i>1.1%</span></div></div><span class="scx-ic"><i class="ti ti-calendar-check"></i></span></div></div></div>
+				</div>
+.
+			</div>
+		</div>
+		<!-- /Page Wrapper -->
+
+	</div>
+		<!-- Global Search Popup -->
+	<div class="mui-search-modal" id="muiSearchModal" role="dialog" aria-modal="true" aria-label="Search" hidden>
+		<div class="mui-search-backdrop" data-search-close></div>
+		<div class="mui-search-panel">
+			<div class="mui-search-top">
+				<i class="ti ti-search"></i>
+				<input type="text" id="muiSearchInput" placeholder="Search students, staff, classes, invoices..." autocomplete="off" aria-label="Search">
+				<span class="mui-search-esc" data-search-close>ESC</span>
+			</div>
+			<div class="mui-search-body">
+				<div class="mui-search-sec" data-search-recent>
+					<div class="mui-search-sec-hdr">Recent</div>
+					<a href="fees-master.html" class="mui-search-row"><span class="msr-ic"><i class="ti ti-clock"></i></span><span class="msr-txt">Fee collection report</span><i class="ti ti-corner-down-left msr-go"></i></a>
+					<a href="student-attendance.html" class="mui-search-row"><span class="msr-ic"><i class="ti ti-clock"></i></span><span class="msr-txt">Today's attendance</span><i class="ti ti-corner-down-left msr-go"></i></a>
+					<a href="schedule-exam.html" class="mui-search-row"><span class="msr-ic"><i class="ti ti-clock"></i></span><span class="msr-txt">Term-1 exam schedule</span><i class="ti ti-corner-down-left msr-go"></i></a>
+				</div>
+				<div class="mui-search-sec">
+					<div class="mui-search-sec-hdr">Quick links</div>
+					<a href="students.html" class="mui-search-row"><span class="msr-ic ic-blue"><i class="ti ti-users-group"></i></span><span class="msr-txt">Students</span><span class="msr-tag">Page</span></a>
+					<a href="teachers.html" class="mui-search-row"><span class="msr-ic ic-green"><i class="ti ti-chalkboard"></i></span><span class="msr-txt">Teachers</span><span class="msr-tag">Page</span></a>
+					<a href="fees-master.html" class="mui-search-row"><span class="msr-ic ic-amber"><i class="ti ti-report-money"></i></span><span class="msr-txt">Fees</span><span class="msr-tag">Page</span></a>
+					<a href="exams.html" class="mui-search-row"><span class="msr-ic ic-purple"><i class="ti ti-file-certificate"></i></span><span class="msr-txt">Examinations</span><span class="msr-tag">Page</span></a>
+					<a href="library-books.html" class="mui-search-row"><span class="msr-ic ic-teal"><i class="ti ti-books"></i></span><span class="msr-txt">Library</span><span class="msr-tag">Page</span></a>
+				</div>
+				<div class="mui-search-empty" data-search-empty><i class="ti ti-search-off"></i>No results found</div>
+			</div>
+			<div class="mui-search-foot">
+				<span><span class="mui-kbd">&#8593;</span><span class="mui-kbd">&#8595;</span>navigate</span>
+				<span><span class="mui-kbd">&#8629;</span>open</span>
+				<span><span class="mui-kbd">esc</span>close</span>
+			</div>
+		</div>
+	</div>
+
+	<!-- /Main Wrapper -->
+
+	<!-- Bootstrap Core JS -->
+	<script src="assets/js/bootstrap.bundle.min.js"></script>
+
+	<!-- Daterangepikcer JS -->
+
+	<!-- Feather Icon JS -->
+	<script src="assets/js/feather.min.js"></script>
+
+
+
+
+
+	<!-- Custom JS -->
+	<script src="assets/js/script.js"></script>
+
+	<h1 class="visually-hidden">Status Cards Showcase</h1>
+
+</body>
+
+</html>
