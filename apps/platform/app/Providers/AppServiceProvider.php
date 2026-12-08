@@ -798,6 +798,7 @@ final class AppServiceProvider extends ServiceProvider
             'lms.gradebook.read',
             'live_classes.sessions.read',
             'communications.campaigns.read',
+            'communications.delivery_receipts.read',
             'lms.courses.create',
             'lms.courses.publish',
             'lms.enrollments.manage',

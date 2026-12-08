@@ -206,7 +206,7 @@ function LiveClasses({ document, courses, context, busyKey, runAction, reload, c
 }
 
 function Communications({ document, capabilities, busyKey, runAction, reload, client }: { document: CommunicationCampaignViewDocument | null; capabilities: CapabilityMap; busyKey: string; runAction: ActionRunner; reload: () => Promise<void>; client: SchoolSession["clients"]["learning"] }) {
-  const [templates, setTemplates] = useState<CommunicationTemplate[]>([]);
+  const [templates, setTemplates] = useState<CommunicationTemplate[]>([]);\n  const [receipts, setReceipts] = useState<import('../packages/api-contracts/generated/typescript/lms-communications-client').CommunicationDeliveryReceipt[]>([]);\n  const [receiptState, setReceiptState] = useState({ loading: false, error: '' });
   const [templateState, setTemplateState] = useState({ loading: false, error: "" });
   const [profile, setProfile] = useState<{ id: string; mode: "sandbox"; status: string; verified_at: string | null; has_credentials: boolean; configuration_version: number } | null>(null);
   const [serviceActors, setServiceActors] = useState<Array<{ id: string; label: string }>>([]);
@@ -215,7 +215,7 @@ function Communications({ document, capabilities, busyKey, runAction, reload, cl
   const [editing, setEditing] = useState<{ id: string; body: string } | null>(null);
   const [form, setForm] = useState({ name: "", kind: "announcement", templateKey: "", consentBasis: "contract", timezone: "Asia/Karachi", quietStart: "20:00", quietEnd: "08:00", scheduledFor: "", channels: ["sms"] as string[] });
   const toggle = (channel: string) => setForm((current) => ({ ...current, channels: current.channels.includes(channel) ? current.channels.filter((item) => item !== channel) : [...current.channels, channel] }));
-  const refreshAdmin = useCallback(async () => {
+  const refreshReceipts = useCallback(async () => {\n    if (!capabilities.manage_providers) return;\n    setReceiptState({ loading: true, error: '' });\n    try {\n      const campaigns = (document?.data.attributes.campaigns ?? []).slice(0, 25);\n      const pages = await Promise.all(campaigns.map((campaign) => client.getCommunicationDeliveryReceipts({ campaignId: campaign.id, perPage: 100 })));\n      setReceipts(pages.flatMap((page) => page.data));\n      setReceiptState({ loading: false, error: '' });\n    } catch (cause) { setReceiptState({ loading: false, error: cause instanceof Error ? cause.message : 'Delivery receipts could not be loaded.' }); }\n  }, [capabilities.manage_providers, client, document]);\n  useEffect(() => { void refreshReceipts(); }, [refreshReceipts]);\n  const refreshAdmin = useCallback(async () => {
     setTemplateState({ loading: true, error: "" });
     const canReadTemplates = capabilities.manage_templates || capabilities.publish_templates;
     const canReadProvider = capabilities.manage_providers && capabilities.manage_finance_gateways;

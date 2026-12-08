@@ -6,6 +6,8 @@ export type ISODateTime = string;
 
 export type CommunicationTemplate = { id: UUID; template_key: string; channel: "sms"; body: string; content_checksum: string; status: "draft" | "published"; version: number; created_by: UUID | null; published_by: UUID | null; published_at: ISODateTime | null; can_edit: boolean; can_publish: boolean };
 export type CommunicationTemplateDocument = { data: CommunicationTemplate[] };
+export type CommunicationDeliveryReceipt = { id: UUID; delivery_id: UUID; campaign_id: UUID; campaign_name: string; provider: string; status: 'delivered' | 'failed' | 'pending'; delivery_status: string; failure_code: string | null; received_at: ISODateTime; processed_at: ISODateTime | null };
+export type CommunicationDeliveryReceiptDocument = { data: CommunicationDeliveryReceipt[]; meta: PageMeta };
 export type CreateCommunicationTemplateRequest = { template_key: string; channel: "sms"; body: string };
 export type ProvisionSendqonSandboxRequest = { api_token: string; merchant_reference: string; service_actor_id: UUID };
 
@@ -264,7 +266,7 @@ export class LmsCommunicationsApiClient {
     return this.request("GET", "/api/v1/live-classes/sessions");
   }
 
-  getCommunicationCampaigns(): Promise<CommunicationCampaignViewDocument> {
+  getCommunicationDeliveryReceipts(query: { campaignId?: UUID; deliveryId?: UUID; status?: 'delivered' | 'failed' | 'pending'; page?: number; perPage?: number }): Promise<CommunicationDeliveryReceiptDocument> {\n    const params = new URLSearchParams();\n    if (query.campaignId) params.set('campaign_id', query.campaignId);\n    if (query.deliveryId) params.set('delivery_id', query.deliveryId);\n    if (query.status) params.set('status', query.status);\n    if (query.page) params.set('page', String(query.page));\n    if (query.perPage) params.set('per_page', String(query.perPage));\n    return this.request('GET', '/api/v1/communications/delivery-receipts?' + params.toString());\n  }\n\n  getCommunicationCampaigns(): Promise<CommunicationCampaignViewDocument> {
     return this.request("GET", "/api/v1/communications/campaigns");
   }
 

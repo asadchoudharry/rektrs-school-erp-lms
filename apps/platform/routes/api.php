@@ -1075,6 +1075,8 @@ Route::prefix('v1')
             ->name('api.v1.live-classes.sessions.index');
         Route::get('communications/campaigns', [LmsCommunicationsQueryController::class, 'communications'])
             ->name('api.v1.communications.campaigns.index');
+        Route::get('communications/delivery-receipts', [\\App\\Http\\Controllers\\Api\\V1\\Communication\\CommunicationDeliveryReceiptQueryController::class, 'index'])
+            ->name('api.v1.communications.delivery-receipts.index');
         Route::post('lms/courses', [LmsCourseController::class, 'store'])
             ->name('api.v1.lms.courses.store');
         Route::post(
