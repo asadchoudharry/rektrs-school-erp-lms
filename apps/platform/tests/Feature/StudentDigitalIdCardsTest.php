@@ -349,7 +349,7 @@ it('renders a private student PDF artifact and preserves quarantine on worker re
     $job->renderWithinScope(app(DigitalIdPdfRenderer::class));
     $pdf = Storage::disk('local')->get('digital-id/'.$f['tenant_id'].'/'.$renderId.'.pdf');
     expect($pdf)->toStartWith('%PDF-1.4')
-        ->and($pdf)->toContain('Scan to verify', '/MediaBox', 'xref', '%%EOF', '0.10 0.45 0.30 rg')
+        ->and($pdf)->toContain('Scan to verify', '/MediaBox [0 0 340 500]', 'xref', '%%EOF', '0.10 0.45 0.30 rg')
         ->and(DB::table('tenant_document_artifacts')->where('render_job_id', $renderId)->count())->toBe(1)
         ->and(DB::table('tenant_document_artifacts')->where('render_job_id', $renderId)->value('status'))->toBe('quarantined')
         ->and(DB::table('tenant_document_artifacts')->where('render_job_id', $renderId)->value('content_checksum'))->toBe(hash('sha256', $pdf))

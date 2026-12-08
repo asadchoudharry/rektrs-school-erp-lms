@@ -341,6 +341,8 @@ final class StudentDigitalIdCards
                 'layout' => DigitalIdPdfRenderer::LAYOUT,
                 'artwork' => $template->digital_id_artwork ?? 'preskool-blue',
                 'name' => trim($student->given_name.' '.$student->middle_name.' '.$student->family_name),
+                'institution_name' => DB::table('institutions')->where('tenant_id', $tenant)->where('id', $card->institution_id)->value('name') ?? 'School',
+                'subtitle' => 'Student',
                 'number' => $student->student_number,
                 'valid_until' => $card->valid_until,
                 'qr' => self::qrPayload($card->qr_token),
