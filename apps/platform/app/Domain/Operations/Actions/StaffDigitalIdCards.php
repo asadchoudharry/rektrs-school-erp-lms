@@ -338,6 +338,7 @@ final class StaffDigitalIdCards
             $template = $this->template($card->template_id);
             $payload = [
                 'layout' => DigitalIdPdfRenderer::LAYOUT,
+                'artwork' => $template->digital_id_artwork ?? 'preskool-blue',
                 'name' => $employee->display_name,
                 'number' => $employee->employee_number,
                 'valid_until' => $card->valid_until,

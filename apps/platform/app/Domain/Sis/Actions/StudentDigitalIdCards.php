@@ -339,6 +339,7 @@ final class StudentDigitalIdCards
             $template = $this->template($card->template_id);
             $payload = [
                 'layout' => DigitalIdPdfRenderer::LAYOUT,
+                'artwork' => $template->digital_id_artwork ?? 'preskool-blue',
                 'name' => trim($student->given_name.' '.$student->middle_name.' '.$student->family_name),
                 'number' => $student->student_number,
                 'valid_until' => $card->valid_until,

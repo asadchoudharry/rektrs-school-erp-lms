@@ -341,6 +341,10 @@ it('renders a private staff PDF artifact and preserves quarantine on worker repl
     Storage::fake('local');
     Queue::fake();
     $f = staffDigitalIdFixture('staff-pdf-worker');
+    DB::table('tenant_document_templates')->where('id', $f['template'])->update([
+        'digital_id_artwork' => 'preskool-green',
+        'layout_checksum' => hash('sha256', DigitalIdPdfRenderer::LAYOUT.'|preskool-green'),
+    ]);
     $action = app(StaffDigitalIdCards::class);
     $card = $action->issue($f['actor'], $f['employee'], $f['template'], $f['valid'], 'staff-pdf-worker-issue');
     $action->releaseQr($f['actor'], $card['data']['id'], 'staff-pdf-worker-release');
@@ -351,7 +355,7 @@ it('renders a private staff PDF artifact and preserves quarantine on worker repl
     $job->renderWithinScope(app(DigitalIdPdfRenderer::class));
     $pdf = Storage::disk('local')->get('digital-id/'.$f['tenant_id'].'/'.$renderId.'.pdf');
     expect($pdf)->toStartWith('%PDF-1.4')
-        ->and($pdf)->toContain('Scan to verify', '/MediaBox', 'xref', '%%EOF')
+        ->and($pdf)->toContain('Scan to verify', '/MediaBox', 'xref', '%%EOF', '0.10 0.45 0.30 rg')
         ->and(DB::table('tenant_document_artifacts')->where('render_job_id', $renderId)->count())->toBe(1)
         ->and(DB::table('tenant_document_artifacts')->where('render_job_id', $renderId)->value('status'))->toBe('quarantined')
         ->and(DB::table('tenant_document_artifacts')->where('render_job_id', $renderId)->value('content_checksum'))->toBe(hash('sha256', $pdf))

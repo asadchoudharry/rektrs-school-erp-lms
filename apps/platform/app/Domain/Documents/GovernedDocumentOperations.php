@@ -17,7 +17,16 @@ final class GovernedDocumentOperations
     {
         Gate::forUser($actor)->authorize('platform.documents.templates.manage');
 
-        return DB::transaction(function () use ($actor, $input): array {
+        $artwork = $input['digital_id_artwork'] ?? null;
+        if ($artwork !== null && (! in_array($input['document_type'], ['student_id', 'staff_id'], true)
+            || ! in_array($artwork, DigitalIdPdfRenderer::ARTWORK, true))) {
+            throw ValidationException::withMessages(['digital_id_artwork' => 'Select a supported digital ID artwork.']);
+        }
+        if ($artwork !== null) {
+            $input['layout_checksum'] = hash('sha256', DigitalIdPdfRenderer::LAYOUT.'|'.$artwork);
+        }
+
+        return DB::transaction(function () use ($actor, $input, $artwork): array {
             $tenantId = $this->tenantContext->tenantId();
             $keyHash = $this->hash($input['template_key']);
             $existing = DB::table('tenant_document_templates')
@@ -29,7 +38,8 @@ final class GovernedDocumentOperations
 
             if ($existing) {
                 if ($existing->layout_checksum !== $input['layout_checksum']
-                    || $existing->policy_checksum !== $input['policy_checksum']) {
+                    || $existing->policy_checksum !== $input['policy_checksum']
+                    || $existing->digital_id_artwork !== $artwork) {
                     throw ValidationException::withMessages([
                         'template_key' => 'Template version replay has a different layout or policy checksum.',
                     ]);
@@ -50,6 +60,7 @@ final class GovernedDocumentOperations
                 'allowed_formats' => json_encode(array_values($input['allowed_formats']), JSON_THROW_ON_ERROR),
                 'required_fields' => json_encode(array_values($input['required_fields']), JSON_THROW_ON_ERROR),
                 'layout_checksum' => $input['layout_checksum'],
+                'digital_id_artwork' => $artwork,
                 'policy_checksum' => $input['policy_checksum'],
                 'requested_by_hash' => $this->actorHash($actor),
                 'status' => 'staged',
