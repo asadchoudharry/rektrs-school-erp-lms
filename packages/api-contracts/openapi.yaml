@@ -9459,6 +9459,64 @@ paths:
         "403": { description: Permission denied }
         "404": { description: Record or tenant not found }
         "422": { description: Invalid context or filter }
+  /api/v1/sports/selection/students:
+    get:
+      operationId: selectSportsStudents
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: q, in: query, schema: { type: string, maxLength: 100 } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
+      responses:
+        "200":
+          description: Minimum-disclosure active students selection
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: string, format: uuid }
+                        display_name: { type: string }
+                        class: { type: string, nullable: true }
+                  meta: { type: object }
+        "403": { description: Permission denied }
+        "422": { description: Invalid filter }
+  /api/v1/sports/selection/employees:
+    get:
+      operationId: selectSportsEmployees
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: q, in: query, schema: { type: string, maxLength: 100 } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
+      responses:
+        "200":
+          description: Minimum-disclosure active employees selection
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: string, format: uuid }
+                        display_name: { type: string }
+                        role: { type: string, nullable: true }
+                  meta: { type: object }
+        "403": { description: Permission denied }
+        "422": { description: Invalid filter }
   /api/v1/sports/sports:
     get:
       operationId: listSportsSports
