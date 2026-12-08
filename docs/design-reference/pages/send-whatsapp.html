@@ -1,0 +1,2934 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0">
+	<meta name="description" content="PreSkool is a premium School Management ERP Admin Dashboard Template built with Bootstrap 5. Perfect for schools, colleges, universities, learning centres, and education management systems.">
+	<meta name="keywords" content="school management, school ERP, education admin template, school dashboard, student management, teacher management, attendance, exams, fees management, Bootstrap 5 admin template, education dashboard, LMS admin, school software, responsive admin template">
+	<meta name="author" content="Dreams Technologies">
+	<meta name="robots" content="noindex, nofollow">
+	<title>Send WhatsApp - PreSkool School Management</title>
+
+	<!-- Favicon -->
+	<link rel="shortcut icon" type="image/x-icon" href="assets/img/favicon.png">
+
+	<!-- Theme Script js -->
+	<script src="assets/js/theme-script.js"></script>
+
+	<!-- Bootstrap CSS -->
+	<link rel="stylesheet" href="assets/css/bootstrap.min.css">
+
+	<!-- Feather CSS -->
+	<link rel="stylesheet" href="assets/plugins/icons/feather/feather.css">
+
+	<!-- Tabler Icon CSS -->
+	<link rel="stylesheet" href="assets/plugins/tabler-icons/tabler-icons.css">
+
+	<!-- Daterangepikcer CSS -->
+
+
+	<!-- Fontawesome CSS -->
+	<link rel="stylesheet" href="assets/plugins/fontawesome/css/fontawesome.min.css">
+	<link rel="stylesheet" href="assets/plugins/fontawesome/css/all.min.css">
+
+
+
+	<!-- Main CSS -->
+	<link rel="stylesheet" href="assets/css/flatpickr-theme.css">
+	<link rel="stylesheet" href="assets/plugins/flatpickr/flatpickr.min.css">
+	<link rel="stylesheet" href="assets/css/choices-theme.css">
+	<link rel="stylesheet" href="assets/plugins/choices/choices.min.css">
+	<link rel="stylesheet" href="assets/css/style.css">
+	
+</head>
+
+<body>
+
+	<div id="global-loader">
+		<div class="page-loader"></div>
+	</div>
+
+	<!-- Main Wrapper -->
+	<div class="main-wrapper">
+
+		<!-- Header -->
+		<div class="header">
+
+			<!-- Logo -->
+			<div class="header-left active">
+				<a href="index.html" class="logo logo-normal">
+					<img src="assets/img/logo.svg" alt="Logo">
+				</a>
+				<a href="index.html" class="logo-small">
+					<img src="assets/img/logo-small.svg" alt="Logo">
+				</a>
+				<a href="index.html" class="dark-logo">
+					<img src="assets/img/logo-dark.svg" alt="Logo">
+				</a>
+				<a id="toggle_btn" href="javascript:void(0);">
+					<i class="ti ti-menu-deep"></i>
+				</a>
+			</div>
+			<!-- /Logo -->
+
+			<a id="mobile_btn" class="mobile_btn" href="#sidebar">
+				<span class="bar-icon">
+					<span></span>
+					<span></span>
+					<span></span>
+				</span>
+			</a>
+
+			<div class="header-user">
+				<div class="nav user-menu">
+
+					<!-- Search -->
+					<div class="nav-item nav-search-inputs me-auto">
+						<div class="top-nav-search">
+							<a href="javascript:void(0);" class="responsive-search">
+								<i class="fa fa-search"></i>
+							</a>
+							<form action="#" class="dropdown">
+								<div class="searchinputs" id="dropdownMenuClickable">
+									<input type="text" placeholder="Search students, staff, invoices..." aria-label="Search students, staff, invoices...">
+									<div class="search-addon">
+										<span class="mui-search-kbd"><span class="mui-kbd-key">&#8984;</span><span class="mui-kbd-key">K</span></span>
+									</div>
+								</div>
+							</form>
+						</div>
+					</div>
+					<!-- /Search -->
+
+					<div class="d-flex align-items-center">
+						<div class="dropdown me-2 mui-hide-sm d-none d-xxl-inline-flex">
+							<a href="#" class="top-year btn btn-outline-light fw-normal bg-white d-flex align-items-center p-2"
+								data-bs-toggle="dropdown" aria-expanded="false">
+								<i class="ti ti-calendar-due me-1"></i>Academic Year : 2026 / 2027
+							</a>
+							<div class="dropdown-menu dropdown-menu-end ay-menu">
+									<div class="ay-head">
+										<h6>Academic Year</h6>
+										<span class="ay-sub">Switch the active session</span>
+									</div>
+									<div class="ay-list">
+										<a href="javascript:void(0);" class="ay-item active">
+											<span class="ay-ic"><i class="ti ti-calendar-star"></i></span>
+											<span class="ay-txt"><span class="ay-yr">2025 / 2026</span><span class="ay-st">Current session</span></span>
+											<span class="ay-badge">Active</span>
+										</a>
+										<a href="javascript:void(0);" class="ay-item">
+											<span class="ay-ic"><i class="ti ti-calendar"></i></span>
+											<span class="ay-txt"><span class="ay-yr">2024 / 2025</span><span class="ay-st">Archived</span></span>
+											<i class="ti ti-chevron-right ay-arrow"></i>
+										</a>
+										<a href="javascript:void(0);" class="ay-item">
+											<span class="ay-ic"><i class="ti ti-calendar"></i></span>
+											<span class="ay-txt"><span class="ay-yr">2023 / 2024</span><span class="ay-st">Archived</span></span>
+											<i class="ti ti-chevron-right ay-arrow"></i>
+										</a>
+										<a href="javascript:void(0);" class="ay-item">
+											<span class="ay-ic"><i class="ti ti-calendar"></i></span>
+											<span class="ay-txt"><span class="ay-yr">2022 / 2023</span><span class="ay-st">Archived</span></span>
+											<i class="ti ti-chevron-right ay-arrow"></i>
+										</a>
+									</div>
+								</div>
+						</div>
+						<div class="pe-1 ms-1">
+							<div class="dropdown">
+								<a href="#"
+									class="btn btn-outline-light bg-white btn-icon d-flex align-items-center me-1 p-2"
+									data-bs-toggle="dropdown" aria-expanded="false">
+									<span class="lang-trigger-flag"><img src="assets/img/flags/us.png" alt="Language"></span>
+								</a>
+								<div class="dropdown-menu dropdown-menu-end lang-menu">
+										<div class="lang-head">
+											<h6>Language</h6>
+											<span class="lang-sub">Choose your language</span>
+										</div>
+										<div class="lang-list">
+											<a href="javascript:void(0);" class="lang-item active">
+												<span class="lang-flag"><img src="assets/img/flags/us.png" alt="English"></span>
+												<span class="lang-txt"><span class="lang-name">English</span><span class="lang-native">United States</span></span>
+												<i class="ti ti-check lang-check"></i>
+											</a>
+											<a href="javascript:void(0);" class="lang-item">
+												<span class="lang-flag"><img src="assets/img/flags/fr.png" alt="French"></span>
+												<span class="lang-txt"><span class="lang-name">French</span><span class="lang-native">France</span></span>
+												<i class="ti ti-check lang-check"></i>
+											</a>
+											<a href="javascript:void(0);" class="lang-item">
+												<span class="lang-flag"><img src="assets/img/flags/es.png" alt="Spanish"></span>
+												<span class="lang-txt"><span class="lang-name">Spanish</span><span class="lang-native">España</span></span>
+												<i class="ti ti-check lang-check"></i>
+											</a>
+											<a href="javascript:void(0);" class="lang-item">
+												<span class="lang-flag"><img src="assets/img/flags/de.png" alt="German"></span>
+												<span class="lang-txt"><span class="lang-name">German</span><span class="lang-native">Deutschland</span></span>
+												<i class="ti ti-check lang-check"></i>
+											</a>
+										</div>
+									</div>
+							</div>
+						</div>
+						<div class="pe-1">
+							<div class="dropdown">
+								<a href="#" class="btn btn-outline-light bg-white btn-icon me-1"
+									data-bs-toggle="dropdown" aria-expanded="false">
+									<i class="ti ti-square-rounded-plus"></i>
+								</a>
+								<div class="dropdown-menu dropdown-menu-right anew-menu">
+										<div class="anew-head">
+											<div>
+												<h6>Add New</h6>
+												<span class="anew-sub">Quickly create a record</span>
+											</div>
+											<span class="anew-badge"><i class="ti ti-bolt"></i></span>
+										</div>
+										<div class="anew-list">
+											<a href="add-student.html" class="anew-item">
+												<span class="anew-ic anew-blue"><i class="ti ti-school"></i></span>
+												<span class="anew-txt"><span class="anew-t">New Student</span><span class="anew-s">Admit &amp; assign to a class</span></span>
+												<i class="ti ti-chevron-right anew-arrow"></i>
+											</a>
+											<a href="add-teacher.html" class="anew-item">
+												<span class="anew-ic anew-green"><i class="ti ti-users"></i></span>
+												<span class="anew-txt"><span class="anew-t">New Teacher</span><span class="anew-s">Add faculty &amp; subjects</span></span>
+												<i class="ti ti-chevron-right anew-arrow"></i>
+											</a>
+											<a href="add-staff.html" class="anew-item">
+												<span class="anew-ic anew-amber"><i class="ti ti-users-group"></i></span>
+												<span class="anew-txt"><span class="anew-t">New Staff</span><span class="anew-s">Onboard a staff member</span></span>
+												<i class="ti ti-chevron-right anew-arrow"></i>
+											</a>
+											<a href="schedule-exam.html" class="anew-item">
+												<span class="anew-ic anew-purple"><i class="ti ti-file-certificate"></i></span>
+												<span class="anew-txt"><span class="anew-t">Create Exam</span><span class="anew-s">Schedule a new examination</span></span>
+												<i class="ti ti-chevron-right anew-arrow"></i>
+											</a>
+											<a href="collect-fees.html" class="anew-item">
+												<span class="anew-ic anew-cyan"><i class="ti ti-cash"></i></span>
+												<span class="anew-txt"><span class="anew-t">Collect Fee</span><span class="anew-s">Record a fee payment</span></span>
+												<i class="ti ti-chevron-right anew-arrow"></i>
+											</a>
+											<a href="add-invoice.html" class="anew-item">
+												<span class="anew-ic anew-pink"><i class="ti ti-license"></i></span>
+												<span class="anew-txt"><span class="anew-t">New Invoice</span><span class="anew-s">Generate a billing invoice</span></span>
+												<i class="ti ti-chevron-right anew-arrow"></i>
+											</a>
+										</div>
+										<div class="anew-foot">
+											<a href="javascript:void(0);">View all options <i class="ti ti-arrow-right"></i></a>
+										</div>
+									</div>
+							</div>
+						</div>
+						<div class="pe-1">
+							<a href="#" id="dark-mode-toggle"
+								class="dark-mode-toggle activate btn btn-outline-light bg-white btn-icon me-1">
+								<i class="ti ti-moon"></i>
+							</a>
+							<a href="#" id="light-mode-toggle"
+								class="dark-mode-toggle btn btn-outline-light bg-white btn-icon me-1">
+								<i class="ti ti-brightness-up"></i>
+							</a>
+						</div>
+						<div class="pe-1" id="notification_item">
+							<a href="#" class="btn btn-outline-light bg-white btn-icon position-relative me-1"
+								id="notification_popup">
+								<i class="ti ti-bell"></i>
+								<span class="notification-status-dot"></span>
+								<span class="mui-count">3</span>
+							</a>
+							<div class="dropdown-menu dropdown-menu-end notification-dropdown ntf-panel">
+									<div class="ntf-head">
+										<div class="ntf-head-top">
+											<div>
+												<h6>Notifications</h6>
+												<span class="ntf-sub">You have 3 unread messages</span>
+											</div>
+											<a href="javascript:void(0);" class="ntf-readall" title="Mark all as read"><i class="ti ti-checks"></i></a>
+										</div>
+										<div class="ntf-tabs">
+											<button type="button" class="ntf-tab active">All</button>
+											<button type="button" class="ntf-tab">Unread <span>3</span></button>
+											<button type="button" class="ntf-tab">Alerts</button>
+										</div>
+									</div>
+									<div class="noti-content ntf-list">
+										<a href="activities.html" class="ntf-item unread">
+											<span class="avatar avatar-42 avatar-rounded"><img src="assets/img/profiles/avatar-27.jpg" alt="Profile"><span class="ntf-badge nb-red"><i class="ti ti-alert-triangle"></i></span></span>
+											<div class="ntf-body"><p><b>Shawn</b>'s performance in Math is below the threshold.</p><span class="ntf-time"><i class="ti ti-clock"></i>Just now</span></div>
+											<span class="ntf-dot"></span>
+										</a>
+										<a href="activities.html" class="ntf-item unread">
+											<span class="avatar avatar-42 avatar-rounded"><img src="assets/img/profiles/avatar-23.jpg" alt="Profile"><span class="ntf-badge nb-blue"><i class="ti ti-calendar-event"></i></span></span>
+											<div class="ntf-body"><p><b>Sylvia</b> requested an appointment at 02:00 PM.</p><span class="ntf-time"><i class="ti ti-clock"></i>10 mins ago</span>
+												<div class="ntf-actions"><span class="btn btn-light btn-sm">Deny</span><span class="btn btn-primary btn-sm">Approve</span></div>
+											</div>
+											<span class="ntf-dot"></span>
+										</a>
+										<a href="activities.html" class="ntf-item unread">
+											<span class="avatar avatar-42 avatar-rounded"><img src="assets/img/profiles/avatar-25.jpg" alt="Profile"><span class="ntf-badge nb-green"><i class="ti ti-user-plus"></i></span></span>
+											<div class="ntf-body"><p>New student record <b>George</b> was created by <b>Teressa</b>.</p><span class="ntf-time"><i class="ti ti-clock"></i>2 hrs ago</span></div>
+											<span class="ntf-dot"></span>
+										</a>
+										<a href="activities.html" class="ntf-item">
+											<span class="avatar avatar-42 avatar-rounded"><img src="assets/img/profiles/avatar-01.jpg" alt="Profile"><span class="ntf-badge nb-purple"><i class="ti ti-chalkboard"></i></span></span>
+											<div class="ntf-body"><p>A new teacher record for <b>Elisa</b> was added.</p><span class="ntf-time"><i class="ti ti-clock"></i>09:45 AM</span></div>
+											<span class="ntf-dot"></span>
+										</a>
+									</div>
+									<div class="ntf-foot">
+										<a href="activities.html">View all notifications <i class="ti ti-arrow-right"></i></a>
+									</div>
+								</div>
+						</div>
+						<!-- Messages -->
+						<div class="pe-1">
+							<div class="dropdown">
+								<a href="javascript:void(0);" class="btn btn-outline-light bg-white btn-icon position-relative me-1" data-bs-toggle="dropdown" aria-expanded="false">
+									<i class="ti ti-brand-hipchat"></i>
+									<span class="chat-status-dot"></span>
+									<span class="mui-count">5</span>
+								</a>
+								<div class="dropdown-menu dropdown-menu-end msg-panel">
+										<div class="msg-head">
+											<div class="msg-head-top">
+												<div>
+													<h6>Messages</h6>
+													<span class="msg-sub">5 unread conversations</span>
+												</div>
+												<a href="chat.html" class="msg-compose" title="New message"><i class="ti ti-pencil-plus"></i></a>
+											</div>
+											<div class="msg-search"><i class="ti ti-search"></i><input type="text" placeholder="Search messages..." aria-label="Search messages..."></div>
+										</div>
+										<div class="noti-content msg-list">
+											<a href="chat.html" class="msg-item unread">
+												<span class="avatar avatar-44 avatar-rounded"><img src="assets/img/profiles/avatar-23.jpg" alt=""><span class="avatar-status avatar-status-sm avatar-status-inset is-online"></span></span>
+												<div class="msg-body"><div class="msg-row1"><span class="msg-name">Sylvia</span><span class="msg-time">2m</span></div><p class="msg-prev">Can we reschedule the meeting?</p></div>
+												<span class="msg-unread">2</span>
+											</a>
+											<a href="chat.html" class="msg-item unread">
+												<span class="avatar avatar-44 avatar-rounded"><img src="assets/img/profiles/avatar-25.jpg" alt=""><span class="avatar-status avatar-status-sm avatar-status-inset is-idle"></span></span>
+												<div class="msg-body"><div class="msg-row1"><span class="msg-name">George</span><span class="msg-time">18m</span></div><p class="msg-prev">Shared the exam results file.</p></div>
+												<span class="msg-unread">1</span>
+											</a>
+											<a href="chat.html" class="msg-item">
+												<span class="avatar avatar-44 avatar-rounded"><img src="assets/img/profiles/avatar-01.jpg" alt=""><span class="avatar-status avatar-status-sm avatar-status-inset is-online"></span></span>
+												<div class="msg-body"><div class="msg-row1"><span class="msg-name">Elisa</span><span class="msg-time">1h</span></div><p class="msg-prev">Thanks for the update!</p></div>
+											</a>
+											<a href="chat.html" class="msg-item">
+												<span class="avatar avatar-44 avatar-rounded"><img src="assets/img/profiles/avatar-05.jpg" alt=""><span class="avatar-status avatar-status-sm avatar-status-inset is-idle"></span></span>
+												<div class="msg-body"><div class="msg-row1"><span class="msg-name">Marcus</span><span class="msg-time">3h</span></div><p class="msg-prev">The transport route has been updated.</p></div>
+											</a>
+										</div>
+										<div class="msg-foot">
+											<a href="chat.html" class="btn btn-primary w-100">Open Inbox</a>
+										</div>
+									</div>
+							</div>
+						</div>
+						<!-- Apps Launcher -->
+						<div class="pe-1 mui-hide-sm">
+							<div class="dropdown">
+								<a href="javascript:void(0);" class="btn btn-outline-light bg-white btn-icon me-1" data-bs-toggle="dropdown" aria-expanded="false" title="Apps">
+									<i class="ti ti-layout-grid"></i>
+								</a>
+								<div class="dropdown-menu dropdown-menu-end apps-panel">
+										<div class="apps-head">
+											<div>
+												<h6>Apps</h6>
+												<span class="apps-sub">Jump to a workspace app</span>
+											</div>
+											<a href="javascript:void(0);" class="apps-custom" title="Customize"><i class="ti ti-settings"></i></a>
+										</div>
+										<div class="apps-grid">
+											<a href="calendar.html" class="apps-tile"><span class="apps-ic ai-blue"><i class="ti ti-calendar"></i></span><span class="apps-lbl">Calendar</span></a>
+											<a href="email.html" class="apps-tile"><span class="apps-ic ai-green"><i class="ti ti-mail"></i></span><span class="apps-lbl">Email</span></a>
+											<a href="chat.html" class="apps-tile"><span class="apps-ic ai-cyan"><i class="ti ti-message"></i></span><span class="apps-lbl">Chat</span></a>
+											<a href="todo.html" class="apps-tile"><span class="apps-ic ai-amber"><i class="ti ti-checklist"></i></span><span class="apps-lbl">To Do</span></a>
+											<a href="file-manager.html" class="apps-tile"><span class="apps-ic ai-red"><i class="ti ti-folder"></i></span><span class="apps-lbl">Files</span></a>
+											<a href="notes.html" class="apps-tile"><span class="apps-ic ai-indigo"><i class="ti ti-notes"></i></span><span class="apps-lbl">Notes</span></a>
+											<a href="call.html" class="apps-tile"><span class="apps-ic ai-purple"><i class="ti ti-phone"></i></span><span class="apps-lbl">Call</span></a>
+											<a href="invoices.html" class="apps-tile"><span class="apps-ic ai-teal"><i class="ti ti-file-invoice"></i></span><span class="apps-lbl">Invoices</span></a>
+											<a href="tickets.html" class="apps-tile"><span class="apps-ic ai-pink"><i class="ti ti-ticket"></i></span><span class="apps-lbl">Tickets</span></a>
+										</div>
+										<div class="apps-foot">
+											<a href="javascript:void(0);">Browse all apps <i class="ti ti-arrow-right"></i></a>
+										</div>
+									</div>
+							</div>
+						</div>
+						<div class="dropdown ms-1">
+							<a href="javascript:void(0);" class="dropdown-toggle mui-profile-toggle d-flex align-items-center"
+								data-bs-toggle="dropdown">
+								<span class="avatar avatar-md rounded online">
+									<img src="assets/img/profiles/avatar-27.jpg" alt="Img" class="img-fluid">
+								</span>
+							</a>
+							<div class="dropdown-menu mui-profile-drop p-0" style="min-width:288px;">
+								<div class="mui-profile-head">
+									<span class="avatar avatar-md online avatar-rounded">
+										<img src="assets/img/profiles/avatar-27.jpg" alt="img">
+									</span>
+									<div class="mui-profile-id">
+										<h6 class="mb-0">Kevin Larry</h6>
+										<span class="mui-profile-mail">kevin.larry@preskool.com</span>
+									</div>
+									<span class="mui-profile-role">Admin</span>
+								</div>
+								<div class="mui-profile-body">
+									<a class="dropdown-item" href="profile.html"><i class="ti ti-user-circle"></i>My Profile</a>
+									<a class="dropdown-item" href="profile-settings.html"><i class="ti ti-settings"></i>Settings</a>
+									<a class="dropdown-item" href="activities.html"><i class="ti ti-activity"></i>Activity<span class="badge bg-primary rounded-pill ms-auto">3</span></a>
+									<a class="dropdown-item" href="membership-transactions.html"><i class="ti ti-wallet"></i>Billing</a>
+									<a class="dropdown-item" href="roles-permission.html"><i class="ti ti-shield-lock"></i>Privacy &amp; Security</a>
+									<hr class="my-2">
+									<a class="dropdown-item" href="https://preschool.dreamstechnologies.com/documentation/index.html"><i class="ti ti-help-circle"></i>Help Center</a>
+									<a class="dropdown-item text-danger" href="login.html"><i class="ti ti-login"></i>Logout</a>
+								</div>
+							</div>
+						</div>
+					</div>
+
+				</div>
+			</div>
+
+			<!-- Mobile Menu -->
+			<div class="dropdown mobile-user-menu">
+				<a href="javascript:void(0);" class="nav-link dropdown-toggle" data-bs-toggle="dropdown"
+					aria-expanded="false"><i class="fa fa-ellipsis-v"></i></a>
+				<div class="dropdown-menu dropdown-menu-end">
+					<a class="dropdown-item" href="profile.html">My Profile</a>
+					<a class="dropdown-item" href="profile-settings.html">Settings</a>
+					<a class="dropdown-item" href="login.html">Logout</a>
+				</div>
+			</div>
+			<!-- /Mobile Menu -->
+
+		</div>
+		<!-- /Header -->
+
+		<!-- Sidebar -->
+		<div class="sidebar" id="sidebar">
+			<div class="sidebar-inner mui-native-scroll">
+				<div id="sidebar-menu" class="sidebar-menu">
+
+					<!-- School workspace -->
+					<div class="mui-side-brand dropdown">
+						<button type="button" class="mui-brand-card dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Switch school">
+							<span class="mui-brand-logo"><img src="assets/img/icons/global-img.svg" alt="School"></span>
+							<span class="mui-brand-meta d-flex flex-column gap-1">
+								<span class="mui-brand-name">Global International</span>
+								<span class="mui-brand-sub">School Management</span>
+							</span>
+							<i class="ti ti-selector mui-brand-caret"></i>
+						</button>
+						<div class="dropdown-menu mui-brand-menu">
+							<div class="mui-brand-head">Switch School</div>
+							<a href="index.html" class="mui-brand-item active">
+								<span class="mui-bi-logo"><img src="assets/img/icons/global-img.svg" alt=""></span>
+								<span class="mui-bi-meta"><b>Global International</b><small>Primary campus</small></span>
+								<i class="ti ti-check mui-bi-check"></i>
+							</a>
+							<a href="javascript:void(0);" class="mui-brand-item">
+								<span class="mui-bi-logo mui-bi-letter" style="--bl:#0ca678">S</span>
+								<span class="mui-bi-meta"><b>Sunrise Public School</b><small>North branch</small></span>
+							</a>
+							<a href="javascript:void(0);" class="mui-brand-item">
+								<span class="mui-bi-logo mui-bi-letter" style="--bl:#f39c12">R</span>
+								<span class="mui-bi-meta"><b>Riverside Academy</b><small>West branch</small></span>
+							</a>
+							<div class="mui-brand-divider"></div>
+							<a href="javascript:void(0);" class="mui-brand-add">
+								<span class="mui-bi-add"><i class="ti ti-plus"></i></span>Add new school
+							</a>
+						</div>
+					</div>
+
+					<nav aria-label="Main">
+						<ul>
+							<li>
+								<h6 class="submenu-hdr"><span>Main</span></h6>
+								<ul>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-layout-dashboard"></i><span>Dashboard</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="index.html">Admin Dashboard</a></li>
+											<li><a href="teacher-dashboard.html">Teacher Dashboard</a></li>
+											<li><a href="student-dashboard.html">Student Dashboard</a></li>
+											<li><a href="parent-dashboard.html">Parent Dashboard</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-layout-list"></i><span>Application</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="chat.html">Chat</a></li>
+											<li><a href="call.html">Call</a></li>
+											<li><a href="calendar.html">Calendar</a></li>
+											<li><a href="email.html">Email</a></li>
+											<li><a href="todo.html">To Do</a></li>
+											<li><a href="notes.html">Notes</a></li>
+											<li><a href="file-manager.html">File Manager</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-layout-dashboard"></i><span>Layouts</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="layout-default.html"><i class="ti ti-layout-sidebar"></i><span>Default</span></a></li>
+											<li><a href="layout-mini.html"><i class="ti ti-layout-align-left"></i><span>Mini</span></a></li>
+											<li><a href="layout-rtl.html"><i class="ti ti-text-direction-rtl"></i><span>RTL</span></a></li>
+											<li><a href="layout-box.html"><i class="ti ti-layout-distribute-vertical"></i><span>Box</span></a></li>
+											<li><a href="layout-dark.html"><i class="ti ti-moon"></i><span>Dark</span></a></li>
+										</ul>
+									</li>
+								</ul>
+							</li>
+							<li>
+								<h6 class="submenu-hdr"><span>People &amp; Admission</span></h6>
+								<ul>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-school"></i><span>Students</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="students.html">Students</a></li>
+											<li><a href="student-details.html">Student Profile</a></li>
+											<li><a href="admissions.html">Admissions</a></li>
+											<li><a href="student-promotion.html">Student Promotion</a></li>
+											<li><a href="alumni.html">Alumni</a></li>
+											<li><a href="student-attendance-history.html">Student Attendance History</a></li>
+											<li><a href="student-documents.html">Student Documents</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-users"></i><span>Teachers</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="teachers.html">Teachers</a></li>
+											<li><a href="add-teacher.html">Add Teacher</a></li>
+											<li><a href="teacher-details.html">Teacher Profile</a></li>
+											<li><a href="routine-teachers.html">Routine</a></li>
+										</ul>
+									</li>
+									<li>
+										<a href="parent-grid.html"><i class="ti ti-users-group"></i><span>Parents</span></a>
+									</li>
+									<li>
+										<a href="guardian-grid.html"><i class="ti ti-user-heart"></i><span>Guardians</span></a>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-user-cog"></i><span>Staff</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="staffs.html">Staff List</a></li>
+											<li><a href="departments.html">Departments</a></li>
+											<li><a href="designation.html">Designation</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-users-minus"></i><span>Users</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="users.html">Users</a></li>
+											<li><a href="roles-permission.html">Roles &amp; Permissions</a></li>
+											<li><a href="delete-account.html"><span>Delete Account Request</span></a></li>
+										</ul>
+									</li>
+								</ul>
+							</li>
+							<li>
+								<h6 class="submenu-hdr"><span>Academic</span></h6>
+								<ul>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-school-bell"></i><span>Classes &amp; Sections</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="classes.html">Classes</a></li>
+											<li><a href="classrooms.html">Classrooms</a></li>
+											<li><a href="class-section.html">Sections</a></li>
+											<li><a href="class-routine.html">Class Routine</a></li>
+											<li><a href="class-schedule.html">Class Schedule</a></li>
+											<li><a href="academic-calendar.html">Academic Calendar</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-book"></i><span>Subjects &amp; Curriculum</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="class-subject.html">Subjects</a></li>
+											<li><a href="curriculum.html">Curriculum</a></li>
+											<li><a href="class-syllabus.html">Syllabus Tracking</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-table"></i><span>Timetable</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="class-time-table.html">Class Timetable</a></li>
+											<li><a href="teacher-time-table.html">Teacher Timetable</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-book-2"></i><span>Learning</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="lesson-planning.html">Lesson Planning</a></li>
+											<li><a href="study-materials.html">Study Materials</a></li>
+											<li><a href="homework.html">Homework</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-certificate"></i>
+											<span>Examination</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="exams.html">Exams</a></li>
+											<li><a href="exam-types.html">Exam Types</a></li>
+											<li><a href="schedule-exam.html">Schedule Exam</a></li>
+											<li><a href="admit-card.html">Admit Card</a></li>
+											<li><a href="marks-entry.html">Marks Entry</a></li>
+											<li><a href="grade-setup.html">Grade Setup</a></li>
+											<li><a href="exam-attendance.html">Exam Attendance</a></li>
+											<li><a href="exam-results.html">Exam Results</a></li>
+											<li><a href="report-cards.html">Report Cards</a></li>
+											<li><a href="performance-analytics.html">Performance Analytics</a></li>
+											<li><a href="subject-performance.html">Subject Performance</a></li>
+											<li><a href="progress-reports.html">Progress Reports</a></li>
+											<li><a href="ranking-system.html">Ranking System</a></li>
+										</ul>
+									</li>
+								</ul>
+							</li>
+
+							<li>
+								<h6 class="submenu-hdr"><span>HRM</span></h6>
+								<ul>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-briefcase"></i>
+											<span>HR &amp; Payroll</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="employee-payroll.html">Employee Payroll</a></li>
+											<li><a href="salary-structure.html">Salary Structure</a></li>
+											<li><a href="payslips.html">Payslips</a></li>
+											<li><a href="leave-policies.html">Leave Policies</a></li>
+											<li><a href="attendance-rules.html">Attendance Rules</a></li>
+										</ul>
+									</li>
+									<li><a href="holidays.html"><i class="ti ti-calendar-event"></i><span>Holidays</span></a></li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-calendar-check"></i>
+											<span>Attendance</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="student-attendance.html">Student Attendance</a></li>
+											<li><a href="teacher-attendance.html">Teacher Attendance</a></li>
+											<li><a href="staff-attendance.html">Staff Attendance</a></li>
+											<li><a href="biometric-rfid.html">Biometric / RFID</a></li>
+											<li><a href="leave-list.html">Leave List</a></li>
+										</ul>
+									</li>
+								</ul>
+							</li>
+							<li>
+								<h6 class="submenu-hdr"><span>Finance &amp; Accounts</span></h6>
+								<ul>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-report-money"></i><span>Fees</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="fees-master.html">Fee Structure</a></li>
+											<li><a href="fees-assign.html">Fees Assign</a></li>
+											<li><a href="collect-fees.html">Fee Collection</a></li>
+											<li><a href="fees-type.html">Fees Type (Fee Categories)</a></li>
+											<li><a href="fees-group.html">Fee Groups</a></li>
+											<li><a href="fine-management.html">Fine Management</a></li>
+											<li><a href="scholarships.html">Scholarships</a></li>
+											<li><a href="due-reports.html">Due Reports</a></li>
+											<li><a href="receipts.html">Receipts</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-file-invoice"></i><span>Billing</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="invoices.html">Invoices</a></li>
+											<li><a href="invoice-details.html">Invoice Details</a></li>
+											<li><a href="bank-transactions.html">Bank Transactions</a></li>
+											<li><a href="online-payments.html">Online Payments</a></li>
+											<li><a href="payment-history.html">Payment History</a></li>
+											<li><a href="refunds.html">Refunds</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-receipt-2"></i><span>Accounts</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="expenses.html">Expenses</a></li>
+											<li><a href="expenses-category.html">Expense Category</a></li>
+											<li><a href="accounts-income.html">Income</a></li>
+											<li><a href="ledger.html">Ledger</a></li>
+											<li><a href="financial-reports.html">Financial Reports</a></li>
+											<li><a href="tax-reports.html">Tax Reports</a></li>
+										</ul>
+									</li>
+								</ul>
+							</li>
+
+							<li>
+								<h6 class="submenu-hdr"><span>Campus Operations</span></h6>
+								<ul>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-books"></i>
+											<span>Library</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="library-books.html">Books</a></li>
+											<li><a href="library-categories.html">Categories</a></li>
+											<li><a href="library-issue-book.html">Issue Books</a></li>
+											<li><a href="library-return.html">Return Books</a></li>
+											<li><a href="library-members.html">Members</a></li>
+											<li><a href="library-reports.html">Reports</a></li>
+											<li><a href="library-reservations.html">Reservations</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-bus"></i>
+											<span>Transport</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="transport-routes.html">Routes</a></li>
+											<li><a href="transport-pickup-points.html">Pickup Points</a></li>
+											<li><a href="transport-vehicles.html">Vehicles</a></li>
+											<li><a href="transport-drivers.html">Drivers</a></li>
+											<li><a href="transport-assign-vehicle.html">Assign Vehicle</a></li>
+											<li><a href="transport-assign-students.html">Assign Students</a></li>
+											<li><a href="transport-gps-tracking.html">GPS Tracking</a></li>
+											<li><a href="transport-route-scheduling.html">Route Scheduling</a></li>
+										</ul>
+									</li>
+
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-run"></i><span>Sports</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="sports.html">Sports</a></li>
+											<li><a href="players.html">Players</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-building-fortress"></i><span>Hostel</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="hostel-list.html">Hostel List</a></li>
+											<li><a href="hostel-rooms.html">Hostel Rooms</a></li>
+											<li><a href="hostel-room-type.html">Room Types</a></li>
+											<li><a href="room-allocation.html">Allocation</a></li>
+											<li><a href="hostel-fees.html">Fees</a></li>
+											<li><a href="wardens.html">Wardens</a></li>
+											<li><a href="hostel-visitor-log.html">Visitor Log</a></li>
+										</ul>
+									</li>
+									<!-- Cafeteria -->
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-chef-hat"></i>
+											<span>Cafeteria</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="cafeteria-menu.html">Menu Management</a></li>
+											<li><a href="meal-plans.html">Meal Plans</a></li>
+											<li><a href="cafeteria-orders.html">Orders</a></li>
+											<li><a href="cafeteria-billing.html">Billing</a></li>
+										</ul>
+									</li>
+
+									<!-- Assets -->
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-package"></i>
+											<span>Assets</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="assets.html">Assets</a></li>
+											<li><a href="asset-allocation.html">Asset Allocation</a></li>
+											<li><a href="asset-maintenance.html">Asset Maintenance</a></li>
+											<li><a href="stock-management.html">Stock Management</a></li>
+										</ul>
+									</li>
+
+									<!-- Security -->
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-shield-lock"></i>
+											<span>Security</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="gate-entry.html">Gate Entry</a></li>
+											<li><a href="exit-pass.html">Exit Pass</a></li>
+											<li><a href="staff-entry.html">Staff Entry</a></li>
+											<li><a href="visitor-verification.html">Visitor Verification</a></li>
+											<li><a href="visitor-log.html">Visitor Log</a></li>
+											<li><a href="gate-pass.html">Gate Pass</a></li>
+											<li><a href="appointment-requests.html">Appointment Requests</a></li>
+										</ul>
+									</li>
+
+									<!-- Medical -->
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-first-aid-kit"></i>
+											<span>Medical</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="sick-room-log.html">Sick Room Log</a></li>
+											<li><a href="medical-visits.html">Medical Visits</a></li>
+											<li><a href="health-alerts.html">Health Alerts</a></li>
+										</ul>
+									</li>
+								</ul>
+
+							</li>
+							<li>
+								<h6 class="submenu-hdr"><span>Communication</span></h6>
+								<ul>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-speakerphone"></i>
+											<span>Broadcast</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="announcements.html">Announcements</a></li>
+											<li><a href="notice-board.html">Notice Board</a></li>
+											<li><a href="broadcast-scheduler.html">Broadcast Scheduler</a></li>
+										</ul>
+									</li>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-message-2"></i>
+											<span>SMS</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="send-sms.html">Send SMS</a></li>
+											<li><a href="bulk-sms.html">Bulk SMS</a></li>
+											<li><a href="sms-templates.html">Templates</a></li>
+											<li><a href="sms-logs.html">Logs</a></li>
+										</ul>
+									</li>
+
+									<li class="submenu">
+										<a class="subdrop active" href="javascript:void(0);">
+											<i class="ti ti-brand-whatsapp"></i>
+											<span>WhatsApp</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="send-whatsapp.html" class="active" aria-current="page">Send Message</a></li>
+											<li><a href="bulk-whatsapp.html">Bulk Messaging</a></li>
+											<li><a href="whatsapp-templates.html">Templates</a></li>
+											<li><a href="chat-inbox.html">Chat Inbox</a></li>
+										</ul>
+									</li>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-bell-ringing"></i>
+											<span>Notifications</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="email-notifications.html">Email Notifications</a></li>
+											<li><a href="push-notifications.html">Push Notifications</a></li>
+											<li><a href="parent-communication.html">Parent Communication</a></li>
+										</ul>
+									</li>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-bolt"></i>
+											<span>Automation</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="workflow-rules.html">Workflow Rules</a></li>
+											<li><a href="trigger-actions.html">Trigger Actions</a></li>
+											<li><a href="scheduled-tasks.html">Scheduled Tasks</a></li>
+										</ul>
+									</li>
+								</ul>
+							</li>
+
+							<li>
+								<h6 class="submenu-hdr"><span>Reports</span></h6>
+								<ul>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-chart-infographic"></i>
+											<span>Reports &amp; Analytics</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="attendance-reports.html">Attendance Reports</a></li>
+											<li><a href="academic-reports.html">Academic Reports</a></li>
+											<li><a href="student-performance.html">Student Performance</a></li>
+											<li><a href="class-analytics.html">Class Analytics</a></li>
+											<li><a href="grade-reports.html">Grade Reports</a></li>
+											<li><a href="fee-collection-report.html">Fee Collection</a></li>
+											<li><a href="teacher-performance.html">Teacher Performance</a></li>
+											<li><a href="custom-reports.html">Custom Reports</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-sparkles"></i><span>AI Insights</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="ai-command-center.html">AI Command Center</a></li>
+											<li><a href="ai-attendance-predictor.html">Attendance Predictor</a></li>
+											<li><a href="ai-risk-detection.html">Risk Detection</a></li>
+											<li><a href="ai-student-intelligence.html">Student Intelligence</a></li>
+											<li><a href="ai-report-generator.html">Report Generator</a></li>
+											<li><a href="ai-timetable-optimizer.html">Timetable Optimizer</a></li>
+											<li><a href="ai-homework-evaluation.html">Homework Evaluation</a></li>
+											<li><a href="ai-teacher-productivity.html">Teacher Productivity</a></li>
+											<li><a href="ai-parent-insights.html">Parent Insights</a></li>
+											<li><a href="ai-fee-forecast.html">Fee Forecast</a></li>
+											<li><a href="ai-student-assistant.html">Student Assistant</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-trophy"></i>
+											<span>Achievements</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="student-awards.html">Student Awards</a></li>
+											<li><a href="competitions.html">Competitions</a></li>
+											<li><a href="certificate-records.html">Certificate Records</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-certificate"></i>
+											<span>Certificates</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="generate-certificates.html">Generate Certificates</a></li>
+											<li><a href="student-id-cards.html">Student ID Cards</a></li>
+											<li><a href="bonafide-certificate.html">Bonafide Certificate</a></li>
+											<li><a href="transfer-certificate.html">Transfer Certificate</a></li>
+											<li><a href="id-card-templates.html">ID Card Templates</a></li>
+										</ul>
+									</li>
+								</ul>
+							</li>
+
+
+							<li>
+								<h6 class="submenu-hdr"><span>Administration</span></h6>
+								<ul>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-calendar-event"></i>
+											<span>Events</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="events.html">Events</a></li>
+											<li><a href="activities.html">Activities</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-building-community"></i>
+											<span>Multi School</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="tenant-settings.html">Tenant Settings</a></li>
+											<li><a href="subscription-plans.html">Subscription Plans</a></li>
+											<li><a href="plan-features.html">Plan Features</a></li>
+											<li><a href="usage-limits.html">Usage Limits</a></li>
+											<li><a href="branch-management.html">Branch Management</a></li>
+											<li><a href="franchise-setup.html">Franchise Setup</a></li>
+											<li><a href="central-dashboard.html">Central Dashboard</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-device-mobile"></i>
+											<span>Mobile App</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="app-settings.html">App Settings</a></li>
+											<li><a href="api-keys.html">API Keys</a></li>
+											<li><a href="push-configurations.html">Push Configurations</a></li>
+										</ul>
+									</li>
+								</ul>
+							</li>
+
+
+
+							<li>
+								<h6 class="submenu-hdr"><span>Settings</span></h6>
+								<ul>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-settings"></i>
+											<span>General</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="school-profile.html">School Profile</a></li>
+											<li><a href="academic-year.html">Academic Year</a></li>
+											<li><a href="preferences.html">Preferences</a></li>
+										</ul>
+									</li>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-shield-lock"></i>
+											<span>Account &amp; Security</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="profile-settings.html">Profile</a></li>
+											<li><a href="security-settings.html">Security</a></li>
+											<li><a href="otp-settings.html">OTP</a></li>
+											<li><a href="social-authentication.html">Social Authentication</a></li>
+											<li><a href="session-management.html">Session Management</a></li>
+											<li><a href="login-activity.html">Login Activity</a></li>
+											<li><a href="activity-logs.html">Activity Logs</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-school"></i>
+											<span>Academic</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="school-settings.html">School Settings</a></li>
+											<li><a href="class-settings.html">Class Settings</a></li>
+											<li><a href="subject-settings.html">Subject Settings</a></li>
+											<li><a href="grading-rules.html">Grading Rules</a></li>
+											<li><a href="academic-settings.html">Academic Settings</a></li>
+											<li><a href="religion.html">Religion</a></li>
+											<li><a href="section-settings.html">Section Settings</a></li>
+											<li><a href="timetable-settings.html">Timetable Settings</a></li>
+											<li><a href="exam-settings.html">Exam Settings</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-zoom-money"></i>
+											<span>Financial Settings</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="payment-settings.html">Payment Settings</a></li>
+											<li><a href="payment-gateways.html">Payment Gateways</a></li>
+											<li><a href="tax-rates.html">Tax Rates</a></li>
+											<li><a href="invoice-settings.html">Invoice Settings</a></li>
+											<li><a href="fee-rules.html">Fee Rules</a></li>
+											<li><a href="discount-rules.html">Discount Rules</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-file-symlink"></i><span>Communication</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="email-settings.html">Email Settings</a></li>
+											<li><a href="email-templates.html">Email Templates</a></li>
+											<li><a href="sms-settings.html">SMS Settings</a></li>
+											<li><a href="otp-settings.html">OTP</a></li>
+											<li><a href="gdpr-cookies.html">GDPR Cookies</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-world"></i>
+											<span>Localization</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="language.html">Language</a></li>
+											<li><a href="localization.html">Localization</a></li>
+											<li><a href="prefixes.html">Prefixes</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-plug-connected"></i>
+											<span>Integrations</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="connected-apps.html">Connected Apps</a></li>
+											<li><a href="api-keys.html">API Keys</a></li>
+											<li><a href="webhooks.html">Webhooks</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-palette"></i>
+											<span>Appearance</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="theme-settings.html">Theme Settings</a></li>
+											<li><a href="custom-fields.html">Custom Fields</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-server-cog"></i>
+											<span>System</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="backup-restore.html">Backup &amp; Restore</a></li>
+											<li><a href="storage.html">Storage</a></li>
+											<li><a href="ban-ip.html">Ban IP</a></li>
+											<li><a href="gdpr.html">GDPR</a></li>
+											<li><a href="system-logs.html">Logs</a></li>
+											<li><a href="cache.html">Cache</a></li>
+											<li><a href="maintenance-mode.html">Maintenance Mode</a></li>
+										</ul>
+									</li>
+
+								</ul>
+							</li>
+							<li>
+								<h6 class="submenu-hdr"><span>CMS &amp; Pages</span></h6>
+								<ul>
+
+									<li><a href="pages.html"><i class="ti ti-page-break"></i><span>Pages</span></a></li>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-brand-blogger"></i>
+											<span>Blog</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="blog.html">All Blogs</a></li>
+											<li><a href="blog-categories.html">Categories</a></li>
+											<li><a href="blog-comments.html">Comments</a></li>
+											<li><a href="blog-tags.html">Tags</a></li>
+										</ul>
+									</li>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-map-pin-search"></i>
+											<span>Location</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="countries.html">Countries</a></li>
+											<li><a href="states.html">States</a></li>
+											<li><a href="cities.html">Cities</a></li>
+										</ul>
+									</li>
+
+									<li><a href="testimonials.html"><i class="ti ti-quote"></i><span>Testimonials</span></a></li>
+									<li><a href="faq.html"><i class="ti ti-help-circle"></i><span>FAQ</span></a></li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-lifebuoy"></i>
+											<span>Support</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li>
+												<a href="contact-messages.html">
+													<i class="ti ti-message"></i>
+													<span>Contact Messages</span>
+												</a>
+											</li>
+											<li>
+												<a href="tickets.html">
+													<i class="ti ti-ticket"></i>
+													<span>Tickets</span>
+												</a>
+											</li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-user"></i>
+											<span>Profile</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="profile.html">User Profile</a></li>
+											<li><a href="blank-page.html">Blank Page</a></li>
+										</ul>
+									</li>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-lock-open"></i>
+											<span>Authentication</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li class="submenu submenu-two">
+												<a href="javascript:void(0);">Login<span class="menu-arrow inside-submenu"></span></a>
+												<ul>
+													<li><a href="login.html">Cover</a></li>
+													<li><a href="login-2.html">Illustration</a></li>
+													<li><a href="login-3.html">Basic</a></li>
+												</ul>
+											</li>
+
+											<li class="submenu submenu-two">
+												<a href="javascript:void(0);">Register<span class="menu-arrow inside-submenu"></span></a>
+												<ul>
+													<li><a href="register.html">Cover</a></li>
+													<li><a href="register-2.html">Illustration</a></li>
+													<li><a href="register-3.html">Basic</a></li>
+												</ul>
+											</li>
+
+											<li class="submenu submenu-two">
+												<a href="javascript:void(0);">Forgot Password<span class="menu-arrow inside-submenu"></span></a>
+												<ul>
+													<li><a href="forgot-password.html">Cover</a></li>
+													<li><a href="forgot-password-2.html">Illustration</a></li>
+													<li><a href="forgot-password-3.html">Basic</a></li>
+												</ul>
+											</li>
+
+											<li class="submenu submenu-two">
+												<a href="javascript:void(0);">Reset Password<span class="menu-arrow inside-submenu"></span></a>
+												<ul>
+													<li><a href="reset-password.html">Cover</a></li>
+													<li><a href="reset-password-2.html">Illustration</a></li>
+													<li><a href="reset-password-3.html">Basic</a></li>
+												</ul>
+											</li>
+
+											<li class="submenu submenu-two">
+												<a href="javascript:void(0);">Email Verification<span class="menu-arrow inside-submenu"></span></a>
+												<ul>
+													<li><a href="email-verification.html">Cover</a></li>
+													<li><a href="email-verification-2.html">Illustration</a></li>
+													<li><a href="email-verification-3.html">Basic</a></li>
+												</ul>
+											</li>
+
+											<li class="submenu submenu-two">
+												<a href="javascript:void(0);">2 Step Verification<span class="menu-arrow inside-submenu"></span></a>
+												<ul>
+													<li><a href="two-step-verification.html">Cover</a></li>
+													<li><a href="two-step-verification-2.html">Illustration</a></li>
+													<li><a href="two-step-verification-3.html">Basic</a></li>
+												</ul>
+											</li>
+
+											<li><a href="lock-screen.html">Lock Screen</a></li>
+										</ul>
+									</li>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-error-404"></i>
+											<span>Error Pages</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="404-error.html">404 Error</a></li>
+											<li><a href="500-error.html">500 Error</a></li>
+											<li><a href="coming-soon.html">Coming Soon</a></li>
+											<li><a href="under-maintenance.html">Under Maintenance</a></li>
+										</ul>
+									</li>
+
+								</ul>
+							</li>
+							<li>
+								<h6 class="submenu-hdr"><span>UI Interface</span></h6>
+								<ul>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-hierarchy-2"></i><span>Base UI</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="ui-alerts.html">Alerts</a></li>
+											<li><a href="ui-accordion.html">Accordion</a></li>
+											<li><a href="ui-avatar.html">Avatar</a></li>
+											<li><a href="ui-badges.html">Badges</a></li>
+											<li><a href="ui-buttons.html">Buttons</a></li>
+											<li><a href="ui-buttons-group.html">Button Group</a></li>
+											<li><a href="ui-breadcrumb.html">Breadcrumb</a></li>
+											<li><a href="ui-cards.html">Card</a></li>
+											<li><a href="ui-carousel.html">Carousel</a></li>
+											<li><a href="ui-collapse.html">Collapse</a></li>
+											<li><a href="ui-dropdowns.html">Dropdowns</a></li>
+											<li><a href="ui-grid.html">Grid</a></li>
+											<li><a href="ui-images.html">Images</a></li>
+											<li><a href="ui-links.html">Links</a></li>
+											<li><a href="ui-list-group.html">List Group</a></li>
+											<li><a href="ui-modals.html">Modals</a></li>
+											<li><a href="ui-offcanvas.html">Offcanvas</a></li>
+											<li><a href="ui-pagination.html">Pagination</a></li>
+											<li><a href="ui-popovers.html">Popovers</a></li>
+											<li><a href="ui-progress.html">Progress</a></li>
+											<li><a href="ui-placeholders.html">Placeholders</a></li>
+											<li><a href="ui-workspace.html">Workspace</a></li>
+											<li><a href="ui-attendance.html">Attendance</a></li>
+											<li><a href="ui-spinner.html">Spinner</a></li>
+											<li><a href="ui-nav-tabs.html">Tabs</a></li>
+											<li><a href="ui-tooltips.html">Tooltips</a></li>
+											<li><a href="ui-typography.html">Typography</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-layout-dashboard"></i><span>Dashboard UI</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="ui-statistics.html">Statistics</a></li>
+											<li><a href="ui-widgets.html">Widgets</a></li>
+											<li><a href="ui-lists.html">Lists</a></li>
+											<li><a href="ui-activity.html">Activity</a></li>
+											<li><a href="ui-analytics.html">Analytics</a></li>
+											<li><a href="ui-insights.html">Insights</a></li>
+											<li><a href="ui-actions.html">Actions</a></li>
+											<li><a href="ui-dashboard-cards.html">Dashboard Cards</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-hierarchy-3"></i><span>Advanced UI</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="ui-clipboard.html">Clipboard</a></li>
+											<li><a href="ui-drag-drop.html">Drag &amp; Drop</a></li>
+											<li><a href="ui-scrollbar.html">Scrollbar</a></li>
+											<li><a href="ui-sweetalerts.html">Sweet Alerts</a></li>
+											<li><a href="ui-lightbox.html">Lightbox</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-chart-line"></i>
+											<span>Charts</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="chart-apex.html">Apex Charts</a></li>
+											<li><a href="chart-c3.html">Chart C3</a></li>
+											<li><a href="chart-js.html">Chart Js</a></li>
+											<li><a href="chart-morris.html">Morris Charts</a></li>
+											<li><a href="chart-flot.html">Flot Charts</a></li>
+											<li><a href="chart-peity.html">Peity Charts</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-icons"></i>
+											<span>Icons</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="icon-fontawesome.html">Fontawesome Icons</a></li>
+											<li><a href="icon-feather.html">Feather Icons</a></li>
+											<li><a href="icon-ionic.html">Ionic Icons</a></li>
+											<li><a href="icon-material.html">Material Icons</a></li>
+											<li><a href="icon-pe7.html">Pe7 Icons</a></li>
+											<li><a href="icon-simpleline.html">Simpleline Icons</a></li>
+											<li><a href="icon-themify.html">Themify Icons</a></li>
+											<li><a href="icon-weather.html">Weather Icons</a></li>
+											<li><a href="icon-typicon.html">Typicon Icons</a></li>
+											<li><a href="icon-flag.html">Flag Icons</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-input-search"></i><span>Forms</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li class="submenu submenu-two">
+												<a href="javascript:void(0);">Form Elements<span class="menu-arrow inside-submenu"></span></a>
+												<ul>
+													<li><a href="form-basic-inputs.html">Basic Inputs</a></li>
+													<li><a href="form-checkbox-radios.html">Checkbox &amp; Radios</a></li>
+													<li><a href="form-input-groups.html">Input Groups</a></li>
+													<li><a href="form-grid-gutters.html">Grid &amp; Gutters</a></li>
+													<li><a href="form-select.html">Form Select</a></li>
+													<li><a href="form-mask.html">Input Masks</a></li>
+													<li><a href="form-fileupload.html">File Uploads</a></li>
+												</ul>
+											</li>
+											<li class="submenu submenu-two">
+												<a href="javascript:void(0);">Layouts<span class="menu-arrow inside-submenu"></span></a>
+												<ul>
+													<li><a href="form-horizontal.html">Horizontal Form</a></li>
+													<li><a href="form-vertical.html">Vertical Form</a></li>
+													<li><a href="form-floating-labels.html">Floating Labels</a></li>
+												</ul>
+											</li>
+											<li><a href="form-validation.html">Form Validation</a></li>
+											<li><a href="form-select2.html">Select2</a></li>
+											<li><a href="form-wizard.html">Form Wizard</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-table-plus"></i><span>Tables</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="tables-basic.html">Basic Tables </a></li>
+											<li><a href="data-tables.html">Data Table </a></li>
+										</ul>
+									</li>
+								</ul>
+							</li>
+							<li>
+								<h6 class="submenu-hdr"><span>Help</span></h6>
+								<ul>
+									<li><a href="https://preschool.dreamstechnologies.com/documentation/index.html"><i class="ti ti-file-text"></i><span>Documentation</span></a></li>
+									<li><a href="https://preschool.dreamstechnologies.com/documentation/changelog.html"><i class="ti ti-exchange"></i><span>Changelog</span><span class="badge-soft-bordered ms-auto">v2.0</span></a></li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-menu-2"></i><span>Multi Level</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="javascript:void(0);">Multilevel 1</a></li>
+											<li class="submenu submenu-two"><a href="javascript:void(0);">Multilevel 2<span class="menu-arrow inside-submenu"></span></a>
+												<ul>
+													<li><a href="javascript:void(0);">Multilevel 2.1</a></li>
+													<li class="submenu submenu-two submenu-three"><a href="javascript:void(0);">Multilevel 2.2<span class="menu-arrow inside-submenu inside-submenu-two"></span></a>
+														<ul>
+															<li><a href="javascript:void(0);">Multilevel 2.2.1</a></li>
+															<li><a href="javascript:void(0);">Multilevel 2.2.2</a></li>
+														</ul>
+													</li>
+												</ul>
+											</li>
+											<li><a href="javascript:void(0);">Multilevel 3</a></li>
+										</ul>
+									</li>
+								</ul>
+							</li>
+						</ul>
+					</nav>
+				</div>
+			</div>
+
+			<!-- Sidebar Footer — user profile -->
+			<div class="mui-side-footer">
+				<div class="dropdown">
+					<button type="button" class="mui-side-user dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account menu">
+						<img src="assets/img/profiles/avatar-27.jpg" alt="User avatar">
+						<span class="mui-su-meta">
+							<span class="mui-su-name">Kevin Larry</span>
+							<span class="mui-su-role">Administrator</span>
+						</span>
+						<i class="ti ti-selector mui-su-caret"></i>
+					</button>
+					<div class="dropdown-menu dropdown-menu-end p-2" style="min-width:220px;">
+						<a class="dropdown-item rounded-2 d-flex align-items-center" href="profile.html"><i class="ti ti-user-circle me-2"></i>My Profile</a>
+						<a class="dropdown-item rounded-2 d-flex align-items-center" href="profile-settings.html"><i class="ti ti-settings me-2"></i>Settings</a>
+						<hr class="my-2">
+						<a class="dropdown-item rounded-2 d-flex align-items-center text-danger" href="login.html"><i class="ti ti-logout me-2"></i>Logout</a>
+					</div>
+				</div>
+			</div>
+		</div>
+		<!-- /Sidebar -->
+
+		<!-- Page Wrapper -->
+		<div class="page-wrapper">
+			<div class="content whatsapp content-two">
+
+				<!-- Page Header -->
+				<div class="d-md-flex d-block align-items-center justify-content-between flex-wrap gap-2 mb-3">
+					<div class="my-auto mb-2">
+						<h3 class="page-title mb-1">Send WhatsApp</h3>
+						<nav>
+							<ol class="breadcrumb mb-0">
+								<li class="breadcrumb-item">
+									<a href="index.html">Dashboard</a>
+								</li>
+								<li class="breadcrumb-item">
+									<a href="javascript:void(0);">Communication</a>
+								</li>
+								<li class="breadcrumb-item active" aria-current="page">Send WhatsApp</li>
+							</ol>
+						</nav>
+					</div>
+					<!-- Page-level actions. Inbox-level actions (search, filters, labels,
+						 status) live in the toolbar below instead. -->
+					<div class="d-flex my-xl-auto right-content align-items-center flex-wrap">
+						<div class="me-2 mb-2">
+							<a href="javascript:void(0);" class="btn btn-outline-light bg-white fw-medium d-inline-flex align-items-center"
+								data-bs-toggle="modal" data-bs-target="#wa_broadcast">
+								<i class="ti ti-speakerphone me-2"></i>New Broadcast
+							</a>
+						</div>
+						<div class="me-2 mb-2">
+							<a href="javascript:void(0);" class="btn btn-outline-light bg-white fw-medium d-inline-flex align-items-center"
+								data-bs-toggle="modal" data-bs-target="#wa_bulk">
+								<i class="ti ti-users-plus me-2"></i>Bulk Messaging
+							</a>
+						</div>
+						<div class="me-2 mb-2">
+							<a href="javascript:void(0);" class="btn btn-outline-light bg-white fw-medium d-inline-flex align-items-center"
+								data-bs-toggle="modal" data-bs-target="#wa_schedule">
+								<i class="ti ti-clock-play me-2"></i>Schedule Message
+							</a>
+						</div>
+						<div class="mb-2">
+							<a href="javascript:void(0);" class="btn btn-primary d-flex align-items-center"
+								data-bs-toggle="modal" data-bs-target="#wa_new">
+								<i class="ti ti-square-rounded-plus me-2"></i>New Chat
+							</a>
+						</div>
+					</div>
+				</div>
+				<!-- /Page Header -->
+
+				<!-- ===================== 1&ndash;3. TOOLBAR + INBOX + CHAT ===================== -->
+				<div class="card mb-4">
+					<div class="data-workspace" data-density="default">
+
+						<!-- ===================== TOOLBAR ===================== -->
+						<div class="card-header border-bottom">
+							<div class="page-toolbar">
+
+								<div class="search-toolbar">
+									<i class="ti ti-search search-toolbar-icon"></i>
+									<input type="text" id="waSearch" placeholder="Search contacts, conversations or numbers&#8230;" aria-label="Search contacts">
+									<span class="search-toolbar-kbd">&#8984;K</span>
+								</div>
+
+								<div class="dropdown">
+									<button type="button" class="workspace-button dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+										<i class="ti ti-bookmark"></i>Saved Views
+									</button>
+									<ul class="dropdown-menu">
+										<li class="context-menu-head">My Views</li>
+										<li><a class="dropdown-item" href="javascript:void(0);"><i class="ti ti-inbox"></i>All Conversations</a></li>
+										<li><a class="dropdown-item" href="javascript:void(0);"><i class="ti ti-mail-opened"></i>Unread</a></li>
+										<li><a class="dropdown-item" href="javascript:void(0);"><i class="ti ti-user-check"></i>Assigned to me</a></li>
+										<li><a class="dropdown-item" href="javascript:void(0);"><i class="ti ti-pin"></i>Pinned</a></li>
+										<li><a class="dropdown-item" href="javascript:void(0);"><i class="ti ti-clock-exclamation"></i>Awaiting reply</a></li>
+										<li><a class="dropdown-item" href="javascript:void(0);"><i class="ti ti-archive"></i>Archived</a></li>
+										<li><hr class="dropdown-divider"></li>
+										<li><a class="dropdown-item text-primary" href="javascript:void(0);"><i class="ti ti-plus"></i>Save current view</a></li>
+									</ul>
+								</div>
+
+								<div class="dropdown">
+									<button type="button" class="workspace-button dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+										<i class="ti ti-adjustments-horizontal"></i>Filters<span class="result-count">2</span>
+									</button>
+									<div class="dropdown-menu p-3 filter-menu">
+										<div class="row g-3">
+											<div class="col-6">
+												<label class="form-label mb-1" for="audience">Audience</label>
+												<select class="form-select" id="audience">
+													<option value="">All</option><option>Parents</option><option>Students</option><option>Teachers</option>
+													<option>Staff</option><option>Transport Users</option><option>Hostel Students</option><option>Library Members</option>
+												</select>
+											</div>
+											<div class="col-6">
+												<label class="form-label mb-1" for="class">Class</label>
+												<select class="form-select" id="class">
+													<option value="">All</option><option>Grade 6</option><option>Grade 7</option><option>Grade 8</option>
+													<option>Grade 9</option><option>Grade 10</option><option>Grade 11</option><option>Grade 12</option>
+												</select>
+											</div>
+											<div class="col-6">
+												<label class="form-label mb-1" for="section">Section</label>
+												<select class="form-select" id="section">
+													<option value="">All</option><option>A</option><option>B</option><option>C</option><option>D</option>
+												</select>
+											</div>
+											<div class="col-6">
+												<label class="form-label mb-1" for="department">Department</label>
+												<select class="form-select" id="department">
+													<option value="">All</option><option>Accounts</option><option>Admissions</option><option>Transport</option>
+													<option>Library</option><option>Science</option><option>Administration</option>
+												</select>
+											</div>
+											<div class="col-6">
+												<label class="form-label mb-1" for="labels">Labels</label>
+												<select class="form-select" id="labels">
+													<option value="">All</option><option>Fee query</option><option>Admission</option><option>Transport</option>
+													<option>Complaint</option><option>Follow-up</option><option>Resolved</option>
+												</select>
+											</div>
+											<div class="col-6">
+												<label class="form-label mb-1" for="status">Status</label>
+												<select class="form-select" id="status">
+													<option value="">All</option><option>Open</option><option>Awaiting reply</option><option>Assigned</option>
+													<option>Snoozed</option><option>Resolved</option><option>Archived</option>
+												</select>
+											</div>
+											<div class="col-6">
+												<label class="form-label mb-1" for="session-window">Session window</label>
+												<select class="form-select" id="session-window">
+													<option value="">All</option><option>Open &mdash; free replies</option><option>Closed &mdash; template only</option>
+												</select>
+											</div>
+											<div class="col-6">
+												<label class="form-label mb-1" for="assigned-to">Assigned to</label>
+												<select class="form-select" id="assigned-to">
+													<option value="">Anyone</option><option>Me</option><option>Ms. Latha Rao</option><option>Mr. Arun Prakash</option><option>Unassigned</option>
+												</select>
+											</div>
+										</div>
+										<div class="d-flex align-items-center justify-content-between gap-2 mt-3 pt-3 border-top">
+											<span class="fs-12 text-muted"><b>7</b> of 214 conversations match</span>
+											<div class="d-flex gap-2">
+												<button type="button" class="btn btn-light btn-sm">Reset</button>
+												<button type="button" class="btn btn-primary btn-sm">Apply</button>
+											</div>
+										</div>
+									</div>
+								</div>
+
+								<span class="flex-grow-1"></span>
+
+								<button type="button" class="workspace-button workspace-button-icon" data-bs-toggle="tooltip"
+									title="Refresh" aria-label="Refresh"><i class="ti ti-refresh"></i></button>
+								<button type="button" class="workspace-button workspace-button-icon" data-bs-toggle="tooltip"
+									title="Fullscreen" aria-label="Toggle fullscreen" aria-pressed="false"><i class="ti ti-arrows-maximize"></i></button>
+							</div>
+
+							<div class="quick-filters">
+								<span class="text-muted fs-12 fw-semibold me-1">Quick:</span>
+								<button type="button" class="quick-filter"><i class="ti ti-mail-opened"></i>Unread <span class="quick-filter-count">6</span></button>
+								<button type="button" class="quick-filter"><i class="ti ti-pin"></i>Pinned <span class="quick-filter-count">2</span></button>
+								<button type="button" class="quick-filter"><i class="ti ti-user-check"></i>Assigned to me <span class="quick-filter-count">4</span></button>
+								<button type="button" class="quick-filter"><i class="ti ti-clock-exclamation"></i>Awaiting reply <span class="quick-filter-count">3</span></button>
+								<button type="button" class="quick-filter"><i class="ti ti-lock-open"></i>Session open <span class="quick-filter-count">11</span></button>
+								<button type="button" class="quick-filter"><i class="ti ti-archive"></i>Archived <span class="quick-filter-count">58</span></button>
+								<div class="dropdown ms-auto">
+									<button type="button" class="workspace-button dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+										<i class="ti ti-sort-ascending-2"></i>Sort
+									</button>
+									<ul class="dropdown-menu dropdown-menu-end">
+										<li class="context-menu-head">Sort by</li>
+										<li><button type="button" class="dropdown-item active"><i class="ti ti-clock"></i>Most recent</button></li>
+										<li><button type="button" class="dropdown-item"><i class="ti ti-mail-opened"></i>Unread first</button></li>
+										<li><button type="button" class="dropdown-item"><i class="ti ti-clock-exclamation"></i>Longest waiting</button></li>
+										<li><button type="button" class="dropdown-item"><i class="ti ti-abc"></i>Contact name</button></li>
+									</ul>
+								</div>
+							</div>
+
+							<div class="filter-chips" aria-live="polite">
+								<span class="message-status-badge is-accent"><i class="ti ti-tag"></i>Fee query</span>
+								<span class="message-status-badge is-accent"><i class="ti ti-user-check"></i>Assigned to me</span>
+								<a href="javascript:void(0);" class="fs-12 text-primary ms-1">Clear all</a>
+							</div>
+						</div>
+
+						<div class="card-body">
+							<div class="row g-3">
+								<!-- ===================== 2. CONVERSATION INBOX ===================== -->
+								<div class="col-12 col-xxl-4 col-lg-5">
+									<div class="inbox">
+										<div class="inbox-header">
+											<div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+												<span class="message-metric-label mb-0">Inbox</span>
+												<span class="message-status-badge is-accent">6 unread</span>
+											</div>
+											<div class="position-relative">
+												<i class="ti ti-search position-absolute top-50 translate-middle-y ms-2 text-muted"></i>
+												<input type="search" class="form-control form-control-sm ps-4" placeholder="Filter this list&hellip;" aria-label="Filter conversations">
+											</div>
+										</div>
+										<div class="inbox-list">
+											<div class="inbox-section">Pinned</div>
+
+											<button type="button" class="thread is-active is-unread">
+												<span class="thread-avatar is-online"><img src="assets/img/profiles/avatar-01.jpg" alt="Rahul Menon"></span>
+												<span class="thread-text">
+													<span class="thread-top"><span class="thread-name">Rahul Menon</span><span class="thread-time">09:42</span></span>
+													<span class="thread-preview"><i class="ti ti-corner-up-left"></i><span>Could I pay the term-2 fee in two instalments?</span></span>
+													<span class="thread-meta"><span class="message-status-badge is-accent">Fee query</span><span class="message-status-badge">Parent &middot; 7-B</span><i class="ti ti-pin thread-pin"></i><span class="thread-n ms-auto">2</span></span>
+												</span>
+											</button>
+
+											<button type="button" class="thread is-unread">
+												<span class="thread-avatar is-online"><img src="assets/img/profiles/avatar-02.jpg" alt="Sneha Iyer"></span>
+												<span class="thread-text">
+													<span class="thread-top"><span class="thread-name">Sneha Iyer</span><span class="thread-time">09:15</span></span>
+													<span class="thread-preview"><i class="ti ti-photo"></i><span>Photo &middot; Diya's medical certificate</span></span>
+													<span class="thread-meta"><span class="message-status-badge is-accent">Follow-up</span><span class="message-status-badge">Parent &middot; 4-A</span><i class="ti ti-pin thread-pin"></i><span class="thread-n ms-auto">1</span></span>
+												</span>
+											</button>
+
+											<div class="inbox-section">Today</div>
+
+											<button type="button" class="thread is-unread">
+												<span class="thread-avatar"><img src="assets/img/profiles/avatar-03.jpg" alt="Vikram Rao"></span>
+												<span class="thread-text">
+													<span class="thread-top"><span class="thread-name">Vikram Rao</span><span class="thread-time">08:58</span></span>
+													<span class="thread-preview"><i class="ti ti-corner-up-left"></i><span>Is the bus running on Route 11 tomorrow?</span></span>
+													<span class="thread-meta"><span class="message-status-badge is-accent">Transport</span><span class="message-status-badge">Parent &middot; 10-C</span><span class="thread-n ms-auto">3</span></span>
+												</span>
+											</button>
+
+											<button type="button" class="thread">
+												<span class="thread-avatar is-online"><img src="assets/img/profiles/avatar-04.jpg" alt="Ms. Divya Nair"></span>
+												<span class="thread-text">
+													<span class="thread-top"><span class="thread-name">Ms. Divya Nair</span><span class="thread-time">08:31</span></span>
+													<span class="thread-preview"><i class="ti ti-checks"></i><span>Thanks, I've updated the slot list.</span></span>
+													<span class="thread-meta"><span class="message-status-badge">Teacher</span><span class="message-status-badge is-live">Resolved</span></span>
+												</span>
+											</button>
+
+											<button type="button" class="thread is-unread">
+												<span class="thread-avatar"><img src="assets/img/profiles/avatar-05.jpg" alt="Fatima Sheikh"></span>
+												<span class="thread-text">
+													<span class="thread-top"><span class="thread-name">Fatima Sheikh</span><span class="thread-time">08:04</span></span>
+													<span class="thread-preview"><i class="ti ti-file-text"></i><span>Document &middot; transfer-certificate.pdf</span></span>
+													<span class="thread-meta"><span class="message-status-badge is-accent">Admission</span><span class="message-status-badge">Parent &middot; 6-B</span><span class="thread-n ms-auto">1</span></span>
+												</span>
+											</button>
+
+											<div class="inbox-section">Yesterday</div>
+
+											<button type="button" class="thread">
+												<span class="thread-avatar"><img src="assets/img/profiles/avatar-06.jpg" alt="Joseph Thomas"></span>
+												<span class="thread-text">
+													<span class="thread-top"><span class="thread-name">Joseph Thomas</span><span class="thread-time">Yesterday</span></span>
+													<span class="thread-preview"><i class="ti ti-microphone"></i><span>Voice note &middot; 0:34</span></span>
+													<span class="thread-meta"><span class="message-status-badge is-high">Awaiting reply</span><span class="message-status-badge">Parent &middot; 9-A</span></span>
+												</span>
+											</button>
+
+											<button type="button" class="thread is-unread">
+												<span class="thread-avatar"><img src="assets/img/profiles/avatar-07.jpg" alt="Mr. Suresh Babu"></span>
+												<span class="thread-text">
+													<span class="thread-top"><span class="thread-name">Mr. Suresh Babu</span><span class="thread-time">Yesterday</span></span>
+													<span class="thread-preview"><i class="ti ti-corner-up-left"></i><span>The library migration finishes on the eighth.</span></span>
+													<span class="thread-meta"><span class="message-status-badge">Staff &middot; Library</span><span class="thread-n ms-auto">1</span></span>
+												</span>
+											</button>
+
+											<button type="button" class="thread">
+												<span class="thread-avatar"><img src="assets/img/profiles/avatar-08.jpg" alt="Ayesha Khan"></span>
+												<span class="thread-text">
+													<span class="thread-top"><span class="thread-name">Ayesha Khan</span><span class="thread-time">31 Jul</span></span>
+													<span class="thread-preview"><i class="ti ti-checks"></i><span>Received the hall ticket, thank you.</span></span>
+													<span class="thread-meta"><span class="message-status-badge">Student &middot; 12-A</span><span class="message-status-badge">Session closed</span></span>
+												</span>
+											</button>
+
+											<button type="button" class="thread">
+												<span class="thread-avatar"><img src="assets/img/profiles/avatar-09.jpg" alt="Priya Nambiar"></span>
+												<span class="thread-text">
+													<span class="thread-top"><span class="thread-name">Priya Nambiar</span><span class="thread-time">30 Jul</span></span>
+													<span class="thread-preview"><i class="ti ti-checks"></i><span>Understood about Thursday's closure.</span></span>
+													<span class="thread-meta"><span class="message-status-badge">Parent &middot; 3-C</span><span class="message-status-badge is-live">Resolved</span></span>
+												</span>
+											</button>
+										</div>
+										<div class="inbox-footer">
+											<span>9 of 214 conversations</span>
+											<button type="button" class="btn btn-sm btn-outline-light bg-white" data-bs-toggle="modal" data-bs-target="#wa_new">New chat</button>
+										</div>
+									</div>
+								</div>
+
+								<!-- ===================== 3. CHAT WORKSPACE ===================== -->
+								<div class="col-12 col-xxl-8 col-lg-7">
+									<div class="message-chat">
+										<div class="message-chat-header">
+											<img src="assets/img/profiles/avatar-01.jpg" alt="Rahul Menon">
+											<div class="chat-who">
+												<b>Rahul Menon</b>
+												<small>+91 98765 43210 &middot; Parent of Aarav Menon, 7-B &middot; <span class="text-success">online</span></small>
+											</div>
+											<span class="d-none d-md-inline-flex gap-1 me-1">
+												<span class="message-status-badge is-accent">Fee query</span>
+												<span class="message-status-badge is-live"><i class="ti ti-lock-open"></i>Session open &middot; 21h left</span>
+											</span>
+											<div class="d-inline-flex gap-1 dropdown">
+												<button type="button" class="btn btn-sm btn-outline-light bg-white btn-icon" data-bs-toggle="offcanvas" data-bs-target="#wa_reader" aria-label="Contact details"><i class="ti ti-user-circle"></i></button>
+												<button type="button" class="btn btn-sm btn-outline-light bg-white btn-icon" data-bs-toggle="modal" data-bs-target="#wa_schedule" aria-label="Schedule a message"><i class="ti ti-clock-play"></i></button>
+												<button type="button" class="btn btn-sm btn-outline-light bg-white btn-icon" data-bs-toggle="dropdown" aria-expanded="false" aria-label="More actions"><i class="ti ti-dots-vertical"></i></button>
+												<ul class="dropdown-menu dropdown-menu-end">
+													<li><a class="dropdown-item" href="javascript:void(0);"><i class="ti ti-user-check me-2"></i>Assign to&hellip;</a></li>
+													<li><a class="dropdown-item" href="javascript:void(0);"><i class="ti ti-tag me-2"></i>Add label</a></li>
+													<li><a class="dropdown-item" href="javascript:void(0);"><i class="ti ti-pin me-2"></i>Unpin conversation</a></li>
+													<li><a class="dropdown-item" href="javascript:void(0);"><i class="ti ti-archive me-2"></i>Archive</a></li>
+												</ul>
+											</div>
+										</div>
+
+										<div class="chat-canvas">
+											<div class="message-day"><span>Yesterday</span></div>
+
+											<div class="message-message is-out">
+												<div class="message-in">
+													<span class="message-template"><i class="ti ti-template"></i>Template &middot; Fee Reminder</span>
+													<p>Dear Rahul Menon, the term-2 fee of Rs. 18,500 for Aarav Menon (7-B) is due on 10 Aug. Pay via the parent portal to avoid a late fee. &ndash; Preskool</p>
+													<span class="message-meta">07:30 <i class="ti ti-checks is-read"></i></span>
+												</div>
+											</div>
+
+											<div class="message-message">
+												<div class="message-in">
+													<p>Thank you for the reminder. Is the portal the only way to pay, or can I still pay at the counter?</p>
+													<span class="message-meta">08:12</span>
+												</div>
+											</div>
+
+											<div class="message-message is-out">
+												<div class="message-in">
+													<p>Either works. The accounts counter is open 9:00 am to 2:00 pm on working days, and receipts are issued immediately in both cases.</p>
+													<span class="message-meta">08:20 <i class="ti ti-checks is-read"></i></span>
+												</div>
+											</div>
+
+											<div class="message-day"><span>Today</span></div>
+
+											<div class="message-message">
+												<div class="message-in">
+													<p>Could I pay the term-2 fee in two instalments? The second one would be around the twentieth.</p>
+													<span class="message-meta">09:40</span>
+												</div>
+											</div>
+
+											<div class="message-message">
+												<div class="message-in">
+													<div class="message-attachment">
+														<i class="ti ti-file-type-pdf"></i>
+														<span class="attachment-text">salary-slip-july.pdf<small>PDF &middot; 214 KB</small></span>
+														<i class="ti ti-download text-muted"></i>
+													</div>
+													<span class="message-meta">09:41</span>
+												</div>
+											</div>
+
+											<div class="message-message">
+												<div class="message-in">
+													<div class="message-attachment">
+														<i class="ti ti-player-play"></i>
+														<span class="wave"><span class="h-2"></span><span class="h-4"></span><span class="h-3"></span><span class="h-5"></span><span class="h-1"></span><span class="h-4"></span><span class="h-2"></span><span class="h-3"></span><span class="h-5"></span><span class="h-2"></span><span class="h-4"></span><span class="h-1"></span></span>
+														<span class="fs-11 text-muted">0:18</span>
+													</div>
+													<span class="message-meta">09:42</span>
+												</div>
+											</div>
+
+											<div class="message-message is-out">
+												<div class="message-in">
+													<p>Thank you &mdash; I've passed this to the accounts office. A two-instalment plan needs the principal's approval, and you'll have an answer before the tenth.</p>
+													<span class="message-meta">09:48 <i class="ti ti-checks"></i></span>
+												</div>
+											</div>
+										</div>
+
+										<div class="composer">
+											<div class="qrs">
+												<button type="button" class="quick-reply"><i class="ti ti-bolt"></i>Thanks, we'll check and revert</button>
+												<button type="button" class="quick-reply"><i class="ti ti-bolt"></i>Share the payment link</button>
+												<button type="button" class="quick-reply"><i class="ti ti-bolt"></i>Office hours are 9 am &ndash; 2 pm</button>
+												<button type="button" class="quick-reply"><i class="ti ti-template"></i>Use a template</button>
+											</div>
+											<div class="composer-row">
+												<span class="composer-tools">
+													<button type="button" data-bs-toggle="tooltip" title="Emoji" aria-label="Emoji"><i class="ti ti-mood-smile"></i></button>
+													<button type="button" data-bs-toggle="modal" data-bs-target="#wa_media" title="Attach media" aria-label="Attach media"><i class="ti ti-paperclip"></i></button>
+													<button type="button" data-bs-toggle="tooltip" title="Voice note" aria-label="Voice note"><i class="ti ti-microphone"></i></button>
+												</span>
+												<textarea class="form-control" rows="1" placeholder="Write a reply&hellip;" aria-label="Message"></textarea>
+												<span class="composer-tools">
+													<button type="button" data-bs-toggle="modal" data-bs-target="#wa_schedule" aria-label="Schedule"><i class="ti ti-clock-play"></i></button>
+												</span>
+												<button type="button" class="btn btn-primary btn-icon" aria-label="Send"><i class="ti ti-send"></i></button>
+											</div>
+											<div class="d-flex align-items-center justify-content-between gap-2 flex-wrap mt-2">
+												<span class="fs-11 text-muted">Free-form replies allowed for another 21 hours. After that only approved templates can be sent.</span>
+												<span class="d-inline-flex gap-1">
+													<button type="button" class="btn btn-sm btn-outline-light bg-white d-inline-flex align-items-center"><i class="ti ti-user-check me-1"></i>Assign</button>
+													<button type="button" class="btn btn-sm btn-outline-light bg-white d-inline-flex align-items-center"><i class="ti ti-archive me-1"></i>Archive</button>
+												</span>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<!-- /Toolbar + Inbox + Chat -->
+
+				<!-- ===================== 4. BULK MESSAGING ===================== -->
+				<div class="message-section-header">
+					<div>
+						<span class="message-metric-label">Bulk</span>
+						<h2>Bulk messaging</h2>
+						<p>A bulk send outside an open session must use an approved template. Numbers are validated and deduplicated before a single message is billed.</p>
+					</div>
+					<button type="button" class="btn btn-outline-light bg-white btn-sm d-inline-flex align-items-center" data-bs-toggle="modal" data-bs-target="#wa_import"><i class="ti ti-download me-1"></i>Download CSV template</button>
+				</div>
+				<div class="row g-3 mb-5">
+					<div class="col-12 col-xxl-4 col-lg-6">
+						<div class="message-panel">
+							<div class="message-panel-header"><span class="panel-icon"><i class="ti ti-cloud-upload"></i></span><div class="flex-fill"><p class="panel-title">Recipients</p></div></div>
+							<div class="message-panel-body">
+								<div class="dropzone mb-3">
+									<i class="ti ti-file-upload"></i>
+									<b>Drop a recipient file here</b>
+									<p>CSV or Excel, up to 5 MB. Column one holds the WhatsApp number with country code; further columns become template variables.</p>
+									<input type="file" class="form-control" aria-label="Recipient file">
+								</div>
+								<div class="d-flex gap-2 flex-wrap">
+									<button type="button" class="btn btn-outline-light bg-white btn-sm d-inline-flex align-items-center" data-bs-toggle="modal" data-bs-target="#wa_import"><i class="ti ti-file-type-csv me-1"></i>CSV import</button>
+									<button type="button" class="btn btn-outline-light bg-white btn-sm d-inline-flex align-items-center" data-bs-toggle="modal" data-bs-target="#wa_import"><i class="ti ti-file-type-xls me-1"></i>Excel import</button>
+									<button type="button" class="btn btn-outline-light bg-white btn-sm d-inline-flex align-items-center" data-bs-toggle="modal" data-bs-target="#wa_group"><i class="ti ti-bookmarks me-1"></i>Saved groups</button>
+								</div>
+							</div>
+							<div class="panel-footer"><span>Last upload &middot; alumni-2026.csv, 03 Jun</span><button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#wa_bulk">Upload</button></div>
+						</div>
+					</div>
+					<div class="col-12 col-xxl-4 col-lg-6">
+						<div class="message-panel">
+							<div class="message-panel-header"><span class="panel-icon"><i class="ti ti-filter-cog"></i></span><div class="flex-fill"><p class="panel-title">Audience builder</p></div><span class="message-status-badge is-accent">318 match</span></div>
+							<div class="message-panel-body">
+								<div class="info-row"><div class="row-key">Base group</div><div class="row-value"><select class="form-select" aria-label="Base group"><option selected>Parents</option><option>Students</option><option>Teachers</option><option>Staff</option><option>Transport Users</option></select></div></div>
+								<div class="info-row"><div class="row-key">Narrow by class</div><div class="row-value"><select class="form-select" aria-label="Class"><option selected>All classes</option><option>Grades 6&ndash;10</option><option>Grade 12 only</option></select></div></div>
+								<div class="info-row"><div class="row-key">Narrow by condition</div><div class="row-value"><select class="form-select" aria-label="Condition"><option selected>Has an outstanding fee</option><option>Absent today</option><option>On a bus route</option><option>No condition</option></select></div></div>
+								<div class="info-row"><div class="row-key">Exclude<small>Opted out of WhatsApp</small></div><div class="row-value"><span class="message-status-badge">41</span></div></div>
+								<div class="info-row"><div class="row-key">Resulting audience</div><div class="row-value"><b>318</b></div></div>
+							</div>
+							<div class="panel-footer"><span>Re-read at send time</span><button type="button" class="btn btn-sm btn-outline-light bg-white" data-bs-toggle="modal" data-bs-target="#wa_group">Save as group</button></div>
+						</div>
+					</div>
+					<div class="col-12 col-xxl-4 col-lg-6">
+						<div class="message-panel">
+							<div class="message-panel-header"><span class="panel-icon"><i class="ti ti-checkup-list"></i></span><div class="flex-fill"><p class="panel-title">Validation &amp; estimate</p></div><span class="message-status-badge is-high">2 issues</span></div>
+							<div class="message-panel-body">
+								<div class="info-row"><div class="row-key">Rows read</div><div class="row-value"><b>1,204</b></div></div>
+								<div class="info-row"><div class="row-key">Duplicate numbers<small>Kept once, extras dropped</small></div><div class="row-value"><span class="message-status-badge is-high">41</span></div></div>
+								<div class="info-row"><div class="row-key">Invalid or no WhatsApp<small>Not registered on the network</small></div><div class="row-value"><span class="message-status-badge is-urgent">37</span></div></div>
+								<div class="info-row"><div class="row-key">Estimated recipients</div><div class="row-value"><span class="message-status-badge is-live">1,126</span></div></div>
+								<div class="info-row"><div class="row-key">Estimated delivery<small>At 80 messages a second</small></div><div class="row-value">Under 1 min</div></div>
+							</div>
+							<div class="panel-footer">
+								<button type="button" class="btn btn-sm btn-outline-light bg-white" data-bs-toggle="modal" data-bs-target="#wa_preview">Preview</button>
+								<span class="d-inline-flex gap-1">
+									<button type="button" class="btn btn-sm btn-outline-light bg-white" data-bs-toggle="modal" data-bs-target="#wa_schedule">Schedule</button>
+									<button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#wa_broadcast">Send</button>
+								</span>
+							</div>
+						</div>
+					</div>
+				</div>
+				<!-- /Bulk Messaging -->
+
+				<!-- ===================== 5. WHATSAPP TEMPLATES ===================== -->
+				<div class="message-section-header">
+					<div>
+						<span class="message-metric-label">Templates</span>
+						<h2>WhatsApp templates</h2>
+						<p>Ten templates registered with Meta. Only approved ones can open a conversation; an edit sends the template back for review.</p>
+					</div>
+					<button type="button" class="btn btn-outline-light bg-white btn-sm d-inline-flex align-items-center" data-bs-toggle="modal" data-bs-target="#wa_template"><i class="ti ti-plus me-1"></i>Create template</button>
+				</div>
+				<div class="row g-3 mb-5">
+					<div class="col-xxl-3 col-lg-4 col-md-6">
+						<div class="template">
+							<div class="template-preview"><div class="template-mini"><b>Admission confirmed for {{1}}</b><i class="width-88"></i><i class="width-60"></i></div></div>
+							<div class="template-body">
+								<span class="category">Admissions</span>
+								<p class="template-title">Admission Confirmation</p>
+								<div class="d-flex gap-1 flex-wrap mt-2"><span class="message-status-badge is-live"><i class="ti ti-circle-check"></i>Approved</span><span class="message-status-badge">English</span></div>
+								<div class="merges mt-2"><span class="merge">{{student_name}}</span><span class="merge">{{class}}</span></div>
+							</div>
+							<div class="template-footer"><span>2 variables</span><span class="d-inline-flex gap-1"><button type="button" class="btn btn-sm btn-outline-light bg-white btn-icon" data-bs-toggle="modal" data-bs-target="#wa_preview" aria-label="Preview"><i class="ti ti-eye"></i></button><button type="button" class="btn btn-sm btn-outline-light bg-white btn-icon" data-bs-toggle="modal" data-bs-target="#wa_template" aria-label="Edit"><i class="ti ti-edit"></i></button><button type="button" class="btn btn-sm btn-outline-light bg-white">Use</button></span></div>
+						</div>
+					</div>
+					<div class="col-xxl-3 col-lg-4 col-md-6">
+						<div class="template">
+							<div class="template-preview"><div class="template-mini"><b>Term fee of Rs. {{2}} is due&hellip;</b><i class="width-92"></i><i class="width-72"></i></div></div>
+							<div class="template-body">
+								<span class="category">Fees</span>
+								<p class="template-title">Fee Reminder</p>
+								<div class="d-flex gap-1 flex-wrap mt-2"><span class="message-status-badge is-live"><i class="ti ti-circle-check"></i>Approved</span><span class="message-status-badge">English, Hindi</span></div>
+								<div class="merges mt-2"><span class="merge">{{parent_name}}</span><span class="merge">{{fee_amount}}</span><span class="merge">{{due_date}}</span></div>
+							</div>
+							<div class="template-footer"><span>3 variables</span><span class="d-inline-flex gap-1"><button type="button" class="btn btn-sm btn-outline-light bg-white btn-icon" data-bs-toggle="modal" data-bs-target="#wa_preview" aria-label="Preview"><i class="ti ti-eye"></i></button><button type="button" class="btn btn-sm btn-outline-light bg-white btn-icon" data-bs-toggle="modal" data-bs-target="#wa_template" aria-label="Duplicate"><i class="ti ti-copy"></i></button><button type="button" class="btn btn-sm btn-outline-light bg-white">Use</button></span></div>
+						</div>
+					</div>
+					<div class="col-xxl-3 col-lg-4 col-md-6">
+						<div class="template">
+							<div class="template-preview"><div class="template-mini"><b>{{1}} was marked absent today</b><i class="width-76"></i><i class="width-84"></i></div></div>
+							<div class="template-body">
+								<span class="category">Attendance</span>
+								<p class="template-title">Attendance Alert</p>
+								<div class="d-flex gap-1 flex-wrap mt-2"><span class="message-status-badge is-live"><i class="ti ti-circle-check"></i>Approved</span><span class="message-status-badge">English</span></div>
+								<div class="merges mt-2"><span class="merge">{{student_name}}</span><span class="merge">{{date}}</span></div>
+							</div>
+							<div class="template-footer"><span>2 variables</span><span class="d-inline-flex gap-1"><button type="button" class="btn btn-sm btn-outline-light bg-white btn-icon" data-bs-toggle="modal" data-bs-target="#wa_preview" aria-label="Preview"><i class="ti ti-eye"></i></button><button type="button" class="btn btn-sm btn-outline-light bg-white btn-icon" data-bs-toggle="modal" data-bs-target="#wa_template" aria-label="Edit"><i class="ti ti-edit"></i></button><button type="button" class="btn btn-sm btn-outline-light bg-white">Use</button></span></div>
+						</div>
+					</div>
+					<div class="col-xxl-3 col-lg-4 col-md-6">
+						<div class="template">
+							<div class="template-preview"><div class="template-mini"><b>{{1}} begins on {{2}}</b><i class="width-84"></i><i class="width-64"></i></div></div>
+							<div class="template-body">
+								<span class="category">Examination</span>
+								<p class="template-title">Exam Reminder</p>
+								<div class="d-flex gap-1 flex-wrap mt-2"><span class="message-status-badge is-live"><i class="ti ti-circle-check"></i>Approved</span><span class="message-status-badge">English</span></div>
+								<div class="merges mt-2"><span class="merge">{{exam_name}}</span><span class="merge">{{date}}</span></div>
+							</div>
+							<div class="template-footer"><span>2 variables</span><span class="d-inline-flex gap-1"><button type="button" class="btn btn-sm btn-outline-light bg-white btn-icon" data-bs-toggle="modal" data-bs-target="#wa_preview" aria-label="Preview"><i class="ti ti-eye"></i></button><button type="button" class="btn btn-sm btn-outline-light bg-white btn-icon" data-bs-toggle="modal" data-bs-target="#wa_template" aria-label="Duplicate"><i class="ti ti-copy"></i></button><button type="button" class="btn btn-sm btn-outline-light bg-white">Use</button></span></div>
+						</div>
+					</div>
+					<div class="col-xxl-3 col-lg-4 col-md-6">
+						<div class="template">
+							<div class="template-preview"><div class="template-mini"><b>PTA meeting on {{1}} at {{2}}</b><i class="width-80"></i><i class="width-68"></i></div></div>
+							<div class="template-body">
+								<span class="category">PTA</span>
+								<p class="template-title">PTA Meeting</p>
+								<div class="d-flex gap-1 flex-wrap mt-2"><span class="message-status-badge is-high"><i class="ti ti-hourglass"></i>In review</span><span class="message-status-badge">English</span></div>
+								<div class="merges mt-2"><span class="merge">{{date}}</span><span class="merge">{{time}}</span><span class="merge">{{slot}}</span></div>
+							</div>
+							<div class="template-footer"><span>3 variables</span><span class="d-inline-flex gap-1"><button type="button" class="btn btn-sm btn-outline-light bg-white btn-icon" data-bs-toggle="modal" data-bs-target="#wa_preview" aria-label="Preview"><i class="ti ti-eye"></i></button><button type="button" class="btn btn-sm btn-outline-light bg-white btn-icon" data-bs-toggle="modal" data-bs-target="#wa_template" aria-label="Edit"><i class="ti ti-edit"></i></button><button type="button" class="btn btn-sm btn-outline-light bg-white" disabled>Use</button></span></div>
+						</div>
+					</div>
+					<div class="col-xxl-3 col-lg-4 col-md-6">
+						<div class="template">
+							<div class="template-preview"><div class="template-mini"><b>Happy birthday, {{1}}!</b><i class="width-56"></i><i class="width-72"></i></div></div>
+							<div class="template-body">
+								<span class="category">Greetings</span>
+								<p class="template-title">Birthday Wishes</p>
+								<div class="d-flex gap-1 flex-wrap mt-2"><span class="message-status-badge is-live"><i class="ti ti-circle-check"></i>Approved</span><span class="message-status-badge">English, Tamil</span></div>
+								<div class="merges mt-2"><span class="merge">{{student_name}}</span></div>
+							</div>
+							<div class="template-footer"><span>1 variable</span><span class="d-inline-flex gap-1"><button type="button" class="btn btn-sm btn-outline-light bg-white btn-icon" data-bs-toggle="modal" data-bs-target="#wa_preview" aria-label="Preview"><i class="ti ti-eye"></i></button><button type="button" class="btn btn-sm btn-outline-light bg-white btn-icon" data-bs-toggle="modal" data-bs-target="#wa_template" aria-label="Duplicate"><i class="ti ti-copy"></i></button><button type="button" class="btn btn-sm btn-outline-light bg-white">Use</button></span></div>
+						</div>
+					</div>
+					<div class="col-xxl-3 col-lg-4 col-md-6">
+						<div class="template">
+							<div class="template-preview"><div class="template-mini"><b>School will remain closed on {{1}}</b><i class="width-76"></i><i class="width-88"></i></div></div>
+							<div class="template-body">
+								<span class="category">Holiday</span>
+								<p class="template-title">Holiday Notice</p>
+								<div class="d-flex gap-1 flex-wrap mt-2"><span class="message-status-badge is-live"><i class="ti ti-circle-check"></i>Approved</span><span class="message-status-badge">English, Hindi</span></div>
+								<div class="merges mt-2"><span class="merge">{{date}}</span><span class="merge">{{reason}}</span></div>
+							</div>
+							<div class="template-footer"><span>2 variables</span><span class="d-inline-flex gap-1"><button type="button" class="btn btn-sm btn-outline-light bg-white btn-icon" data-bs-toggle="modal" data-bs-target="#wa_preview" aria-label="Preview"><i class="ti ti-eye"></i></button><button type="button" class="btn btn-sm btn-outline-light bg-white btn-icon" data-bs-toggle="modal" data-bs-target="#wa_template" aria-label="Edit"><i class="ti ti-edit"></i></button><button type="button" class="btn btn-sm btn-outline-light bg-white">Use</button></span></div>
+						</div>
+					</div>
+					<div class="col-xxl-3 col-lg-4 col-md-6">
+						<div class="template">
+							<div class="template-preview"><div class="template-mini"><b>URGENT: {{1}}</b><i class="width-96"></i><i class="width-52"></i></div></div>
+							<div class="template-body">
+								<span class="category">Emergency</span>
+								<p class="template-title">Emergency Alert</p>
+								<div class="d-flex gap-1 flex-wrap mt-2"><span class="message-status-badge is-live"><i class="ti ti-circle-check"></i>Approved</span><span class="message-status-badge">English</span></div>
+								<div class="merges mt-2"><span class="merge">{{message}}</span></div>
+							</div>
+							<div class="template-footer"><span>1 variable</span><span class="d-inline-flex gap-1"><button type="button" class="btn btn-sm btn-outline-light bg-white btn-icon" data-bs-toggle="modal" data-bs-target="#wa_preview" aria-label="Preview"><i class="ti ti-eye"></i></button><button type="button" class="btn btn-sm btn-outline-light bg-white btn-icon" data-bs-toggle="modal" data-bs-target="#wa_template" aria-label="Duplicate"><i class="ti ti-copy"></i></button><button type="button" class="btn btn-sm btn-outline-light bg-white">Use</button></span></div>
+						</div>
+					</div>
+					<div class="col-xxl-3 col-lg-4 col-md-6">
+						<div class="template">
+							<div class="template-preview"><div class="template-mini"><b>Route {{1}} is running late by {{2}}</b><i class="width-64"></i><i class="width-88"></i></div></div>
+							<div class="template-body">
+								<span class="category">Transport</span>
+								<p class="template-title">Transport Delay</p>
+								<div class="d-flex gap-1 flex-wrap mt-2"><span class="message-status-badge is-live"><i class="ti ti-circle-check"></i>Approved</span><span class="message-status-badge">English</span></div>
+								<div class="merges mt-2"><span class="merge">{{transport_route}}</span><span class="merge">{{delay_mins}}</span></div>
+							</div>
+							<div class="template-footer"><span>2 variables</span><span class="d-inline-flex gap-1"><button type="button" class="btn btn-sm btn-outline-light bg-white btn-icon" data-bs-toggle="modal" data-bs-target="#wa_preview" aria-label="Preview"><i class="ti ti-eye"></i></button><button type="button" class="btn btn-sm btn-outline-light bg-white btn-icon" data-bs-toggle="modal" data-bs-target="#wa_template" aria-label="Edit"><i class="ti ti-edit"></i></button><button type="button" class="btn btn-sm btn-outline-light bg-white">Use</button></span></div>
+						</div>
+					</div>
+					<div class="col-xxl-3 col-lg-4 col-md-6">
+						<div class="template">
+							<div class="template-preview"><div class="template-mini"><b>{{1}} results are published</b><i class="width-72"></i><i class="width-84"></i></div></div>
+							<div class="template-body">
+								<span class="category">Results</span>
+								<p class="template-title">Result Published</p>
+								<div class="d-flex gap-1 flex-wrap mt-2"><span class="message-status-badge is-urgent"><i class="ti ti-x"></i>Rejected</span><span class="message-status-badge">English</span></div>
+								<div class="merges mt-2"><span class="merge">{{exam_name}}</span><span class="merge">{{link}}</span></div>
+							</div>
+							<div class="template-footer"><span>Link domain unverified</span><span class="d-inline-flex gap-1"><button type="button" class="btn btn-sm btn-outline-light bg-white btn-icon" data-bs-toggle="modal" data-bs-target="#wa_preview" aria-label="Preview"><i class="ti ti-eye"></i></button><button type="button" class="btn btn-sm btn-outline-light bg-white" data-bs-toggle="modal" data-bs-target="#wa_template">Revise</button></span></div>
+						</div>
+					</div>
+				</div>
+				<!-- /WhatsApp Templates -->
+
+				<!-- ===================== 6. RECIPIENT GROUPS ===================== -->
+				<div class="message-section-header">
+					<div>
+						<span class="message-metric-label">Groups</span>
+						<h2>Recipient groups</h2>
+						<p>Anyone who has opted out is excluded from every group automatically, whichever list they appear on.</p>
+					</div>
+					<button type="button" class="btn btn-outline-light bg-white btn-sm d-inline-flex align-items-center" data-bs-toggle="modal" data-bs-target="#wa_group"><i class="ti ti-plus me-1"></i>Create group</button>
+				</div>
+				<div class="row g-3 mb-5">
+					<div class="col-xxl-3 col-lg-4 col-md-6">
+						<div class="audience">
+							<div class="audience-top"><span class="audience-icon"><i class="ti ti-school"></i></span><div class="flex-fill"><p class="audience-name">Students</p><small>With a WhatsApp number on record</small></div></div>
+							<div class="audience-count"><b>1,204</b><span>recipients</span></div>
+							<div class="info-row"><div class="row-key">Status</div><div class="row-value"><span class="message-status-badge is-live">Active</span></div></div>
+							<div class="audience-footer">Last broadcast &middot; Exam reminder, 26 Jul</div>
+						</div>
+					</div>
+					<div class="col-xxl-3 col-lg-4 col-md-6">
+						<div class="audience">
+							<div class="audience-top"><span class="audience-icon"><i class="ti ti-users"></i></span><div class="flex-fill"><p class="audience-name">Parents</p><small>Primary guardian per student</small></div></div>
+							<div class="audience-count"><b>1,198</b><span>recipients</span></div>
+							<div class="info-row"><div class="row-key">Status</div><div class="row-value"><span class="message-status-badge is-high">41 opted out</span></div></div>
+							<div class="audience-footer">Last broadcast &middot; Fee reminder, 24 Jul</div>
+						</div>
+					</div>
+					<div class="col-xxl-3 col-lg-4 col-md-6">
+						<div class="audience">
+							<div class="audience-top"><span class="audience-icon"><i class="ti ti-chalkboard"></i></span><div class="flex-fill"><p class="audience-name">Teachers</p><small>All departments</small></div></div>
+							<div class="audience-count"><b>184</b><span>recipients</span></div>
+							<div class="info-row"><div class="row-key">Status</div><div class="row-value"><span class="message-status-badge is-live">Active</span></div></div>
+							<div class="audience-footer">Last broadcast &middot; Staff meeting, 24 Jul</div>
+						</div>
+					</div>
+					<div class="col-xxl-3 col-lg-4 col-md-6">
+						<div class="audience">
+							<div class="audience-top"><span class="audience-icon"><i class="ti ti-id-badge-2"></i></span><div class="flex-fill"><p class="audience-name">Staff</p><small>Administration and support</small></div></div>
+							<div class="audience-count"><b>96</b><span>recipients</span></div>
+							<div class="info-row"><div class="row-key">Status</div><div class="row-value"><span class="message-status-badge is-live">Active</span></div></div>
+							<div class="audience-footer">Last broadcast &middot; Rainfall closure, 29 Jul</div>
+						</div>
+					</div>
+					<div class="col-xxl-3 col-lg-4 col-md-6">
+						<div class="audience">
+							<div class="audience-top"><span class="audience-icon"><i class="ti ti-users-group"></i></span><div class="flex-fill"><p class="audience-name">Classes</p><small>Grade-level, all sections</small></div></div>
+							<div class="audience-count"><b>14</b><span>groups</span></div>
+							<div class="info-row"><div class="row-key">Status</div><div class="row-value"><span class="message-status-badge is-live">Active</span></div></div>
+							<div class="audience-footer">Last broadcast &middot; Grade 9 test change, 30 Jul</div>
+						</div>
+					</div>
+					<div class="col-xxl-3 col-lg-4 col-md-6">
+						<div class="audience">
+							<div class="audience-top"><span class="audience-icon"><i class="ti ti-layout-rows"></i></span><div class="flex-fill"><p class="audience-name">Sections</p><small>Individually addressable</small></div></div>
+							<div class="audience-count"><b>42</b><span>sections</span></div>
+							<div class="info-row"><div class="row-key">Status</div><div class="row-value"><span class="message-status-badge is-live">Active</span></div></div>
+							<div class="audience-footer">Last broadcast &middot; 7-B trip consent, 19 Jul</div>
+						</div>
+					</div>
+					<div class="col-xxl-3 col-lg-4 col-md-6">
+						<div class="audience">
+							<div class="audience-top"><span class="audience-icon"><i class="ti ti-sitemap"></i></span><div class="flex-fill"><p class="audience-name">Departments</p><small>12 groups, 268 people</small></div></div>
+							<div class="audience-count"><b>268</b><span>recipients</span></div>
+							<div class="info-row"><div class="row-key">Status</div><div class="row-value"><span class="message-status-badge is-live">Active</span></div></div>
+							<div class="audience-footer">Last broadcast &middot; Lab safety, 17 Jul</div>
+						</div>
+					</div>
+					<div class="col-xxl-3 col-lg-4 col-md-6">
+						<div class="audience">
+							<div class="audience-top"><span class="audience-icon"><i class="ti ti-bus"></i></span><div class="flex-fill"><p class="audience-name">Transport Users</p><small>Families on a bus route</small></div></div>
+							<div class="audience-count"><b>612</b><span>recipients</span></div>
+							<div class="info-row"><div class="row-key">Status</div><div class="row-value"><span class="message-status-badge is-scheduled">1 queued</span></div></div>
+							<div class="audience-footer">Last broadcast &middot; Route 7 timing, 22 Jul</div>
+						</div>
+					</div>
+					<div class="col-xxl-3 col-lg-4 col-md-6">
+						<div class="audience">
+							<div class="audience-top"><span class="audience-icon"><i class="ti ti-building-community"></i></span><div class="flex-fill"><p class="audience-name">Hostel Students</p><small>And local guardians</small></div></div>
+							<div class="audience-count"><b>284</b><span>recipients</span></div>
+							<div class="info-row"><div class="row-key">Status</div><div class="row-value"><span class="message-status-badge is-live">Active</span></div></div>
+							<div class="audience-footer">Last broadcast &middot; Mess menu change, 20 Jul</div>
+						</div>
+					</div>
+					<div class="col-xxl-3 col-lg-4 col-md-6">
+						<div class="audience">
+							<div class="audience-top"><span class="audience-icon"><i class="ti ti-books"></i></span><div class="flex-fill"><p class="audience-name">Library Members</p><small>Active borrowing card</small></div></div>
+							<div class="audience-count"><b>1,410</b><span>recipients</span></div>
+							<div class="info-row"><div class="row-key">Status</div><div class="row-value"><span class="message-status-badge is-high">Paused</span></div></div>
+							<div class="audience-footer">Last broadcast &middot; Overdue reminder, 25 Jun</div>
+						</div>
+					</div>
+					<div class="col-xxl-3 col-lg-4 col-md-6">
+						<div class="audience">
+							<div class="audience-top"><span class="audience-icon"><i class="ti ti-bookmarks"></i></span><div class="flex-fill"><p class="audience-name">Custom Groups</p><small>Built in the audience builder</small></div></div>
+							<div class="audience-count"><b>7</b><span>groups &middot; 1,842 people</span></div>
+							<div class="info-row"><div class="row-key">Status</div><div class="row-value"><span class="message-status-badge is-live">Active</span></div></div>
+							<div class="audience-footer">Last broadcast &middot; Parents with dues, 24 Jul</div>
+						</div>
+					</div>
+				</div>
+				<!-- /Recipient Groups -->
+
+				<!-- ===================== 7. BROADCAST QUEUE ===================== -->
+				<div class="message-section-header">
+					<div>
+						<span class="message-metric-label">Queue</span>
+						<h2>Broadcast queue</h2>
+						<p>Every broadcast from draft to delivered. A failed send lists the reason returned by the WhatsApp Business API rather than a generic status.</p>
+					</div>
+					<button type="button" class="btn btn-outline-light bg-white btn-sm d-inline-flex align-items-center" data-bs-toggle="modal" data-bs-target="#wa_broadcast"><i class="ti ti-plus me-1"></i>New broadcast</button>
+				</div>
+				<div class="row g-3 mb-5">
+					<div class="col-xxl-3 col-lg-4 col-md-6">
+						<div class="message-quote is-draft">
+							<div class="d-flex align-items-start gap-2 mb-2"><span class="message-status-badge is-draft"><i class="ti ti-pencil"></i>Draft</span><span class="message-status-badge ms-auto">Admission Notice</span></div>
+							<p class="message-quote-title">Admissions open for 2027 &ndash; 2028</p>
+							<p class="message-quote-message">Applications for Nursery through Grade 9 open on 1 September. Held until the fee annexure is signed.</p>
+							<div class="info-row"><div class="row-key">Audience</div><div class="row-value">Parents &middot; 1,198</div></div>
+							<div class="info-row"><div class="row-key">Schedule</div><div class="row-value">Not set</div></div>
+							<div class="message-quote-footer"><span>Edited 01 Aug</span><span class="d-inline-flex gap-1"><button type="button" class="btn btn-sm btn-outline-light bg-white btn-icon" data-bs-toggle="offcanvas" data-bs-target="#wa_reader" aria-label="View"><i class="ti ti-eye"></i></button><button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#wa_schedule">Schedule</button></span></div>
+						</div>
+					</div>
+					<div class="col-xxl-3 col-lg-4 col-md-6">
+						<div class="message-quote">
+							<div class="d-flex align-items-start gap-2 mb-2"><span class="message-status-badge is-scheduled"><i class="ti ti-clock"></i>Scheduled</span><span class="message-status-badge ms-auto">Fee Reminder</span></div>
+							<p class="message-quote-title">Term-2 fee closes in five days</p>
+							<p class="message-quote-message">Final reminder to families with an outstanding balance, sent on the morning of the fifth.</p>
+							<div class="info-row"><div class="row-key">Audience</div><div class="row-value">Parents with dues &middot; 318</div></div>
+							<div class="info-row"><div class="row-key">Schedule</div><div class="row-value">05 Aug, 07:30 am</div></div>
+							<div class="message-quote-footer"><span>Credits reserved</span><span class="d-inline-flex gap-1"><button type="button" class="btn btn-sm btn-outline-light bg-white btn-icon" data-bs-toggle="offcanvas" data-bs-target="#wa_reader" aria-label="View"><i class="ti ti-eye"></i></button><button type="button" class="btn btn-sm btn-outline-light bg-white" data-bs-toggle="modal" data-bs-target="#wa_schedule">Reschedule</button></span></div>
+						</div>
+					</div>
+					<div class="col-xxl-3 col-lg-4 col-md-6">
+						<div class="message-quote is-processing">
+							<div class="d-flex align-items-start gap-2 mb-2"><span class="message-status-badge is-high"><i class="ti ti-loader"></i>Processing</span><span class="message-status-badge ms-auto">Transport Delay</span></div>
+							<p class="message-quote-title">Route 7 running 20 minutes late</p>
+							<p class="message-quote-message">Sending now to families on route 7. 62 of 84 delivered so far.</p>
+							<div class="info-row"><div class="row-key">Audience</div><div class="row-value">Route 7 &middot; 84</div></div>
+							<div class="info-row"><div class="row-key">Delivery</div><div class="row-value"><span class="message-status-badge is-high">62 / 84</span></div></div>
+							<div class="rate mt-2"><span class="width-72"></span></div>
+							<div class="message-quote-footer"><span>Started 02 Aug, 05:00 pm</span><button type="button" class="btn btn-sm btn-outline-light bg-white" data-bs-toggle="offcanvas" data-bs-target="#wa_reader">View</button></div>
+						</div>
+					</div>
+					<div class="col-xxl-3 col-lg-4 col-md-6">
+						<div class="message-quote is-sent">
+							<div class="d-flex align-items-start gap-2 mb-2"><span class="message-status-badge is-live"><i class="ti ti-send"></i>Sent</span><span class="message-status-badge ms-auto">Exam Reminder</span></div>
+							<p class="message-quote-title">Term-2 datesheet and hall tickets</p>
+							<p class="message-quote-message">Sent to students and parents in Grades 6 to 12 with the datesheet attached.</p>
+							<div class="info-row"><div class="row-key">Audience</div><div class="row-value">Students, Parents &middot; 1,920</div></div>
+							<div class="info-row"><div class="row-key">Delivery</div><div class="row-value"><span class="message-status-badge is-live">1,884 delivered</span></div></div>
+							<div class="message-quote-footer"><span>26 Jul, 09:02 am</span><span class="d-inline-flex gap-1"><button type="button" class="btn btn-sm btn-outline-light bg-white btn-icon" data-bs-toggle="offcanvas" data-bs-target="#wa_reader" aria-label="View"><i class="ti ti-eye"></i></button><button type="button" class="btn btn-sm btn-outline-light bg-white btn-icon" data-bs-toggle="modal" data-bs-target="#wa_broadcast" aria-label="Duplicate"><i class="ti ti-copy"></i></button></span></div>
+						</div>
+					</div>
+					<div class="col-xxl-3 col-lg-4 col-md-6">
+						<div class="message-quote is-delivered">
+							<div class="d-flex align-items-start gap-2 mb-2"><span class="message-status-badge is-live"><i class="ti ti-checks"></i>Delivered</span><span class="message-status-badge ms-auto">Emergency Alert</span></div>
+							<p class="message-quote-title">School closed Thursday &mdash; heavy rainfall</p>
+							<p class="message-quote-message">Sent immediately on the district advisory. Read by 91% within the hour.</p>
+							<div class="info-row"><div class="row-key">Audience</div><div class="row-value">Entire school &middot; 2,940</div></div>
+							<div class="info-row"><div class="row-key">Delivery</div><div class="row-value"><span class="message-status-badge is-live">2,918 &middot; 2,684 read</span></div></div>
+							<div class="message-quote-footer"><span>29 Jul, 06:12 pm</span><span class="d-inline-flex gap-1"><button type="button" class="btn btn-sm btn-outline-light bg-white btn-icon" data-bs-toggle="offcanvas" data-bs-target="#wa_reader" aria-label="View"><i class="ti ti-eye"></i></button><button type="button" class="btn btn-sm btn-outline-light bg-white btn-icon" data-bs-toggle="modal" data-bs-target="#wa_broadcast" aria-label="Duplicate"><i class="ti ti-copy"></i></button></span></div>
+						</div>
+					</div>
+					<div class="col-xxl-3 col-lg-4 col-md-6">
+						<div class="message-quote is-failed">
+							<div class="d-flex align-items-start gap-2 mb-2"><span class="message-status-badge is-urgent"><i class="ti ti-x"></i>Failed</span><span class="message-status-badge ms-auto">Result Published</span></div>
+							<p class="message-quote-title">Term-1 results are now available</p>
+							<p class="message-quote-message">Rejected before sending &mdash; the template's link domain is not verified on the business account.</p>
+							<div class="info-row"><div class="row-key">Audience</div><div class="row-value">Parents &middot; 1,198</div></div>
+							<div class="info-row"><div class="row-key">Delivery</div><div class="row-value"><span class="message-status-badge is-urgent">0 sent</span></div></div>
+							<div class="message-quote-footer"><span>18 Jul, 04:00 pm</span><span class="d-inline-flex gap-1"><button type="button" class="btn btn-sm btn-outline-light bg-white btn-icon" data-bs-toggle="offcanvas" data-bs-target="#wa_reader" aria-label="View"><i class="ti ti-eye"></i></button><button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#wa_template">Fix template</button></span></div>
+						</div>
+					</div>
+					<div class="col-xxl-3 col-lg-4 col-md-6">
+						<div class="message-quote is-cancelled">
+							<div class="d-flex align-items-start gap-2 mb-2"><span class="message-status-badge"><i class="ti ti-ban"></i>Cancelled</span><span class="message-status-badge ms-auto">Sports Event</span></div>
+							<p class="message-quote-title">Inter-house athletics trials</p>
+							<p class="message-quote-message">Cancelled with the closure. To be recreated once the trials are re-dated for September.</p>
+							<div class="info-row"><div class="row-key">Audience</div><div class="row-value">Students, Teachers &middot; 1,388</div></div>
+							<div class="info-row"><div class="row-key">Schedule</div><div class="row-value">Was 30 Jul, 09:00 am</div></div>
+							<div class="message-quote-footer"><span>Cancelled 28 Jul</span><button type="button" class="btn btn-sm btn-outline-light bg-white" data-bs-toggle="modal" data-bs-target="#wa_broadcast">Recreate</button></div>
+						</div>
+					</div>
+					<div class="col-xxl-3 col-lg-4 col-md-6">
+						<div class="message-quote">
+							<div class="d-flex align-items-start gap-2 mb-2"><span class="message-status-badge is-scheduled"><i class="ti ti-clock"></i>Scheduled</span><span class="message-status-badge ms-auto">PTA Meeting</span></div>
+							<p class="message-quote-title">Parent&ndash;teacher meeting is tomorrow</p>
+							<p class="message-quote-message">Held until the PTA Meeting template clears review. Will not send unapproved.</p>
+							<div class="info-row"><div class="row-key">Audience</div><div class="row-value">Parents, 6&ndash;10 &middot; 720</div></div>
+							<div class="info-row"><div class="row-key">Schedule</div><div class="row-value">08 Aug, 04:00 pm</div></div>
+							<div class="message-quote-footer"><span class="text-warning">Template in review</span><button type="button" class="btn btn-sm btn-outline-light bg-white" data-bs-toggle="offcanvas" data-bs-target="#wa_reader">View</button></div>
+						</div>
+					</div>
+				</div>
+				<!-- /Broadcast Queue -->
+
+				<div class="row g-4 mb-2">
+					<!-- ===================== 8. MEDIA LIBRARY ===================== -->
+					<div class="col-12 col-xxl-8">
+						<div class="message-section-header">
+							<div>
+								<span class="message-metric-label">Media</span>
+								<h2>Media library</h2>
+								<p>Files already uploaded to the business account. Attaching from here reuses the stored media ID rather than uploading again.</p>
+							</div>
+							<button type="button" class="btn btn-outline-light bg-white btn-sm d-inline-flex align-items-center" data-bs-toggle="modal" data-bs-target="#wa_media"><i class="ti ti-upload me-1"></i>Upload</button>
+						</div>
+						<div class="row g-3">
+							<div class="col-xxl-3 col-lg-4 col-md-6">
+								<div class="message-media">
+									<div class="media-thumb"><img src="assets/img/blogs/blog-02.jpg" alt="Exam datesheet banner"><span class="media-kind">Image</span></div>
+									<div class="message-media-body"><b>exam-datesheet-banner.jpg</b><small>JPG &middot; 412 KB &middot; used 4 times</small></div>
+									<div class="media-footer"><button type="button" class="btn btn-sm btn-outline-light bg-white flex-fill" data-bs-toggle="modal" data-bs-target="#wa_preview">Preview</button><button type="button" class="btn btn-sm btn-outline-light bg-white flex-fill">Attach</button></div>
+								</div>
+							</div>
+							<div class="col-xxl-3 col-lg-4 col-md-6">
+								<div class="message-media">
+									<div class="media-thumb"><i class="ti ti-file-type-pdf"></i><span class="media-kind">PDF</span></div>
+									<div class="message-media-body"><b>fee-structure-term-2.pdf</b><small>PDF &middot; 286 KB &middot; used 6 times</small></div>
+									<div class="media-footer"><button type="button" class="btn btn-sm btn-outline-light bg-white flex-fill" data-bs-toggle="modal" data-bs-target="#wa_preview">Preview</button><button type="button" class="btn btn-sm btn-outline-light bg-white flex-fill">Attach</button></div>
+								</div>
+							</div>
+							<div class="col-xxl-3 col-lg-4 col-md-6">
+								<div class="message-media">
+									<div class="media-thumb"><i class="ti ti-video"></i><span class="media-kind">Video</span></div>
+									<div class="message-media-body"><b>annual-day-invite.mp4</b><small>MP4 &middot; 8.4 MB &middot; used once</small></div>
+									<div class="media-footer"><button type="button" class="btn btn-sm btn-outline-light bg-white flex-fill" data-bs-toggle="modal" data-bs-target="#wa_preview">Preview</button><button type="button" class="btn btn-sm btn-outline-light bg-white flex-fill">Attach</button></div>
+								</div>
+							</div>
+							<div class="col-xxl-3 col-lg-4 col-md-6">
+								<div class="message-media">
+									<div class="media-thumb"><i class="ti ti-file-description"></i><span class="media-kind">Document</span></div>
+									<div class="message-media-body"><b>transport-routes-2026.docx</b><small>DOCX &middot; 118 KB &middot; used twice</small></div>
+									<div class="media-footer"><button type="button" class="btn btn-sm btn-outline-light bg-white flex-fill" data-bs-toggle="modal" data-bs-target="#wa_preview">Preview</button><button type="button" class="btn btn-sm btn-outline-light bg-white flex-fill">Attach</button></div>
+								</div>
+							</div>
+							<div class="col-xxl-3 col-lg-4 col-md-6">
+								<div class="message-media">
+									<div class="media-thumb"><i class="ti ti-microphone"></i><span class="media-kind">Voice</span></div>
+									<div class="message-media-body"><b>principal-message.ogg</b><small>OGG &middot; 0:48 &middot; used once</small></div>
+									<div class="media-footer"><button type="button" class="btn btn-sm btn-outline-light bg-white flex-fill" data-bs-toggle="modal" data-bs-target="#wa_preview">Preview</button><button type="button" class="btn btn-sm btn-outline-light bg-white flex-fill">Attach</button></div>
+								</div>
+							</div>
+							<div class="col-xxl-3 col-lg-4 col-md-6">
+								<div class="message-media">
+									<div class="media-thumb"><img src="assets/img/events/event-01.jpg" alt="Sports meet poster"><span class="media-kind">Image</span></div>
+									<div class="message-media-body"><b>sports-meet-poster.jpg</b><small>JPG &middot; 604 KB &middot; used 3 times</small></div>
+									<div class="media-footer"><button type="button" class="btn btn-sm btn-outline-light bg-white flex-fill" data-bs-toggle="modal" data-bs-target="#wa_preview">Preview</button><button type="button" class="btn btn-sm btn-outline-light bg-white flex-fill">Attach</button></div>
+								</div>
+							</div>
+							<div class="col-xxl-3 col-lg-4 col-md-6">
+								<div class="message-media">
+									<div class="media-thumb"><i class="ti ti-link"></i><span class="media-kind">Link</span></div>
+									<div class="message-media-body"><b>portal.school.edu/fees</b><small>Verified domain &middot; used 9 times</small></div>
+									<div class="media-footer"><button type="button" class="btn btn-sm btn-outline-light bg-white flex-fill" data-bs-toggle="modal" data-bs-target="#wa_preview">Preview</button><button type="button" class="btn btn-sm btn-outline-light bg-white flex-fill">Attach</button></div>
+								</div>
+							</div>
+							<div class="col-xxl-3 col-lg-4 col-md-6">
+								<div class="message-media">
+									<div class="media-thumb"><i class="ti ti-template"></i><span class="media-kind">Template</span></div>
+									<div class="message-media-body"><b>fee-reminder-header.jpg</b><small>Bound to Fee Reminder &middot; locked</small></div>
+									<div class="media-footer"><button type="button" class="btn btn-sm btn-outline-light bg-white flex-fill" data-bs-toggle="modal" data-bs-target="#wa_preview">Preview</button><button type="button" class="btn btn-sm btn-outline-light bg-white flex-fill" disabled>Attach</button></div>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<!-- ===================== 9. QUICK ACTIONS ===================== -->
+					<div class="col-12 col-xxl-4">
+						<div class="message-section-header">
+							<div>
+								<span class="message-metric-label">Shortcuts</span>
+								<h2>Quick actions</h2>
+								<p>The eight things most often done from this page.</p>
+							</div>
+						</div>
+						<div class="d-flex flex-column gap-3">
+							<button type="button" class="quick-action" data-bs-toggle="modal" data-bs-target="#wa_new">
+								<i class="message-action-icon ti ti-brand-whatsapp"></i>
+								<span class="action-text"><b>Send Message</b><small>Start a one-to-one conversation</small></span>
+								<i class="message-action-go ti ti-chevron-right"></i>
+							</button>
+							<button type="button" class="quick-action" data-bs-toggle="modal" data-bs-target="#wa_bulk">
+								<i class="message-action-icon ti ti-users-plus"></i>
+								<span class="action-text"><b>Bulk Messaging</b><small>Send to an uploaded list</small></span>
+								<i class="message-action-go ti ti-chevron-right"></i>
+							</button>
+							<button type="button" class="quick-action" data-bs-toggle="modal" data-bs-target="#wa_broadcast">
+								<i class="message-action-icon ti ti-speakerphone"></i>
+								<span class="action-text"><b>Create Broadcast</b><small>One template to a whole group</small></span>
+								<i class="message-action-go ti ti-chevron-right"></i>
+							</button>
+							<button type="button" class="quick-action" data-bs-toggle="modal" data-bs-target="#wa_import">
+								<i class="message-action-icon ti ti-file-import"></i>
+								<span class="action-text"><b>Import Contacts</b><small>CSV or Excel, validated on upload</small></span>
+								<i class="message-action-go ti ti-chevron-right"></i>
+							</button>
+							<a href="whatsapp-templates.html" class="quick-action">
+								<i class="message-action-icon ti ti-template"></i>
+								<span class="action-text"><b>Manage Templates</b><small>Ten registered with Meta</small></span>
+								<i class="message-action-go ti ti-chevron-right"></i>
+							</a>
+							<a href="chat-inbox.html" class="quick-action">
+								<i class="message-action-icon ti ti-inbox"></i>
+								<span class="action-text"><b>View Inbox</b><small>214 conversations, 6 unread</small></span>
+								<i class="message-action-go ti ti-chevron-right"></i>
+							</a>
+							<button type="button" class="quick-action" data-bs-toggle="modal" data-bs-target="#wa_group">
+								<i class="message-action-icon ti ti-bookmarks"></i>
+								<span class="action-text"><b>Recipient Groups</b><small>Eleven addressable groups</small></span>
+								<i class="message-action-go ti ti-chevron-right"></i>
+							</button>
+							<a href="sms-settings.html" class="quick-action">
+								<i class="message-action-icon ti ti-settings"></i>
+								<span class="action-text"><b>WhatsApp Settings</b><small>Business account, number and limits</small></span>
+								<i class="message-action-go ti ti-chevron-right"></i>
+							</a>
+						</div>
+					</div>
+				</div>
+				<!-- /Media Library + Quick Actions -->
+
+			</div>
+		</div>
+		<!-- /Page Wrapper -->
+
+		<!-- ===================== REUSABLE WHATSAPP OFFCANVAS ===================== -->
+		<div class="offcanvas offcanvas-end message-detail-panel whatsapp" tabindex="-1" id="wa_reader" aria-labelledby="wa_reader_title" role="region">
+			<div class="offcanvas-header">
+				<img src="assets/img/profiles/avatar-01.jpg" alt="Rahul Menon" class="rounded-circle flex-shrink-0" width="46" height="46">
+				<div class="flex-fill">
+					<h3 class="detail-title mb-1 fs-16 fw-medium" id="wa_reader_title">Rahul Menon</h3>
+					<div class="d-flex align-items-center gap-2 flex-wrap">
+						<span class="message-status-badge is-accent">Fee query</span>
+						<span class="message-status-badge">Parent of Aarav Menon, 7-B</span>
+						<span class="message-status-badge is-live"><i class="ti ti-lock-open"></i>Session open &middot; 21h left</span>
+						<span class="fs-12 text-muted">+91 98765 43210 &middot; opted in 12 Apr 2026</span>
+					</div>
+				</div>
+				<div class="d-inline-flex gap-2 align-items-center">
+					<button type="button" class="btn btn-outline-light bg-white btn-sm d-inline-flex align-items-center"><i class="ti ti-user-check me-1"></i>Assign</button>
+					<button type="button" class="btn btn-outline-light bg-white btn-sm d-inline-flex align-items-center" data-bs-toggle="modal" data-bs-target="#wa_schedule"><i class="ti ti-clock-play me-1"></i>Schedule</button>
+					<button type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center" data-bs-toggle="modal" data-bs-target="#wa_new"><i class="ti ti-send me-1"></i>Reply</button>
+					<button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+				</div>
+			</div>
+			<div class="offcanvas-body">
+				<div class="row g-4">
+					<div class="col-12 col-xxl-8">
+						<!-- Chat history -->
+						<div class="message-panel mb-4">
+							<div class="message-panel-header"><span class="panel-icon"><i class="ti ti-message-circle"></i></span><div class="flex-fill"><p class="panel-title">Chat history</p></div><span class="message-status-badge">148 messages</span></div>
+							<div class="chat-canvas">
+								<div class="message-day"><span>Yesterday</span></div>
+								<div class="message-message is-out">
+									<div class="message-in">
+										<span class="message-template"><i class="ti ti-template"></i>Template &middot; Fee Reminder</span>
+										<p>Dear Rahul Menon, the term-2 fee of Rs. 18,500 for Aarav Menon (7-B) is due on 10 Aug. Pay via the parent portal to avoid a late fee. &ndash; Preskool</p>
+										<span class="message-meta">07:30 <i class="ti ti-checks is-read"></i></span>
+									</div>
+								</div>
+								<div class="message-message">
+									<div class="message-in">
+										<p>Thank you for the reminder. Is the portal the only way to pay, or can I still pay at the counter?</p>
+										<span class="message-meta">08:12</span>
+									</div>
+								</div>
+								<div class="message-message is-out">
+									<div class="message-in">
+										<p>Either works. The accounts counter is open 9:00 am to 2:00 pm on working days, and receipts are issued immediately in both cases.</p>
+										<span class="message-meta">08:20 <i class="ti ti-checks is-read"></i></span>
+									</div>
+								</div>
+								<div class="message-day"><span>Today</span></div>
+								<div class="message-message">
+									<div class="message-in">
+										<p>Could I pay the term-2 fee in two instalments? The second one would be around the twentieth.</p>
+										<span class="message-meta">09:40</span>
+									</div>
+								</div>
+								<div class="message-message is-out">
+									<div class="message-in">
+										<p>Thank you &mdash; I've passed this to the accounts office. A two-instalment plan needs the principal's approval, and you'll have an answer before the tenth.</p>
+										<span class="message-meta">09:48 <i class="ti ti-checks"></i></span>
+									</div>
+								</div>
+							</div>
+							<div class="panel-footer"><span>Showing the last 5 of 148</span><button type="button" class="btn btn-sm btn-outline-light bg-white">Export transcript</button></div>
+						</div>
+
+						<!-- Shared media -->
+						<div class="message-panel mb-4">
+							<div class="message-panel-header"><span class="panel-icon"><i class="ti ti-photo"></i></span><div class="flex-fill"><p class="panel-title">Shared media</p></div><span class="message-status-badge">6 files</span></div>
+							<div class="message-panel-body">
+								<div class="row g-3">
+									<div class="col-md-3 col-6"><div class="message-media"><div class="media-thumb"><i class="ti ti-file-type-pdf"></i><span class="media-kind">PDF</span></div><div class="message-media-body"><b>salary-slip-july.pdf</b><small>214 KB &middot; received today</small></div></div></div>
+									<div class="col-md-3 col-6"><div class="message-media"><div class="media-thumb"><i class="ti ti-microphone"></i><span class="media-kind">Voice</span></div><div class="message-media-body"><b>Voice note 0:18</b><small>Received today, 09:42</small></div></div></div>
+									<div class="col-md-3 col-6"><div class="message-media"><div class="media-thumb"><i class="ti ti-file-type-pdf"></i><span class="media-kind">PDF</span></div><div class="message-media-body"><b>fee-structure-term-2.pdf</b><small>286 KB &middot; sent 24 Jul</small></div></div></div>
+									<div class="col-md-3 col-6"><div class="message-media"><div class="media-thumb"><img src="assets/img/blogs/blog-03.jpg" alt="Receipt"><span class="media-kind">Image</span></div><div class="message-media-body"><b>receipt-40219.jpg</b><small>178 KB &middot; received 12 Jul</small></div></div></div>
+								</div>
+							</div>
+						</div>
+
+						<!-- Notes -->
+						<div class="message-panel">
+							<div class="message-panel-header"><span class="panel-icon"><i class="ti ti-note"></i></span><div class="flex-fill"><p class="panel-title">Internal notes</p></div><span class="message-status-badge">Not visible to the contact</span></div>
+							<div class="message-panel-body">
+								<div class="comment">
+									<img src="assets/img/profiles/avatar-02.jpg" alt="Ms. Latha Rao">
+									<div class="flex-fill">
+										<div class="comment-who"><b>Ms. Latha Rao</b><time datetime="2026-08-13T09:50">Today, 09:50</time></div>
+										<p>Instalment request forwarded to accounts. Family has paid on time for three consecutive terms, so I have recommended approval.</p>
+									</div>
+								</div>
+								<div class="comment">
+									<img src="assets/img/profiles/avatar-04.jpg" alt="Ms. Divya Nair">
+									<div class="flex-fill">
+										<div class="comment-who"><b>Ms. Divya Nair</b><time datetime="2026-08-12T08:25">Yesterday, 08:25</time></div>
+										<p>Confirmed the outstanding balance against the ledger &mdash; Rs. 18,500, no concession on this account.</p>
+									</div>
+								</div>
+							</div>
+							<div class="panel-footer">
+								<input type="text" class="form-control form-control-sm me-2" placeholder="Add an internal note&hellip;" aria-label="Add a note">
+								<button type="button" class="btn btn-sm btn-primary d-inline-flex align-items-center"><i class="ti ti-plus me-1"></i>Add note</button>
+							</div>
+						</div>
+					</div>
+
+					<div class="col-12 col-xxl-4">
+						<div class="message-panel mb-3">
+							<div class="message-panel-header"><span class="panel-icon"><i class="ti ti-user-circle"></i></span><div class="flex-fill"><p class="panel-title">Contact details</p></div></div>
+							<div class="message-panel-body">
+								<div class="info-row"><div class="row-key">Name</div><div class="row-value">Rahul Menon</div></div>
+								<div class="info-row"><div class="row-key">Number</div><div class="row-value">+91 98765 43210</div></div>
+								<div class="info-row"><div class="row-key">Relationship<small>Parent of Aarav Menon</small></div><div class="row-value">Grade 7-B</div></div>
+								<div class="info-row"><div class="row-key">Preferred language</div><div class="row-value">English</div></div>
+								<div class="info-row"><div class="row-key">Opt-in<small>Consented 12 Apr 2026</small></div><div class="row-value"><span class="message-status-badge is-live">Active</span></div></div>
+								<div class="info-row"><div class="row-key">Assigned to</div><div class="row-value">Ms. Latha Rao</div></div>
+								<div class="info-row"><div class="row-key">Labels</div><div class="row-value"><span class="message-status-badge is-accent">Fee query</span><span class="message-status-badge">Follow-up</span></div></div>
+							</div>
+							<div class="panel-footer"><span>First contact 12 Apr 2026</span><a href="student-details.html" class="btn btn-sm btn-outline-light bg-white">Open student</a></div>
+						</div>
+
+						<div class="message-panel mb-3">
+							<div class="message-panel-header"><span class="panel-icon"><i class="ti ti-speakerphone"></i></span><div class="flex-fill"><p class="panel-title">Broadcast history</p></div></div>
+							<div class="message-panel-body">
+								<div class="info-row"><div class="row-key">Fee reminder<small>24 Jul &middot; Fee Reminder template</small></div><div class="row-value"><span class="message-status-badge is-live">Read</span></div></div>
+								<div class="info-row"><div class="row-key">Rainfall closure<small>29 Jul &middot; Emergency Alert</small></div><div class="row-value"><span class="message-status-badge is-live">Read</span></div></div>
+								<div class="info-row"><div class="row-key">Exam datesheet<small>26 Jul &middot; Exam Reminder</small></div><div class="row-value"><span class="message-status-badge is-live">Read</span></div></div>
+								<div class="info-row"><div class="row-key">PTA meeting slots<small>18 Jul &middot; PTA Meeting</small></div><div class="row-value"><span class="message-status-badge">Delivered</span></div></div>
+							</div>
+						</div>
+
+						<div class="message-panel mb-3">
+							<div class="message-panel-header"><span class="panel-icon"><i class="ti ti-clock-play"></i></span><div class="flex-fill"><p class="panel-title">Scheduled messages</p></div><span class="message-status-badge is-scheduled">2</span></div>
+							<div class="message-panel-body">
+								<div class="info-row"><div class="row-key">Instalment decision<small>Manual follow-up</small></div><div class="row-value">09 Aug, 10:00 am</div></div>
+								<div class="info-row"><div class="row-key">Term-2 fee final reminder<small>Part of a broadcast</small></div><div class="row-value">05 Aug, 07:30 am</div></div>
+							</div>
+							<div class="panel-footer"><span>Both cancellable until send</span><button type="button" class="btn btn-sm btn-outline-light bg-white" data-bs-toggle="modal" data-bs-target="#wa_schedule">Add</button></div>
+						</div>
+
+						<div class="message-panel">
+							<div class="message-panel-header"><span class="panel-icon"><i class="ti ti-link"></i></span><div class="flex-fill"><p class="panel-title">Related messages</p></div></div>
+							<div class="message-panel-body">
+								<div class="message-related-item"><img src="assets/img/profiles/avatar-05.jpg" alt="Fatima Sheikh"><div class="related-text"><b>Fatima Sheikh</b><small>Also asked about instalments &middot; 6-B</small></div><i class="ti ti-chevron-right text-muted"></i></div>
+								<div class="message-related-item"><img src="assets/img/profiles/avatar-03.jpg" alt="Vikram Rao"><div class="related-text"><b>Vikram Rao</b><small>Fee query, resolved &middot; 10-C</small></div><i class="ti ti-chevron-right text-muted"></i></div>
+								<div class="message-related-item"><img src="assets/img/profiles/avatar-09.jpg" alt="Priya Nambiar"><div class="related-text"><b>Priya Nambiar</b><small>Payment plan approved &middot; 3-C</small></div><i class="ti ti-chevron-right text-muted"></i></div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<!-- /Reusable WhatsApp Offcanvas -->
+
+		<!-- New Message -->
+		<div class="modal fade whatsapp" id="wa_new" tabindex="-1" aria-labelledby="wa_new_t" aria-hidden="true" role="region">
+			<div class="modal-dialog modal-lg modal-dialog-centered">
+				<div class="modal-content">
+					<div class="modal-header align-items-start gap-3">
+						<span class="message-modal-icon"><i class="ti ti-brand-whatsapp"></i></span>
+						<div class="flex-fill">
+							<h4 class="modal-title" id="wa_new_t">New message</h4>
+							<p class="fs-13 text-muted mb-0">Outside an open 24-hour session, only an approved template can start a conversation.</p>
+						</div>
+						<button type="button" class="btn-close custom-btn-close" data-bs-dismiss="modal" aria-label="Close"><i class="ti ti-x"></i></button>
+					</div>
+					<div class="modal-body">
+						<div class="row g-3">
+							<div class="col-md-7"><label class="form-label" for="wa_n_to">To</label><input type="text" class="form-control" id="wa_n_to" placeholder="Search a contact or type a number with country code"></div>
+							<div class="col-md-5"><label class="form-label" for="wa_n_tpl">Template</label><select class="form-select" id="wa_n_tpl"><option selected>&mdash; None, session reply &mdash;</option><option>Fee Reminder</option><option>Attendance Alert</option><option>Exam Reminder</option><option>Holiday Notice</option><option>Emergency Alert</option></select></div>
+							<div class="col-12"><label class="form-label" for="wa_n_body">Message</label><textarea class="form-control" id="wa_n_body" rows="4" placeholder="Write the message&hellip;"></textarea></div>
+							<div class="col-12">
+								<span class="message-metric-label">Insert a variable</span>
+								<div class="merges"><button type="button" class="merge"><i class="ti ti-plus"></i>{{student_name}}</button><button type="button" class="merge"><i class="ti ti-plus"></i>{{parent_name}}</button><button type="button" class="merge"><i class="ti ti-plus"></i>{{class}}</button><button type="button" class="merge"><i class="ti ti-plus"></i>{{fee_amount}}</button></div>
+							</div>
+							<div class="col-md-6"><label class="form-label" for="wa_n_media">Attach media</label><input type="file" class="form-control" id="wa_n_media"></div>
+							<div class="col-md-6"><label class="form-label" for="wa_n_lang">Language</label><select class="form-select" id="wa_n_lang"><option selected>English</option><option>Hindi</option><option>Tamil</option><option>Malayalam</option></select></div>
+						</div>
+					</div>
+					<div class="modal-footer">
+						<span class="fs-12 text-muted me-auto"><i class="ti ti-lock-open me-1"></i>Session open &mdash; free-form reply allowed</span>
+						<button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+						<button type="button" class="btn btn-outline-light bg-white" data-bs-dismiss="modal" data-bs-toggle="modal" data-bs-target="#wa_schedule">Schedule&hellip;</button>
+						<button type="button" class="btn btn-primary" data-bs-dismiss="modal">Send</button>
+					</div>
+				</div>
+			</div>
+		</div>
+		<!-- /New Message -->
+
+		<!-- New Broadcast -->
+		<div class="modal fade whatsapp" id="wa_broadcast" tabindex="-1" aria-labelledby="wa_broadcast_t" aria-hidden="true" role="region">
+			<div class="modal-dialog modal-lg modal-dialog-centered">
+				<div class="modal-content">
+					<div class="modal-header align-items-start gap-3">
+						<span class="message-modal-icon"><i class="ti ti-speakerphone"></i></span>
+						<div class="flex-fill">
+							<h4 class="modal-title" id="wa_broadcast_t">New broadcast</h4>
+							<p class="fs-13 text-muted mb-0">Each recipient receives it as a private message, not a group thread.</p>
+						</div>
+						<button type="button" class="btn-close custom-btn-close" data-bs-dismiss="modal" aria-label="Close"><i class="ti ti-x"></i></button>
+					</div>
+					<div class="modal-body">
+						<div class="row g-3">
+							<div class="col-md-7"><label class="form-label" for="wa_b_title">Broadcast title</label><input type="text" class="form-control" id="wa_b_title" placeholder="Internal reference, not sent"></div>
+							<div class="col-md-5"><label class="form-label" for="wa_b_tpl">Template <span class="text-danger">*</span></label><select class="form-select" id="wa_b_tpl"><option selected>Fee Reminder</option><option>Attendance Alert</option><option>Exam Reminder</option><option>Holiday Notice</option><option>Emergency Alert</option><option>Birthday Wishes</option></select></div>
+							<div class="col-md-7"><label class="form-label" for="wa_b_aud">Audience</label><select class="form-select" id="wa_b_aud"><option selected>Custom group &mdash; Parents with dues</option><option>Students</option><option>Parents</option><option>Teachers</option><option>Staff</option><option>Transport Users</option><option>Hostel Students</option></select></div>
+							<div class="col-md-5"><label class="form-label" for="wa_b_lang">Language</label><select class="form-select" id="wa_b_lang"><option selected>English</option><option>Hindi</option><option>Tamil</option></select></div>
+							<div class="col-12"><label class="form-label" for="wa_b_vars">Variable mapping</label><textarea class="form-control" id="wa_b_vars" rows="3">{{1}} = parent_name   {{2}} = fee_amount   {{3}} = due_date</textarea></div>
+							<div class="col-12">
+								<div class="info-row"><div class="row-key">Attach the template header image</div><div class="row-value"><div class="form-check form-switch mb-0"><input class="form-check-input" type="checkbox" role="switch" id="wa_b_hdr" checked><label class="form-check-label visually-hidden" for="wa_b_hdr">Attach header</label></div></div></div>
+								<div class="info-row"><div class="row-key">Skip anyone who has opted out<small>Required by policy, cannot be disabled</small></div><div class="row-value"><span class="message-status-badge is-live">Always on</span></div></div>
+								<div class="info-row"><div class="row-key">Estimated recipients</div><div class="row-value"><b>318</b></div></div>
+							</div>
+						</div>
+					</div>
+					<div class="modal-footer">
+						<button type="button" class="btn btn-light" data-bs-dismiss="modal">Save draft</button>
+						<button type="button" class="btn btn-outline-light bg-white" data-bs-dismiss="modal" data-bs-toggle="modal" data-bs-target="#wa_preview">Preview</button>
+						<button type="button" class="btn btn-primary" data-bs-dismiss="modal">Send broadcast</button>
+					</div>
+				</div>
+			</div>
+		</div>
+		<!-- /New Broadcast -->
+
+		<!-- Bulk Upload -->
+		<div class="modal fade whatsapp" id="wa_bulk" tabindex="-1" aria-labelledby="wa_bulk_t" aria-hidden="true" role="region">
+			<div class="modal-dialog modal-lg modal-dialog-centered">
+				<div class="modal-content">
+					<div class="modal-header align-items-start gap-3">
+						<span class="message-modal-icon"><i class="ti ti-users-plus"></i></span>
+						<div class="flex-fill">
+							<h4 class="modal-title" id="wa_bulk_t">Bulk upload</h4>
+							<p class="fs-13 text-muted mb-0">Numbers are checked against the WhatsApp network before anything is sent.</p>
+						</div>
+						<button type="button" class="btn-close custom-btn-close" data-bs-dismiss="modal" aria-label="Close"><i class="ti ti-x"></i></button>
+					</div>
+					<div class="modal-body">
+						<div class="dropzone mb-3">
+							<i class="ti ti-file-upload"></i>
+							<b>Drop a recipient file here</b>
+							<p>CSV or Excel, up to 5 MB. Column one holds the number with country code; further columns map to template variables.</p>
+							<input type="file" class="form-control" aria-label="Recipient file">
+						</div>
+						<div class="info-row"><div class="row-key">Drop duplicate numbers</div><div class="row-value"><div class="form-check form-switch mb-0"><input class="form-check-input" type="checkbox" role="switch" id="wa_bu_dup" checked><label class="form-check-label visually-hidden" for="wa_bu_dup">Drop duplicates</label></div></div></div>
+						<div class="info-row"><div class="row-key">Skip numbers not on WhatsApp</div><div class="row-value"><div class="form-check form-switch mb-0"><input class="form-check-input" type="checkbox" role="switch" id="wa_bu_inv" checked><label class="form-check-label visually-hidden" for="wa_bu_inv">Skip invalid</label></div></div></div>
+						<div class="info-row"><div class="row-key">Save as a recipient group</div><div class="row-value"><div class="form-check form-switch mb-0"><input class="form-check-input" type="checkbox" role="switch" id="wa_bu_save"><label class="form-check-label visually-hidden" for="wa_bu_save">Save as group</label></div></div></div>
+					</div>
+					<div class="modal-footer">
+						<button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+						<button type="button" class="btn btn-outline-light bg-white" data-bs-dismiss="modal">Validate</button>
+						<button type="button" class="btn btn-primary" data-bs-dismiss="modal" data-bs-toggle="modal" data-bs-target="#wa_preview">Preview</button>
+					</div>
+				</div>
+			</div>
+		</div>
+		<!-- /Bulk Upload -->
+
+		<!-- Schedule Message -->
+		<div class="modal fade whatsapp" id="wa_schedule" tabindex="-1" aria-labelledby="wa_schedule_t" aria-hidden="true" role="region">
+			<div class="modal-dialog modal-dialog-centered">
+				<div class="modal-content">
+					<div class="modal-header align-items-start gap-3">
+						<span class="message-modal-icon"><i class="ti ti-clock-play"></i></span>
+						<div class="flex-fill">
+							<h4 class="modal-title" id="wa_schedule_t">Schedule message</h4>
+							<p class="fs-13 text-muted mb-0">If the session has closed by the send time, the scheduled message falls back to its template.</p>
+						</div>
+						<button type="button" class="btn-close custom-btn-close" data-bs-dismiss="modal" aria-label="Close"><i class="ti ti-x"></i></button>
+					</div>
+					<div class="modal-body">
+						<div class="row g-3 mb-2">
+							<div class="col-md-6"><label class="form-label" for="wa_s_date">Send date</label><input type="text" class="form-control datetimepicker-dmy" id="wa_s_date" value="05/08/2026"></div>
+							<div class="col-md-6"><label class="form-label" for="wa_s_time">Send time</label><input type="text" class="form-control" id="wa_s_time" value="07:30 AM"></div>
+							<div class="col-md-6"><label class="form-label" for="wa_s_tz">Time zone</label><select class="form-select" id="wa_s_tz"><option selected>IST (UTC +5:30)</option><option>GST (UTC +4:00)</option><option>UTC</option></select></div>
+							<div class="col-md-6"><label class="form-label" for="wa_s_fb">Fallback template</label><select class="form-select" id="wa_s_fb"><option selected>Fee Reminder</option><option>Attendance Alert</option><option>None &mdash; do not send</option></select></div>
+						</div>
+						<div class="info-row"><div class="row-key">Respect quiet hours<small>Nothing leaves 9 pm to 7 am</small></div><div class="row-value"><div class="form-check form-switch mb-0"><input class="form-check-input" type="checkbox" role="switch" id="wa_s_qh" checked><label class="form-check-label visually-hidden" for="wa_s_qh">Respect quiet hours</label></div></div></div>
+						<div class="info-row"><div class="row-key">Cancel if the contact replies first</div><div class="row-value"><div class="form-check form-switch mb-0"><input class="form-check-input" type="checkbox" role="switch" id="wa_s_cx" checked><label class="form-check-label visually-hidden" for="wa_s_cx">Cancel on reply</label></div></div></div>
+						<div class="info-row"><div class="row-key">Notify me when it sends</div><div class="row-value"><div class="form-check form-switch mb-0"><input class="form-check-input" type="checkbox" role="switch" id="wa_s_nf"><label class="form-check-label visually-hidden" for="wa_s_nf">Notify me</label></div></div></div>
+					</div>
+					<div class="modal-footer">
+						<button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+						<button type="button" class="btn btn-primary" data-bs-dismiss="modal">Schedule</button>
+					</div>
+				</div>
+			</div>
+		</div>
+		<!-- /Schedule Message -->
+
+		<!-- Preview Broadcast -->
+		<div class="modal fade whatsapp" id="wa_preview" tabindex="-1" aria-labelledby="wa_preview_t" aria-hidden="true" role="region">
+			<div class="modal-dialog modal-lg modal-dialog-centered">
+				<div class="modal-content">
+					<div class="modal-header align-items-start gap-3">
+						<span class="message-modal-icon"><i class="ti ti-eye"></i></span>
+						<div class="flex-fill">
+							<h4 class="modal-title" id="wa_preview_t">Preview broadcast</h4>
+							<p class="fs-13 text-muted mb-0">Fee Reminder template, resolved against three real recipients.</p>
+						</div>
+						<button type="button" class="btn-close custom-btn-close" data-bs-dismiss="modal" aria-label="Close"><i class="ti ti-x"></i></button>
+					</div>
+					<div class="modal-body">
+						<div class="row g-3">
+							<div class="col-md-4">
+								<div class="phone">
+									<div class="phone-top"><b>Preskool</b><small>Rahul Menon</small></div>
+									<div class="phone-body">
+										<div class="message-bubble">Dear <mark>Rahul Menon</mark>, the term-2 fee of Rs. <mark>18,500</mark> for <mark>Aarav Menon</mark> is due on <mark>10 Aug</mark>. Pay via the parent portal to avoid a late fee.</div>
+										<span class="bubble-time">Delivers 07:30 am</span>
+									</div>
+								</div>
+							</div>
+							<div class="col-md-4">
+								<div class="phone">
+									<div class="phone-top"><b>Preskool</b><small>Sneha Iyer</small></div>
+									<div class="phone-body">
+										<div class="message-bubble">Dear <mark>Sneha Iyer</mark>, the term-2 fee of Rs. <mark>16,200</mark> for <mark>Diya Iyer</mark> is due on <mark>10 Aug</mark>. Pay via the parent portal to avoid a late fee.</div>
+										<span class="bubble-time">Delivers 07:30 am</span>
+									</div>
+								</div>
+							</div>
+							<div class="col-md-4">
+								<div class="phone">
+									<div class="phone-top"><b>Preskool</b><small>Vikram Rao</small></div>
+									<div class="phone-body">
+										<div class="message-bubble">Dear <mark>Vikram Rao</mark>, the term-2 fee of Rs. <mark>21,400</mark> for <mark>Ishaan Rao</mark> is due on <mark>10 Aug</mark>. Pay via the parent portal to avoid a late fee.</div>
+										<span class="bubble-time">Delivers 07:30 am</span>
+									</div>
+								</div>
+							</div>
+						</div>
+						<div class="counter mt-4">
+							<span class="counter-figure"><b>318</b><span>Recipients</span></span>
+							<span class="counter-figure"><b>318</b><span>Conversations</span></span>
+							<span class="counter-figure"><b>41</b><span>Opted out</span></span>
+							<span class="counter-figure"><b>&lt; 1 min</b><span>Estimated delivery</span></span>
+						</div>
+					</div>
+					<div class="modal-footer">
+						<button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+						<button type="button" class="btn btn-outline-light bg-white" data-bs-dismiss="modal" data-bs-toggle="modal" data-bs-target="#wa_schedule">Schedule</button>
+						<button type="button" class="btn btn-primary" data-bs-dismiss="modal">Send to 318</button>
+					</div>
+				</div>
+			</div>
+		</div>
+		<!-- /Preview Broadcast -->
+
+		<!-- Create Template -->
+		<div class="modal fade whatsapp" id="wa_template" tabindex="-1" aria-labelledby="wa_template_t" aria-hidden="true" role="region">
+			<div class="modal-dialog modal-lg modal-dialog-centered">
+				<div class="modal-content">
+					<div class="modal-header align-items-start gap-3">
+						<span class="message-modal-icon"><i class="ti ti-template"></i></span>
+						<div class="flex-fill">
+							<h4 class="modal-title" id="wa_template_t">Create template</h4>
+							<p class="fs-13 text-muted mb-0">Submitted to Meta for review. Approval usually takes a few minutes but can take a day.</p>
+						</div>
+						<button type="button" class="btn-close custom-btn-close" data-bs-dismiss="modal" aria-label="Close"><i class="ti ti-x"></i></button>
+					</div>
+					<div class="modal-body">
+						<div class="row g-3">
+							<div class="col-md-5"><label class="form-label" for="wa_t_name">Template name</label><input type="text" class="form-control" id="wa_t_name" placeholder="fee_reminder_term2"></div>
+							<div class="col-md-4"><label class="form-label" for="wa_t_cat">Category</label><select class="form-select" id="wa_t_cat"><option selected>Utility</option><option>Marketing</option><option>Authentication</option></select></div>
+							<div class="col-md-3"><label class="form-label" for="wa_t_lang">Language</label><select class="form-select" id="wa_t_lang"><option selected>English</option><option>Hindi</option><option>Tamil</option><option>Malayalam</option></select></div>
+							<div class="col-12"><label class="form-label" for="wa_t_hdr">Header <span class="text-muted fw-normal">(optional)</span></label><input type="text" class="form-control" id="wa_t_hdr" placeholder="Text header, or attach an image below"></div>
+							<div class="col-12"><label class="form-label" for="wa_t_body">Body</label><textarea class="form-control" id="wa_t_body" rows="4" placeholder="Use {{1}}, {{2}} for variables. Meta rejects bodies that are purely promotional under the Utility category."></textarea></div>
+							<div class="col-12"><label class="form-label" for="wa_t_foot">Footer <span class="text-muted fw-normal">(optional)</span></label><input type="text" class="form-control" id="wa_t_foot" value="Preskool &mdash; reply STOP to opt out"></div>
+							<div class="col-md-6"><label class="form-label" for="wa_t_btn">Button</label><select class="form-select" id="wa_t_btn"><option selected>None</option><option>Visit website</option><option>Call phone number</option><option>Quick reply</option></select></div>
+							<div class="col-md-6"><label class="form-label" for="wa_t_media">Header media</label><input type="file" class="form-control" id="wa_t_media"></div>
+						</div>
+					</div>
+					<div class="modal-footer">
+						<span class="fs-12 text-muted me-auto">Unusable until approved</span>
+						<button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+						<button type="button" class="btn btn-primary" data-bs-dismiss="modal">Submit for review</button>
+					</div>
+				</div>
+			</div>
+		</div>
+		<!-- /Create Template -->
+
+		<!-- Import Contacts -->
+		<div class="modal fade whatsapp" id="wa_import" tabindex="-1" aria-labelledby="wa_import_t" aria-hidden="true" role="region">
+			<div class="modal-dialog modal-dialog-centered">
+				<div class="modal-content">
+					<div class="modal-header align-items-start gap-3">
+						<span class="message-modal-icon"><i class="ti ti-file-import"></i></span>
+						<div class="flex-fill">
+							<h4 class="modal-title" id="wa_import_t">Import contacts</h4>
+							<p class="fs-13 text-muted mb-0">Contacts only. Nothing is messaged from this step.</p>
+						</div>
+						<button type="button" class="btn-close custom-btn-close" data-bs-dismiss="modal" aria-label="Close"><i class="ti ti-x"></i></button>
+					</div>
+					<div class="modal-body">
+						<div class="dropzone mb-3">
+							<i class="ti ti-table-import"></i>
+							<b>Choose a CSV or Excel file</b>
+							<p>Download the template first if you are unsure of the column order &mdash; a mismatched header is the most common import failure.</p>
+							<input type="file" class="form-control" aria-label="Contacts file">
+						</div>
+						<div class="info-row"><div class="row-key">Number column</div><div class="row-value"><select class="form-select" aria-label="Number column"><option selected>Column A &mdash; whatsapp</option><option>Column B</option><option>Column C</option></select></div></div>
+						<div class="info-row"><div class="row-key">Country code<small>Prefixed where missing</small></div><div class="row-value"><select class="form-select" aria-label="Country code"><option selected>+91 India</option><option>+971 UAE</option><option>+44 UK</option></select></div></div>
+						<div class="info-row"><div class="row-key">First row is a header</div><div class="row-value"><div class="form-check form-switch mb-0"><input class="form-check-input" type="checkbox" role="switch" id="wa_i_hdr" checked><label class="form-check-label visually-hidden" for="wa_i_hdr">First row is a header</label></div></div></div>
+						<div class="info-row"><div class="row-key">Record opt-in consent<small>Required before any template send</small></div><div class="row-value"><div class="form-check form-switch mb-0"><input class="form-check-input" type="checkbox" role="switch" id="wa_i_opt" checked><label class="form-check-label visually-hidden" for="wa_i_opt">Record opt-in</label></div></div></div>
+					</div>
+					<div class="modal-footer">
+						<button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+						<button type="button" class="btn btn-primary" data-bs-dismiss="modal">Import contacts</button>
+					</div>
+				</div>
+			</div>
+		</div>
+		<!-- /Import Contacts -->
+
+		<!-- Create Group -->
+		<div class="modal fade whatsapp" id="wa_group" tabindex="-1" aria-labelledby="wa_group_t" aria-hidden="true" role="region">
+			<div class="modal-dialog modal-dialog-centered">
+				<div class="modal-content">
+					<div class="modal-header align-items-start gap-3">
+						<span class="message-modal-icon"><i class="ti ti-bookmarks"></i></span>
+						<div class="flex-fill">
+							<h4 class="modal-title" id="wa_group_t">Create group</h4>
+							<p class="fs-13 text-muted mb-0">A recipient group for broadcasts &mdash; not a WhatsApp group chat. Members never see each other.</p>
+						</div>
+						<button type="button" class="btn-close custom-btn-close" data-bs-dismiss="modal" aria-label="Close"><i class="ti ti-x"></i></button>
+					</div>
+					<div class="modal-body">
+						<div class="mb-3"><label class="form-label" for="wa_g_name">Group name</label><input type="text" class="form-control" id="wa_g_name" placeholder="e.g. Parents with dues"></div>
+						<div class="mb-3"><label class="form-label" for="wa_g_desc">Description</label><textarea class="form-control" id="wa_g_desc" rows="2" placeholder="Who belongs in this group, and who does not."></textarea></div>
+						<div class="info-row"><div class="row-key">Built from</div><div class="row-value"><span class="message-status-badge is-accent">Audience builder &middot; 318</span></div></div>
+						<div class="info-row"><div class="row-key">Dynamic group<small>Re-reads the filter at every broadcast</small></div><div class="row-value"><div class="form-check form-switch mb-0"><input class="form-check-input" type="checkbox" role="switch" id="wa_g_dyn" checked><label class="form-check-label visually-hidden" for="wa_g_dyn">Dynamic group</label></div></div></div>
+						<div class="info-row"><div class="row-key">Available to all staff</div><div class="row-value"><div class="form-check form-switch mb-0"><input class="form-check-input" type="checkbox" role="switch" id="wa_g_sh"><label class="form-check-label visually-hidden" for="wa_g_sh">Available to all staff</label></div></div></div>
+					</div>
+					<div class="modal-footer">
+						<button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+						<button type="button" class="btn btn-primary" data-bs-dismiss="modal">Create group</button>
+					</div>
+				</div>
+			</div>
+		</div>
+		<!-- /Create Group -->
+
+		<!-- Attach Media -->
+		<div class="modal fade whatsapp" id="wa_media" tabindex="-1" aria-labelledby="wa_media_t" aria-hidden="true" role="region">
+			<div class="modal-dialog modal-lg modal-dialog-centered">
+				<div class="modal-content">
+					<div class="modal-header align-items-start gap-3">
+						<span class="message-modal-icon"><i class="ti ti-paperclip"></i></span>
+						<div class="flex-fill">
+							<h4 class="modal-title" id="wa_media_t">Attach media</h4>
+							<p class="fs-13 text-muted mb-0">Pick from the library to reuse a stored media ID, or upload something new.</p>
+						</div>
+						<button type="button" class="btn-close custom-btn-close" data-bs-dismiss="modal" aria-label="Close"><i class="ti ti-x"></i></button>
+					</div>
+					<div class="modal-body">
+						<div class="dropzone mb-4">
+							<i class="ti ti-cloud-upload"></i>
+							<b>Upload a new file</b>
+							<p>Images up to 5 MB, documents up to 100 MB, video up to 16 MB. WhatsApp rejects anything larger.</p>
+							<input type="file" class="form-control" aria-label="Media file">
+						</div>
+						<span class="message-metric-label">Or pick from the library</span>
+						<div class="row g-3">
+							<div class="col-md-3 col-6"><div class="message-media"><div class="media-thumb"><img src="assets/img/blogs/blog-02.jpg" alt="Exam banner"><span class="media-kind">Image</span></div><div class="message-media-body"><b>exam-datesheet-banner.jpg</b><small>412 KB</small></div><div class="media-footer"><button type="button" class="btn btn-sm btn-outline-light bg-white flex-fill">Attach</button></div></div></div>
+							<div class="col-md-3 col-6"><div class="message-media"><div class="media-thumb"><i class="ti ti-file-type-pdf"></i><span class="media-kind">PDF</span></div><div class="message-media-body"><b>fee-structure-term-2.pdf</b><small>286 KB</small></div><div class="media-footer"><button type="button" class="btn btn-sm btn-outline-light bg-white flex-fill">Attach</button></div></div></div>
+							<div class="col-md-3 col-6"><div class="message-media"><div class="media-thumb"><img src="assets/img/events/event-01.jpg" alt="Sports poster"><span class="media-kind">Image</span></div><div class="message-media-body"><b>sports-meet-poster.jpg</b><small>604 KB</small></div><div class="media-footer"><button type="button" class="btn btn-sm btn-outline-light bg-white flex-fill">Attach</button></div></div></div>
+							<div class="col-md-3 col-6"><div class="message-media"><div class="media-thumb"><i class="ti ti-video"></i><span class="media-kind">Video</span></div><div class="message-media-body"><b>annual-day-invite.mp4</b><small>8.4 MB</small></div><div class="media-footer"><button type="button" class="btn btn-sm btn-outline-light bg-white flex-fill">Attach</button></div></div></div>
+						</div>
+					</div>
+					<div class="modal-footer">
+						<button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+						<button type="button" class="btn btn-primary" data-bs-dismiss="modal">Attach selected</button>
+					</div>
+				</div>
+			</div>
+		</div>
+		<!-- /Attach Media -->
+		</div>
+		<!-- /Main Wrapper -->
+
+	<!-- Global Search Popup (index2) -->
+	<div class="mui-search-modal" id="muiSearchModal" role="dialog" aria-modal="true" aria-label="Search" hidden>
+		<div class="mui-search-backdrop" data-search-close></div>
+		<div class="mui-search-panel">
+			<div class="mui-search-top">
+				<i class="ti ti-search"></i>
+				<input type="text" id="muiSearchInput" placeholder="Search students, staff, classes, invoices..." autocomplete="off" aria-label="Search">
+				<span class="mui-search-esc">ESC</span>
+			</div>
+			<div class="mui-search-body">
+				<div class="mui-search-sec" data-search-recent>
+					<div class="mui-search-sec-hdr">Recent</div>
+					<a href="fees-master.html" class="mui-search-row"><span class="msr-ic"><i class="ti ti-clock"></i></span><span class="msr-txt">Fee collection report</span><i class="ti ti-corner-down-left msr-go"></i></a>
+					<a href="student-attendance.html" class="mui-search-row"><span class="msr-ic"><i class="ti ti-clock"></i></span><span class="msr-txt">Today's attendance</span><i class="ti ti-corner-down-left msr-go"></i></a>
+					<a href="schedule-exam.html" class="mui-search-row"><span class="msr-ic"><i class="ti ti-clock"></i></span><span class="msr-txt">Term-1 exam schedule</span><i class="ti ti-corner-down-left msr-go"></i></a>
+				</div>
+				<div class="mui-search-sec">
+					<div class="mui-search-sec-hdr">Quick links</div>
+					<a href="students.html" class="mui-search-row"><span class="msr-ic ic-blue"><i class="ti ti-users-group"></i></span><span class="msr-txt">Students</span><span class="msr-tag">Page</span></a>
+					<a href="teachers.html" class="mui-search-row"><span class="msr-ic ic-green"><i class="ti ti-chalkboard"></i></span><span class="msr-txt">Teachers</span><span class="msr-tag">Page</span></a>
+					<a href="fees-master.html" class="mui-search-row"><span class="msr-ic ic-amber"><i class="ti ti-report-money"></i></span><span class="msr-txt">Fees</span><span class="msr-tag">Page</span></a>
+					<a href="exams.html" class="mui-search-row"><span class="msr-ic ic-purple"><i class="ti ti-file-certificate"></i></span><span class="msr-txt">Examinations</span><span class="msr-tag">Page</span></a>
+					<a href="library-books.html" class="mui-search-row"><span class="msr-ic ic-teal"><i class="ti ti-books"></i></span><span class="msr-txt">Library</span><span class="msr-tag">Page</span></a>
+				</div>
+				<div class="mui-search-empty" data-search-empty><i class="ti ti-search-off"></i>No results found</div>
+			</div>
+			<div class="mui-search-foot">
+				<span><span class="mui-kbd">&#8593;</span><span class="mui-kbd">&#8595;</span>navigate</span>
+				<span><span class="mui-kbd">&#8629;</span>open</span>
+				<span><span class="mui-kbd">esc</span>close</span>
+			</div>
+		</div>
+	</div>
+
+
+	<!-- Bootstrap Core JS -->
+	<script src="assets/js/bootstrap.bundle.min.js"></script>
+
+	<!-- Daterangepikcer JS -->
+
+	<!-- Feather Icon JS -->
+	<script src="assets/js/feather.min.js"></script>
+
+
+
+	<!-- Custom JS -->
+	<script src="assets/plugins/flatpickr/flatpickr.min.js"></script>
+	<script src="assets/plugins/choices/choices.min.js"></script>
+	<script src="assets/js/script.js"></script>
+	<h1 class="visually-hidden">Send Whatsapp</h1>
+
+</body>
+
+</html>
