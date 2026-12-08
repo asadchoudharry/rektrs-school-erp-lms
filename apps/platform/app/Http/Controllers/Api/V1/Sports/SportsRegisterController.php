@@ -180,8 +180,9 @@ final class SportsRegisterController extends Controller
             return DB::transaction(function () use ($register, $institution, $tenant, $actor, $keyHash, $checksum, $input): JsonResponse {
                 DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', ["sports:{$tenant}:{$institution}:{$register}"]);
                 $query = $this->records($register, $institution);
-                $existing = (clone $query)->where('request_key', $keyHash)->first();
+                $existing = (clone $query)->withTrashed()->where('request_key', $keyHash)->first();
                 if ($existing !== null) {
+                    abort_if($existing->getAttribute('deleted_at') !== null, 409, 'The original record was deleted.');
                     if (! hash_equals((string) $existing->getAttribute('request_checksum'), $checksum)) {
                         throw ValidationException::withMessages(['Idempotency-Key' => 'The key was already used for a different request.']);
                     }
@@ -354,6 +355,76 @@ final class SportsRegisterController extends Controller
         } catch (QueryException $exception) {
             if ((string) $exception->getCode() === '23505') {
                 throw ValidationException::withMessages(['name' => 'The sport name is already in use.']);
+            }
+
+            throw $exception;
+        }
+    }
+
+    public function destroy(Request $request, string $register, string $record): JsonResponse
+    {
+        Gate::authorize('sports.registers.delete');
+        $institution = $this->institution();
+        $tenant = app(TenantContext::class)->tenantId();
+        $actor = (string) $request->user()?->getAuthIdentifier();
+        $key = $request->header('Idempotency-Key');
+        if (! is_string($key) || strlen($key) < 8 || strlen($key) > 128) {
+            throw ValidationException::withMessages(['Idempotency-Key' => 'A key of 8 to 128 characters is required.']);
+        }
+        $input = $request->validate($register === 'sports' ? ['version' => ['required', 'integer', 'min:1']] : []);
+        $keyHash = hash('sha256', $key);
+        $checksum = hash('sha256', json_encode([$tenant, $institution, $actor, $register, $record, $input], JSON_THROW_ON_ERROR));
+
+        try {
+            return DB::transaction(function () use ($register, $record, $institution, $tenant, $actor, $keyHash, $checksum, $input): JsonResponse {
+                DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', ["sports:{$tenant}:{$institution}:{$register}"]);
+                $query = $this->records($register, $institution)->withTrashed();
+                $target = (clone $query)->lockForUpdate()->findOrFail($record);
+                abort_if($target->getAttribute('deleted_at') !== null && $target->getAttribute('delete_request_key') !== $keyHash, 404);
+                $receipt = (clone $query)->where('delete_request_key', $keyHash)->first();
+                if ($receipt !== null) {
+                    if (! hash_equals((string) $receipt->getAttribute('delete_request_checksum'), $checksum)) {
+                        throw ValidationException::withMessages(['Idempotency-Key' => 'The key was already used for a different deletion.']);
+                    }
+
+                    return response()->json(['data' => ['id' => $record, 'deleted' => true], 'meta' => ['replayed' => true]]);
+                }
+
+                abort_if($target->getAttribute('deleted_at') !== null, 404);
+                abort_if($register === 'sports' && (int) $target->getAttribute('version') !== (int) $input['version'], 409, 'The sport has changed. Reload before deleting.');
+
+                $dependencies = match ($register) {
+                    'sports' => ['teams' => 'sport_id', 'sporting-events' => 'sport_id', 'achievements' => 'sport_id'],
+                    'teams' => ['team-memberships' => 'team_id', 'team-coaches' => 'team_id', 'competitions' => 'team_id', 'practice-schedules' => 'team_id'],
+                    'sporting-events' => ['competitions' => 'sporting_event_id'],
+                    'competitions' => ['achievements' => 'competition_id'],
+                    'venues' => ['sporting-events' => 'venue_id', 'practice-schedules' => 'venue_id'],
+                    default => [],
+                };
+                foreach ($dependencies as $child => $column) {
+                    abort_if($this->records($child, $institution)->where($column, $record)->exists(), 409, 'Remove dependent records first.');
+                }
+
+                $before = $target->toArray();
+                $target->update(['delete_request_key' => $keyHash, 'delete_request_checksum' => $checksum]);
+                $target->delete();
+                AuditEvent::query()->create([
+                    'tenant_id' => $tenant,
+                    'actor_id' => $actor,
+                    'action' => 'sports.'.$register.'.deleted',
+                    'aggregate_type' => $register,
+                    'aggregate_id' => $record,
+                    'before' => $before,
+                    'after' => ['deleted' => true],
+                    'metadata' => ['institution_id' => $institution, 'request_checksum' => $checksum],
+                    'occurred_at' => now(),
+                ]);
+
+                return response()->json(['data' => ['id' => $record, 'deleted' => true], 'meta' => ['replayed' => false]]);
+            }, attempts: 3);
+        } catch (QueryException $exception) {
+            if (in_array((string) $exception->getCode(), ['23505', '23503'], true)) {
+                throw ValidationException::withMessages(['register' => 'The deletion conflicts with existing records or request evidence.']);
             }
 
             throw $exception;

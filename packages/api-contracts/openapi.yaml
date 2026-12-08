@@ -9530,6 +9530,30 @@ paths:
         "404": { description: Sport unavailable }
         "409": { description: Stale version }
         "422": { description: Invalid name or conflicting replay }
+    delete:
+      operationId: deleteSportsSports
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: record, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string, minLength: 8, maxLength: 128 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [version]
+              properties:
+                version: { type: integer, minimum: 1 }
+      responses:
+        "200": { description: Deleted or exact deletion replay }
+        "403": { description: Permission denied }
+        "404": { description: Record unavailable }
+        "409": { description: Active dependents or stale version }
+        "422": { description: Invalid or conflicting replay }
+
   /api/v1/sports/teams:
     get:
       operationId: listSportsTeams
@@ -9579,6 +9603,21 @@ paths:
         "200": { description: Scoped register record }
         "403": { description: Permission denied }
         "404": { description: Record unavailable }
+    delete:
+      operationId: deleteSportsTeams
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: record, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string, minLength: 8, maxLength: 128 } }
+      responses:
+        "200": { description: Deleted or exact deletion replay }
+        "403": { description: Permission denied }
+        "404": { description: Record unavailable }
+        "409": { description: Active dependents or stale version }
+        "422": { description: Invalid or conflicting replay }
+
   /api/v1/sports/team-memberships:
     get:
       operationId: listSportsTeamMemberships
@@ -9628,6 +9667,21 @@ paths:
         "200": { description: Scoped register record }
         "403": { description: Permission denied }
         "404": { description: Record unavailable }
+    delete:
+      operationId: deleteSportsTeamMemberships
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: record, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string, minLength: 8, maxLength: 128 } }
+      responses:
+        "200": { description: Deleted or exact deletion replay }
+        "403": { description: Permission denied }
+        "404": { description: Record unavailable }
+        "409": { description: Active dependents or stale version }
+        "422": { description: Invalid or conflicting replay }
+
   /api/v1/sports/sporting-events:
     get:
       operationId: listSportsSportingEvents
@@ -9681,6 +9735,21 @@ paths:
         "200": { description: Scoped register record }
         "403": { description: Permission denied }
         "404": { description: Record unavailable }
+    delete:
+      operationId: deleteSportsSportingEvents
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: record, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string, minLength: 8, maxLength: 128 } }
+      responses:
+        "200": { description: Deleted or exact deletion replay }
+        "403": { description: Permission denied }
+        "404": { description: Record unavailable }
+        "409": { description: Active dependents or stale version }
+        "422": { description: Invalid or conflicting replay }
+
   /api/v1/sports/competitions:
     get:
       operationId: listSportsCompetitions
@@ -9733,6 +9802,21 @@ paths:
         "200": { description: Scoped register record }
         "403": { description: Permission denied }
         "404": { description: Record unavailable }
+    delete:
+      operationId: deleteSportsCompetitions
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: record, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string, minLength: 8, maxLength: 128 } }
+      responses:
+        "200": { description: Deleted or exact deletion replay }
+        "403": { description: Permission denied }
+        "404": { description: Record unavailable }
+        "409": { description: Active dependents or stale version }
+        "422": { description: Invalid or conflicting replay }
+
   /api/v1/sports/practice-schedules:
     get:
       operationId: listSportsPracticeSchedules
@@ -9785,6 +9869,21 @@ paths:
         "200": { description: Scoped register record }
         "403": { description: Permission denied }
         "404": { description: Record unavailable }
+    delete:
+      operationId: deleteSportsPracticeSchedules
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: record, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string, minLength: 8, maxLength: 128 } }
+      responses:
+        "200": { description: Deleted or exact deletion replay }
+        "403": { description: Permission denied }
+        "404": { description: Record unavailable }
+        "409": { description: Active dependents or stale version }
+        "422": { description: Invalid or conflicting replay }
+
   /api/v1/question-bank/items:
     get:
       operationId: listQuestionBankItems
@@ -9972,6 +10071,21 @@ paths:
         "200": { description: Team coach assignment }
         "403": { description: Permission denied }
         "404": { description: Assignment unavailable }
+    delete:
+      operationId: deleteSportsTeamCoaches
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: record, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string, minLength: 8, maxLength: 128 } }
+      responses:
+        "200": { description: Deleted or exact deletion replay }
+        "403": { description: Permission denied }
+        "404": { description: Record unavailable }
+        "409": { description: Active dependents or stale version }
+        "422": { description: Invalid or conflicting replay }
+
   /api/v1/sports/achievements:
     get:
       operationId: listSportsAchievements
@@ -10027,6 +10141,21 @@ paths:
         "200": { description: Sport achievement }
         "403": { description: Permission denied }
         "404": { description: Achievement unavailable }
+    delete:
+      operationId: deleteSportsAchievements
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: record, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string, minLength: 8, maxLength: 128 } }
+      responses:
+        "200": { description: Deleted or exact deletion replay }
+        "403": { description: Permission denied }
+        "404": { description: Record unavailable }
+        "409": { description: Active dependents or stale version }
+        "422": { description: Invalid or conflicting replay }
+
   /api/v1/sports/venues:
     get:
       operationId: listSportsVenues
@@ -10074,6 +10203,21 @@ paths:
         "200": { description: Scoped register record }
         "403": { description: Permission denied }
         "404": { description: Record unavailable }
+    delete:
+      operationId: deleteSportsVenues
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: record, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string, minLength: 8, maxLength: 128 } }
+      responses:
+        "200": { description: Deleted or exact deletion replay }
+        "403": { description: Permission denied }
+        "404": { description: Record unavailable }
+        "409": { description: Active dependents or stale version }
+        "422": { description: Invalid or conflicting replay }
+
 components:
   securitySchemes:
     bearerAuth:
