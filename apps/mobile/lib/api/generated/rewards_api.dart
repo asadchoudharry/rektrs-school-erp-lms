@@ -39,7 +39,7 @@ class RewardsApi {
   Future<JsonMap> pointEntries({int page = 1, int perPage = 25, String? studentId}) {
     _validatePage(page, perPage);
     final query = <String, String>{'page': '$page', 'per_page': '$perPage', if (studentId != null && studentId.isNotEmpty) 'student_id': studentId};
-    return transport.get('/api/v1/rewards/point-entries?\${Uri(queryParameters: query).query}', headers: _headers());
+    return transport.get('/api/v1/rewards/point-entries?${Uri(queryParameters: query).query}', headers: _headers());
   }
 
   Future<JsonMap> pointEntry(String id) {
@@ -51,7 +51,7 @@ class RewardsApi {
     _validatePage(page, perPage);
     if (icon != null && !const {'medal', 'trophy', 'star'}.contains(icon)) throw ArgumentError.value(icon, 'icon');
     final filters = <String, String>{'page': '$page', 'per_page': '$perPage', if (icon != null) 'icon': icon, if (query != null && query.isNotEmpty) 'q': query};
-    return transport.get('/api/v1/rewards/badge-definitions?\${Uri(queryParameters: filters).query}', headers: _headers());
+    return transport.get('/api/v1/rewards/badge-definitions?${Uri(queryParameters: filters).query}', headers: _headers());
   }
 
   Future<JsonMap> badgeDefinition(String id) {
@@ -84,7 +84,7 @@ class RewardsApi {
 
   Map<String, String> _headers({String? idempotencyKey}) => {
     'Accept': 'application/vnd.api+json', 'Content-Type': 'application/json',
-    'Authorization': 'Bearer \${context.accessToken}', 'X-Tenant-ID': context.tenantId,
+    'Authorization': 'Bearer ${context.accessToken}', 'X-Tenant-ID': context.tenantId,
     'X-Institution-ID': context.institutionId, 'X-Campus-ID': context.campusId,
     'X-Academic-Session-ID': context.academicSessionId,
     if (idempotencyKey != null) 'Idempotency-Key': idempotencyKey,
