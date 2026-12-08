@@ -11,19 +11,24 @@ it('provisions operations role profiles without granting unrelated authority or 
     $url = '/api/v1/identity/roles/operations-profiles';
     $this->postJson($url, [], $runtime['headers'])->assertOk()
         ->assertJsonPath('data.front_office_call_operator.created', true)
-        ->assertJsonPath('data.library_category_manager.created', true);
+        ->assertJsonPath('data.library_category_manager.created', true)
+        ->assertJsonPath('data.sports_register_manager.created', true);
     $this->postJson($url, [], $runtime['headers'])->assertOk()
         ->assertJsonPath('data.front_office_call_operator.created', false)
-        ->assertJsonPath('data.library_category_manager.created', false);
+        ->assertJsonPath('data.library_category_manager.created', false)
+        ->assertJsonPath('data.sports_register_manager.created', false);
 
     activateTestTenantContext($runtime);
     $calls = TenantRole::query()->where('role_key', 'front_office_call_operator')->firstOrFail();
     $library = TenantRole::query()->where('role_key', 'library_category_manager')->firstOrFail();
+    $sports = TenantRole::query()->where('role_key', 'sports_register_manager')->firstOrFail();
     expect($calls->permissions)->toBe(['operations.front_office.calls.read', 'operations.front_office.calls.register'])
         ->and($library->permissions)->toBe(['operations.library.categories.manage', 'operations.library.read'])
+        ->and($sports->permissions)->toBe(['sports.registers.create', 'sports.registers.delete', 'sports.registers.read', 'sports.registers.update'])
+        ->and($sports->is_system)->toBeTrue()
         ->and($calls->is_system)->toBeTrue()
         ->and($library->is_system)->toBeTrue()
-        ->and(DB::table('audit_events')->where('action', 'identity.roles.operations_profile_provisioned')->count())->toBe(3);
+        ->and(DB::table('audit_events')->where('action', 'identity.roles.operations_profile_provisioned')->count())->toBe(4);
 
     $gate = TenantRole::query()->where('role_key', 'front_office_gate_operator')->firstOrFail();
     expect($gate->permissions)->toBe(['operations.front_office.read', 'operations.front_office.visits.register', 'operations.front_office.visits.transition']);

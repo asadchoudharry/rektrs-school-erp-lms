@@ -1537,6 +1537,8 @@ Route::prefix('v1/sports')
         Route::post('{register}', [SportsRegisterController::class, 'store'])
             ->whereIn('register', ['sports', 'teams', 'team-memberships', 'sporting-events', 'competitions', 'practice-schedules', 'team-coaches', 'achievements', 'venues']);
         Route::patch('sports/{record}', [SportsRegisterController::class, 'update'])->whereUuid('record');
+        Route::delete('{register}/{record}', [SportsRegisterController::class, 'destroy'])
+            ->whereIn('register', ['sports', 'teams', 'team-memberships', 'sporting-events', 'competitions', 'practice-schedules', 'team-coaches', 'achievements', 'venues'])->whereUuid('record');
         Route::get('{register}/{record}', [SportsRegisterController::class, 'show'])
             ->whereIn('register', ['sports', 'teams', 'team-memberships', 'sporting-events', 'competitions', 'practice-schedules', 'team-coaches', 'achievements', 'venues'])->whereUuid('record');
     });

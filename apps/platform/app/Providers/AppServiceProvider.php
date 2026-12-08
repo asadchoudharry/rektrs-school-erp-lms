@@ -822,6 +822,7 @@ final class AppServiceProvider extends ServiceProvider
             'sports.registers.read',
             'sports.registers.create',
             'sports.registers.update',
+            'sports.registers.delete',
             'operations.overview.read',
             'operations.people.read',
             'operations.library.read',
