@@ -54,6 +54,44 @@ final class SportsRegisterController extends Controller
         return $id;
     }
 
+    public function selection(Request $request, string $kind): JsonResponse
+    {
+        Gate::authorize('sports.registers.create');
+        $institution = $this->institution();
+        $tenant = app(TenantContext::class)->tenantId();
+        $filters = $request->validate([
+            'q' => ['sometimes', 'string', 'max:100'],
+            'page' => ['sometimes', 'integer', 'min:1', 'max:100000'],
+            'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
+        ]);
+        $query = DB::table($kind === 'students' ? 'students' : 'employees')
+            ->where('tenant_id', $tenant)->where('institution_id', $institution)->where('status', 'active');
+        $name = $kind === 'students' ? "concat_ws(' ', given_name, middle_name, family_name)" : 'display_name';
+        if (isset($filters['q'])) {
+            $query->whereRaw("strpos(lower({$name}), lower(?)) > 0", [trim((string) $filters['q'])]);
+        }
+        $query->select('id')->selectRaw("{$name} AS display_name");
+        if ($kind === 'students') {
+            $query->selectSub(DB::table('enrollments as e')
+                ->join('academic_sections as s', 's.id', '=', 'e.academic_section_id')
+                ->join('academic_classes as c', 'c.id', '=', 's.academic_class_id')
+                ->whereColumn('e.student_id', 'students.id')
+                ->where('e.tenant_id', $tenant)->where('s.tenant_id', $tenant)->where('c.tenant_id', $tenant)
+                ->where('e.status', 'active')->orderByDesc('e.started_on')->orderBy('e.id')
+                ->limit(1)->select('c.name'), 'class');
+        } else {
+            $query->addSelect('designation_code as role');
+        }
+        $page = $query->orderBy('display_name')->orderBy('id')
+            ->paginate((int) ($filters['per_page'] ?? 25), ['*'], 'page', (int) ($filters['page'] ?? 1));
+
+        return response()->json(['data' => $page->items(), 'meta' => [
+            'page' => $page->currentPage(),
+            'per_page' => $page->perPage(),
+            'total' => $page->total(),
+        ]]);
+    }
+
     public function index(Request $request, string $register): JsonResponse
     {
         Gate::authorize('sports.registers.read');
