@@ -67,7 +67,9 @@ final class FreshOwnerAcademicSetupController extends Controller
                     'tenant_id' => (string) $run->tenant_id,
                     'abilities' => $abilities,
                     'expires_at' => $expires->toIso8601String(),
-                    'next_step' => 'Configure first academic year, classes and sections. A separate platform approver activates the school.',
+                    'next_step' => $this->automaticActivationAvailable((string) $run->tenant_id)
+                        ? 'Configure first academic year, classes and sections. The server verifies readiness and activates the school automatically.'
+                        : 'Configure first academic year, classes and sections. A separate platform approver activates the school.',
                 ],
                 'meta' => ['token_disclosure' => 'one_time'],
             ], 201);
@@ -102,7 +104,9 @@ final class FreshOwnerAcademicSetupController extends Controller
                 'academic_configuration' => $configuration,
                 'next_step' => $step === null
                     ? 'Enter your school year, academic program, classes and sections.'
-                    : 'Your academic structure is saved. The platform must independently verify launch readiness and approve activation.',
+                    : ($this->automaticActivationAvailable((string) $run->tenant_id)
+                        ? 'Your academic structure is saved. Automatic activation requires successful server readiness verification.'
+                        : 'Your academic structure is saved. The platform must independently verify launch readiness and approve activation.'),
             ]]);
         });
     }
@@ -159,6 +163,12 @@ final class FreshOwnerAcademicSetupController extends Controller
                 'meta' => ['replayed' => $result['replayed']],
             ], $result['replayed'] ? 200 : 201);
         });
+    }
+
+    private function automaticActivationAvailable(string $tenantId): bool
+    {
+        return (bool) config('onboarding.self_service')
+            && DB::table('self_service_onboarding_requests')->where('provisioned_tenant_id', $tenantId)->exists();
     }
 
     private function requestedTenantId(Request $request): string

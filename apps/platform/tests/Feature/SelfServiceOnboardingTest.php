@@ -125,7 +125,7 @@ it('provisions, emails, claims and activates without an operator', function (): 
     ])->assertSuccessful();
     $session = $this->postJson('/api/v1/auth/fresh-school-owner/setup-session', [
         'tenant_id' => $claim['tenant_id'], 'email' => $payload['owner_email'], 'password' => $password,
-    ])->assertCreated();
+    ])->assertCreated()->assertJsonPath('data.next_step', 'Configure first academic year, classes and sections. The server verifies readiness and activates the school automatically.');
     $this->postJson('/api/v1/auth/fresh-school-owner/academic-setup', [
         'session' => ['code' => '2026-27', 'name' => 'Academic Year', 'starts_on' => '2026-08-01', 'ends_on' => '2027-07-31'],
         'program' => ['code' => 'PRIMARY', 'name' => 'Primary School'],
@@ -142,6 +142,13 @@ it('provisions, emails, claims and activates without an operator', function (): 
     app(PostgresTenantScope::class)->activate($claim['tenant_id']);
     $this->assertDatabaseHas('tenant_memberships', ['tenant_id' => $claim['tenant_id'], 'role_key' => 'tenant_owner', 'status' => 'pending_mfa']);
     $this->assertDatabaseHas('tenant_activation_requests', ['tenant_id' => $claim['tenant_id'], 'status' => 'approved']);
+    $this->assertDatabaseHas('audit_events', [
+        'tenant_id' => $claim['tenant_id'],
+        'actor_id' => $system->getKey(),
+        'action' => 'platform.onboarding.activation.approved',
+        'metadata->approval_mode' => 'self_service_server_preflight',
+        'metadata->explicit_review_confirmed' => false,
+    ]);
     $this->assertDatabaseCount('students', 0);
     $this->assertDatabaseCount('households', 0);
     $this->assertDatabaseCount('guardians', 0);
