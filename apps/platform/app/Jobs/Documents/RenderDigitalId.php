@@ -79,7 +79,7 @@ final class RenderDigitalId implements ShouldQueue
                 || ! hash_equals($payload['qr'], 'rektrs-id:v1:'.$card->qr_token)) {
                 throw new \RuntimeException('Digital ID frozen input mismatch.');
             }
-            $pdf = $renderer->render($payload['name'], $payload['number'], $this->kind, $payload['valid_until'], $payload['qr'], $payload['artwork'] ?? 'preskool-blue');
+            $pdf = $renderer->render($payload['name'], $payload['number'], $this->kind, $payload['valid_until'], $payload['qr'], $payload['artwork'] ?? 'preskool-blue', $payload['institution_name'] ?? 'School', $payload['subtitle'] ?? '');
             $checksum = hash('sha256', $pdf);
             $path = 'digital-id/'.$this->tenantId.'/'.$this->renderId.'.pdf';
             Storage::disk('local')->put($path, $pdf);

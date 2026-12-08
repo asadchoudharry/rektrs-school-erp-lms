@@ -340,6 +340,8 @@ final class StaffDigitalIdCards
                 'layout' => DigitalIdPdfRenderer::LAYOUT,
                 'artwork' => $template->digital_id_artwork ?? 'preskool-blue',
                 'name' => $employee->display_name,
+                'institution_name' => DB::table('institutions')->where('tenant_id', $tenant)->where('id', $card->institution_id)->value('name') ?? 'School',
+                'subtitle' => trim($employee->designation_code.' · '.$employee->department_code),
                 'number' => $employee->employee_number,
                 'valid_until' => $card->valid_until,
                 'qr' => self::qrPayload($card->qr_token),
