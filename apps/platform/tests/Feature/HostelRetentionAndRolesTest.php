@@ -160,3 +160,21 @@ it('does not purge an unexpired visitor even with an old creation date', functio
     activateTestTenantContext($fixture['runtime']);
     expect(HostelVisitor::query()->whereKey($fixture['visitor']->getKey())->exists())->toBeTrue();
 });
+
+it('protects an expired visitor still checked in and fails closed without an approved policy', function (): void {
+    $fixture = expiredHostelVisitorFixture('hostel-retention-active');
+    $runtime = $fixture['runtime'];
+    DB::table('hostel_visitors')->where('id', $fixture['visitor']->getKey())->update(['status' => 'checked_in', 'checked_out_at' => null]);
+    $this->artisan('hostel:purge-expired-visitors', ['tenant' => $runtime['tenant_id'], '--execute' => true])
+        ->expectsOutputToContain('eligible=0')
+        ->assertSuccessful();
+    activateTestTenantContext($runtime);
+    expect(HostelVisitor::query()->whereKey($fixture['visitor']->getKey())->exists())->toBeTrue();
+
+    DB::table('tenant_data_retention_policies')->where('tenant_id', $runtime['tenant_id'])->delete();
+    $this->artisan('hostel:purge-expired-visitors', ['tenant' => $runtime['tenant_id'], '--execute' => true])
+        ->expectsOutputToContain('No effective approved tenant retention policy exists')
+        ->assertFailed();
+    activateTestTenantContext($runtime);
+    expect(HostelVisitor::query()->whereKey($fixture['visitor']->getKey())->exists())->toBeTrue();
+});

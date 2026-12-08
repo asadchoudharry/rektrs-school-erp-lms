@@ -14,6 +14,10 @@ final class ProvisionOperationsRoleProfiles
 {
     /** @var array<string, array{name: string, permissions: list<string>}> */
     public const PROFILES = [
+        'front_office_gate_operator' => [
+            'name' => 'Front Office Gate Operator',
+            'permissions' => ['operations.front_office.read', 'operations.front_office.visits.register', 'operations.front_office.visits.transition'],
+        ],
         'front_office_call_operator' => [
             'name' => 'Front Office Call Operator',
             'permissions' => ['operations.front_office.calls.read', 'operations.front_office.calls.register'],
