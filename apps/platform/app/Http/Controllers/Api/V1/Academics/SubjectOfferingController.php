@@ -23,6 +23,7 @@ final class SubjectOfferingController extends Controller
     {
         Gate::forUser($request->user())->authorize('academics.structure.read');
         $context = app(TenantContext::class);
+        $tenantId = $context->tenantId();
         $institutionId = $context->institutionId();
         $campusId = $context->campusId();
         abort_unless(is_string($institutionId) && is_string($campusId), 422, 'Institution and campus context are required.');
@@ -35,9 +36,10 @@ final class SubjectOfferingController extends Controller
         ]);
 
         $query = SubjectOffering::query()
-            ->whereHas('academicSession', fn (Builder $query) => $query->where('institution_id', $institutionId)->where('campus_id', $campusId))
-            ->whereHas('academicSection', fn (Builder $query) => $query->where('campus_id', $campusId))
-            ->whereHas('subject', fn (Builder $query) => $query->where('institution_id', $institutionId))
+            ->where('subject_offerings.tenant_id', $tenantId)
+            ->whereHas('academicSession', fn (Builder $query) => $query->where('tenant_id', $tenantId)->where('institution_id', $institutionId)->where('campus_id', $campusId))
+            ->whereHas('academicSection', fn (Builder $query) => $query->where('tenant_id', $tenantId)->where('campus_id', $campusId))
+            ->whereHas('subject', fn (Builder $query) => $query->where('tenant_id', $tenantId)->where('institution_id', $institutionId))
             ->with(['subject', 'academicSection.academicClass']);
 
         foreach (['academic_session_id', 'academic_section_id', 'subject_id'] as $field) {
