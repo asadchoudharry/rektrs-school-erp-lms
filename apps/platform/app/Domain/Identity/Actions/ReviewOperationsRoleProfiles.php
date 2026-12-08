@@ -2,7 +2,6 @@
 
 namespace App\Domain\Identity\Actions;
 
-use App\Contracts\Tenancy\TenantContext;
 use App\Domain\Identity\Models\TenantRole;
 use App\Models\User;
 use Illuminate\Support\Facades\Gate;
@@ -21,11 +20,15 @@ final class ReviewOperationsRoleProfiles
 
         foreach ($expected as $roleKey => $profile) {
             $role = TenantRole::query()->where('role_key', $roleKey)->first();
+            /** @var list<string> $expectedPermissions */
             $expectedPermissions = $profile['permissions'];
             sort($expectedPermissions);
-            $actualPermissions = $role?->permissions ?? [];
+            /** @var list<string> $actualPermissions */
+            $actualPermissions = $role !== null ? $role->permissions : [];
             sort($actualPermissions);
+            /** @var list<string> $missing */
             $missing = array_values(array_diff($expectedPermissions, $actualPermissions));
+            /** @var list<string> $unexpected */
             $unexpected = array_values(array_diff($actualPermissions, $expectedPermissions));
             $drift = $role === null || ! $role->is_system || $role->status !== 'active' || $missing !== [] || $unexpected !== [];
             if ($drift) {
@@ -35,7 +38,7 @@ final class ReviewOperationsRoleProfiles
                 'role_key' => $roleKey,
                 'name' => $profile['name'],
                 'exists' => $role !== null,
-                'is_system' => $role?->is_system ?? false,
+                'is_system' => $role !== null && $role->is_system,
                 'status' => $role?->status,
                 'expected_permissions' => $expectedPermissions,
                 'actual_permissions' => $actualPermissions,
