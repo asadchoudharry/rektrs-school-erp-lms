@@ -45,6 +45,8 @@ RUN composer install \
     --no-scripts
 
 FROM php-base AS development
+RUN apt-get update && apt-get install -y --no-install-recommends poppler-utils zbar-tools imagemagick librsvg2-bin \
+    && rm -rf /var/lib/apt/lists/*
 COPY apps/platform ./
 COPY --from=dependencies /app/vendor ./vendor
 COPY --from=assets /build/public/build ./public/build

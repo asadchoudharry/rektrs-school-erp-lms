@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\View\View;
 
 final class StudentDigitalIdController extends Controller
 {
@@ -63,6 +64,16 @@ final class StudentDigitalIdController extends Controller
         $result = $cards->print($request->user(), $card, $this->key($request));
 
         return response()->json($result, $result['replayed'] ? 200 : 202);
+    }
+
+    public function printView(Request $request, string $card, string $render, DownloadDigitalId $download): View
+    {
+        $pdf = $download->download($request->user(), 'student', $card, $render);
+
+        return response()->view('digital-id.print', [
+            'kind' => 'student',
+            'pdfBase64' => base64_encode($pdf),
+        ])->header('Cache-Control', 'private, no-store');
     }
 
     public function download(Request $request, string $card, string $render, DownloadDigitalId $download): Response

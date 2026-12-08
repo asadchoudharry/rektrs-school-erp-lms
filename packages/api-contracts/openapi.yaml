@@ -1288,6 +1288,20 @@ paths:
         "404": { description: Card unavailable }
         "409": { description: Inactive or unreleased card or conflicting replay }
         "422": { description: Invalid selection or expired card }
+  /api/v1/sis/digital-id-cards/{card}/renders/{render}/print:
+    get:
+      operationId: openStudentDigitalIdBrowserPrint
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+        - { name: card, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: render, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: Browser print view with the governed PDF embedded }
+        "403": { description: Dedicated print permission required }
+        "409": { description: Card or artifact no longer eligible for print }
   /api/v1/sis/digital-id-cards/{card}/renders/{render}/download:
     get:
       operationId: downloadStudentDigitalIdPdf
@@ -1444,6 +1458,20 @@ paths:
         "404": { description: Card unavailable }
         "409": { description: Inactive or unreleased card or conflicting replay }
         "422": { description: Invalid selection or expired card }
+  /api/v1/operations/staff-digital-id-cards/{card}/renders/{render}/print:
+    get:
+      operationId: openStaffDigitalIdBrowserPrint
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+        - { name: card, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: render, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: Browser print view with the governed PDF embedded }
+        "403": { description: Dedicated print permission required }
+        "409": { description: Card or artifact no longer eligible for print }
   /api/v1/operations/staff-digital-id-cards/{card}/renders/{render}/download:
     get:
       operationId: downloadStaffDigitalIdPdf
