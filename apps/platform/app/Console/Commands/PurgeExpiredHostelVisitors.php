@@ -41,6 +41,9 @@ final class PurgeExpiredHostelVisitors extends Command
                 $policy = DB::table('tenant_data_retention_policies')
                     ->where('tenant_id', $tenantId)
                     ->where('status', 'active')
+                    ->whereNotNull('approved_by_hash')
+                    ->whereNotNull('approval_evidence_checksum')
+                    ->whereNotNull('approved_at')
                     ->where(fn ($query) => $query->whereNull('effective_at')->orWhere('effective_at', '<=', now()))
                     ->orderByDesc('version')
                     ->first();
