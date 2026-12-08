@@ -1,6 +1,6 @@
 # F2 subject and offering acceptance
 
-Status: executable API role journey added; execution and browser visual acceptance pending.
+Status: supervisor-confirmed API role and cross-tenant regression gate PASS (staging bddc423, Pest 468 passed / 3,354 assertions); browser acceptance pending.
 
 Run the canonical platform gate, including SubjectOfferingRoleJourneyTest.php. The journey uses a fresh synthetic tenant, an institution administrator and a separate authenticated read-only academic member. It checks empty registers, native subject/offering creation, timetable and exam linkage, reader visibility, forbidden writes and unchanged row counts.
 
@@ -17,3 +17,8 @@ Use the approved PreSkool preview referenced in docs/design-reference/INDEX.md, 
 - Record exact release digest, role, viewport, screenshot paths, vendor comparison findings and PASS/FAIL per scenario. Never record tokens or passwords.
 
 No browser screenshot or visual parity result is claimed by this commit. Authenticated browser and actual PreSkool parity remain external gates.
+
+
+## Executable browser capture
+
+Run `node scripts/acceptance/f2-browser.mjs` on an existing Playwright-enabled QA host. Supply F2_QA_BASE_URL, F2_QA_RELEASE_DIGEST, F2_QA_SYNTHETIC_TENANT=yes, F2_QA_SUBJECT_CODE (an existing synthetic subject), F2_QA_PRESKOOL_URL (approved vendor preview), F2_QA_OUTPUT_DIR, F2_QA_ADMIN_EMAIL/PASSWORD/MFA and F2_QA_READER_EMAIL/PASSWORD/MFA via secure environment variables. Use separate accounts with exactly one unambiguous authorized synthetic context. Reader requires academic structure, timetable and exam read permissions only. No production data, credentials in source, or new paid dependency. The capture checks actual sign-in, role-specific controls and subject visibility, then captures vendor reference screens. The script does not mutate records or certify visual equivalence; review screenshots and execute the mutation journey above separately. No acceptance claim until those checks are recorded.
