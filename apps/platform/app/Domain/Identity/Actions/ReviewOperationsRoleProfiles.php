@@ -2,6 +2,7 @@
 
 namespace App\Domain\Identity\Actions;
 
+use App\Contracts\Tenancy\TenantContext;
 use App\Domain\Identity\Models\TenantRole;
 use App\Models\User;
 use Illuminate\Support\Facades\Gate;
@@ -21,7 +22,7 @@ final class ReviewOperationsRoleProfiles
         foreach ($expected as $roleKey => $profile) {
             $role = TenantRole::query()->where('role_key', $roleKey)->first();
             /** @var list<string> $expectedPermissions */
-            $expectedPermissions = $profile['permissions'];
+            $expectedPermissions = array_values($profile['permissions']);
             sort($expectedPermissions);
             /** @var list<string> $actualPermissions */
             $actualPermissions = $role !== null ? $role->permissions : [];
