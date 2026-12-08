@@ -1382,6 +1382,9 @@ Route::prefix('v1')
         Route::post('intelligence/assistant-profiles/{profile}/promotion-suites', [IntelligenceOperationsController::class, 'promotionSuite'])
             ->whereUuid('profile')
             ->name('api.v1.intelligence.promotion-suites.store');
+        Route::post('intelligence/assistant-profiles/{profile}/promotion-suites/execute', [IntelligenceOperationsController::class, 'executePromotionSuite'])
+            ->whereUuid('profile')
+            ->name('api.v1.intelligence.promotion-suites.execute');
         Route::post('extensions/packages', [IntelligenceOperationsController::class, 'package'])
             ->name('api.v1.extensions.packages.store');
         Route::post('extensions/packages/{package}/security-scans', [IntelligenceOperationsController::class, 'securityScan'])

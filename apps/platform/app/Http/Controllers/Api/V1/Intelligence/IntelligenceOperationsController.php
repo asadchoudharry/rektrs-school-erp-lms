@@ -11,6 +11,7 @@ use App\Domain\Intelligence\Actions\DecideExtensionPackage;
 use App\Domain\Intelligence\Actions\IssueVerifiableCredential;
 use App\Domain\Intelligence\Actions\RecordAiEvaluation;
 use App\Domain\Intelligence\Actions\RecordAiPromotionSuite;
+use App\Domain\Intelligence\Actions\PersistMultilingualPromotionSuite;
 use App\Domain\Intelligence\Actions\RecordAnalyticsSnapshot;
 use App\Domain\Intelligence\Actions\RecordExtensionSecurityScan;
 use App\Domain\Intelligence\Actions\RegisterExtensionPackage;
@@ -146,6 +147,27 @@ final class IntelligenceOperationsController extends Controller
             ['data' => $result['suite'], 'meta' => ['replayed' => $result['replayed']]],
             $result['replayed'] ? Response::HTTP_OK : Response::HTTP_CREATED,
         );
+    }
+
+    public function executePromotionSuite(
+        Request $request,
+        AiAssistantProfile $profile,
+        PersistMultilingualPromotionSuite $execute,
+    ): JsonResponse {
+        $input = $request->validate([
+            'suite_key' => ['required', 'string', 'min:16', 'max:180'],
+        ]);
+        $result = $execute->handle($request->user(), $profile, $input['suite_key']);
+
+        return response()->json([
+            'data' => $result['suite'],
+            'execution' => $result['execution'],
+            'meta' => [
+                'replayed' => $result['replayed'],
+                'promotion_authorized' => false,
+                'human_review_required' => true,
+            ],
+        ], $result['replayed'] ? Response::HTTP_OK : Response::HTTP_CREATED);
     }
 
     public function package(
