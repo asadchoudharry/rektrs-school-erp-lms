@@ -1532,6 +1532,7 @@ Route::prefix('v1/cafeteria')
 Route::prefix('v1/sports')
     ->middleware(['auth:sanctum', 'tenant.context', 'tenant.access'])
     ->group(function (): void {
+        Route::get('selection/{kind}', [SportsRegisterController::class, 'selection'])->whereIn('kind', ['students', 'employees']);
         Route::get('{register}', [SportsRegisterController::class, 'index'])
             ->whereIn('register', ['sports', 'teams', 'team-memberships', 'sporting-events', 'competitions', 'practice-schedules', 'team-coaches', 'achievements', 'venues']);
         Route::post('{register}', [SportsRegisterController::class, 'store'])
