@@ -2,7 +2,9 @@
 
 use App\Domain\Operations\Actions\IssueLibraryLoan;
 use App\Domain\Operations\Actions\ManageLibraryCategories;
+use App\Domain\Operations\Actions\PostLibraryFineEntry;
 use App\Domain\Operations\Actions\ReturnLibraryLoan;
+use App\Domain\Operations\Models\LibraryFineEntry;
 use App\Domain\Operations\Models\LibraryItem;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
@@ -32,6 +34,20 @@ it('enforces category circulation limits and computes capped overdue fines from 
     activateTestTenantContext($runtime);
     $returned = app(ReturnLibraryLoan::class)->handle($runtime['actor'], $loan, ['returned_at' => '2026-12-12T00:00:00Z', 'fine_minor' => 0, 'condition_in_checksum' => hash('sha256', 'returned'), 'item_status' => 'available']);
     expect((int) $returned->fine_minor)->toBe(250);
+    $entry = LibraryFineEntry::query()->where('library_loan_id', $loan->getKey())->sole();
+    expect((int) $entry->amount_minor)->toBe(250)
+        ->and($entry->currency)->toBe('PKR')
+        ->and($entry->reason_code)->toBe('circulation_overdue');
+    expect(fn () => app(ReturnLibraryLoan::class)->handle($runtime['actor'], $loan, ['returned_at' => '2026-12-12T00:00:00Z', 'fine_minor' => 0, 'condition_in_checksum' => hash('sha256', 'returned'), 'item_status' => 'available']))->toThrow(ValidationException::class);
+    expect(LibraryFineEntry::query()->where('library_loan_id', $loan->getKey())->count())->toBe(1);
+    expect(fn () => app(PostLibraryFineEntry::class)->handle($runtime['actor'], $loan, [
+        'entry_key' => $entry->entry_key,
+        'entry_type' => 'charge',
+        'amount_minor' => 250,
+        'currency' => 'PKR',
+        'reason_code' => 'circulation_overdue',
+        'evidence_checksum' => $entry->evidence_checksum,
+    ]))->toThrow(ValidationException::class);
 
     $other = runtimeTenantContext('library-circulation-other');
     $this->getJson($url, $other['headers'])->assertOk()->assertJsonPath('total', 0);
