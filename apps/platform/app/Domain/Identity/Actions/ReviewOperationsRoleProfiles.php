@@ -21,8 +21,7 @@ final class ReviewOperationsRoleProfiles
 
         foreach ($expected as $roleKey => $profile) {
             $role = TenantRole::query()->where('role_key', $roleKey)->first();
-            /** @var list<string> $expectedPermissions */
-            $expectedPermissions = array_values($profile['permissions']);
+            $expectedPermissions = $profile['permissions'];
             sort($expectedPermissions);
             /** @var list<string> $actualPermissions */
             $actualPermissions = $role !== null ? $role->permissions : [];
