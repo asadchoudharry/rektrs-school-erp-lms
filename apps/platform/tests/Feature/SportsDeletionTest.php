@@ -68,6 +68,7 @@ it('deletes all nine sports register types through authenticated routes with ret
     $venue = $create('venues', ['name' => 'Deletion proof ground']);
     $team = $create('teams', ['name' => 'Deletion proof team', 'sport_id' => $sport]);
 
+    activateTestTenantContext($context);
     $student = Student::query()->create([
         'institution_id' => $context['institution_id'],
         'student_number' => 'SPORT-DELETE-NINE',
