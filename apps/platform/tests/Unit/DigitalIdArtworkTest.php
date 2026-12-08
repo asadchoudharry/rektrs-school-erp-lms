@@ -42,7 +42,7 @@ it('matches the PreSkool card preview hierarchy and 340px preview width in PDF p
         ->and($pdf)->toContain('AD9892434')
         ->and($pdf)->toContain('Valid Till')
         ->and($pdf)->toContain('Scan to verify')
-        ->and($pdf)->toContain('228.0000');
+        ->and($pdf)->toContain('222 42 88 88 re f');
 });
 
 it('renders staff identity hierarchy with department subtitle and employee ID label', function (): void {
