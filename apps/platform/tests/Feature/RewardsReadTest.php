@@ -135,11 +135,33 @@ it('lists only eligible reward students and denies selection without award permi
     rewardAssignTeacher($f);
     $url = '/api/v1/rewards/students';
     $this->getJson($url, $f['headers'])->assertOk()->assertJsonCount(1, 'data')
-        ->assertJsonPath('data.0.id', $f['input']['student_id']);
+        ->assertJsonPath('data.0.id', $f['input']['student_id'])
+        ->assertJsonPath('data.0.attributes.display_name', 'Synthetic')
+        ->assertJsonMissingPath('data.0.attributes.student_number')
+        ->assertJsonMissingPath('data.0.attributes.given_name')
+        ->assertJsonMissingPath('data.0.attributes.family_name');
     app(PostgresTenantScope::class)->activate($f['tenant_id']);
     expect(DB::table('subject_offerings')->where('teacher_user_id', $f['actor']->getKey())->update(['status' => 'inactive']))->toBe(1);
     $this->getJson($url, $f['headers'])->assertOk()->assertJsonCount(0, 'data');
     app(PostgresTenantScope::class)->activate($f['tenant_id']);
     DB::table('tenant_memberships')->where('user_id', $f['actor']->getKey())->update(['permissions' => '[]']);
     $this->getJson($url, $f['headers'])->assertForbidden();
+});
+
+
+it('provisions reward permissions on teacher roles without granting badge administration', function (): void {
+    $f = rewardsFixture('teacher-reward-role-profile');
+    DB::table('tenant_memberships')->where('user_id', $f['actor']->getKey())->update([
+        'permissions' => json_encode(['identity.roles.manage'], JSON_THROW_ON_ERROR),
+    ]);
+
+    $result = app(\App\Domain\Identity\Actions\UpsertTenantRole::class)->handle($f['actor'], [
+        'role_key' => 'teacher',
+        'name' => 'Teacher',
+        'permissions' => ['rewards.points.award'],
+        'expected_version' => null,
+    ]);
+
+    expect($result['role']->permissions)->toContain('rewards.points.award', 'rewards.points.read', 'rewards.badges.read', 'rewards.leaderboard.read')
+        ->and($result['role']->permissions)->not->toContain('rewards.badges.manage');
 });

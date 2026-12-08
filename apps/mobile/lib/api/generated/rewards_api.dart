@@ -6,6 +6,20 @@ class RewardsApiContext {
   final String accessToken, tenantId, institutionId, campusId, academicSessionId;
 }
 
+class RewardStudent {
+  const RewardStudent({required this.id, required this.displayName});
+  final String id;
+  final String displayName;
+
+  factory RewardStudent.fromJson(JsonMap json) {
+    final attributes = json['attributes'];
+    if (json['id'] is! String || attributes is! Map || attributes['display_name'] is! String) {
+      throw const FormatException('Invalid eligible reward student document.');
+    }
+    return RewardStudent(id: json['id'] as String, displayName: attributes['display_name'] as String);
+  }
+}
+
 class AwardRewardPointsInput {
   const AwardRewardPointsInput({required this.studentId, required this.points, required this.reason});
   final String studentId, reason;
@@ -34,6 +48,16 @@ class RewardsApi {
     _validatePage(page, perPage);
     final query = Uri(queryParameters: {'page': '$page', 'per_page': '$perPage'}).query;
     return transport.get('/api/v1/rewards/students?$query', headers: _headers());
+  }
+
+  Future<List<RewardStudent>> eligibleStudents({int page = 1, int perPage = 100}) async {
+    final document = await students(page: page, perPage: perPage);
+    final rows = document['data'];
+    if (rows is! List) throw const FormatException('Invalid eligible reward students response.');
+    return rows.map((row) {
+      if (row is! Map) throw const FormatException('Invalid eligible reward student row.');
+      return RewardStudent.fromJson(Map<String, dynamic>.from(row));
+    }).toList(growable: false);
   }
 
   Future<JsonMap> pointEntries({int page = 1, int perPage = 25, String? studentId}) {
