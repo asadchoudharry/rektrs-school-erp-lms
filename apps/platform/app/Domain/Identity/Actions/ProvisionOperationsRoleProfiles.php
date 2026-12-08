@@ -22,6 +22,10 @@ final class ProvisionOperationsRoleProfiles
             'name' => 'Front Office Call Operator',
             'permissions' => ['operations.front_office.calls.read', 'operations.front_office.calls.register'],
         ],
+        'sports_register_manager' => [
+            'name' => 'Sports Register Manager',
+            'permissions' => ['sports.registers.read', 'sports.registers.create', 'sports.registers.update', 'sports.registers.delete'],
+        ],
         'library_category_manager' => [
             'name' => 'Library Category Manager',
             'permissions' => ['operations.library.read', 'operations.library.categories.manage'],
