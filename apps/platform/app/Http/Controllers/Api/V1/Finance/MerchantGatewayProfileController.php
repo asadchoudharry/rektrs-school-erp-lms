@@ -11,6 +11,7 @@ use App\Domain\Finance\Actions\ManageMerchantGateway;
 use App\Domain\Finance\Actions\ProvisionMerchantCredentials;
 use App\Domain\Finance\Models\PaymentGatewayProfile;
 use App\Domain\Finance\Support\PaymentGatewayAdapterCatalog;
+use App\Domain\Finance\Support\GatewayCredentialVault;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -34,8 +35,8 @@ final class MerchantGatewayProfileController extends Controller
             ->where(function ($query) use ($context): void {
                 $query->whereNull('campus_id')->orWhere('campus_id', $context->campusId());
             })->orderBy('provider')->orderBy('mode')
-            ->get(['id', 'provider', 'mode', 'status', 'allowed_currencies', 'configuration_version', 'verified_at', 'system_actor_id'])->map(static function (PaymentGatewayProfile $profile): array {
-                return [...$profile->toArray(), 'credentials_configured' => $profile->encrypted_credentials !== null];
+            ->get(['id', 'provider', 'mode', 'status', 'allowed_currencies', 'configuration_version', 'verified_at', 'system_actor_id', 'tenant_id', 'institution_id', 'campus_id', 'secret_reference'])->map(static function (PaymentGatewayProfile $profile): array {
+                return [...$profile->only(['id', 'provider', 'mode', 'status', 'allowed_currencies', 'configuration_version', 'verified_at', 'system_actor_id']), 'credentials_configured' => app(GatewayCredentialVault::class)->configured($profile)];
             })]);
     }
 

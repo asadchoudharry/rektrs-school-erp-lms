@@ -4,6 +4,7 @@ use App\Domain\Finance\Actions\IssueGatewayCredentialToken;
 use App\Domain\Finance\Contracts\MerchantGatewayAdapter;
 use App\Domain\Finance\Models\PaymentGatewayProfile;
 use App\Domain\Finance\Support\MerchantGatewayRegistry;
+use App\Domain\Finance\Support\GatewayCredentialVault;
 use App\Domain\Identity\Models\TenantMembership;
 use App\Models\User;
 use App\Support\Tenancy\PostgresTenantScope;
@@ -26,12 +27,12 @@ it('accepts signed non-paid callbacks exactly once and rejects stale or rotated 
     {
         public function verifyConfiguration(PaymentGatewayProfile $profile): bool
         {
-            return is_array($profile->getAttribute('encrypted_credentials'));
+            return is_array(app(GatewayCredentialVault::class)->resolve($profile));
         }
 
         public function verifyEvent(PaymentGatewayProfile $profile, array $payload, string $signature): ?array
         {
-            $credentials = $profile->getAttribute('encrypted_credentials');
+            $credentials = app(GatewayCredentialVault::class)->resolve($profile);
             if (! is_array($credentials) || ! hash_equals(
                 hash_hmac('sha256', json_encode($payload, JSON_THROW_ON_ERROR), (string) $credentials['secret']),
                 $signature,
@@ -66,6 +67,7 @@ it('accepts signed non-paid callbacks exactly once and rejects stale or rotated 
     $id = $this->postJson($base, ['provider' => 'stripe', 'mode' => 'sandbox', 'allowed_currencies' => ['PKR']], $headers)
         ->assertCreated()->json('data.id');
     $profile = $base.'/'.$id;
+    activateTestTenantContext($scope);
     $credentialToken = app(IssueGatewayCredentialToken::class)->handle($id, 'fixture-merchant', $secret)['token'];
     $this->postJson($profile.'/credentials', [
         'configuration_version' => 1,
@@ -104,6 +106,7 @@ it('accepts signed non-paid callbacks exactly once and rejects stale or rotated 
     $this->app['auth']->forgetGuards();
     Sanctum::actingAs($scope['actor'], ['tenant:'.$scope['tenant_id'], 'tenant:access']);
     $this->postJson($profile.'/transitions', ['operation' => 'disable', 'configuration_version' => 2], $headers)->assertOk();
+    activateTestTenantContext($scope);
     $replacementToken = app(IssueGatewayCredentialToken::class)->handle($id, 'fixture-merchant', $replacement)['token'];
     $this->postJson($profile.'/credentials', [
         'configuration_version' => 2,

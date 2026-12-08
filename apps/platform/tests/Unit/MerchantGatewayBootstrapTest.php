@@ -19,7 +19,9 @@ it('does not serialize merchant credential references', function (): void {
     $profile = new PaymentGatewayProfile([
         'secret_reference' => 'synthetic-reference',
         'merchant_reference_hash' => str_repeat('a', 64),
+        'encrypted_credentials' => 'placeholder-only',
     ]);
 
-    expect($profile->toArray())->not->toHaveKeys(['secret_reference', 'merchant_reference_hash']);
+    expect($profile->toArray())->not->toHaveKeys(['secret_reference', 'merchant_reference_hash', 'encrypted_credentials']);
+    expect(method_exists($profile, 'getEncryptedCredentialsAttribute'))->toBeFalse();
 });
