@@ -169,6 +169,9 @@ test("one CI command executes migration, quality, queue, rollback and reapply ev
   assert.match(evidenceVerifier, /migration status contains pending migrations/);
   assert.match(evidenceVerifier, /exact expected migration set/);
   assert.match(evidenceVerifier, /exact tenant-table source manifest/);
+  assert.match(evidenceVerifier, /comm -23/);
+  assert.match(evidenceVerifier, /comm -13/);
+  assert.match(evidenceVerifier, /Expected source tenant table count/);
   assert.match(evidenceVerifier, /exact canonical forced-RLS policy/);
   assert.match(evidenceVerifier, /persistent worker receipt/);
   assert.match(evidenceVerifier, /Valkey health result is not PONG/);

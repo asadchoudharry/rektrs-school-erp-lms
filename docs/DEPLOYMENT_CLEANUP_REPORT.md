@@ -90,12 +90,28 @@ deployment or acceptance.
   limit, the acceptance-harness copy, and the PHP test's container-root
   fallback. Production image contents and production PHP memory settings
   remain unchanged.
-- The Source Quality and Platform Runtime runs triggered by commit
-  `869abcf76ad06583315d5ce75fc3f699b90e1845` are superseded by this correction.
-  The next exact-head runs must pass the full Node and Laravel/Pest suites,
-  PostgreSQL/Valkey checks, rollback/migration, worker, scheduler, RLS
-  inventory and commit-bound evidence verification before runtime is marked
-  accepted.
+- Exact-head Source Quality run `48670780812` on commit
+  `4fb10764454b74b06fc7dad74cc57b326af460d3` passed ESLint, the build and
+  **611/611 Node tests**; PHP style run `48670780908` also passed.
+- Platform Runtime run `48670780848` completed the runtime acceptance gate:
+  **482/482 Pest tests passed (3,466 assertions)**; all 93 migrations applied,
+  rollback and reapply completed, application health passed, worker probe was
+  processed, scheduler was healthy, Valkey returned PONG, and the five
+  persistent services were healthy. The PostgreSQL inventory contained 396
+  unique tenant tables, each with RLS enabled/forced and the canonical policy.
+  The artifact recorded `status=passed`, all 15 evidence-file SHA-256 checks
+  passed, and the artifact was uploaded as
+  `platform-runtime-cd6be538fe4d5d2ba768c5741b00dea681633255-48670780848`
+  (artifact ID `16467279219`).
+- The final evidence-verification step rejected only the comparison between
+  the migration-derived expected tenant-table manifest and the 396-row live
+  RLS inventory. This is a real evidence-integrity failure, so runtime is not
+  yet accepted. The verifier is being enhanced to print both set differences
+  and counts without relaxing the exact-match gate; the next run will identify
+  the precise source-manifest mismatch.
+- The 512 MB test memory and container-root acceptance-script fixes are proven
+  by the successful full Pest run. The external Vercel status remains
+  owner-blocked and was not changed.
 - Local `container.exec` remains unavailable with `ClientError` before shell
   startup. GitHub Actions is the execution environment for this verification.
   The external Vercel status remains owner-blocked and was not changed.
