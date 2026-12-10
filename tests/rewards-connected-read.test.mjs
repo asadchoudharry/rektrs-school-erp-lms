@@ -78,7 +78,8 @@ test("reward student selector preserves scoped transport and contract parity", a
   assert.match(ui, /row\.attributes\.display_name/);
   assert.doesNotMatch(ui, /student_number|given_name|family_name/);
   assert.doesNotMatch(ui, /clients\.sis\.listStudents/);
-  assert.match(contract, /attributes: \{ display_name: string \}/);
+  assert.match(source, /attributes: \{ display_name: string \}/);
+  assert.match(contract, /display_name: \{ type: string, minLength: 1, maxLength: 260 \}/);
   assert.match(dart, /class RewardStudent/);
   assert.match(dart, /eligibleStudents\(/);
   assert.match(dart, /displayName/);

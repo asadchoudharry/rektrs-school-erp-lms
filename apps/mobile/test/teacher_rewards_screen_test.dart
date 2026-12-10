@@ -38,7 +38,7 @@ class _Transport implements SisTransport {
       'data': <JsonMap>[
         if (!empty)
           if (path.startsWith('/api/v1/rewards/students?'))
-            {'id': 'student-a', 'attributes': <String, Object?>{'student_number': 'A001', 'given_name': 'Assigned', 'family_name': 'Learner'}}
+            {'id': 'student-a', 'attributes': <String, Object?>{'display_name': 'Assigned Learner'}}
           else if (path.startsWith('/api/v1/rewards/badge-definitions?'))
             {'id': 'badge-a', 'attributes': <String, Object?>{'name': 'Merit Star'}},
       ],
@@ -65,7 +65,7 @@ Future<void> openScreen(WidgetTester tester, _Transport transport) async {
 Future<void> chooseStudent(WidgetTester tester) async {
   await tester.tap(find.byType(DropdownButtonFormField<String>).first);
   await tester.pumpAndSettle();
-  await tester.tap(find.textContaining('A001').last);
+  await tester.tap(find.textContaining('Assigned Learner').last);
   await tester.pumpAndSettle();
 }
 

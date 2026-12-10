@@ -1,6 +1,7 @@
 <?php
 
 use App\Contracts\Tenancy\TenantContext;
+use App\Domain\Identity\Actions\UpsertTenantRole;
 use App\Domain\Rewards\Actions\AwardPoints;
 use App\Domain\Rewards\Models\RewardBadgeDefinition;
 use App\Support\Tenancy\PostgresTenantScope;
@@ -148,14 +149,13 @@ it('lists only eligible reward students and denies selection without award permi
     $this->getJson($url, $f['headers'])->assertForbidden();
 });
 
-
 it('provisions reward permissions on teacher roles without granting badge administration', function (): void {
     $f = rewardsFixture('teacher-reward-role-profile');
     DB::table('tenant_memberships')->where('user_id', $f['actor']->getKey())->update([
         'permissions' => json_encode(['identity.roles.manage'], JSON_THROW_ON_ERROR),
     ]);
 
-    $result = app(\App\Domain\Identity\Actions\UpsertTenantRole::class)->handle($f['actor'], [
+    $result = app(UpsertTenantRole::class)->handle($f['actor'], [
         'role_key' => 'teacher',
         'name' => 'Teacher',
         'permissions' => ['rewards.points.award'],
