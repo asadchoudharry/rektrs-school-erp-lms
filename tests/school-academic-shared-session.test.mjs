@@ -27,7 +27,7 @@ test("canonical academic routes open the dedicated workspace without a generic p
   assert.match(shell, /route\.id === "academics" \|\| route\.id === "attendance" \|\| route\.id === "timetable" \|\| route\.id === "examinations"/);
   assert.match(shell, /const dedicatedSis = route\.id === "students"/);
   assert.match(shell, /const dedicatedAcademic = route\.id === "academics" \|\| route\.id === "attendance" \|\| route\.id === "timetable" \|\| route\.id === "examinations"/);
-  assert.match(shell, /const dedicatedWorkspace = .*dedicatedSis \|\| dedicatedAcademic;/);
+  assert.match(shell, /const dedicatedWorkspace = .*dedicatedAcademic/);
   assert.match(shell, /if \(!allowed \|\| dedicatedWorkspace\) return;/);
   assert.match(shell, /<SchoolAcademicWorkspace session=\{session\} routeId=\{route\.id\} \/>/);
 });

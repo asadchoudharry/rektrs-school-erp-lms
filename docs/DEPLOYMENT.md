@@ -72,7 +72,9 @@ On a push to staging, .github/workflows/staging-live-smoke.yml waits for the
 source-bound release marker to match the live origin, then runs the Dokploy
 healthcheck for Laravel /up and the frontend. A repository runtime pass does
 not prove live Dokploy deployment; a live smoke pass does not prove
-authenticated owner/role UAT or production readiness.
+authenticated owner/role UAT or production readiness. This evidence also does
+not prove approved data, provider/device conformance, authenticated role UAT or
+production readiness.
 
 For live staging acceptance verify:
 

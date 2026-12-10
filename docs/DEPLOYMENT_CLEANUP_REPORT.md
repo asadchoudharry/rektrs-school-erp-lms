@@ -94,14 +94,21 @@ deployment or acceptance.
   review-required, two academic assertions expected superseded implementation
   details, one communications assertion expected obsolete UI copy, one
   deployment-doc heading assertion, and one additional related parity count.
-- All eight deployment regression tests in
-  `tests/staging-deployment-bundle.test.mjs` passed in that full suite.
-  The current follow-up updates stale assertions to the actual source behavior
-  while preserving fail-closed AI provider/promotion semantics. Exact-head
-  Source Quality rerun is pending.
-- Platform Runtime run `48662941546` is executing the canonical
-  Laravel/PostgreSQL/Valkey runtime acceptance and evidence-verification gate
-  for the same branch. Its final result remains pending at this report revision.
+- Exact-head Source Quality run `48663876451` on commit
+  `de29c29739db43edff4ec1aba38cb2cb2585d686` passed `npm ci`, `npm run lint`
+  (0 errors, 7 warnings), canonical Dokploy Compose validation and deployment
+  shell syntax. `npm test` still had three stale assertions: the exam view's
+  returned class/section/subject labels, the expanded dedicated-workspace
+  expression, and the required live-smoke acceptance wording. All eight
+  deployment regression tests passed.
+- The three remaining source assertions are aligned in the next batched
+  commit. The Laravel test image's development stage also now sets
+  `memory_limit=512M`; the prior Platform Runtime run `48662941546` failed
+  after its PHP process exhausted the default 128 MB while loading
+  `apps/platform/routes/api.php` for `StaffDigitalIdCardsTest`. This changes
+  only the test/development image, not production PHP memory settings.
+- The exact-head Source Quality and Platform Runtime reruns will verify these
+  corrections and retain their own results.
 - The Vercel external status/integration remains owner-blocked and is not
   changed by this verification work.
 

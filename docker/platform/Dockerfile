@@ -45,6 +45,7 @@ RUN composer install \
     --no-scripts
 
 FROM php-base AS development
+RUN printf 'memory_limit=512M\n' > /usr/local/etc/php/conf.d/99-test-memory.ini
 COPY apps/platform ./
 COPY --from=dependencies /app/vendor ./vendor
 COPY --from=assets /build/public/build ./public/build
