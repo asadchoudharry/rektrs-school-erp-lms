@@ -81,6 +81,7 @@ it('deletes all nine sports register types through authenticated routes with ret
         'student_id' => $student->getKey(),
     ]);
 
+    activateTestTenantContext($context);
     $employeeId = (string) Str::uuid7();
     DB::table('employees')->insert([
         'id' => $employeeId,
@@ -180,6 +181,7 @@ it('deletes all nine sports register types through authenticated routes with ret
         'venues' => ['sport_venues', $venue],
     ];
 
+    activateTestTenantContext($context);
     foreach ($tables as $register => [$table, $id]) {
         expect(DB::table($table)->where('id', $id)->value('deleted_at'))->not->toBeNull()
             ->and(DB::table('audit_events')
