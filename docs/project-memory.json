@@ -457,5 +457,23 @@
       "version": 72,
       "outcome": "Authenticated global platform fresh-school setup and independent activation merged in PR #53, passed exact merged canonical runtime (126 tests, 972 assertions), full source/build (553 tests) and checkpoint-72 live marker/health. Owner accounts, authenticated browser/role and native new-data acceptance remain pending."
     }
-  ]
+  ],
+  "delivery_candidates": {
+    "empty_tenant_recovery_367": {
+      "branch": "chatgpt/empty-tenant-restore-367",
+      "status": "ready_for_supervisor_verification_local_slice",
+      "data_policy": "empty fresh tenants; synthetic test-only; no legacy imports",
+      "report": "docs/EMPTY_TENANT_RECOVERY_367_REPORT.md",
+      "evidence": "docs/acceptance/empty-tenant-recovery-367.json",
+      "verified": {
+        "php_tests": 4,
+        "php_assertions": 38,
+        "targeted_node_tests": 28,
+        "forced_rls_tables": 396,
+        "recovery_ms": 1810,
+        "cleanup": true
+      },
+      "remaining": "Existing full-source/lint and bearer-auth test failures; Docker runtime, authenticated browser and real production recovery remain unverified."
+    }
+  }
 }

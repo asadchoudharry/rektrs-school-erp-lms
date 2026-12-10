@@ -1,5 +1,10 @@
 # Phase 2 institution onboarding and provisioning acceptance
 
+## Cycle 367 additional local verification
+
+Native provisioning, owner claim, academic setup and confirmed activation leave learner/family/import tables empty. An actual isolated dump/restore preserves both a completed school and a pending school; wrong/unset tenant scope is rejected as empty-data evidence. Local evidence only: `acceptance/empty-tenant-recovery-367.json`; authenticated browser and production recovery remain separate.
+
+
 Status: **Fresh SaaS setup runtime and latest live smoke passed; role/browser acceptance pending**
 
 Date: 4 October 2026

@@ -1,5 +1,10 @@
 # Functional completion audit
 
+## Cycle 367 local empty-school recovery evidence
+
+The isolated synthetic database recovery slice passed; it does not mark any module production accepted. See `EMPTY_TENANT_RECOVERY_367_REPORT.md` for exact executed tests, source hashes and existing full-gate blockages.
+
+
 Audit date: 4 October 2026.
 
 ## Executive truth
