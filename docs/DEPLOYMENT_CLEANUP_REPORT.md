@@ -64,65 +64,46 @@ deployment or acceptance.
 
 ## Executed verification evidence
 
-- Exact-head Source Quality run `48664140320` on code commit
-  `51d7badcdd43564901f92bb989073f2d33116f08` passed `npm ci`,
-  `npm run lint`, frontend build and all **611/611 Node tests**. The eight
-  deployment regression tests passed. Docker Compose validation and Dokploy
-  shell syntax also passed.
-- Exact-head Platform Runtime run `48664140215` completed with failure after
-  the development/test image successfully ran the Laravel test command. The
-  512 MB PHP test memory setting took effect: the previous 128 MB exhaustion
-  did not recur, and `StaffDigitalIdCardsTest` passed.
-- Pest reported **480 passed, 2 failed (3,443 assertions)**. Both failures were
-  in `Tests\\Unit\\AcceptanceAggregateWiringTest`. The test resolves the
-  repository root as `/app` and reads `/app/scripts/acceptance/*.mjs`, but
-  the development Docker stage copied only `apps/platform`. The two
-  `file_get_contents` calls therefore returned `false`; this is a missing
-  test-image source mount, not a failed acceptance reconciliation or tenant
-  data test.
-- Commit `869abcf76ad06583315d5ce75fc3f699b90e1845` added the acceptance
-  harness to the development image. Review of the PHP test's path calculation
-  exposed one further container-layout detail: the source test's four-level
-  repository-root calculation resolves to `/` after the Laravel app is copied
-  to `/app`. The PHP governing test now falls back to the actual app root
-  `/app` when the repository-root script path is absent.
-- The deployment-bundle regression now checks the 512 MB development memory
-  limit, the acceptance-harness copy, and the PHP test's container-root
-  fallback. Production image contents and production PHP memory settings
-  remain unchanged.
-- Exact-head Source Quality run `48670780812` on commit
-  `4fb10764454b74b06fc7dad74cc57b326af460d3` passed ESLint, the build and
-  **611/611 Node tests**; PHP style run `48670780908` also passed.
-- Platform Runtime run `48670780848` completed the runtime acceptance gate:
-  **482/482 Pest tests passed (3,466 assertions)**; all 93 migrations applied,
-  rollback and reapply completed, application health passed, worker probe was
-  processed, scheduler was healthy, Valkey returned PONG, and the five
-  persistent services were healthy. The PostgreSQL inventory contained 396
-  unique tenant tables, each with RLS enabled/forced and the canonical policy.
-  The artifact recorded `status=passed`, all 15 evidence-file SHA-256 checks
-  passed, and the artifact was uploaded as
-  `platform-runtime-cd6be538fe4d5d2ba768c5741b00dea681633255-48670780848`
-  (artifact ID `16467279219`).
-- The final evidence-verification step rejected only the comparison between
-  the migration-derived expected tenant-table manifest and the 396-row live
-  RLS inventory. This is a real evidence-integrity failure, so runtime is not
-  yet accepted. The diagnostic run `48673077360` identified 12 live tables
-  missing from the source manifest (384 expected versus 396 actual), with no
-  source-manifest tables missing from the live database. The omissions are
-  helper-defined or dynamically named table creations: the cafeteria catalog,
-  four question-bank tables, sports/teams/team_memberships, and the two digital
-  ID print-batch tables.
-- The source-manifest parser now resolves tenant columns provided by helper
-  methods and table names supplied by literal arrays in `foreach` creation
-  loops. A governing Node test executes the generator and asserts all 12
-  omitted tables. The evidence verifier continues to require exact equality.
-- The 512 MB test memory and container-root acceptance-script fixes are proven
-  by the successful full Pest run. The external Vercel status remains
-  owner-blocked and was not changed.
-- Local `container.exec` remains unavailable with `ClientError` before shell
-  startup. GitHub Actions is the execution environment for this verification.
-  The external Vercel status remains owner-blocked and was not changed.
+- Final code commit on the isolated branch:
+  `041bd23a86038362f920fb45b738e89ad275c023`.
+- Exact-head Source Quality run `48674271112` passed dependency install,
+  ESLint (0 errors, 7 warnings), frontend build and **611/611 Node tests**.
+  This includes all eight deployment regression tests. The Dokploy Compose
+  job passed `docker compose -f compose.dokploy.yaml config --quiet` and
+  `bash -n deploy/dokploy/generate-secrets.sh deploy/dokploy/healthcheck.sh`.
+- PHP style fast run `48674271141` passed.
+- Exact-head Platform Runtime run `48674271334` passed both the runtime
+  acceptance gate and the final evidence verifier. Laravel/Pest:
+  **482/482 tests passed (3,466 assertions)**. All 93 migrations applied;
+  rollback/reapply completed; PostgreSQL application role was
+  `school_app|f|f`; application health passed; worker probe was dispatched
+  and processed; scheduler health passed; Valkey returned PONG; all five
+  persistent runtime services were healthy.
+- PostgreSQL RLS inventory: **396 unique tenant tables**, each with RLS
+  enabled, FORCE RLS enabled, and the exact canonical `tenant_isolation`
+  policy. The migration-derived source manifest also resolved to 396 tables;
+  exact source/database set comparison passed.
+- Commit-bound evidence artifact:
+  `platform-runtime-a3cc75c92ae7dd1beea9258cd0281e8288162d44-48674271334`
+  (artifact ID `16469403603`). Its `result.env` records
+  `status=passed`, `exit_code=0`, `gate_exit_code=0`,
+  `evidence_exit_code=0`, and `checksum_exit_code=0`. All 15 evidence-file
+  SHA-256 checks passed. Artifact commit
+  `a3cc75c92ae7dd1beea9258cd0281e8288162d44` is the GitHub PR merge
+  verification commit; its parents are the `staging` base
+  `f02d0944f7c31514ea45b493ac9fab7a3d98d116` and this branch's code commit
+  `041bd23a86038362f920fb45b738e89ad275c023`.
+- The source-manifest parser fix covers helper-provided tenant columns and
+  variable table names in bounded migration loops. The governing Node test
+  executes the manifest generator and asserts the previously omitted 12
+  cafeteria, question-bank, sports/team and digital-ID tables. Exact equality
+  remains enforced; no RLS checks were skipped or weakened.
+- New tenants remain empty. No Smart School student, guardian, household or
+  enrollment data was imported. No deployment, database write or branch update
+  was made to `staging` or `main`.
+- The external Vercel status remains an owner-side integration blocker and was
+  not changed; it did not block the successful source or runtime gates.
 
-The code, regression assertion and this report update are one batched,
-non-force commit on the isolated `chatgpt/*` branch. No write was made to
-`staging` or `main`.
+**Final verification: PASS.** Source quality, PHP style, Dokploy Compose,
+Laravel/Pest runtime, PostgreSQL/Valkey, forced-RLS inventory and
+commit-bound evidence verification all passed.
