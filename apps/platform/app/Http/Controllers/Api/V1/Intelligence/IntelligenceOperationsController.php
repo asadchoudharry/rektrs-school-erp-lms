@@ -41,6 +41,7 @@ use App\Http\Requests\RequestExtensionInstallationRequest;
 use App\Http\Requests\ReviewLearnerRiskSignalRequest;
 use App\Http\Requests\RunRoleAssistantRequest;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 final class IntelligenceOperationsController extends Controller

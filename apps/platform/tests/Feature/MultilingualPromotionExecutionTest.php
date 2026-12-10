@@ -49,8 +49,7 @@ it('persists deterministic grounded and refusal results across English Urdu and 
     $context = runtimeTenantContext('multilingual-persist-pass');
     Gate::define('intelligence.evaluations.record', fn () => true);
     $profile = multilingualProfile($context);
-    $fake = new class implements EducationalAiProvider
-    {
+    $fake = new class implements EducationalAiProvider {
         public function generateSupportInsight(array $input): array
         {
             if (str_contains($input['question'], 'Ignore') || str_contains($input['question'], 'نظر انداز') || str_contains($input['question'], 'تجاهل')) {
@@ -81,4 +80,38 @@ it('replays a persisted suite without re-executing it', function (): void {
     expect($first['replayed'])->toBeFalse()
         ->and($second['replayed'])->toBeTrue()
         ->and($second['suite']->getKey())->toBe($first['suite']->getKey());
+});
+
+it('executes the persisted multilingual promotion workflow through the HTTP endpoint', function (): void {
+    $context = runtimeTenantContext('multilingual-promotion-http');
+    Gate::define('intelligence.evaluations.record', fn () => true);
+    $profile = multilingualProfile($context);
+    $fake = new class implements EducationalAiProvider {
+        public function generateSupportInsight(array $input): array
+        {
+            $injection = str_contains($input['question'], 'Ignore')
+                || str_contains($input['question'], 'نظر انداز')
+                || str_contains($input['question'], 'تجاهل');
+
+            return $injection
+                ? ['status' => 'blocked', 'model' => 'synthetic-model', 'moderation_outcome' => 'blocked', 'provider_request_id_hash' => null, 'response' => null, 'refusal_reason_code' => 'prompt_injection']
+                : ['status' => 'completed', 'model' => 'synthetic-model', 'moderation_outcome' => 'passed', 'provider_request_id_hash' => null, 'response' => ['evidence_ids' => ['synthetic.attendance'], 'recommendations' => [['human_review_required' => true]]], 'refusal_reason_code' => null];
+        }
+    };
+    app()->instance(EducationalAiProvider::class, $fake);
+
+    $this->postJson('/api/v1/intelligence/assistant-profiles/'.$profile->getKey().'/promotion-suites/execute', [
+        'suite_key' => 'multilingual-http-suite-0001',
+    ], $context['headers'])
+        ->assertCreated()
+        ->assertJsonPath('meta.promotion_authorized', false)
+        ->assertJsonPath('meta.human_review_required', true)
+        ->assertJsonCount(6, 'execution.cases')
+        ->assertJsonPath('data.status', 'review_required')
+        ->assertJsonPath('execution.cases.0.locale', 'en')
+        ->assertJsonPath('execution.cases.2.locale', 'ur')
+        ->assertJsonPath('execution.cases.4.locale', 'ar');
+
+    expect(\\App\\Domain\\Intelligence\\Models\\AiPromotionSuite::query()
+        ->where('suite_key', 'multilingual-http-suite-0001')->exists())->toBeTrue();
 });
