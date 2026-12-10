@@ -1,10 +1,10 @@
 <?php
 
 use App\Contracts\Tenancy\TenantContext;
+use App\Domain\Identity\Actions\UpsertTenantRole;
 use App\Domain\Rewards\Actions\AwardBadge;
 use App\Domain\Rewards\Actions\AwardPoints;
 use App\Domain\Rewards\Actions\CreateBadgeDefinition;
-use App\Domain\Identity\Actions\UpsertTenantRole;
 use App\Domain\Sis\Models\Enrollment;
 use App\Domain\Sis\Models\Student;
 use App\Support\Tenancy\PostgresTenantScope;
