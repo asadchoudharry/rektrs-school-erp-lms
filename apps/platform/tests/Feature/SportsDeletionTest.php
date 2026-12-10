@@ -181,8 +181,8 @@ it('deletes all nine sports register types through authenticated routes with ret
         'venues' => ['sport_venues', $venue],
     ];
 
-    activateTestTenantContext($context);
     foreach ($tables as $register => [$table, $id]) {
+        activateTestTenantContext($context);
         expect(DB::table($table)->where('id', $id)->value('deleted_at'))->not->toBeNull()
             ->and(DB::table('audit_events')
                 ->where('action', 'sports.'.$register.'.deleted')
