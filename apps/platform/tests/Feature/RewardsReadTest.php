@@ -171,7 +171,6 @@ it('provisions reward permissions on teacher roles without granting badge admini
         ->and($result['role']->permissions)->not->toContain('rewards.badges.manage');
 });
 
-
 it('provisions and assigns the teacher rewards role through the governed identity workflow', function (): void {
     $f = rewardsFixture('teacher-reward-role-assignment');
     DB::table('tenant_memberships')->where('user_id', $f['actor']->getKey())->update([
