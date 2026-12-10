@@ -25,6 +25,7 @@ use App\Http\Controllers\Api\V1\Authentication\FreshOwnerAcademicSetupController
 use App\Http\Controllers\Api\V1\Authentication\FreshSchoolOwnerClaimController;
 use App\Http\Controllers\Api\V1\Authentication\InvitedStaffRegistrationController;
 use App\Http\Controllers\Api\V1\Cafeteria\CafeteriaCatalogController;
+use App\Http\Controllers\Api\V1\Cafeteria\CafeteriaOrderController;
 use App\Http\Controllers\Api\V1\CampusSafety\CampusSafetyCenterController;
 use App\Http\Controllers\Api\V1\Career\CareerAlumniCenterController;
 use App\Http\Controllers\Api\V1\Communication\CommunicationCampaignController;
@@ -1454,3 +1455,10 @@ Route::prefix('v1/sports')
         Route::get('{register}/{record}', [SportsRegisterController::class, 'show'])
             ->whereIn('register', ['sports', 'teams', 'team-memberships', 'sporting-events', 'competitions', 'practice-schedules'])->whereUuid('record');
     });
+
+Route::prefix('v1/cafeteria/orders')->middleware(['auth:sanctum','tenant.context','tenant.access'])->group(function (): void {
+ Route::get('/',[CafeteriaOrderController::class,'index'])->name('api.v1.cafeteria.orders.index');
+ Route::post('/',[CafeteriaOrderController::class,'store'])->name('api.v1.cafeteria.orders.store');
+ Route::get('{order}',[CafeteriaOrderController::class,'show'])->whereUuid('order')->name('api.v1.cafeteria.orders.show');
+ Route::post('{order}/serve',[CafeteriaOrderController::class,'serve'])->whereUuid('order')->name('api.v1.cafeteria.orders.serve');
+});
