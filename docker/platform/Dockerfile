@@ -46,6 +46,11 @@ RUN composer install \
 
 FROM php-base AS development
 RUN apt-get update && apt-get install -y --no-install-recommends poppler-utils zbar-tools imagemagick librsvg2-bin \
+    && command -v pdftoppm \
+    && command -v rsvg-convert \
+    && command -v identify \
+    && command -v compare \
+    && command -v zbarimg \
     && rm -rf /var/lib/apt/lists/*
 COPY apps/platform ./
 COPY --from=dependencies /app/vendor ./vendor

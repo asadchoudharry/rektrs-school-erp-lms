@@ -47,10 +47,6 @@ body {
         overflow: hidden !important;
     }
 
-    .digital-id-print-toolbar {
-        display: none !important;
-    }
-
     .digital-id-print-frame {
         display: block !important;
         width: 340px !important;

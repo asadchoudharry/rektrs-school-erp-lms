@@ -1299,8 +1299,14 @@ paths:
         - { name: card, in: path, required: true, schema: { type: string, format: uuid } }
         - { name: render, in: path, required: true, schema: { type: string, format: uuid } }
       responses:
-        "200": { description: Browser print view with the governed PDF embedded }
-        "403": { description: Dedicated print permission required }
+        "200":
+          description: Private browser document containing the released digital ID PDF
+          content:
+            text/html:
+              schema: { type: string }
+        "401": { description: Authentication required }
+        "403": { description: sis.student_id.print and student read permissions required }
+        "404": { description: Scoped student card or render not found }
         "409": { description: Card or artifact no longer eligible for print }
   /api/v1/sis/digital-id-cards/{card}/renders/{render}/download:
     get:
@@ -1469,8 +1475,14 @@ paths:
         - { name: card, in: path, required: true, schema: { type: string, format: uuid } }
         - { name: render, in: path, required: true, schema: { type: string, format: uuid } }
       responses:
-        "200": { description: Browser print view with the governed PDF embedded }
-        "403": { description: Dedicated print permission required }
+        "200":
+          description: Private browser document containing the released digital ID PDF
+          content:
+            text/html:
+              schema: { type: string }
+        "401": { description: Authentication required }
+        "403": { description: operations.staff_id.print and staff read permissions required }
+        "404": { description: Scoped staff card or render not found }
         "409": { description: Card or artifact no longer eligible for print }
   /api/v1/operations/staff-digital-id-cards/{card}/renders/{render}/download:
     get:

@@ -9,7 +9,6 @@
 <body>
     <main class="digital-id-print-shell">
         <div class="digital-id-print-toolbar" aria-label="Print controls">
-            <button type="button" onclick="document.getElementById('digital-id-pdf').contentWindow.print()">Print card</button>
             <a href="data:application/pdf;base64,{{ $pdfBase64 }}" download="{{ $kind }}-digital-id.pdf">Download PDF</a>
         </div>
         <iframe

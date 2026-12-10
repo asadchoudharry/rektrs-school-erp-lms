@@ -376,6 +376,14 @@ it('renders a private staff PDF artifact and preserves quarantine on worker repl
         'created_at' => now(),
     ]);
     DB::table('tenant_document_artifacts')->where('id', $artifact->id)->update(['status' => 'released']);
+    $printView = $this->get(route('api.v1.operations.staff-digital-id-cards.print-view', [
+        'card' => $card['data']['id'],
+        'render' => $renderId,
+    ]));
+    $printView->assertOk()
+        ->assertHeader('content-type', 'text/html; charset=UTF-8')
+        ->assertSee('application/pdf')
+        ->assertDontSee('Print card');
     expect($download->download($f['actor'], 'staff', $card['data']['id'], $renderId))->toBe($pdf);
     $path = 'digital-id/'.$f['tenant_id'].'/'.$renderId.'.pdf';
     Storage::disk('local')->put($path, '%PDF-tampered');
