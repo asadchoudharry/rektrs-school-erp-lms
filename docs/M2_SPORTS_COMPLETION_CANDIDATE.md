@@ -1,0 +1,3 @@
+# M2 Sports Slice 9 — acceptance candidate
+
+Adds real Sanctum token role journeys for institution administrator, sports_register_manager and read-only sports_coach, including cross-tenant record denial, mutation denial, selector denial, unauthenticated denial and audit assertions. Adds root Node source regression checks for production Inertia mounting, all nine register surfaces, role-gated mutations, accessible status/dialog states and minimum-disclosure selectors. The supplied Sports HTML reference is the visual baseline; this candidate uses the production Tailwind shell and responsive register cards/tables. Actual browser screenshot/keyboard visual parity, live role UAT and PostgreSQL runtime execution remain supervisor gates.
