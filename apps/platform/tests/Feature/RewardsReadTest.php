@@ -138,6 +138,9 @@ it('lists only eligible reward students and denies selection without award permi
     $this->getJson($url, $f['headers'])->assertOk()->assertJsonCount(1, 'data')
         ->assertJsonPath('data.0.id', $f['input']['student_id'])
         ->assertJsonPath('data.0.attributes.display_name', 'Synthetic')
+        ->assertJsonPath('meta.current_page', 1)
+        ->assertJsonPath('meta.per_page', 25)
+        ->assertJsonPath('meta.total', 1)
         ->assertJsonMissingPath('data.0.attributes.student_number')
         ->assertJsonMissingPath('data.0.attributes.given_name')
         ->assertJsonMissingPath('data.0.attributes.family_name');
