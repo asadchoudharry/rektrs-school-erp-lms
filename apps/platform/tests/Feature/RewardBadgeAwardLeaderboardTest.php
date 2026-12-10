@@ -86,11 +86,25 @@ it('limits teacher leaderboard and badge award history to actively assigned lear
         'admitted_on' => '2026-08-01',
         'status' => 'active',
     ]);
+    $assignedSection = DB::table('academic_sections')->where('id', $f['section_id'])->first();
+    $otherSectionId = (string) Str::uuid7();
+    DB::table('academic_sections')->insert([
+        'id' => $otherSectionId,
+        'tenant_id' => $f['tenant_id'],
+        'campus_id' => $f['campus_id'],
+        'academic_class_id' => $assignedSection->academic_class_id,
+        'code' => 'OTHER',
+        'name' => 'Unassigned Section',
+        'capacity' => 20,
+        'status' => 'active',
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
     Enrollment::query()->create([
         'student_id' => $otherStudent->getKey(),
         'campus_id' => $f['campus_id'],
         'academic_session_id' => $f['session'],
-        'academic_section_id' => $f['section_id'],
+        'academic_section_id' => $otherSectionId,
         'started_on' => '2026-08-01',
         'status' => 'active',
     ]);
