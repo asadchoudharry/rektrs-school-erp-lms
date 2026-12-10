@@ -29,6 +29,7 @@ use App\Http\Controllers\Api\V1\CampusSafety\CampusSafetyCenterController;
 use App\Http\Controllers\Api\V1\Career\CareerAlumniCenterController;
 use App\Http\Controllers\Api\V1\Communication\CommunicationAdminController;
 use App\Http\Controllers\Api\V1\Communication\CommunicationCampaignController;
+use App\Http\Controllers\Api\V1\Communication\CommunicationDeliveryReceiptQueryController;
 use App\Http\Controllers\Api\V1\Communication\SendqonDeliveryCallbackController;
 use App\Http\Controllers\Api\V1\FamilyEngagement\FamilyEngagementCenterController;
 use App\Http\Controllers\Api\V1\Finance\AdmissionsFinanceQueryController;
@@ -1075,7 +1076,7 @@ Route::prefix('v1')
             ->name('api.v1.live-classes.sessions.index');
         Route::get('communications/campaigns', [LmsCommunicationsQueryController::class, 'communications'])
             ->name('api.v1.communications.campaigns.index');
-        Route::get('communications/delivery-receipts', [\\App\\Http\\Controllers\\Api\\V1\\Communication\\CommunicationDeliveryReceiptQueryController::class, 'index'])
+        Route::get('communications/delivery-receipts', [CommunicationDeliveryReceiptQueryController::class, 'index'])
             ->name('api.v1.communications.delivery-receipts.index');
         Route::post('lms/courses', [LmsCourseController::class, 'store'])
             ->name('api.v1.lms.courses.store');

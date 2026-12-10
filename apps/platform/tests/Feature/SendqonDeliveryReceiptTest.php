@@ -309,3 +309,35 @@ it('P1-R08 rejects a service actor without the receipt read permission', functio
  $this->getJson('/api/v1/communications/delivery-receipts?delivery_id='.Str::uuid(),[...$setup['headers'],'Authorization'=>'Bearer '.$setup['token']])->assertForbidden();
  activateTestTenantContext($setup);
 });
+
+
+it('P1-R09 allows an authorized school settings user to read receipts without the ingestion worker role', function (): void {
+    $setup = p1ReceiptSetup('p1-receipt-human-settings-reader');
+    $delivery = p1ReceiptDelivery($setup, 'fixture-message-human-reader');
+    $payload = ['id' => 'fixture-event-human-reader', 'message_id' => 'fixture-message-human-reader', 'status' => 'delivered'];
+    p1ReceiptPost($this, $setup, p1ReceiptBody($payload, $setup['secret']))->assertOk();
+    $reader = User::query()->create([
+        'name' => 'Synthetic communications administrator',
+        'email' => Str::uuid7().'@example.test',
+        'password' => Str::random(64),
+        'status' => 'active',
+    ]);
+    TenantMembership::query()->create([
+        'user_id' => $reader->getKey(),
+        'role_key' => 'institution_admin',
+        'permissions' => ['communications.delivery_receipts.read'],
+        'status' => 'active',
+        'accepted_at' => now(),
+    ]);
+    $token = $reader->createToken('school-settings-reader', [
+        'tenant:'.$setup['tenant_id'],
+        'tenant:access',
+        'communications.delivery_receipts.read',
+    ], now()->addHour())->plainTextToken;
+    app('auth')->forgetGuards();
+    $this->getJson('/api/v1/communications/delivery-receipts?delivery_id='.$delivery->getKey(), [
+        ...$setup['headers'],
+        'Authorization' => 'Bearer '.$token,
+    ])->assertOk()->assertJsonPath('meta.total', 1)->assertJsonPath('data.0.status', 'delivered');
+    activateTestTenantContext($setup);
+});

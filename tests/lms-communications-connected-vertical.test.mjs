@@ -114,7 +114,10 @@ test("Sendqon receipt read API is tenant and service-actor scoped", async () => 
  const [routes,controller,provider,contract,workspace]=await Promise.all([read("apps/platform/routes/api.php"),read("apps/platform/app/Http/Controllers/Api/V1/Communication/CommunicationDeliveryReceiptQueryController.php"),read("apps/platform/app/Providers/AppServiceProvider.php"),read("packages/api-contracts/generated/typescript/lms-communications-client.ts"),read("app/school-lms-communications-workspace.tsx")]);
  assert.ok(routes.includes("communications/delivery-receipts"));
  assert.ok(controller.includes("communications.delivery_receipts.read"));
- assert.ok(controller.includes("communications_delivery_worker"));
+ assert.ok(controller.includes("Gate::authorize('communications.delivery_receipts.read')"));
+ assert.ok(workspace.includes('hasPermission(session, "communications.delivery_receipts.read")'));
+ assert.ok(workspace.includes("<Communications session={session}"));
+ assert.ok(workspace.includes("Per-message provider receipts"));
  assert.ok(controller.includes("receipts.tenant_id"));
  assert.ok(controller.includes("paginate("));
  assert.ok(!controller.includes("provider_message_id_hash") && !controller.includes("destination_hash") && !controller.includes("payload_hash") && !controller.includes("signature_hash"));

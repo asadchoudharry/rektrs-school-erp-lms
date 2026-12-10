@@ -120,7 +120,7 @@ export default function SchoolLmsCommunicationsWorkspace({ session, routeId }: {
     {tab === "assessments" && <Assessments document={assessments} portal={portal} capabilities={capabilities} busyKey={busyKey} runAction={runAction} reload={loadAll} client={client} />}
     {tab === "gradebook" && <Gradebook document={gradebook} />}
     {tab === "live" && <LiveClasses document={liveClasses} courses={courses} context={workspaceContext} busyKey={busyKey} runAction={runAction} reload={loadAll} client={client} />}
-    {tab === "communications" && <Communications document={communications} capabilities={capabilities} busyKey={busyKey} runAction={runAction} reload={loadAll} client={client} />}
+    {tab === "communications" && <Communications session={session} document={communications} capabilities={capabilities} busyKey={busyKey} runAction={runAction} reload={loadAll} client={client} />}
     {tab === "extensions" && workspaceContext && <Extensions context={workspaceContext} courses={courses} gradebook={gradebook} busyKey={busyKey} runAction={runAction} reload={loadAll} client={client} />}
   </div>;
 }
@@ -205,8 +205,10 @@ function LiveClasses({ document, courses, context, busyKey, runAction, reload, c
   return <div className="school-learning-stack">{context?.data.attributes.capabilities.schedule_live_class && <form className="school-learning-panel school-learning-form" onSubmit={(event) => void schedule(event)}><Heading eyebrow="PROVIDER-ISOLATED SCHEDULING" title="Schedule live class" detail="The browser receives only enabled provider profile references; provider credentials and meeting IDs stay server-side." />{providers.length ? <div className="school-learning-form-grid"><Field label="Provider"><select value={providerId} onChange={(event) => setForm({ ...form, providerId: event.target.value })}>{providers.map((provider) => <option key={provider.id} value={provider.id}>{providerLabel(provider.provider)} · config v{provider.configuration_version}</option>)}</select></Field><Field label="Course"><select value={courseId} onChange={(event) => setForm({ ...form, courseId: event.target.value })}>{rows.map((course) => <option key={course.id} value={course.id}>{course.attributes.code} · {course.attributes.title}</option>)}</select></Field><Field wide label="Session title"><input value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} /></Field><Field label="Starts"><input type="datetime-local" value={form.startsAt} onChange={(event) => setForm({ ...form, startsAt: event.target.value })} /></Field><Field label="Ends"><input type="datetime-local" value={form.endsAt} onChange={(event) => setForm({ ...form, endsAt: event.target.value })} /></Field><Field label="Timezone"><input value={form.timezone} onChange={(event) => setForm({ ...form, timezone: event.target.value })} /></Field><Field label="Join policy"><select value={form.joinPolicy} onChange={(event) => setForm({ ...form, joinPolicy: event.target.value })}><option value="enrolled_only">Enrolled only</option><option value="invited_only">Invited only</option><option value="staff_only">Staff only</option></select></Field><Field label="Recording"><select value={form.recordingPolicy} onChange={(event) => setForm({ ...form, recordingPolicy: event.target.value })}><option value="disabled">Disabled</option><option value="teacher_only">Teacher only</option><option value="enrolled_until_expiry">Enrolled until expiry</option></select></Field></div> : <Boundary title="No enabled provider profile">Bind and verify an official Zoom, Google Meet or BigBlueButton profile through secret references before scheduling. No credential field is exposed here.</Boundary>}<Primary busy={busyKey === "schedule-live"} disabled={!providers.length || !rows.length}>Schedule class</Primary></form>}<section className="school-learning-panel"><Heading eyebrow="LIVE SESSION REGISTER" title="Sessions & attendance evidence" detail="Join/leave evidence is aggregated without exposing meeting IDs or participant hashes." />{document?.data.attributes.sessions.length ? <div className="school-learning-list">{document.data.attributes.sessions.map((item) => <article key={item.id}><span className="school-learning-list-icon"><Radio size={16} /></span><div><strong>{item.title}</strong><small>{providerLabel(item.provider)} · {dateTime(item.starts_at)} · {item.course_code ?? item.section_code ?? "Scoped audience"}</small></div><strong>{item.attendance.joined_events} joins</strong><Status tone={item.status === "completed" ? "green" : "blue"}>{humanize(item.status)}</Status></article>)}</div> : <Empty>No live sessions are visible.</Empty>}</section></div>;
 }
 
-function Communications({ document, capabilities, busyKey, runAction, reload, client }: { document: CommunicationCampaignViewDocument | null; capabilities: CapabilityMap; busyKey: string; runAction: ActionRunner; reload: () => Promise<void>; client: SchoolSession["clients"]["learning"] }) {
-  const [templates, setTemplates] = useState<CommunicationTemplate[]>([]);\n  const [receipts, setReceipts] = useState<import('../packages/api-contracts/generated/typescript/lms-communications-client').CommunicationDeliveryReceipt[]>([]);\n  const [receiptState, setReceiptState] = useState({ loading: false, error: '' });
+function Communications({ session, document, capabilities, busyKey, runAction, reload, client }: { session: SchoolSession; document: CommunicationCampaignViewDocument | null; capabilities: CapabilityMap; busyKey: string; runAction: ActionRunner; reload: () => Promise<void>; client: SchoolSession["clients"]["learning"] }) {
+  const [templates, setTemplates] = useState<CommunicationTemplate[]>([]);
+  const [receipts, setReceipts] = useState<import('../packages/api-contracts/generated/typescript/lms-communications-client').CommunicationDeliveryReceipt[]>([]);
+  const [receiptState, setReceiptState] = useState({ loading: false, error: '' });
   const [templateState, setTemplateState] = useState({ loading: false, error: "" });
   const [profile, setProfile] = useState<{ id: string; mode: "sandbox"; status: string; verified_at: string | null; has_credentials: boolean; configuration_version: number } | null>(null);
   const [serviceActors, setServiceActors] = useState<Array<{ id: string; label: string }>>([]);
@@ -215,7 +217,18 @@ function Communications({ document, capabilities, busyKey, runAction, reload, cl
   const [editing, setEditing] = useState<{ id: string; body: string } | null>(null);
   const [form, setForm] = useState({ name: "", kind: "announcement", templateKey: "", consentBasis: "contract", timezone: "Asia/Karachi", quietStart: "20:00", quietEnd: "08:00", scheduledFor: "", channels: ["sms"] as string[] });
   const toggle = (channel: string) => setForm((current) => ({ ...current, channels: current.channels.includes(channel) ? current.channels.filter((item) => item !== channel) : [...current.channels, channel] }));
-  const refreshReceipts = useCallback(async () => {\n    if (!capabilities.manage_providers) return;\n    setReceiptState({ loading: true, error: '' });\n    try {\n      const campaigns = (document?.data.attributes.campaigns ?? []).slice(0, 25);\n      const pages = await Promise.all(campaigns.map((campaign) => client.getCommunicationDeliveryReceipts({ campaignId: campaign.id, perPage: 100 })));\n      setReceipts(pages.flatMap((page) => page.data));\n      setReceiptState({ loading: false, error: '' });\n    } catch (cause) { setReceiptState({ loading: false, error: cause instanceof Error ? cause.message : 'Delivery receipts could not be loaded.' }); }\n  }, [capabilities.manage_providers, client, document]);\n  useEffect(() => { void refreshReceipts(); }, [refreshReceipts]);\n  const refreshAdmin = useCallback(async () => {
+  const refreshReceipts = useCallback(async () => {
+    if (!hasPermission(session, "communications.delivery_receipts.read")) return;
+    setReceiptState({ loading: true, error: '' });
+    try {
+      const campaigns = (document?.data.attributes.campaigns ?? []).slice(0, 25);
+      const pages = await Promise.all(campaigns.map((campaign) => client.getCommunicationDeliveryReceipts({ campaignId: campaign.id, perPage: 100 })));
+      setReceipts(pages.flatMap((page) => page.data));
+      setReceiptState({ loading: false, error: '' });
+    } catch (cause) { setReceiptState({ loading: false, error: cause instanceof Error ? cause.message : 'Delivery receipts could not be loaded.' }); }
+  }, [client, document, session]);
+  useEffect(() => { void refreshReceipts(); }, [refreshReceipts]);
+  const refreshAdmin = useCallback(async () => {
     setTemplateState({ loading: true, error: "" });
     const canReadTemplates = capabilities.manage_templates || capabilities.publish_templates;
     const canReadProvider = capabilities.manage_providers && capabilities.manage_finance_gateways;
@@ -341,6 +354,14 @@ function Communications({ document, capabilities, busyKey, runAction, reload, cl
       <Primary busy={busyKey === "create-campaign"}>Create campaign draft</Primary>
     </form>}
     <section className="school-learning-panel">
+      <Heading eyebrow="DELIVERY RECEIPTS" title="Per-message provider receipts" detail="Tenant-scoped Sendqon receipt status; raw callback payloads, provider message IDs and recipient destinations remain server-side." />
+      <div className="school-learning-inline-actions"><button type="button" disabled={receiptState.loading} onClick={() => void refreshReceipts()}>Refresh receipts</button><span>{receipts.length} receipts loaded</span></div>
+      {receiptState.error && <div className="school-learning-state error">{receiptState.error}</div>}
+      {receiptState.loading && <div className="school-learning-empty">Loading delivery receipts…</div>}
+      {!receiptState.loading && receipts.length === 0 && <Empty>No delivery receipts are available in this tenant scope.</Empty>}
+      {receipts.length > 0 && <div className="school-learning-list campaigns">{receipts.map((receipt) => <article key={receipt.id}><div><strong>{receipt.campaign_name}</strong><small>Delivery {receipt.delivery_id.slice(0, 8)} · {dateTime(receipt.received_at)} · {receipt.provider}</small></div><Status tone={receipt.status === "delivered" ? "green" : receipt.status === "failed" ? "amber" : "blue"}>{humanize(receipt.status)}</Status><small>{receipt.failure_code ?? receipt.delivery_status}</small></article>)}</div>}
+    </section>
+    <section className="school-learning-panel">
       <Heading eyebrow="DELIVERY GOVERNANCE" title="Campaigns & receipts" detail="Delivery summaries are aggregate evidence; raw addresses and provider message IDs are never shown." />
       {document?.data.attributes.campaigns.length ? <div className="school-learning-list campaigns">{document.data.attributes.campaigns.map((campaign) => <article key={campaign.id}><div><strong>{campaign.name}</strong><small>{humanize(campaign.kind)} · {campaign.channels.map(humanize).join(" · ")} · {campaign.delivery_summary.map((item) => humanize(item.channel) + " " + humanize(item.status) + " " + item.count).join(" · ") || "No receipts yet"}</small></div><Status tone={campaign.status === "draft" ? "amber" : "green"}>{humanize(campaign.status)}</Status>{capabilities.approve_campaign && campaign.status === "draft" && <span className="school-learning-inline-actions"><button disabled={busyKey.includes(campaign.id)} onClick={() => void runAction("approve-" + campaign.id, async () => { await client.decideCommunicationCampaign(campaign.id, "approved"); await reload(); }, "Campaign approved by the authorized checker.")}>Approve</button><button className="danger" disabled={busyKey.includes(campaign.id)} onClick={() => void runAction("reject-" + campaign.id, async () => { await client.decideCommunicationCampaign(campaign.id, "rejected"); await reload(); }, "Campaign rejected and retained as governance evidence.")}>Reject</button></span>}</article>)}</div> : <Empty>No campaigns are visible for this role.</Empty>}
     </section>
@@ -355,13 +376,22 @@ function Extensions({ context, courses, gradebook, busyKey, runAction, reload, c
   const evidenceId = evidenceChoice || publishedEvidence[0]?.id || "";
   const publishedCourseIds = new Set((courses?.data ?? []).filter((course) => course.attributes.status === "published").map((course) => course.id));
   const decidePackage = (id: string, decision: "approved" | "rejected") => runAction(`package-${decision}-${id}`, async () => { await client.decideLmsInteroperabilityPackage(id, decision); await reload(); }, `Interoperability package ${decision}.`);
-  const moderate = (post: SchoolLmsWorkspaceContextDocument["data"]["attributes"]["moderation_queue"][number], decision: "visible" | "hidden" | "rejected") => runAction(`moderate-${decision}-${post.id}`, async () => { await client.moderateLearningDiscussionPost(post.id, { event_key: schoolLearningIdempotencyKey("discussion-moderation"), decision, reason_code: "policy_review", evidence_checksum: await sha256Hex(`${post.id}\n${post.moderation_status}\n${post.body_excerpt}\n${decision}`) }); await reload(); }, `Discussion decision '${decision}' recorded.`);
+  const moderate = (post: SchoolLmsWorkspaceContextDocument["data"]["attributes"]["moderation_queue"][number], decision: "visible" | "hidden" | "rejected") => runAction(`moderate-${decision}-${post.id}`, async () => { await client.moderateLearningDiscussionPost(post.id, { event_key: schoolLearningIdempotencyKey("discussion-moderation"), decision, reason_code: "policy_review", evidence_checksum: await sha256Hex(`${post.id}
+${post.moderation_status}
+${post.body_excerpt}
+${decision}`) }); await reload(); }, `Discussion decision '${decision}' recorded.`);
   const issue = () => runAction("issue-certificate", async () => {
     const template = attrs.certificate_templates.find((item) => item.id === templateId);
     const evidence = publishedEvidence.find((item) => item.id === evidenceId);
     if (!template || !evidence || !publishedCourseIds.has(evidence.lms_course_id)) throw new Error("Choose a published template and published gradebook evidence.");
     const issuanceKey = schoolLearningIdempotencyKey("certificate");
-    await client.issueLearningCertificate(template.id, evidence.lms_course_id, { student_id: evidence.student_id, issuance_key: issuanceKey, verification_hash: await sha256Hex(`${issuanceKey}\n${evidence.student_id}\n${evidence.lms_course_id}`), evidence_checksum: await sha256Hex(`${evidence.id}\n${evidence.student_id}\n${evidence.lms_course_id}\n${evidence.score_basis_points}\n${evidence.grading_version}`) });
+    await client.issueLearningCertificate(template.id, evidence.lms_course_id, { student_id: evidence.student_id, issuance_key: issuanceKey, verification_hash: await sha256Hex(`${issuanceKey}
+${evidence.student_id}
+${evidence.lms_course_id}`), evidence_checksum: await sha256Hex(`${evidence.id}
+${evidence.student_id}
+${evidence.lms_course_id}
+${evidence.score_basis_points}
+${evidence.grading_version}`) });
     await reload();
   }, "Certificate issuance queued from published gradebook evidence.");
 
