@@ -64,11 +64,11 @@ class RewardsApi {
     if (meta is! Map || meta['current_page'] is! int || meta['last_page'] is! int || meta['total'] is! int) {
       throw const FormatException('Invalid eligible reward students pagination.');
     }
-    final students = rows.map((row) {
+    final parsedStudents = rows.map((row) {
       if (row is! Map) throw const FormatException('Invalid eligible reward student row.');
       return RewardStudent.fromJson(Map<String, dynamic>.from(row));
     }).toList(growable: false);
-    return RewardStudentsPage(data: students, currentPage: meta['current_page'] as int, lastPage: meta['last_page'] as int, total: meta['total'] as int);
+    return RewardStudentsPage(data: parsedStudents, currentPage: meta['current_page'] as int, lastPage: meta['last_page'] as int, total: meta['total'] as int);
   }
 
   Future<JsonMap> pointEntries({int page = 1, int perPage = 25, String? studentId}) {

@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../../api/generated/rewards_api.dart';
+import '../../api/generated/sis_api.dart';
 
 /// Online-only recognition. The server independently checks every assignment.
 class TeacherRewardsScreen extends StatefulWidget {

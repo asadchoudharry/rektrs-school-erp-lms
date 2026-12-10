@@ -36,6 +36,18 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: node --test tests/rewards-connected-read.test.mjs
 
+  rewards-laravel-pest:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Run rewards feature suite, Pint and Larastan in the Laravel development image
+        run: |
+          docker compose -f compose.runtime.yaml run --rm --build test sh -lc '\
+            php -d memory_limit=1G artisan test tests/Feature/RewardsReadTest.php && \
+            php vendor/bin/pint --test app/Domain/Rewards tests/Feature/RewardsReadTest.php && \
+            php -d memory_limit=1G vendor/bin/phpstan analyse --no-progress --memory-limit=1G app/Domain/Rewards app/Http/Controllers/Api/V1/Rewards'
+
   rewards-flutter-widget:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
