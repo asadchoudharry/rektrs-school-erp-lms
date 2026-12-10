@@ -118,7 +118,7 @@ final class MerchantGatewayProfileController extends Controller
                     abort(409, 'A different merchant profile already exists.');
                 }
 
-                return response()->json(['data' => $existing, 'meta' => ['replayed' => true]]);
+                return response()->json(['data' => [...$existing->toArray(), 'credentials_configured' => app(GatewayCredentialVault::class)->configured($existing)], 'meta' => ['replayed' => true]]);
             }
 
             $profile = PaymentGatewayProfile::query()->create([
@@ -146,7 +146,7 @@ final class MerchantGatewayProfileController extends Controller
                 'occurred_at' => now(),
             ]);
 
-            return response()->json(['data' => $profile, 'meta' => ['replayed' => false]], 201);
+            return response()->json(['data' => [...$profile->toArray(), 'credentials_configured' => false], 'meta' => ['replayed' => false]], 201);
         }, attempts: 3);
     }
 }
