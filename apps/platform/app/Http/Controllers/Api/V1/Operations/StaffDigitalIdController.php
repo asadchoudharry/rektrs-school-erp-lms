@@ -8,7 +8,6 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\View\View;
 
 final class StaffDigitalIdController extends Controller
 {
@@ -66,7 +65,7 @@ final class StaffDigitalIdController extends Controller
         return response()->json($result, $result['replayed'] ? 200 : 202);
     }
 
-    public function printView(Request $request, string $card, string $render, DownloadDigitalId $download): View
+    public function printView(Request $request, string $card, string $render, DownloadDigitalId $download): Response
     {
         $pdf = $download->download($request->user(), 'staff', $card, $render);
 
