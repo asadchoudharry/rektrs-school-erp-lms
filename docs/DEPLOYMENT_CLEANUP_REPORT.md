@@ -70,15 +70,26 @@ deployment or acceptance.
   docker compose -f compose.dokploy.yaml config --quiet and deployment
   shell-syntax checks; the Platform Runtime workflow remains the authoritative
   Laravel/PostgreSQL/Valkey gate.
-- GitHub Actions were not dispatched, preserving the repository's free-tier
-  minutes policy.
-- Local runtime blockage: container.exec returned ClientError before the shell
-  command started on two attempts. Therefore Node/npm, Docker Compose, PHP and
-  Composer commands could not be executed in this environment. This is an
-  environment limitation, not a passing test.
-- The Vercel external status/integration cannot be removed with the available
-  read-only GitHub status/ruleset access. Exact owner-side action is recorded
-  above.
+- Exact-head draft PR #83 triggered Source Quality run 48661466900 on
+  commit 3fcdaefb28e6f232c4c45f1b93ac32710b426e1c. The `dokploy-compose`
+  job PASSED: `docker compose -f compose.dokploy.yaml config --quiet` and
+  `bash -n deploy/dokploy/generate-secrets.sh deploy/dokploy/healthcheck.sh`
+  both exited successfully.
+- The same run completed `npm ci --no-audit --no-fund` successfully, then
+  `npm run lint` FAILED with 13 errors and 8 warnings. `npm test` was skipped
+  by the workflow dependency chain. The lint errors included existing
+  React-hooks effect/ref/purity diagnostics in the connected portals and
+  question-bank/owner pages, plus one JSX apostrophe; the unused destructuring
+  in reconciliation generated two warnings.
+- The container runtime was retried twice in this cycle and returned
+  `ClientError` before shell startup. Local Node/npm, Docker, PHP and Composer
+  therefore remain unavailable; no local test result is claimed.
+- The failing lint diagnostics are being corrected in one follow-up batched
+  commit on this same isolated branch. A new exact-head Source Quality run will
+  execute `npm test` after lint passes. No PHP application source changed, so
+  the path-filtered Platform Runtime/Pest gate is not triggered by this task.
+- The Vercel external status/integration remains owner-blocked and is not
+  changed by this verification work.
 
 The code, tests and this report are one batched commit on the isolated
 chatgpt/* branch. No write was made to staging or main.

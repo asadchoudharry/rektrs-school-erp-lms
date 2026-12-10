@@ -43,6 +43,7 @@ export default function SubjectOfferingPanel({ session, structure, mode, onSaved
   const writable = schoolAcademicPermission(session, mode === "exam" ? "exams.setup.manage" : "academics.sessions.manage");
   const sessionId = session.academicSessionId;
   const reload = useCallback(async () => {
+    await Promise.resolve();
     if (!readable || !sessionId) { setSubjects([]); setOfferings([]); setLoading(false); return; }
     setLoading(true); setError("");
     try {

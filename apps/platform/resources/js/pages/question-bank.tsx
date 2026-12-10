@@ -1,5 +1,5 @@
 import { Link } from "@inertiajs/react";
-import { useRef, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 
 type Campus = { id: string; name: string; academic_sessions: { id: string; is_current: boolean }[] };
 type School = { tenant: { id: string; name: string }; membership: { access_state: string; role_key: string }; institutions: { id: string; name: string; campuses: Campus[] }[] };
@@ -40,10 +40,10 @@ export default function QuestionBank() {
   const [blueprint,setBlueprint]=useState(""), [quiz,setQuiz]=useState("");
   const [review,setReview]=useState<{item:Item;correct:number}|null>(null);
   const [analysis,setAnalysis]=useState<{id:string;rows:Analysis[]}|null>(null);
-  const lock=useRef(false), keys=useRef(new Map<string,string>());
+  const [keys,setKeys]=useState<Map<string,string>>(()=>new Map());
   const choices=schools.flatMap(s=>s.institutions.flatMap(i=>i.campuses.map(c=>({key:[s.tenant.id,i.id,c.id].join("|"),s,i,c}))));
-  async function run(fn:()=>Promise<void>) { if(lock.current)return; lock.current=true;setBusy(true);setError("");setNotice("");
-    try{await fn()}catch(e){setError(e instanceof Error?e.message:"Request failed.")}finally{lock.current=false;setBusy(false)} }
+  async function run(fn:()=>Promise<void>) { if(busy)return; setBusy(true);setError("");setNotice("");
+    try{await fn()}catch(e){setError(e instanceof Error?e.message:"Request failed.")}finally{setBusy(false)} }
   async function load(s:Session, ip=1,bp=1,ap=1,qp=1){
     const [i,b,a,q]=await Promise.all([request<Page<Item>>(base+"/items?page="+ip,s),request<Page<Blueprint>>(base+"/blueprints?page="+bp,s),
       request<Page<Assembly>>(base+"/assemblies?page="+ap,s),permitted(s,"question_bank.assemble")?request<Page<Quiz>>(base+"/quiz-options?page="+qp,s):Promise.resolve(emptyPage<Quiz>())]);
@@ -67,13 +67,13 @@ export default function QuestionBank() {
     setSession(s);setPassword("");setMfa("");setSchools([]);setChoice("");
   })}
   async function mutate(path:string,payload:unknown,reset:()=>void){if(!session)return;const s=session;await run(async()=>{
-    const fingerprint=path+JSON.stringify(payload);let key=keys.current.get(fingerprint);if(!key){key=crypto.randomUUID();keys.current.set(fingerprint,key)}
-    await request(base+path,s,payload,key);keys.current.delete(fingerprint);reset();setNotice("Saved successfully.");
+    const fingerprint=path+JSON.stringify(payload);let key=keys.get(fingerprint);if(!key){key=crypto.randomUUID();setKeys(current=>new Map(current).set(fingerprint,key!))}
+    await request(base+path,s,payload,key);setKeys(current=>{const next=new Map(current);next.delete(fingerprint);return next});reset();setNotice("Saved successfully.");
     try{await load(s,items.meta.page,blueprints.meta.page,assemblies.meta.page,quizzes.meta.page)}catch{setError("Saved, but refresh failed. Use Refresh.")}
   })}
   async function transition(item:Item,status:string){await mutate("/items/"+item.id+"/transitions",{status},()=>setReview(null))}
   function pager<T>(p:Page<T>,change:(page:number)=>void){return <div className="mt-3 flex items-center gap-3 text-sm"><button disabled={busy||p.meta.page<=1} onClick={()=>change(p.meta.page-1)}>Previous</button><span>Page {p.meta.page} · {p.meta.total} records</span><button disabled={busy||p.meta.page*p.meta.per_page>=p.meta.total} onClick={()=>change(p.meta.page+1)}>Next</button></div>}
-  return <main className="min-h-screen bg-[#f5f7fa] text-slate-900"><header className="border-b bg-white px-6 py-4 flex justify-between"><Link href="/" className="font-bold text-blue-800">REKTRS School ERP</Link>{session&&<button disabled={busy} onClick={()=>void run(async()=>{await revoke(session.token);setSession(null);setItems(emptyPage());setBlueprints(emptyPage());setAssemblies(emptyPage());setQuizzes(emptyPage());setReview(null);setAnalysis(null);setDraft(blank);setTitle("");setQuotas({easy:1,medium:0,hard:0});setQuiz("");setBlueprint("");keys.current.clear();setEmail("")})}>Sign out</button>}</header>
+  return <main className="min-h-screen bg-[#f5f7fa] text-slate-900"><header className="border-b bg-white px-6 py-4 flex justify-between"><Link href="/" className="font-bold text-blue-800">REKTRS School ERP</Link>{session&&<button disabled={busy} onClick={()=>void run(async()=>{await revoke(session.token);setSession(null);setItems(emptyPage());setBlueprints(emptyPage());setAssemblies(emptyPage());setQuizzes(emptyPage());setReview(null);setAnalysis(null);setDraft(blank);setTitle("");setQuotas({easy:1,medium:0,hard:0});setQuiz("");setBlueprint("");setKeys(new Map());setEmail("")})}>Sign out</button>}</header>
   <div className="mx-auto max-w-7xl p-5 space-y-5"><div className="text-sm text-slate-500">Learning / Assessments / Question Bank</div><h1 className="text-2xl font-bold">Question Bank</h1>
   {error&&<p role="alert" className="rounded border border-red-200 bg-red-50 p-3 text-red-800">{error}</p>}{notice&&<p role="status" className="bg-green-50 p-3">{notice}</p>}{busy&&<p role="status">Processing…</p>}
   {!session?<section className={panel+" max-w-md"}><h2 className="font-semibold mb-4">School sign-in</h2><form onSubmit={schools.length?enter:discover} className="space-y-3">

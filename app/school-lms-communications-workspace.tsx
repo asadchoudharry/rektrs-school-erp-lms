@@ -216,6 +216,7 @@ function Communications({ document, capabilities, busyKey, runAction, reload, cl
   const [form, setForm] = useState({ name: "", kind: "announcement", templateKey: "", consentBasis: "contract", timezone: "Asia/Karachi", quietStart: "20:00", quietEnd: "08:00", scheduledFor: "", channels: ["sms"] as string[] });
   const toggle = (channel: string) => setForm((current) => ({ ...current, channels: current.channels.includes(channel) ? current.channels.filter((item) => item !== channel) : [...current.channels, channel] }));
   const refreshAdmin = useCallback(async () => {
+    await Promise.resolve();
     setTemplateState({ loading: true, error: "" });
     const canReadTemplates = capabilities.manage_templates || capabilities.publish_templates;
     const canReadProvider = capabilities.manage_providers && capabilities.manage_finance_gateways;
