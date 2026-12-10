@@ -37,3 +37,43 @@ it('does not list or transition another tenant merchant profile', function (): v
     $this->getJson($url, $b['headers'])->assertOk()->assertJsonCount(0, 'data');
     $this->postJson($url.'/'.$id.'/transitions', ['operation' => 'disable', 'configuration_version' => 1], $b['headers'])->assertNotFound();
 });
+
+
+it('accepts only catalog providers and sandbox mode with selected ISO currency codes', function (): void {
+    $scope = runtimeTenantContext('merchant-profile-selection-validation');
+    $url = '/api/v1/finance/gateway-profiles';
+
+    foreach (['jazzcash', 'easypaisa', 'stripe', 'paypal', '2checkout'] as $provider) {
+        $this->postJson($url, [
+            'provider' => $provider,
+            'mode' => 'sandbox',
+            'allowed_currencies' => ['PKR'],
+        ], $scope['headers'])->assertCreated()
+            ->assertJsonPath('data.provider', $provider)
+            ->assertJsonPath('data.mode', 'sandbox')
+            ->assertJsonPath('data.status', 'disabled')
+            ->assertJsonPath('data.configuration_version', 1)
+            ->assertJsonPath('data.verified_at', null)
+            ->assertJsonPath('data.credentials_configured', false)
+            ->assertJsonMissingPath('data.secret_reference')
+            ->assertJsonMissingPath('data.merchant_reference_hash');
+    }
+
+    $this->postJson($url, [
+        'provider' => 'custom_gateway',
+        'mode' => 'sandbox',
+        'allowed_currencies' => ['PKR'],
+    ], $scope['headers'])->assertUnprocessable();
+
+    $this->postJson($url, [
+        'provider' => 'stripe',
+        'mode' => 'production',
+        'allowed_currencies' => ['PKR'],
+    ], $scope['headers'])->assertUnprocessable();
+
+    $this->postJson($url, [
+        'provider' => 'stripe',
+        'mode' => 'sandbox',
+        'allowed_currencies' => ['Pakistani Rupee'],
+    ], $scope['headers'])->assertUnprocessable();
+});
