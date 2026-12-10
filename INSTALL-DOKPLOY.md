@@ -1,8 +1,13 @@
 # Deploy School ERP + LMS through Dokploy
 
-This repository is prepared for a private GitHub to Dokploy deployment at
-`https://staging.rektrs.com`. Dokploy/Traefik terminates HTTPS and routes the
-domain to the internal `gateway` service on port `8080`. Caddy then sends API, health, the native owner-onboarding route (`/school-owner/onboarding`), and Laravel Vite assets (`/build/*`) to Laravel; other paths go to the Vinext frontend.
+This repository is prepared for GitHub-to-Dokploy deployment on the project-owned
+VPS at `https://staging.rektrs.com`. **Dokploy is the only supported staging
+deployment target; Vercel is not an intended or supported target and no Vercel
+deployment config/workflow is checked into this repository.** Dokploy/Traefik
+terminates HTTPS and routes the domain to the internal `gateway` service on
+port `8080`. Caddy then sends API, health, the native owner-onboarding route
+(`/school-owner/onboarding`), and Laravel Vite assets (`/build/*`) to Laravel;
+other paths go to the Vinext frontend.
 
 ## 1. DNS
 
@@ -78,9 +83,11 @@ add manual Traefik labels or publish host ports `80`/`443` in this Compose file.
 
 Click **Deploy**. The deployment builds the gateway, frontend, PostgreSQL and
 Laravel images; initializes PostgreSQL/Valkey; runs migrations; and starts the
-application, worker and scheduler. In Dokploy verify that `postgres`, `valkey`,
-`app`, `frontend`, `gateway`, `worker` and `scheduler` are healthy and that
-`migrate` completed successfully.
+application, worker and scheduler. The optional system seeder creates only the
+Starter plan when `SELF_SERVICE_ONBOARDING=true`; it does not seed school,
+student, household, guardian or enrollment records. In Dokploy verify that
+`postgres`, `valkey`, `app`, `frontend`, `gateway`, `worker` and
+`scheduler` are healthy and that `migrate` completed successfully.
 
 Open an `app` service terminal and bootstrap the first owner:
 
@@ -127,9 +134,10 @@ The deployment uses stable named volumes:
 - `rektrs-school-staging-storage`
 
 Configure Dokploy Volume Backups for PostgreSQL and application storage before
-importing any approved school data. Prove a restore into an isolated environment
-before UAT sign-off. Never commit database dumps, uploaded documents, provider
-credentials, Firebase files or real school data.
+accepting real tenant data. Prove a restore into an isolated environment before
+UAT sign-off. New tenants start empty; legacy Smart School data imports are
+disabled and are never part of onboarding. Never commit database dumps, uploaded
+documents, provider credentials, Firebase files or real school data.
 
 ## Acceptance boundary
 

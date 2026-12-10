@@ -22,7 +22,7 @@ probe() {
     return 0
   fi
   printf '%s: failed (last HTTP %s). Safe response headers follow:\n' "$label" "${status:-unknown}" >&2
-  grep -Ei '^(HTTP/|server:|via:|cf-ray:|x-request-id:|x-cache:|x-vercel-id:|content-type:)' "$headers" >&2 || true
+  grep -Ei '^(HTTP/|server:|via:|cf-ray:|x-request-id:|x-cache:|content-type:)' "$headers" >&2 || true
   rm -f "$headers"
   return 1
 }
