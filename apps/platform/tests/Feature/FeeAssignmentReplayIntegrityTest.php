@@ -1,0 +1,386 @@
+<?php
+
+use App\Contracts\Tenancy\TenantContext;
+use App\Domain\Finance\Actions\AssignFeePlan;
+use App\Domain\Finance\Models\FamilyAccount;
+use App\Domain\Finance\Models\FeePlan;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+
+uses(RefreshDatabase::class);
+
+/** @return array<string, mixed> */
+function feeAssignmentFixture(string $label): array
+{
+    $runtime = runtimeTenantContext('fee-assignment-'.$label);
+    $sessionId = (string) Str::uuid7();
+
+    DB::table('academic_sessions')->insert([
+        'id' => $sessionId,
+        'tenant_id' => $runtime['tenant_id'],
+        'institution_id' => $runtime['institution_id'],
+        'campus_id' => $runtime['campus_id'],
+        'code' => '2026-27-'.strtoupper($label),
+        'name' => 'Fee Assignment Session '.$label,
+        'starts_on' => '2026-08-01',
+        'ends_on' => '2027-06-30',
+        'status' => 'active',
+        'is_current' => true,
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+
+    app(TenantContext::class)->initialize(
+        tenantId: $runtime['tenant_id'],
+        institutionId: $runtime['institution_id'],
+        campusId: $runtime['campus_id'],
+        academicSessionId: $sessionId,
+    );
+
+    $householdId = (string) Str::uuid7();
+    DB::table('households')->insert([
+        'id' => $householdId,
+        'tenant_id' => $runtime['tenant_id'],
+        'institution_id' => $runtime['institution_id'],
+        'household_number' => 'HH-'.strtoupper($label),
+        'display_name' => 'Fee Assignment Household '.$label,
+        'status' => 'active',
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+
+    $accountId = (string) Str::uuid7();
+    DB::table('family_accounts')->insert([
+        'id' => $accountId,
+        'tenant_id' => $runtime['tenant_id'],
+        'institution_id' => $runtime['institution_id'],
+        'household_id' => $householdId,
+        'account_number' => 'FAM-'.strtoupper($label),
+        'currency' => 'PKR',
+        'status' => 'active',
+        'credit_limit_minor' => 0,
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+
+    $feePlanId = (string) Str::uuid7();
+    DB::table('fee_plans')->insert([
+        'id' => $feePlanId,
+        'tenant_id' => $runtime['tenant_id'],
+        'institution_id' => $runtime['institution_id'],
+        'campus_id' => $runtime['campus_id'],
+        'academic_session_id' => $sessionId,
+        'academic_class_id' => null,
+        'name' => 'Published Tuition '.$label,
+        'code' => 'TUITION-'.strtoupper($label),
+        'currency' => 'PKR',
+        'billing_frequency' => 'monthly',
+        'status' => 'published',
+        'version' => 3,
+        'created_by' => $runtime['actor']->getKey(),
+        'published_at' => now(),
+        'published_by' => $runtime['actor']->getKey(),
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+
+    return [
+        ...$runtime,
+        'academic_session_id' => $sessionId,
+        'household_id' => $householdId,
+        'account' => FamilyAccount::query()->findOrFail($accountId),
+        'fee_plan' => FeePlan::query()->findOrFail($feePlanId),
+    ];
+}
+
+/** @return array<string, mixed> */
+function feeAssignmentInput(string $key = 'fee-assignment-request-0001'): array
+{
+    return [
+        'assignment_key' => $key,
+        'assigned_on' => '2026-12-11',
+        'starts_on' => '2027-01-01',
+        'ends_on' => '2027-12-31',
+        'next_due_on' => '2027-01-31',
+        'policy_reference' => 'standard-school-fee-policy',
+    ];
+}
+
+it('replays a fee assignment only for the exact original actor and payload', function (): void {
+    $runtime = feeAssignmentFixture('exact-replay');
+    $action = app(AssignFeePlan::class);
+    $input = feeAssignmentInput();
+
+    $first = $action->handle($runtime['actor'], $runtime['fee_plan'], $runtime['account'], $input);
+    $replayed = $action->handle($runtime['actor'], $runtime['fee_plan'], $runtime['account'], $input);
+
+    expect($first['replayed'])->toBeFalse()
+        ->and($replayed['replayed'])->toBeTrue()
+        ->and($replayed['assignment']->getKey())->toBe($first['assignment']->getKey())
+        ->and($first['assignment']->assigned_by)->toBe($runtime['actor']->getKey())
+        ->and($first['assignment']->evidence['fee_plan_version'])->toBe(3)
+        ->and($first['assignment']->evidence['request_fingerprint'])->toMatch('/^[a-f0-9]{64}$/')
+        ->and(DB::table('fee_assignments')->count())->toBe(1)
+        ->and(DB::table('audit_events')->where('action', 'finance.fee_plan.assigned')->count())->toBe(1);
+});
+
+it('rejects assignment-key reuse when the payload or authenticated actor changes', function (): void {
+    $runtime = feeAssignmentFixture('replay-drift');
+    $action = app(AssignFeePlan::class);
+    $input = feeAssignmentInput('fee-assignment-drift-0001');
+    $created = $action->handle($runtime['actor'], $runtime['fee_plan'], $runtime['account'], $input);
+
+    $changed = [...$input, 'starts_on' => '2027-02-01'];
+    expect(fn () => $action->handle($runtime['actor'], $runtime['fee_plan'], $runtime['account'], $changed))
+        ->toThrow(ValidationException::class, 'Fee assignment replay does not match the original actor or request.');
+
+    $otherActor = User::query()->create([
+        'name' => 'Independent Finance Operator',
+        'email' => 'fee-assignment-operator-'.Str::lower((string) Str::uuid()).'@example.test',
+        'password' => 'not-used-in-test',
+        'platform_role' => null,
+        'email_verified_at' => now(),
+    ]);
+    DB::table('tenant_memberships')->insert([
+        'id' => (string) Str::uuid7(),
+        'tenant_id' => $runtime['tenant_id'],
+        'user_id' => $otherActor->getKey(),
+        'role_key' => 'finance_checker',
+        'permissions' => json_encode(['finance.fee_assignments.manage'], JSON_THROW_ON_ERROR),
+        'status' => 'active',
+        'accepted_at' => now(),
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+
+    expect(fn () => $action->handle($otherActor, $runtime['fee_plan'], $runtime['account'], $input))
+        ->toThrow(ValidationException::class, 'Fee assignment replay does not match the original actor or request.');
+
+    expect($created['assignment']->fresh()->getKey())->toBe($created['assignment']->getKey())
+        ->and(DB::table('fee_assignments')->count())->toBe(1)
+        ->and(DB::table('audit_events')->where('action', 'finance.fee_plan.assigned')->count())->toBe(1);
+});
+
+it('fails closed when a legacy assignment key has no verifiable request fingerprint', function (): void {
+    $runtime = feeAssignmentFixture('legacy-replay');
+    $input = feeAssignmentInput('fee-assignment-legacy-0001');
+
+    DB::table('fee_assignments')->insert([
+        'id' => (string) Str::uuid7(),
+        'tenant_id' => $runtime['tenant_id'],
+        'institution_id' => $runtime['institution_id'],
+        'campus_id' => $runtime['campus_id'],
+        'academic_session_id' => $runtime['academic_session_id'],
+        'fee_plan_id' => $runtime['fee_plan']->getKey(),
+        'family_account_id' => $runtime['account']->getKey(),
+        'student_id' => null,
+        'assignment_key' => $input['assignment_key'],
+        'billing_cycle' => 'monthly',
+        'assigned_on' => $input['assigned_on'],
+        'starts_on' => $input['starts_on'],
+        'ends_on' => $input['ends_on'],
+        'next_due_on' => $input['next_due_on'],
+        'status' => 'active',
+        'evidence' => json_encode(['fee_plan_version' => 3], JSON_THROW_ON_ERROR),
+        'assigned_by' => $runtime['actor']->getKey(),
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+
+    expect(fn () => app(AssignFeePlan::class)->handle(
+        $runtime['actor'],
+        $runtime['fee_plan'],
+        $runtime['account'],
+        $input,
+    ))->toThrow(ValidationException::class, 'Fee assignment replay does not match the original actor or request.');
+
+    expect(DB::table('fee_assignments')->count())->toBe(1)
+        ->and(DB::table('audit_events')->where('action', 'finance.fee_plan.assigned')->count())->toBe(0);
+});
+
+it('rejects plans and accounts outside the active institution and academic session', function (): void {
+    $runtime = feeAssignmentFixture('scope-boundary');
+    $otherInstitutionId = (string) Str::uuid7();
+    DB::table('institutions')->insert([
+        'id' => $otherInstitutionId,
+        'tenant_id' => $runtime['tenant_id'],
+        'name' => 'Other Institution',
+        'status' => 'active',
+        'timezone' => 'Asia/Karachi',
+        'locale' => 'en-PK',
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+
+    $foreignHouseholdId = (string) Str::uuid7();
+    DB::table('households')->insert([
+        'id' => $foreignHouseholdId,
+        'tenant_id' => $runtime['tenant_id'],
+        'institution_id' => $otherInstitutionId,
+        'household_number' => 'HH-FOREIGN-INSTITUTION',
+        'display_name' => 'Foreign Institution Household',
+        'status' => 'active',
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+
+    $foreignAccountId = (string) Str::uuid7();
+    DB::table('family_accounts')->insert([
+        'id' => $foreignAccountId,
+        'tenant_id' => $runtime['tenant_id'],
+        'institution_id' => $otherInstitutionId,
+        'household_id' => $foreignHouseholdId,
+        'account_number' => 'FAM-FOREIGN-INSTITUTION',
+        'currency' => 'PKR',
+        'status' => 'active',
+        'credit_limit_minor' => 0,
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+    $foreignAccount = FamilyAccount::query()->findOrFail($foreignAccountId);
+
+    expect(fn () => app(AssignFeePlan::class)->handle(
+        $runtime['actor'],
+        $runtime['fee_plan'],
+        $foreignAccount,
+        feeAssignmentInput('fee-assignment-foreign-account-0001'),
+    ))->toThrow(ValidationException::class, 'Family account is unavailable in the active institution.');
+
+    $otherSessionId = (string) Str::uuid7();
+    DB::table('academic_sessions')->insert([
+        'id' => $otherSessionId,
+        'tenant_id' => $runtime['tenant_id'],
+        'institution_id' => $runtime['institution_id'],
+        'campus_id' => $runtime['campus_id'],
+        'code' => '2027-28-FOREIGN',
+        'name' => 'Other Academic Session',
+        'starts_on' => '2027-08-01',
+        'ends_on' => '2028-06-30',
+        'status' => 'active',
+        'is_current' => false,
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+    $foreignPlanId = (string) Str::uuid7();
+    DB::table('fee_plans')->insert([
+        'id' => $foreignPlanId,
+        'tenant_id' => $runtime['tenant_id'],
+        'institution_id' => $runtime['institution_id'],
+        'campus_id' => $runtime['campus_id'],
+        'academic_session_id' => $otherSessionId,
+        'academic_class_id' => null,
+        'name' => 'Other Session Plan',
+        'code' => 'OTHER-SESSION-PLAN',
+        'currency' => 'PKR',
+        'billing_frequency' => 'monthly',
+        'status' => 'published',
+        'version' => 1,
+        'created_by' => $runtime['actor']->getKey(),
+        'published_at' => now(),
+        'published_by' => $runtime['actor']->getKey(),
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+    $foreignPlan = FeePlan::query()->findOrFail($foreignPlanId);
+
+    expect(fn () => app(AssignFeePlan::class)->handle(
+        $runtime['actor'],
+        $foreignPlan,
+        $runtime['account'],
+        feeAssignmentInput('fee-assignment-foreign-session-0001'),
+    ))->toThrow(ValidationException::class, 'Fee plan is unavailable in the active institution, campus and academic session.');
+
+    expect(DB::table('fee_assignments')->count())->toBe(0)
+        ->and(DB::table('audit_events')->where('action', 'finance.fee_plan.assigned')->count())->toBe(0);
+});
+
+it('rejects a student who is not linked to the selected family household', function (): void {
+    $runtime = feeAssignmentFixture('student-household');
+    $otherHouseholdId = (string) Str::uuid7();
+    DB::table('households')->insert([
+        'id' => $otherHouseholdId,
+        'tenant_id' => $runtime['tenant_id'],
+        'institution_id' => $runtime['institution_id'],
+        'household_number' => 'HH-OTHER-STUDENT',
+        'display_name' => 'Other Student Household',
+        'status' => 'active',
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+
+    $studentId = (string) Str::uuid7();
+    DB::table('students')->insert([
+        'id' => $studentId,
+        'tenant_id' => $runtime['tenant_id'],
+        'institution_id' => $runtime['institution_id'],
+        'household_id' => $otherHouseholdId,
+        'student_number' => 'STU-OTHER-HOUSEHOLD',
+        'given_name' => 'Synthetic',
+        'family_name' => 'Student',
+        'admitted_on' => '2026-09-01',
+        'status' => 'active',
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+
+    expect(fn () => app(AssignFeePlan::class)->handle(
+        $runtime['actor'],
+        $runtime['fee_plan'],
+        $runtime['account'],
+        [...feeAssignmentInput('fee-assignment-foreign-student-0001'), 'student_id' => $studentId],
+    ))->toThrow(ValidationException::class, 'Student must belong to the selected family account in the active institution.');
+
+    expect(DB::table('fee_assignments')->count())->toBe(0)
+        ->and(DB::table('audit_events')->where('action', 'finance.fee_plan.assigned')->count())->toBe(0);
+});
+
+
+it('serves the fee assignment endpoint with created and exact-replay HTTP statuses', function (): void {
+    $runtime = feeAssignmentFixture('http-replay');
+    $headers = [
+        ...$runtime['headers'],
+        'X-Academic-Session-ID' => $runtime['academic_session_id'],
+    ];
+    $url = '/api/v1/finance/fee-plans/'.$runtime['fee_plan']->getKey().'/assignments';
+    $payload = [
+        ...feeAssignmentInput('fee-assignment-http-replay-0001'),
+        'family_account_id' => $runtime['account']->getKey(),
+    ];
+
+    $this->withHeaders($headers)->postJson($url, $payload)
+        ->assertCreated()
+        ->assertJsonPath('meta.replayed', false);
+
+    $this->withHeaders($headers)->postJson($url, $payload)
+        ->assertOk()
+        ->assertJsonPath('meta.replayed', true);
+
+    expect(DB::table('fee_assignments')->count())->toBe(1)
+        ->and(DB::table('audit_events')->where('action', 'finance.fee_plan.assigned')->count())->toBe(1);
+});
+
+
+it('requires a published plan and matching active family-account currency', function (): void {
+    $runtime = feeAssignmentFixture('plan-currency');
+    $action = app(AssignFeePlan::class);
+    $input = feeAssignmentInput('fee-assignment-plan-currency-0001');
+
+    DB::table('fee_plans')->where('id', $runtime['fee_plan']->getKey())->update(['status' => 'draft']);
+    $draftPlan = FeePlan::query()->findOrFail($runtime['fee_plan']->getKey());
+
+    expect(fn () => $action->handle($runtime['actor'], $draftPlan, $runtime['account'], $input))
+        ->toThrow(ValidationException::class, 'Only a published fee plan may be assigned.');
+
+    DB::table('fee_plans')->where('id', $runtime['fee_plan']->getKey())->update(['status' => 'published']);
+    DB::table('family_accounts')->where('id', $runtime['account']->getKey())->update(['currency' => 'USD']);
+    $usdAccount = FamilyAccount::query()->findOrFail($runtime['account']->getKey());
+
+    expect(fn () => $action->handle($runtime['actor'], $runtime['fee_plan'], $usdAccount, $input))
+        ->toThrow(ValidationException::class, 'Fee plan and family account currencies must match.');
+
+    expect(DB::table('fee_assignments')->count())->toBe(0)
+        ->and(DB::table('audit_events')->where('action', 'finance.fee_plan.assigned')->count())->toBe(0);
+});

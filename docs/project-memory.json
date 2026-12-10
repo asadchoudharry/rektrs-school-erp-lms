@@ -165,7 +165,7 @@
         "runtime_qa": "repository_gate_passed_external_acceptance_pending",
         "approved_data": "fresh_data_acceptance_pending"
       },
-      "next": "Reconcile new family/fee fixtures, execute authenticated finance-role journeys and complete remaining assignment/load/provider acceptance.",
+      "next": "Fee-plan assignment source candidate on chatgpt/phase76-fee-assignment-replay-20261211: tenant-keyed PostgreSQL advisory serialization, exact actor/payload fingerprint replay, fail-closed legacy receipts, locked institution/campus/session/plan/account scope, active family account/currency and student-to-household validation. Pest coverage added for exact replay, actor/payload drift, legacy receipts, cross-institution/session references, household isolation and HTTP 201/200. Local PHP/Pest execution was blocked by container.exec ClientError; do not claim runtime acceptance. Bulk concurrency and proration, authenticated finance-role browser journeys, approved new-family/fee data and providers remain open.",
       "paths": [
         "app/admissions-finance-workspace.tsx",
         "app/admissions-finance-runtime.ts",
@@ -173,7 +173,9 @@
         "packages/api-contracts/generated/typescript/admissions-finance-client.ts",
         "apps/mobile/lib/api/generated/admissions_finance_api.dart",
         "tests/admissions-finance-connected-vertical.test.mjs",
-        "docs/PHASE_5_ACCEPTANCE.md"
+        "docs/PHASE_5_ACCEPTANCE.md",
+        "apps/platform/app/Domain/Finance/Actions/AssignFeePlan.php",
+        "apps/platform/tests/Feature/FeeAssignmentReplayIntegrityTest.php"
       ],
       "active": false
     },
