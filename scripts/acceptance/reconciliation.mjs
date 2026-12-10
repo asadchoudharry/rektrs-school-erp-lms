@@ -14,8 +14,8 @@ export function verifyReconciledObservation(gate, recorded, fresh, proof) {
         observation.restore_ms >= 0 && observation.restore_ms <= limit,
       'Recovery objective exceeded');
     }
-    const { restore_ms: recordedTime, ...recordedFacts } = recorded;
-    const { restore_ms: freshTime, ...freshFacts } = fresh;
+    const recordedFacts = Object.fromEntries(Object.entries(recorded).filter(([key]) => key !== 'restore_ms'));
+    const freshFacts = Object.fromEntries(Object.entries(fresh).filter(([key]) => key !== 'restore_ms'));
     requireProof(isDeepStrictEqual(recordedFacts, freshFacts), 'Restored evidence mismatch');
     return;
   }
