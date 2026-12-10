@@ -11,6 +11,7 @@ use App\Domain\Identity\Actions\RegisterInvitedStaffAccount;
 use App\Domain\Identity\Actions\VerifyMfaEnrollment;
 use App\Domain\Identity\Models\TenantMembership;
 use App\Domain\Identity\Models\TenantRole;
+use App\Mail\StaffInvitationProofMail;
 use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -281,11 +282,18 @@ it('F1-T22 writes invitation audit evidence without disclosing plaintext secrets
 it('F1-T23 rate limits repeated recipient-proof requests', function (): void {
     [$context, $input] = staffRegistrationFixture();
     Mail::fake();
-    config(['mail.default' => 'smtp']);
+    config([
+        'mail.default' => 'smtp',
+        'mail.mailers.smtp.transport' => 'smtp',
+        'mail.mailers.smtp.host' => 'smtp.rektrs.example',
+        'mail.mailers.smtp.port' => 587,
+        'mail.from.address' => 'notifications@rektrs.example',
+    ]);
     foreach (range(1, 5) as $attempt) {
         $this->postJson('/api/v1/auth/staff-invitations/proof', $input)->assertAccepted();
     }
     $this->postJson('/api/v1/auth/staff-invitations/proof', $input)->assertTooManyRequests();
+    Mail::assertSent(StaffInvitationProofMail::class, fn (StaffInvitationProofMail $mail): bool => $mail->hasTo('recipient@example.test') && $mail->verificationProof !== '' && $mail->expiresAt !== '');
 });
 
 it('F1-T09 rejects a password shorter than the credential policy minimum before creating an identity', function (): void {
@@ -560,4 +568,27 @@ it('F1 existing-account HTTP eligibility records incorrect password without acce
     activateTestTenantContext($context);
     expect(TenantMembership::query()->where('user_id', $user->getKey())->exists())->toBeFalse()
         ->and(DB::table('tenant_invitations')->where('id', $input['invitation_id'])->value('status'))->toBe('pending');
+});
+
+
+it('F1-T27 refuses recipient proof delivery through a log transport', function (): void {
+    [$context, $input] = staffRegistrationFixture();
+    Mail::fake();
+    config(['mail.default' => 'log']);
+    $this->postJson('/api/v1/auth/staff-invitations/proof', $input)->assertServiceUnavailable();
+    Mail::assertNothingSent();
+});
+
+it('F1-T28 sends recipient proof through the configured mail transport', function (): void {
+    [$context, $input] = staffRegistrationFixture();
+    Mail::fake();
+    config([
+        'mail.default' => 'smtp',
+        'mail.mailers.smtp.transport' => 'smtp',
+        'mail.mailers.smtp.host' => 'smtp.rektrs.example',
+        'mail.mailers.smtp.port' => 587,
+        'mail.from.address' => 'notifications@rektrs.example',
+    ]);
+    $this->postJson('/api/v1/auth/staff-invitations/proof', $input)->assertAccepted();
+    Mail::assertSent(StaffInvitationProofMail::class, fn (StaffInvitationProofMail $mail): bool => $mail->hasTo($input['email']) && $mail->verificationProof !== '');
 });
