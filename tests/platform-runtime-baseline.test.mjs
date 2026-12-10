@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 
@@ -169,10 +170,20 @@ test("one CI command executes migration, quality, queue, rollback and reapply ev
   assert.match(evidenceVerifier, /migration status contains pending migrations/);
   assert.match(evidenceVerifier, /exact expected migration set/);
   assert.match(evidenceVerifier, /exact tenant-table source manifest/);
+  assert.match(evidenceVerifier, /comm -23/);
+  assert.match(evidenceVerifier, /comm -13/);
+  assert.match(evidenceVerifier, /Expected source tenant table count/);
   assert.match(evidenceVerifier, /exact canonical forced-RLS policy/);
   assert.match(evidenceVerifier, /persistent worker receipt/);
   assert.match(evidenceVerifier, /Valkey health result is not PONG/);
   assert.match(tenantTableManifest, /Schema::create/);
+  const tenantTableNames = execFileSync(process.execPath, ["scripts/expected-tenant-tables.mjs"], { encoding: "utf8" }).trim().split("\n");
+  for (const table of [
+    "cafeteria_meal_plans", "cafeteria_menu_items", "cafeteria_menus",
+    "question_bank_assemblies", "question_bank_blueprints", "question_bank_item_results", "question_bank_items",
+    "sports", "staff_digital_id_print_batches", "student_digital_id_print_batches",
+    "team_memberships", "teams",
+  ]) assert.ok(tenantTableNames.includes(table), table);
   assert.match(workerProbeCommand, /RecordRuntimeProbe::dispatch/);
   assert.match(workerProbeCommand, /RuntimeProbeReceipt::query/);
   assert.match(dockerfile, /USER www-data/);

@@ -1,3 +1,6 @@
+# RETIRED standalone Caddy stack. Every service is profile-gated so a normal
+# `docker compose up` cannot bind VPS ports 80/443 or compete with Dokploy.
+# The only supported staging deployment is compose.dokploy.yaml via Dokploy.
 name: rektrs-school-staging
 
 x-platform-environment: &platform-environment
@@ -53,10 +56,12 @@ x-platform-build: &platform-build
   target: production
 
 x-platform-service: &platform-service
+  profiles: ["legacy-standalone"]
   build: *platform-build
   environment: *platform-environment
   depends_on:
     migrate:
+    profiles: ["legacy-standalone"]
       condition: service_completed_successfully
   restart: unless-stopped
   volumes:
@@ -64,6 +69,7 @@ x-platform-service: &platform-service
 
 services:
   gateway:
+    profiles: ["legacy-standalone"]
     image: caddy:2.10.2-alpine
     environment:
       ACME_EMAIL: ${ACME_EMAIL:?ACME_EMAIL is required in .env.staging}
@@ -80,6 +86,7 @@ services:
       app:
         condition: service_healthy
       frontend:
+    profiles: ["legacy-standalone"]
         condition: service_healthy
     restart: unless-stopped
 
@@ -94,6 +101,7 @@ services:
     restart: unless-stopped
 
   postgres:
+    profiles: ["legacy-standalone"]
     image: postgres:17.10-bookworm@sha256:17b6c778de50f4bb9a878c36e736110fbcd9b7020377d6fdfdf20f7c0347e40a
     environment:
       POSTGRES_DB: postgres
@@ -111,6 +119,7 @@ services:
     restart: unless-stopped
 
   valkey:
+    profiles: ["legacy-standalone"]
     image: valkey/valkey:9.1.1-trixie@sha256:3acc0687f2a2e1091fae6450d7842dd658c941338cf0a873ddd9e14b9e4ea4dd
     command: ["valkey-server", "--appendonly", "yes", "--save", "60", "1000"]
     healthcheck:
