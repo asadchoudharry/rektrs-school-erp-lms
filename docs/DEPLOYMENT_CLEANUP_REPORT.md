@@ -84,19 +84,24 @@ deployment or acceptance.
 - The container runtime was retried twice in this cycle and returned
   `ClientError` before shell startup. Local Node/npm, Docker, PHP and Composer
   therefore remain unavailable; no local test result is claimed.
-- The first remediation commit
-  `537ac1ccdce86e2feece20a956abb463feb7e341` reduced lint failures from 13
-  errors to 2. Source Quality run 48662683511 passed npm installation and the
-  Dokploy Compose/shell job, but `npm run lint` still failed on synchronous
-  effect-triggered state updates in the LMS communications and subject-offering
-  panels; `npm test` was skipped.
-- Those two remaining diagnostics are being fixed in a second fast-forward
-  follow-up. The changes are deferred through cancellable timers so effects do
-  not synchronously trigger state updates.
-- Platform Runtime run 48662683173 was triggered because the remediation also
-  changes files under `apps/platform/**`. It is executing the canonical
-  Laravel/PostgreSQL/Valkey runtime acceptance and evidence-verification gate;
-  its final result is still pending at this report revision.
+- Second remediation commit `5e6f5ef085a97646a3b1164a228bedc216906792`
+  passed `npm run lint` with 0 errors and 7 warnings. The same Source Quality
+  run `48662941543` executed the full `npm test` suite: build completed and
+  600 of 611 tests passed. Eleven existing source-contract assertions failed:
+  three OpenAPI breadth counts were stale (76 GET/408 operations versus the
+  current 128 GET/521 operations), two AI assertions expected live provider/
+  promotion behavior that the current code intentionally disables or keeps
+  review-required, two academic assertions expected superseded implementation
+  details, one communications assertion expected obsolete UI copy, one
+  deployment-doc heading assertion, and one additional related parity count.
+- All eight deployment regression tests in
+  `tests/staging-deployment-bundle.test.mjs` passed in that full suite.
+  The current follow-up updates stale assertions to the actual source behavior
+  while preserving fail-closed AI provider/promotion semantics. Exact-head
+  Source Quality rerun is pending.
+- Platform Runtime run `48662941546` is executing the canonical
+  Laravel/PostgreSQL/Valkey runtime acceptance and evidence-verification gate
+  for the same branch. Its final result remains pending at this report revision.
 - The Vercel external status/integration remains owner-blocked and is not
   changed by this verification work.
 

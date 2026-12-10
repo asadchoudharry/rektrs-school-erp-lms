@@ -59,7 +59,7 @@ students and related records are never imported, and no legacy migration is a
 release prerequisite. Fresh-data acceptance uses newly entered school records
 and synthetic QA fixtures.
 
-## Repository and live evidence
+## Staging live evidence
 
 The repository source gate in .github/workflows/source-quality.yml validates
 the canonical Dokploy Compose configuration and deployment-script shell syntax.
