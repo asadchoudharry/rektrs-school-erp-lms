@@ -1,0 +1,54 @@
+name: P1 Sendqon focused verification
+
+on:
+  push:
+    branches:
+      - chatgpt/p1-comms
+    paths:
+      - "apps/platform/app/Domain/Communication/**"
+      - "apps/platform/tests/Feature/Sendqon*.php"
+      - "apps/platform/tests/Feature/Communication*.php"
+      - "apps/platform/tests/Pest.php"
+      - "docker/platform/Dockerfile"
+      - "compose.runtime.yaml"
+      - ".github/workflows/p1-sendqon-focused.yml"
+  pull_request:
+    branches: [staging]
+    paths:
+      - "apps/platform/app/Domain/Communication/**"
+      - "apps/platform/tests/Feature/Sendqon*.php"
+      - "apps/platform/tests/Feature/Communication*.php"
+      - "apps/platform/tests/Pest.php"
+      - "docker/platform/Dockerfile"
+      - "compose.runtime.yaml"
+      - ".github/workflows/p1-sendqon-focused.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: p1-sendqon-focused-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sendqon-postgresql-valkey:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Run isolated PostgreSQL and Valkey gates
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          project="p1-sendqon-${GITHUB_RUN_ID}"
+          compose=(docker compose --project-name "$project" -f compose.runtime.yaml)
+          cleanup() { "${compose[@]}" down --volumes --remove-orphans >/dev/null 2>&1 || true; }
+          trap cleanup EXIT
+          "${compose[@]}" up -d postgres valkey
+          "${compose[@]}" run --rm migrate
+          "${compose[@]}" run --rm test composer lint
+          "${compose[@]}" run --rm test composer types
+          "${compose[@]}" run --rm test php artisan test \
+            tests/Feature/SendqonSmsClaimTest.php \
+            tests/Feature/SendqonSmsSendTest.php \
+            tests/Feature/SendqonDeliveryReceiptTest.php
