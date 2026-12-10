@@ -42,7 +42,7 @@ class _Transport implements SisTransport {
           else if (path.startsWith('/api/v1/rewards/badge-definitions?'))
             {'id': 'badge-a', 'attributes': <String, Object?>{'name': 'Merit Star'}},
       ],
-      'meta': <String, Object?>{'last_page': 1},
+      'meta': <String, Object?>{'current_page': 1, 'last_page': 1, 'total': empty ? 0 : 1},
     };
   }
 

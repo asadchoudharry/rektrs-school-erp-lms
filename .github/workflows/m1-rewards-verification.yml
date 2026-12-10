@@ -1,0 +1,46 @@
+name: M1 rewards verification
+
+on:
+  pull_request:
+    branches: [staging]
+    paths:
+      - "app/school-rewards-workspace.tsx"
+      - "apps/mobile/lib/api/generated/rewards_api.dart"
+      - "apps/mobile/lib/features/rewards/teacher_rewards_screen.dart"
+      - "apps/mobile/test/teacher_rewards_screen_test.dart"
+      - "apps/platform/app/Http/Controllers/Api/V1/Rewards/**"
+      - "apps/platform/tests/Feature/RewardsReadTest.php"
+      - "packages/api-contracts/generated/typescript/rewards-client.ts"
+      - "packages/api-contracts/openapi.yaml"
+      - "tests/rewards-connected-read.test.mjs"
+      - ".github/workflows/m1-rewards-verification.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: m1-rewards-verification-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rewards-node-regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: node --test tests/rewards-connected-read.test.mjs
+
+  rewards-flutter-widget:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Run the teacher rewards widget regression in the pinned Flutter container
+        run: |
+          docker run --rm -v "$PWD:/workspace" -w /workspace/apps/mobile ghcr.io/cirruslabs/flutter:stable sh -lc 'flutter pub get && flutter test test/teacher_rewards_screen_test.dart'
