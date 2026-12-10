@@ -116,7 +116,6 @@ async function createOffering(subjects, code, credits) {
   await form.getByRole('button', { name: 'Create offering', exact: true }).click();
   const row = subjects.getByRole('row').filter({ hasText: code }).last();
   await row.waitFor({ state: 'visible', timeout: 15000 });
-  return value;
 }
 
 async function createAdminJourney(page, suffix) {
@@ -131,8 +130,8 @@ async function createAdminJourney(page, suffix) {
   await createSubject(subjects, firstCode, firstName);
   await createSubject(subjects, secondCode, secondName);
   await createSubject(subjects, disposableCode, disposableName);
-  const firstOffering = await createOffering(subjects, firstCode, 2);
-  const secondOffering = await createOffering(subjects, secondCode, 3);
+  await createOffering(subjects, firstCode, 2);
+  await createOffering(subjects, secondCode, 3);
   await createOffering(subjects, disposableCode, 1);
 
   const firstRow = subjects.getByRole('row').filter({ hasText: firstName }).last();
@@ -148,7 +147,7 @@ async function createAdminJourney(page, suffix) {
   await confirmation.getByRole('button', { name: 'Confirm deletion', exact: true }).click();
   await subjects.getByText('Offering deleted.', { exact: true }).waitFor();
 
-  return { firstCode, firstName, secondCode, secondName, firstOffering, secondOffering };
+  return { firstCode, firstName, secondCode, secondName };
 }
 
 async function createTimetable(page, subjectName) {
@@ -161,20 +160,23 @@ async function createTimetable(page, subjectName) {
   const offeringId = await choice.getAttribute('value');
   assert.ok(offeringId, 'Subject offering missing from timetable choices: ' + subjectName);
   await offering.selectOption(offeringId);
-  const slot = Math.floor(Math.random() * 6);
-  const startMinute = String(slot * 10).padStart(2, '0');
-  const endMinute = String(slot * 10 + 5).padStart(2, '0');
-  await form.getByLabel('Weekday', { exact: true }).selectOption('2');
+  const weekday = Number(required('F2_QA_TIMETABLE_WEEKDAY'));
+  const startsAt = required('F2_QA_TIMETABLE_STARTS_AT');
+  const endsAt = required('F2_QA_TIMETABLE_ENDS_AT');
+  assert.ok(Number.isInteger(weekday) && weekday >= 1 && weekday <= 7);
+  assert.match(startsAt, /^(?:[01]\d|2[0-3]):[0-5]\d$/);
+  assert.match(endsAt, /^(?:[01]\d|2[0-3]):[0-5]\d$/);
+  assert.ok(endsAt > startsAt, 'Choose a non-empty, unused timetable slot.');
+  await form.getByLabel('Weekday', { exact: true }).selectOption(String(weekday));
   await form.getByLabel('Room', { exact: true }).fill('F2-QA');
-  await form.getByLabel('Starts', { exact: true }).fill('08:' + startMinute);
-  await form.getByLabel('Ends', { exact: true }).fill('08:' + endMinute);
+  await form.getByLabel('Starts', { exact: true }).fill(startsAt);
+  await form.getByLabel('Ends', { exact: true }).fill(endsAt);
   await form.getByRole('button', { name: 'Create timetable entry', exact: true }).click();
   await page.getByRole('row').filter({ hasText: subjectName }).first().waitFor({ state: 'visible', timeout: 15000 });
 }
 
-async function createExam(page, offerings, firstName, secondName, suffix) {
-  const tabs = page.getByRole('navigation', { name: 'Academic operations sections' });
-  await tabs.getByRole('button', { name: 'Examinations', exact: true }).click();
+async function createExam(page, firstName, secondName, suffix) {
+  await page.getByRole('navigation', { name: 'Academic operations sections' }).getByRole('button', { name: 'Examinations', exact: true }).click();
   const setup = examPanel(page);
   await setup.waitFor({ state: 'visible' });
   const form = setup.locator('form');
@@ -221,7 +223,7 @@ try {
     await createTimetable(page, journey.firstName);
     await page.setViewportSize(viewport[0]);
     await capture(page, 'admin-timetable-' + viewport[0].width, 'ADMIN');
-    await createExam(page, journey, journey.firstName, journey.secondName, suffix);
+    await createExam(page, journey.firstName, journey.secondName, suffix);
     for (const size of viewport) {
       await page.setViewportSize(size);
       await capture(page, 'admin-examinations-' + size.width, 'ADMIN');

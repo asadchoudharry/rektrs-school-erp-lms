@@ -15,10 +15,13 @@ test('F2 browser runner explicitly selects authorized school context', async () 
 
 test('F2 admin browser journey creates and verifies native academic records', async () => {
   const script = await read('scripts/acceptance/f2-browser.mjs');
-  for (const action of ['createSubject(', 'createOffering(', 'updateOffering', 'confirm deletion', 'createTimetable(', 'createExam(']) {
+  for (const action of ['createSubject(', 'createOffering(', 'Save changes', 'Confirm deletion', 'createTimetable(', 'createExam(']) {
     assert.ok(script.includes(action), 'Missing acceptance action: ' + action);
   }
   assert.match(script, /subject_create_offering_create_update_delete_timetable_create_exam_create/);
+  assert.match(script, /F2_QA_TIMETABLE_WEEKDAY/);
+  assert.match(script, /F2_QA_TIMETABLE_STARTS_AT/);
+  assert.match(script, /F2_QA_TIMETABLE_ENDS_AT/);
   assert.match(script, /read_only_controls_absent/);
 });
 
