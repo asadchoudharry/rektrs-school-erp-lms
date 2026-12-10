@@ -185,9 +185,9 @@ export default function SchoolInitialAcademics() {
         <h1 className="mt-3 text-4xl font-bold leading-tight tracking-tight">Set up your school, your way.</h1>
         <p className="mt-5 leading-8 text-slate-600">Choose the academic year, program, classes and sections for your new school. No database identifiers or platform operator login required.</p>
         <div className="mt-8 space-y-4">
-          {[["1", "Claim your owner invitation"],["2", "Configure initial academics"],["3", "Independent launch review"],["4", "Activate school & secure your sign-in"]].map(([n,desc],i)=><div key={n} className="flex items-center gap-3"><span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${i===1?"bg-blue-700 text-white":"bg-blue-50 text-blue-700"} font-bold`}>{n}</span><span className="text-sm font-semibold">{desc}</span></div>)}
+          {[["1", "Claim your owner invitation"],["2", "Configure initial academics"],["3", "Server readiness verification"],["4", "Activate school & secure your sign-in"]].map(([n,desc],i)=><div key={n} className="flex items-center gap-3"><span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${i===1?"bg-blue-700 text-white":"bg-blue-50 text-blue-700"} font-bold`}>{n}</span><span className="text-sm font-semibold">{desc}</span></div>)}
         </div>
-        <p className="mt-8 flex items-start gap-3 rounded-xl border border-blue-100 bg-blue-50 p-5 text-sm leading-6 text-blue-900"><ShieldCheck className="mt-1 shrink-0" size={20}/> This restricted setup cannot access students, fees or other school records. Setup does not approve or activate your school.</p>
+        <p className="mt-8 flex items-start gap-3 rounded-xl border border-blue-100 bg-blue-50 p-5 text-sm leading-6 text-blue-900"><ShieldCheck className="mt-1 shrink-0" size={20}/> This restricted setup cannot access students, fees or other school records. School activation follows the server&apos;s readiness and approval rules.</p>
       </aside>
       <section className="min-w-0 rounded-3xl border border-slate-200 bg-white p-6 shadow-lg shadow-slate-200/50 sm:p-9">
         {error && <p role="alert" className="mb-5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">{error}</p>}
@@ -208,7 +208,7 @@ export default function SchoolInitialAcademics() {
             <div><dt className="text-slate-500">Classes</dt><dd className="font-semibold">{status.academic_configuration?.class_count}</dd></div>
             <div><dt className="text-slate-500">Sections</dt><dd className="font-semibold">{status.academic_configuration?.section_count}</dd></div>
           </dl>
-          <p className="mt-5 text-sm text-amber-800">The platform team must independently verify readiness and approve school activation. You cannot activate the school from this page.</p>
+
         </div> : <div>
           <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-2xl font-bold">Initial academic structure</h2><p className="mt-1 text-sm text-slate-500">Saved once for onboarding; changes afterward require governed school updates.</p></div><button type="button" disabled={busy} onClick={()=>token && void run(()=>loadStatus(token))} className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold">Refresh status</button></div>
           <form onSubmit={submit} className="mt-7 space-y-7">
