@@ -145,7 +145,6 @@ it('fails closed for an unbound tenant credential and a foreign tenant recipient
     Http::assertNothingSent();
 });
 
-
 it('refuses to send when the tenant credential profile is switched to production mode', function (): void {
     Http::fake();
     $context = runtimeTenantContext('p1-production-mode-rejected');
