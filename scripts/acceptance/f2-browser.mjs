@@ -43,7 +43,6 @@ const panel = page => page.locator('section.school-academic-card').filter({
 const examPanel = page => page.locator('section.school-academic-card').filter({
   has: page.getByRole('heading', { name: 'Create examination', exact: true }),
 });
-const safeName = value => value.toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-|-$/g, '');
 
 async function capture(page, name, role) {
   const dimensions = await page.evaluate(() => ({
@@ -103,7 +102,7 @@ async function createSubject(subjects, code, name) {
   await subjects.getByRole('row').filter({ hasText: code }).first().waitFor({ state: 'visible', timeout: 15000 });
 }
 
-async function createOffering(subjects, code, credits) {
+async function createOffering(subjects, code, name, credits) {
   const form = subjects.locator('form').filter({ has: subjects.getByRole('button', { name: 'Create offering', exact: true }) });
   const section = form.getByLabel('Section', { exact: true });
   await chooseOne(section, 'section', 'F2_QA_SECTION_NAME');
@@ -114,7 +113,8 @@ async function createOffering(subjects, code, credits) {
   await subject.selectOption(value);
   await form.getByLabel('Credits (optional)', { exact: true }).fill(String(credits));
   await form.getByRole('button', { name: 'Create offering', exact: true }).click();
-  const row = subjects.getByRole('row').filter({ hasText: code }).last();
+  await subjects.getByText('Saved successfully.', { exact: true }).waitFor({ state: 'visible', timeout: 15000 });
+  const row = subjects.getByRole('row').filter({ hasText: name }).last();
   await row.waitFor({ state: 'visible', timeout: 15000 });
 }
 
@@ -130,9 +130,9 @@ async function createAdminJourney(page, suffix) {
   await createSubject(subjects, firstCode, firstName);
   await createSubject(subjects, secondCode, secondName);
   await createSubject(subjects, disposableCode, disposableName);
-  await createOffering(subjects, firstCode, 2);
-  await createOffering(subjects, secondCode, 3);
-  await createOffering(subjects, disposableCode, 1);
+  await createOffering(subjects, firstCode, firstName, 2);
+  await createOffering(subjects, secondCode, secondName, 3);
+  await createOffering(subjects, disposableCode, disposableName, 1);
 
   const firstRow = subjects.getByRole('row').filter({ hasText: firstName }).last();
   await firstRow.getByRole('button', { name: 'Edit', exact: true }).click();

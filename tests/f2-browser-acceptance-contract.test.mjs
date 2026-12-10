@@ -41,3 +41,11 @@ test('F2 browser evidence refuses non-synthetic tenants and checks page overflow
   assert.match(script, /documentWidth <= dimensions\.viewportWidth/);
   assert.doesNotMatch(script, /storageState\(|tracing\.start\(/);
 });
+
+test('offering browser runner waits for the created subject name in the offering register', async () => {
+  const script = await read('scripts/acceptance/f2-browser.mjs');
+  assert.match(script, /async function createOffering\(subjects, code, name, credits\)/);
+  assert.match(script, /getByRole\('row'\)\.filter\(\{ hasText: name \}\)\.last\(\)/);
+  assert.match(script, /getByText\('Saved successfully\.', \{ exact: true \}\)/);
+  assert.doesNotMatch(script, /const safeName/);
+});
