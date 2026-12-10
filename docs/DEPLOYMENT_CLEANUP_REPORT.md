@@ -107,8 +107,25 @@ deployment or acceptance.
   after its PHP process exhausted the default 128 MB while loading
   `apps/platform/routes/api.php` for `StaffDigitalIdCardsTest`. This changes
   only the test/development image, not production PHP memory settings.
-- The exact-head Source Quality and Platform Runtime reruns will verify these
-  corrections and retain their own results.
+- Exact-head Source Quality run `48664140320` on commit
+  `51d7badcdd43564901f92bb989073f2d33116f08` completed successfully:
+  `npm ci`, `npm run lint`, frontend build and all **611/611 Node tests**
+  passed (0 failed). This includes all eight deployment regression tests.
+  The Dokploy Compose job also passed `docker compose -f compose.dokploy.yaml
+  config --quiet` and both deployment shell syntax checks.
+- Exact-head Platform Runtime run `48664140215` on the same commit remains
+  `in_progress`. GitHub reports its sole job
+  `laravel-postgresql-valkey` and step `Execute the runtime acceptance gate`
+  as in progress; the evidence-verification and artifact steps have not started.
+  The active job has not exposed logs or a completion result, so Laravel/Pest,
+  PostgreSQL, Valkey and runtime-evidence acceptance are **not verified yet**.
+- The prior runtime attempt `48662941546` failed because the PHP test process
+  exhausted the default 128 MB while loading `apps/platform/routes/api.php`.
+  The 512 MB development/test-image setting is present in the current commit;
+  the active exact-head runtime run is intended to verify that correction.
+- Local `container.exec` still returns `ClientError` before shell startup, so
+  no local Docker, npm, PHP or Composer execution is claimed. The external
+  Vercel status remains owner-blocked and was not touched.
 - The Vercel external status/integration remains owner-blocked and is not
   changed by this verification work.
 
