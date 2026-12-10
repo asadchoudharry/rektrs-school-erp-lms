@@ -84,10 +84,19 @@ deployment or acceptance.
 - The container runtime was retried twice in this cycle and returned
   `ClientError` before shell startup. Local Node/npm, Docker, PHP and Composer
   therefore remain unavailable; no local test result is claimed.
-- The failing lint diagnostics are being corrected in one follow-up batched
-  commit on this same isolated branch. A new exact-head Source Quality run will
-  execute `npm test` after lint passes. No PHP application source changed, so
-  the path-filtered Platform Runtime/Pest gate is not triggered by this task.
+- The first remediation commit
+  `537ac1ccdce86e2feece20a956abb463feb7e341` reduced lint failures from 13
+  errors to 2. Source Quality run 48662683511 passed npm installation and the
+  Dokploy Compose/shell job, but `npm run lint` still failed on synchronous
+  effect-triggered state updates in the LMS communications and subject-offering
+  panels; `npm test` was skipped.
+- Those two remaining diagnostics are being fixed in a second fast-forward
+  follow-up. The changes are deferred through cancellable timers so effects do
+  not synchronously trigger state updates.
+- Platform Runtime run 48662683173 was triggered because the remediation also
+  changes files under `apps/platform/**`. It is executing the canonical
+  Laravel/PostgreSQL/Valkey runtime acceptance and evidence-verification gate;
+  its final result is still pending at this report revision.
 - The Vercel external status/integration remains owner-blocked and is not
   changed by this verification work.
 
