@@ -50,6 +50,9 @@ test("Docker images provide the Laravel, PostgreSQL, Valkey and Vinext runtime",
   assert.match(platform, /pdo_pgsql/);
   assert.match(platform, /redis-6\.3\.0/);
   assert.match(platform, /pcntl/);
+  const developmentStage = platform.split("FROM php-base AS development")[1]?.split("FROM php-base AS production")[0] ?? "";
+  assert.match(developmentStage, /memory_limit=512M/);
+  assert.match(developmentStage, /COPY scripts\/acceptance \.\/scripts\/acceptance/);
   assert.match(postgres, /postgres:17\.10-bookworm@sha256:/);
   assert.match(postgres, /10-school-roles\.sh/);
   assert.match(roleInit, /NOSUPERUSER/);

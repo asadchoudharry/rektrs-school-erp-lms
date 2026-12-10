@@ -62,72 +62,37 @@ only the optional Starter plan; it does not seed learner/family/enrollment
 records. Legacy Smart School import remains disabled and is not part of
 deployment or acceptance.
 
-## Verification evidence and execution blockage
+## Executed verification evidence
 
-- Source-contract regression coverage is added to
-  tests/staging-deployment-bundle.test.mjs.
-- The repository Source Quality workflow already contains the canonical
-  docker compose -f compose.dokploy.yaml config --quiet and deployment
-  shell-syntax checks; the Platform Runtime workflow remains the authoritative
-  Laravel/PostgreSQL/Valkey gate.
-- Exact-head draft PR #83 triggered Source Quality run 48661466900 on
-  commit 3fcdaefb28e6f232c4c45f1b93ac32710b426e1c. The `dokploy-compose`
-  job PASSED: `docker compose -f compose.dokploy.yaml config --quiet` and
-  `bash -n deploy/dokploy/generate-secrets.sh deploy/dokploy/healthcheck.sh`
-  both exited successfully.
-- The same run completed `npm ci --no-audit --no-fund` successfully, then
-  `npm run lint` FAILED with 13 errors and 8 warnings. `npm test` was skipped
-  by the workflow dependency chain. The lint errors included existing
-  React-hooks effect/ref/purity diagnostics in the connected portals and
-  question-bank/owner pages, plus one JSX apostrophe; the unused destructuring
-  in reconciliation generated two warnings.
-- The container runtime was retried twice in this cycle and returned
-  `ClientError` before shell startup. Local Node/npm, Docker, PHP and Composer
-  therefore remain unavailable; no local test result is claimed.
-- Second remediation commit `5e6f5ef085a97646a3b1164a228bedc216906792`
-  passed `npm run lint` with 0 errors and 7 warnings. The same Source Quality
-  run `48662941543` executed the full `npm test` suite: build completed and
-  600 of 611 tests passed. Eleven existing source-contract assertions failed:
-  three OpenAPI breadth counts were stale (76 GET/408 operations versus the
-  current 128 GET/521 operations), two AI assertions expected live provider/
-  promotion behavior that the current code intentionally disables or keeps
-  review-required, two academic assertions expected superseded implementation
-  details, one communications assertion expected obsolete UI copy, one
-  deployment-doc heading assertion, and one additional related parity count.
-- Exact-head Source Quality run `48663876451` on commit
-  `de29c29739db43edff4ec1aba38cb2cb2585d686` passed `npm ci`, `npm run lint`
-  (0 errors, 7 warnings), canonical Dokploy Compose validation and deployment
-  shell syntax. `npm test` still had three stale assertions: the exam view's
-  returned class/section/subject labels, the expanded dedicated-workspace
-  expression, and the required live-smoke acceptance wording. All eight
-  deployment regression tests passed.
-- The three remaining source assertions are aligned in the next batched
-  commit. The Laravel test image's development stage also now sets
-  `memory_limit=512M`; the prior Platform Runtime run `48662941546` failed
-  after its PHP process exhausted the default 128 MB while loading
-  `apps/platform/routes/api.php` for `StaffDigitalIdCardsTest`. This changes
-  only the test/development image, not production PHP memory settings.
-- Exact-head Source Quality run `48664140320` on commit
-  `51d7badcdd43564901f92bb989073f2d33116f08` completed successfully:
-  `npm ci`, `npm run lint`, frontend build and all **611/611 Node tests**
-  passed (0 failed). This includes all eight deployment regression tests.
-  The Dokploy Compose job also passed `docker compose -f compose.dokploy.yaml
-  config --quiet` and both deployment shell syntax checks.
-- Exact-head Platform Runtime run `48664140215` on the same commit remains
-  `in_progress`. GitHub reports its sole job
-  `laravel-postgresql-valkey` and step `Execute the runtime acceptance gate`
-  as in progress; the evidence-verification and artifact steps have not started.
-  The active job has not exposed logs or a completion result, so Laravel/Pest,
-  PostgreSQL, Valkey and runtime-evidence acceptance are **not verified yet**.
-- The prior runtime attempt `48662941546` failed because the PHP test process
-  exhausted the default 128 MB while loading `apps/platform/routes/api.php`.
-  The 512 MB development/test-image setting is present in the current commit;
-  the active exact-head runtime run is intended to verify that correction.
-- Local `container.exec` still returns `ClientError` before shell startup, so
-  no local Docker, npm, PHP or Composer execution is claimed. The external
-  Vercel status remains owner-blocked and was not touched.
-- The Vercel external status/integration remains owner-blocked and is not
-  changed by this verification work.
+- Exact-head Source Quality run `48664140320` on code commit
+  `51d7badcdd43564901f92bb989073f2d33116f08` passed `npm ci`,
+  `npm run lint`, frontend build and all **611/611 Node tests**. The eight
+  deployment regression tests passed. Docker Compose validation and Dokploy
+  shell syntax also passed.
+- Exact-head Platform Runtime run `48664140215` completed with failure after
+  the development/test image successfully ran the Laravel test command. The
+  512 MB PHP test memory setting took effect: the previous 128 MB exhaustion
+  did not recur, and `StaffDigitalIdCardsTest` passed.
+- Pest reported **480 passed, 2 failed (3,443 assertions)**. Both failures were
+  in `Tests\\Unit\\AcceptanceAggregateWiringTest`. The test resolves the
+  repository root as `/app` and reads `/app/scripts/acceptance/*.mjs`, but
+  the development Docker stage copied only `apps/platform`. The two
+  `file_get_contents` calls therefore returned `false`; this is a missing
+  test-image source mount, not a failed acceptance reconciliation or tenant
+  data test.
+- The next batched fix adds `COPY scripts/acceptance ./scripts/acceptance`
+  to the development/test image only. Production image contents and runtime
+  PHP memory settings remain unchanged. The Source Quality deployment-bundle
+  test now asserts both the 512 MB test-memory setting and presence of the
+  acceptance harness in the development stage.
+- Exact-head Source Quality and Platform Runtime workflows will rerun against
+  the new commit. Runtime remains **unverified** until the full Laravel/Pest,
+  PostgreSQL, Valkey, rollback/migration, worker, scheduler, RLS inventory and
+  commit-bound evidence-verification steps all pass.
+- Local `container.exec` remains unavailable with `ClientError` before shell
+  startup. GitHub Actions is the execution environment for this verification.
+  The external Vercel status remains owner-blocked and was not changed.
 
-The code, tests and this report are one batched commit on the isolated
-chatgpt/* branch. No write was made to staging or main.
+The code, regression assertion and this report update are one batched,
+non-force commit on the isolated `chatgpt/*` branch. No write was made to
+`staging` or `main`.
