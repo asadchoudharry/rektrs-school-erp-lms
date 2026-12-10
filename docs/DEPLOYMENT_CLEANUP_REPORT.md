@@ -106,9 +106,16 @@ deployment or acceptance.
 - The final evidence-verification step rejected only the comparison between
   the migration-derived expected tenant-table manifest and the 396-row live
   RLS inventory. This is a real evidence-integrity failure, so runtime is not
-  yet accepted. The verifier is being enhanced to print both set differences
-  and counts without relaxing the exact-match gate; the next run will identify
-  the precise source-manifest mismatch.
+  yet accepted. The diagnostic run `48673077360` identified 12 live tables
+  missing from the source manifest (384 expected versus 396 actual), with no
+  source-manifest tables missing from the live database. The omissions are
+  helper-defined or dynamically named table creations: the cafeteria catalog,
+  four question-bank tables, sports/teams/team_memberships, and the two digital
+  ID print-batch tables.
+- The source-manifest parser now resolves tenant columns provided by helper
+  methods and table names supplied by literal arrays in `foreach` creation
+  loops. A governing Node test executes the generator and asserts all 12
+  omitted tables. The evidence verifier continues to require exact equality.
 - The 512 MB test memory and container-root acceptance-script fixes are proven
   by the successful full Pest run. The external Vercel status remains
   owner-blocked and was not changed.
