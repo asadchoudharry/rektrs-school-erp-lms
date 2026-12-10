@@ -33,7 +33,7 @@ final class IssueGatewayCredentialToken
                 'encrypted_payload' => ['merchant' => $merchantReference, 'secret' => $secret],
                 'status' => 'active', 'expires_at' => $expiresAt,
             ]);
-            return ['token' => $token, 'expires_at' => $expiresAt?->format(DATE_ATOM)];
+            return ['token' => $token, 'expires_at' => $expiresAt->format(DATE_ATOM)];
         }, attempts: 3);
     }
 }

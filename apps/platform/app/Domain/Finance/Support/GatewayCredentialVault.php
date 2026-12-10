@@ -7,6 +7,7 @@ namespace App\Domain\Finance\Support;
 use App\Contracts\Tenancy\TenantContext;
 use App\Domain\Finance\Models\PaymentGatewayCredentialToken;
 use App\Domain\Finance\Models\PaymentGatewayProfile;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
 
 final class GatewayCredentialVault

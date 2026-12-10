@@ -52,9 +52,12 @@ final class ProvisionMerchantCredentials
             if ($credential === null || ($credential->expires_at !== null && $credential->expires_at->isPast())) {
                 throw ValidationException::withMessages(['credential_token' => 'Credential token is invalid, expired or outside this profile.']);
             }
-            $payload = $credential->encrypted_payload;
+            $payload = $credential->getAttribute('encrypted_payload');
+            if (! is_array($payload) || ! isset($payload['merchant'], $payload['secret']) || ! is_string($payload['merchant']) || ! is_string($payload['secret'])) {
+                throw ValidationException::withMessages(['credential_token' => 'Credential payload is invalid.']);
+            }
             $previousCredentials = app(GatewayCredentialVault::class)->resolve($profile);
-            if (is_array($previousCredentials) && hash_equals((string) ($previousCredentials['secret'] ?? ''), (string) ($payload['secret'] ?? ''))) {
+            if (is_array($previousCredentials) && hash_equals((string) ($previousCredentials['secret'] ?? ''), $payload['secret'])) {
                 throw ValidationException::withMessages(['secret' => 'Replacement credentials must contain a different secret.']);
             }
 
@@ -64,7 +67,7 @@ final class ProvisionMerchantCredentials
             }
             $credential->forceFill(['status' => 'consumed', 'expires_at' => null])->save();
             $profile->forceFill([
-                'merchant_reference_hash' => hash('sha256', (string) $payload['merchant']),
+                'merchant_reference_hash' => hash('sha256', $payload['merchant']),
                 'secret_reference' => $credential->getKey(),
                 'system_actor_id' => $worker->getKey(),
                 'status' => 'disabled',
