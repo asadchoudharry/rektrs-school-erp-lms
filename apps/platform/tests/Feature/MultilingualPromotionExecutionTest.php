@@ -112,6 +112,6 @@ it('executes the persisted multilingual promotion workflow through the HTTP endp
         ->assertJsonPath('execution.cases.2.locale', 'ur')
         ->assertJsonPath('execution.cases.4.locale', 'ar');
 
-    expect(\\App\\Domain\\Intelligence\\Models\\AiPromotionSuite::query()
+    expect(AiPromotionSuite::query()
         ->where('suite_key', 'multilingual-http-suite-0001')->exists())->toBeTrue();
 });
