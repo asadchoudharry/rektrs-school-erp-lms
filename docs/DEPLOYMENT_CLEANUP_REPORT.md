@@ -80,15 +80,22 @@ deployment or acceptance.
   `file_get_contents` calls therefore returned `false`; this is a missing
   test-image source mount, not a failed acceptance reconciliation or tenant
   data test.
-- The next batched fix adds `COPY scripts/acceptance ./scripts/acceptance`
-  to the development/test image only. Production image contents and runtime
-  PHP memory settings remain unchanged. The Source Quality deployment-bundle
-  test now asserts both the 512 MB test-memory setting and presence of the
-  acceptance harness in the development stage.
-- Exact-head Source Quality and Platform Runtime workflows will rerun against
-  the new commit. Runtime remains **unverified** until the full Laravel/Pest,
-  PostgreSQL, Valkey, rollback/migration, worker, scheduler, RLS inventory and
-  commit-bound evidence-verification steps all pass.
+- Commit `869abcf76ad06583315d5ce75fc3f699b90e1845` added the acceptance
+  harness to the development image. Review of the PHP test's path calculation
+  exposed one further container-layout detail: the source test's four-level
+  repository-root calculation resolves to `/` after the Laravel app is copied
+  to `/app`. The PHP governing test now falls back to the actual app root
+  `/app` when the repository-root script path is absent.
+- The deployment-bundle regression now checks the 512 MB development memory
+  limit, the acceptance-harness copy, and the PHP test's container-root
+  fallback. Production image contents and production PHP memory settings
+  remain unchanged.
+- The Source Quality and Platform Runtime runs triggered by commit
+  `869abcf76ad06583315d5ce75fc3f699b90e1845` are superseded by this correction.
+  The next exact-head runs must pass the full Node and Laravel/Pest suites,
+  PostgreSQL/Valkey checks, rollback/migration, worker, scheduler, RLS
+  inventory and commit-bound evidence verification before runtime is marked
+  accepted.
 - Local `container.exec` remains unavailable with `ClientError` before shell
   startup. GitHub Actions is the execution environment for this verification.
   The external Vercel status remains owner-blocked and was not changed.
