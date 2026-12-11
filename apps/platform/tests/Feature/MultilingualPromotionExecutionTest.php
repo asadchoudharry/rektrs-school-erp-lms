@@ -115,3 +115,19 @@ it('executes the persisted multilingual promotion workflow through the HTTP endp
     expect(AiPromotionSuite::query()
         ->where('suite_key', 'multilingual-http-suite-0001')->exists())->toBeTrue();
 });
+
+
+it('rejects a profile from another tenant before any provider call', function (): void {
+    $owner = runtimeTenantContext('multilingual-owner-isolation');
+    Gate::define('intelligence.evaluations.record', fn () => true);
+    $profile = multilingualProfile($owner);
+
+    $otherTenant = runtimeTenantContext('multilingual-other-isolation');
+    Http::fake();
+
+    expect(fn () => app(\\App\\Domain\\Intelligence\\Actions\\ExecuteMultilingualPromotionSuite::class)
+        ->handle($otherTenant['actor'], $profile))
+        ->toThrow(\\Symfony\\Component\\HttpKernel\\Exception\\NotFoundHttpException::class);
+
+    Http::assertNothingSent();
+});
