@@ -375,9 +375,11 @@ it('renders a private student PDF artifact and preserves quarantine on worker re
         'render' => $renderId,
     ]), $f['headers']);
     $printView->assertOk()
-        ->assertHeader('content-type', 'text/html; charset=UTF-8')
+        ->assertHeader('content-type', 'text/html; charset=utf-8')
         ->assertSee('application/pdf')
+        ->assertSee(base64_encode($pdf), false)
         ->assertDontSee('Print card');
+    activateTestTenantContext($f);
     expect($download->download($f['actor'], 'student', $card['data']['id'], $renderId))->toBe($pdf);
     $path = 'digital-id/'.$f['tenant_id'].'/'.$renderId.'.pdf';
     Storage::disk('local')->put($path, '%PDF-tampered');

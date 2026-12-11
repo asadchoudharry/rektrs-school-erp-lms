@@ -27,7 +27,7 @@ function digitalIdPreviewSvg(string $qrSvg): string
 {
     $qr = base64_encode($qrSvg);
 
-    // Geometry follows the actual Card Preview markup in the supplied PreSkool HTML.
+    // Synthetic layout fixture; not an approved reference capture.
     return '<svg xmlns="http://www.w3.org/2000/svg" width="340" height="500" viewBox="0 0 340 500">
       <rect width="340" height="500" fill="#fff"/>
       <rect width="340" height="58" fill="#0d6efd"/>
@@ -47,7 +47,7 @@ function digitalIdPreviewSvg(string $qrSvg): string
     </svg>';
 }
 
-it('renders the PDF to a 340x500 image and records its pixel comparison with the PreSkool preview', function (): void {
+it('renders the PDF to a 340x500 image and records its pixel comparison with a synthetic layout fixture', function (): void {
     $payload = 'rektrs-id:v1:'.str_repeat('a', 64);
     $renderer = new DigitalIdPdfRenderer;
     $pdf = $renderer->render('Test Student', 'TEST-STUDENT-001', 'student', 'Mar 2027', $payload, 'preskool-blue', 'Test School', 'Student · Test Class');
@@ -74,10 +74,11 @@ it('renders the PDF to a 340x500 image and records its pixel comparison with the
     expect(trim($referenceDimensions->getOutput()))->toBe('340x500');
 
     // The raster fixture is a synthetic reconstruction, not the original reference capture.
-    $diff = new Process(['compare', '-metric', 'SSIM', $pngPrefix.'.png', $referencePng, $directory.'/pixel-diff.png']);
+    $diff = new Process(['compare', '-metric', 'RMSE', $pngPrefix.'.png', $referencePng, $directory.'/pixel-diff.png']);
     $diff->run();
-    preg_match('/^([0-9.]+)/', trim($diff->getErrorOutput()), $similarityMatch);
-    $similarity = isset($similarityMatch[1]) ? (float) $similarityMatch[1] : 0.0;
+    expect($diff->getExitCode())->toBeIn([0, 1]);
+    expect(preg_match('/\(([0-9.eE+-]+)\)/', trim($diff->getErrorOutput()), $metric))->toBe(1);
+    $error = (float) $metric[1];
     $deltas = [
         'portrait' => 'Synthetic placeholder only; no source portrait is used.',
         'layout' => 'Both images are 340x500; pixel differences are recorded rather than claimed as a pixel-perfect match.',
@@ -87,12 +88,12 @@ it('renders the PDF to a 340x500 image and records its pixel comparison with the
         'generated_image' => $pngPrefix.'.png',
         'reference_image' => $referencePng,
         'dimensions' => '340x500',
-        'similarity_metric' => 'SSIM',
-        'similarity_score' => $similarity,
+        'similarity_metric' => 'normalized RMSE',
+        'normalized_error' => $error,
         'remaining_deltas' => $deltas,
     ], JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR));
-    expect($similarity)->toBeGreaterThan(0.10)
-        ->and($similarity)->toBeLessThanOrEqual(1.0)
+    expect($error)->toBeGreaterThanOrEqual(0.0)
+        ->and($error)->toBeLessThanOrEqual(0.35)
         ->and(file_exists($directory.'/pixel-diff.png'))->toBeTrue();
 });
 
@@ -127,4 +128,6 @@ it('keeps browser print CSS at the PreSkool card canvas and hides browser contro
     expect(file_exists($manifestPath))->toBeTrue();
     $manifest = json_decode(file_get_contents($manifestPath), true, 512, JSON_THROW_ON_ERROR);
     expect($manifest)->toHaveKey('resources/css/digital-id-print.css');
+    expect(is_file(public_path('build/'.$manifest['resources/css/digital-id-print.css']['file'])))->toBeTrue();
+    expect($view)->not->toContain('contentWindow.print()');
 });
