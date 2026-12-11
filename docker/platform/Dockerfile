@@ -55,6 +55,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends poppler-utils z
     && command -v zbarimg \
     && rm -rf /var/lib/apt/lists/*
 COPY apps/platform ./
+# Repository-level acceptance assertions resolve dirname(__DIR__, 4) to /.
+COPY scripts/acceptance /scripts/acceptance
 COPY --from=dependencies /app/vendor ./vendor
 COPY --from=assets /build/public/build ./public/build
 RUN test -f .env || cp .env.example .env
