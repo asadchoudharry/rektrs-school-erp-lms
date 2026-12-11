@@ -31,14 +31,14 @@ function digitalIdPreviewSvg(string $qrSvg): string
     return '<svg xmlns="http://www.w3.org/2000/svg" width="340" height="500" viewBox="0 0 340 500">
       <rect width="340" height="500" fill="#fff"/>
       <rect width="340" height="58" fill="#0d6efd"/>
-      <text x="58" y="35" font-family="Arial" font-size="16" font-weight="600" fill="#fff">PreSkool International</text>
+      <text x="58" y="35" font-family="Arial" font-size="16" font-weight="600" fill="#fff">Test School</text>
       <circle cx="314" cy="29" r="11" fill="#fff" opacity=".95"/>
       <rect x="138" y="78" width="64" height="64" rx="9" fill="#e2e8f0"/>
       <circle cx="170" cy="99" r="13" fill="#94a3b8"/><path d="M145 137q25-34 50 0" fill="#94a3b8"/>
-      <text x="170" y="171" text-anchor="middle" font-family="Arial" font-size="16" font-weight="600" fill="#212529">Janet Daniel</text>
-      <text x="170" y="191" text-anchor="middle" font-family="Arial" font-size="11" fill="#6c757d">Student · Class III-A</text>
-      <text x="24" y="230" font-family="Arial" font-size="11" fill="#6c757d">Adm No</text><text x="180" y="230" font-family="Arial" font-size="11" fill="#212529">AD9892434</text>
-      <text x="24" y="255" font-family="Arial" font-size="11" fill="#6c757d">Blood</text><text x="180" y="255" font-family="Arial" font-size="11" fill="#212529">O+</text>
+      <text x="170" y="171" text-anchor="middle" font-family="Arial" font-size="16" font-weight="600" fill="#212529">Test Student</text>
+      <text x="170" y="191" text-anchor="middle" font-family="Arial" font-size="11" fill="#6c757d">Student · Test Class</text>
+      <text x="24" y="230" font-family="Arial" font-size="11" fill="#6c757d">Adm No</text><text x="180" y="230" font-family="Arial" font-size="11" fill="#212529">TEST-STUDENT-001</text>
+      <text x="24" y="255" font-family="Arial" font-size="11" fill="#6c757d">Class</text><text x="180" y="255" font-family="Arial" font-size="11" fill="#212529">Test Class</text>
       <text x="24" y="280" font-family="Arial" font-size="11" fill="#6c757d">Valid Till</text><text x="180" y="280" font-family="Arial" font-size="11" fill="#212529">Mar 2027</text>
       <path d="M16 304H324" stroke="#dee2e6"/>
       <text x="24" y="347" font-family="Arial" font-size="11" fill="#6c757d">Scan to verify</text>
@@ -50,7 +50,7 @@ function digitalIdPreviewSvg(string $qrSvg): string
 it('renders the PDF to a 340x500 image and records its pixel comparison with the PreSkool preview', function (): void {
     $payload = 'rektrs-id:v1:'.str_repeat('a', 64);
     $renderer = new DigitalIdPdfRenderer;
-    $pdf = $renderer->render('Janet Daniel', 'AD9892434', 'student', 'Mar 2027', $payload, 'preskool-blue', 'PreSkool International', 'Student · Class III-A');
+    $pdf = $renderer->render('Test Student', 'TEST-STUDENT-001', 'student', 'Mar 2027', $payload, 'preskool-blue', 'Test School', 'Student · Test Class');
     $directory = storage_path('framework/testing/digital-id-visual');
     if (! is_dir($directory)) {
         mkdir($directory, 0770, true);
@@ -73,22 +73,17 @@ it('renders the PDF to a 340x500 image and records its pixel comparison with the
     $referenceDimensions->mustRun();
     expect(trim($referenceDimensions->getOutput()))->toBe('340x500');
 
-    $referenceHtml = file_get_contents(base_path('../../docs/design-reference/pages/digital-id-card.html'));
-    expect($referenceHtml)->toContain('Card Preview')
-        ->and($referenceHtml)->toContain('PreSkool International')
-        ->and($referenceHtml)->toContain('Student · Class III-A')
-        ->and($referenceHtml)->toContain('Scan to verify');
+    // The raster fixture is a synthetic reconstruction, not the original reference capture.
     $diff = new Process(['compare', '-metric', 'SSIM', $pngPrefix.'.png', $referencePng, $directory.'/pixel-diff.png']);
     $diff->run();
     preg_match('/^([0-9.]+)/', trim($diff->getErrorOutput()), $similarityMatch);
     $similarity = isset($similarityMatch[1]) ? (float) $similarityMatch[1] : 0.0;
     $deltas = [
-        'portrait' => 'PreSkool reference uses a portrait photograph; current source records expose no student/staff photo field, so PDF uses initials.',
-        'blood_group' => 'PreSkool preview includes Blood; current student/staff ID render payload does not include blood group.',
+        'portrait' => 'Synthetic placeholder only; no source portrait is used.',
         'layout' => 'Both images are 340x500; pixel differences are recorded rather than claimed as a pixel-perfect match.',
     ];
     file_put_contents($directory.'/comparison.json', json_encode([
-        'reference' => 'docs/design-reference/pages/digital-id-card.html',
+        'reference' => 'synthetic reconstruction; original reference capture not verified',
         'generated_image' => $pngPrefix.'.png',
         'reference_image' => $referencePng,
         'dimensions' => '340x500',
@@ -103,7 +98,7 @@ it('renders the PDF to a 340x500 image and records its pixel comparison with the
 
 it('independently decodes the QR from the rasterized PDF to the exact card payload', function (): void {
     $payload = 'rektrs-id:v1:'.str_repeat('c', 64);
-    $pdf = (new DigitalIdPdfRenderer)->render('Synthetic Student', 'S-QR-01', 'student', '2027-12-08', $payload);
+    $pdf = (new DigitalIdPdfRenderer)->render('Test Student', 'TEST-QR-001', 'student', '2027-12-08', $payload);
     $directory = storage_path('framework/testing/digital-id-qr');
     if (! is_dir($directory)) {
         mkdir($directory, 0770, true);

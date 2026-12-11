@@ -22,8 +22,8 @@ function digitalIdFixture(string $label): array
     $runtime = runtimeTenantContext($label);
     $student = Student::query()->create([
         'institution_id' => $runtime['institution_id'],
-        'student_number' => 'S-001',
-        'given_name' => 'Synthetic',
+        'student_number' => 'TEST-S-001',
+        'given_name' => 'Test',
         'family_name' => 'Student',
         'admitted_on' => now()->toDateString(),
         'status' => 'active',
@@ -225,8 +225,8 @@ it('scopes QR release idempotency to the card as well as the tenant and request 
     $first = $action->issue($f['actor'], $f['student'], $f['template'], $f['valid'], 'student-id-qr-card-one');
     $otherStudent = Student::query()->create([
         'institution_id' => $f['institution_id'],
-        'student_number' => 'S-002',
-        'given_name' => 'Second',
+        'student_number' => 'TEST-S-002',
+        'given_name' => 'Test Second',
         'family_name' => 'Student',
         'admitted_on' => now()->toDateString(),
         'status' => 'active',
@@ -267,11 +267,11 @@ it('replays student bulk print with replaced and expired items without queuing n
     $f = digitalIdFixture('student-bulk-stale-replay');
     $action = app(StudentDigitalIdCards::class);
     $ids = [];
-    foreach (['S-102', 'S-103'] as $number) {
+    foreach (['TEST-S-102', 'TEST-S-103'] as $number) {
         $subject = Student::query()->create([
             'institution_id' => $f['institution_id'],
             'student_number' => $number,
-            'given_name' => 'Synthetic',
+            'given_name' => 'Test',
             'family_name' => 'Student',
             'admitted_on' => now()->toDateString(),
             'status' => 'active',
@@ -373,7 +373,7 @@ it('renders a private student PDF artifact and preserves quarantine on worker re
     $printView = $this->get(route('api.v1.sis.digital-id-cards.print-view', [
         'card' => $card['data']['id'],
         'render' => $renderId,
-    ]));
+    ]), $f['headers']);
     $printView->assertOk()
         ->assertHeader('content-type', 'text/html; charset=UTF-8')
         ->assertSee('application/pdf')
