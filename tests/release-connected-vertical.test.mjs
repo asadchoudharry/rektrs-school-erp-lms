@@ -39,8 +39,8 @@ test("seven release reads stay aligned across Laravel, OpenAPI, TypeScript and D
   for (const method of ["overview", "migrations", "evidence", "restores", "uat", "candidates", "cutovers"]) {
     assert.match(routes, new RegExp(`ReleaseReadinessQueryController::class, '${method}'`));
   }
-  assert.equal((openapi.match(/^      operationId:/gm) ?? []).length, 408);
-  assert.equal((openapi.match(/^    get:/gm) ?? []).length, 76);
+  assert.equal((openapi.match(/^      operationId:/gm) ?? []).length, 521);
+  assert.equal((openapi.match(/^    get:/gm) ?? []).length, 128);
 });
 
 test("release reads are staff-only, tenant-scoped and permission gated", () => {

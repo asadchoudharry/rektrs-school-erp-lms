@@ -234,7 +234,7 @@ function Communications({ document, capabilities, busyKey, runAction, reload, cl
       error: failures.length ? "Some communication settings are unavailable to this role. Authorized sections remain usable." : "",
     });
   }, [capabilities.manage_finance_gateways, capabilities.manage_providers, capabilities.manage_templates, capabilities.publish_templates, client]);
-  useEffect(() => { void refreshAdmin(); }, [refreshAdmin]);
+  useEffect(() => { const timer = window.setTimeout(() => { void refreshAdmin(); }, 0); return () => window.clearTimeout(timer); }, [refreshAdmin]);
   const createTemplate = async (event: FormEvent) => {
     event.preventDefault();
     await runAction("create-sms-template", async () => {

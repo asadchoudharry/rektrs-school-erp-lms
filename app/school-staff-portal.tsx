@@ -4,11 +4,15 @@ import type { StaffSelfServiceDocument } from "../packages/api-contracts/generat
 import type { SchoolSession } from "./school-session";
 type Data = StaffSelfServiceDocument["data"]["attributes"];
 export default function SchoolStaffPortal({session}:{session:SchoolSession}) {
+ const [expired,setExpired]=useState<SchoolSession|null>(null);
  const [data,setData]=useState<Data|null>(null); const [error,setError]=useState(false); const [revision,setRevision]=useState(0);
- useEffect(()=>{let active=true;const expires=Date.parse(session.expiresAt);if(!Number.isFinite(expires)||Date.now()>=expires)return;
+ useEffect(()=>{let active=true;const expires=Date.parse(session.expiresAt);
+ const checkExpiry=()=>{if(!Number.isFinite(expires)||Date.now()>=expires)setExpired(session)};
+ const timer=window.setInterval(checkExpiry,1000);checkExpiry();
+ if(!Number.isFinite(expires)||Date.now()>=expires)return()=>window.clearInterval(timer);
  session.clients.operations.getStaffSelfService().then(r=>{if(active&&Date.now()<expires&&r.data.type==="staff_self_service")setData(r.data.attributes)}).catch(()=>{if(active)setError(true)});
- return()=>{active=false}},[session,revision]);
- if(!Number.isFinite(Date.parse(session.expiresAt))||Date.now()>=Date.parse(session.expiresAt))return <section className="school-route-error" role="alert">Session expired. Sign in again.</section>;
+ return()=>{active=false;window.clearInterval(timer)}},[session,revision]);
+ if(expired===session||!Number.isFinite(Date.parse(session.expiresAt)))return <section className="school-route-error" role="alert">Session expired. Sign in again.</section>;
  if(!data&&!error)return <section className="school-loading-card" role="status">Loading your staff information…</section>;
  if(!data)return <section className="school-route-error" role="alert"><strong>Staff profile unavailable</strong><span>No active employee profile is linked to this account.</span><button onClick={()=>{setError(false);setData(null);setRevision(v=>v+1)}}>Retry</button></section>;
  const money=(n:number,c:string)=>new Intl.NumberFormat(undefined,{style:"currency",currency:c}).format(n/100);

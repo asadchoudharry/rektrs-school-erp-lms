@@ -40,7 +40,7 @@ export function MerchantGatewaySettings({ runtime }: { runtime: ConnectedAdmissi
     } catch (e) { setError(e instanceof Error ? e.message : "Gateway request failed."); }
     finally { setBusy(false); }
   }
-  useEffect(() => { void run(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { const timer = window.setTimeout(() => { void run(); }, 0); return () => window.clearTimeout(timer); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return <section className="panel fin-stack" aria-busy={busy}>
     <h2>Merchant payment settings</h2>
     <p>Sandbox profiles only. Provider credentials and approved adapters are required before activation.</p>
