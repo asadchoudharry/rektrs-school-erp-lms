@@ -1,6 +1,7 @@
 <?php
 
 use App\Domain\Onboarding\Support\SelfServiceIntakeScope;
+use App\Domain\Onboarding\Support\SelfServiceMailTransport;
 use App\Domain\Onboarding\Support\SystemActor;
 use App\Mail\SchoolOwnerClaimMail;
 use App\Models\User;
@@ -56,6 +57,7 @@ it('rate limits signup by source IP and recipient without provisioning duplicate
 it('rejects signup when the mail transport is unavailable', function (): void {
     config(['onboarding.self_service' => true, 'mail.default' => 'array']);
     $this->seed(DatabaseSeeder::class);
+    Queue::fake();
     $this->postJson('/api/v1/public/self-service-signup', [
         'school_name' => 'Synthetic School', 'campus_name' => 'Main Campus',
         'owner_email' => 'owner@example.com', 'plan_code' => 'school-starter', 'privacy_accepted' => true,
@@ -117,9 +119,13 @@ it('provisions, emails, claims and activates without an operator', function (): 
     expect(DB::table('self_service_onboarding_requests')->where('id', $id)->exists())->toBeFalse();
     Mail::assertSent(SchoolOwnerClaimMail::class, 1);
     $mail = Mail::sent(SchoolOwnerClaimMail::class)->first();
-    expect($mail->hasTo($payload['owner_email']))->toBeTrue();
+    expect($mail->hasTo($payload['owner_email']))->toBeTrue()
+        ->and(parse_url($mail->claimUrl, PHP_URL_SCHEME))->toBe('https')
+        ->and(parse_url($mail->claimUrl, PHP_URL_PATH))->toBe('/school-owner/onboarding');
     parse_str(parse_url($mail->claimUrl, PHP_URL_FRAGMENT), $claim);
-    $password = 'Placeholder-Test-Only!123';
+    expect($claim)->toHaveKeys(['tenant_id', 'invitation_id', 'invitation_token'])
+        ->and($claim['invitation_token'])->toBeString()->not->toBeEmpty();
+    $password = ('TEST-ONLY-PLACEHOLDER!'.str_repeat('a', 16).'1');
     $this->postJson('/api/v1/auth/fresh-school-owner/claim', [
         ...$claim, 'email' => $payload['owner_email'], 'name' => 'Synthetic Owner', 'password' => $password,
     ])->assertSuccessful();
@@ -153,4 +159,50 @@ it('provisions, emails, claims and activates without an operator', function (): 
     $this->assertDatabaseCount('households', 0);
     $this->assertDatabaseCount('guardians', 0);
     app(PostgresTenantScope::class)->clear();
+});
+
+it('fails closed for log array placeholder and incomplete SMTP transports', function (): void {
+    $base = [
+        'mail.mailers.smtp' => [
+            'transport' => 'smtp',
+            'host' => 'smtp.example.net',
+            'port' => 587,
+            'username' => null,
+            'password' => null,
+        ],
+        'mail.from.address' => 'notifications@school.example.org',
+    ];
+
+    config($base + ['mail.default' => 'log']);
+    expect(SelfServiceMailTransport::available())->toBeFalse();
+
+    config($base + ['mail.default' => 'array']);
+    expect(SelfServiceMailTransport::available())->toBeFalse();
+
+    config($base + ['mail.default' => 'smtp', 'mail.from.address' => 'noreply@example.com']);
+    expect(SelfServiceMailTransport::available())->toBeFalse();
+
+    config($base + ['mail.default' => 'smtp', 'mail.mailers.smtp.host' => '127.0.0.1']);
+    expect(SelfServiceMailTransport::available())->toBeFalse();
+
+    config($base + ['mail.default' => 'smtp', 'mail.mailers.smtp.port' => 70000]);
+    expect(SelfServiceMailTransport::available())->toBeFalse();
+
+    config($base + ['mail.default' => 'smtp']);
+    expect(SelfServiceMailTransport::available())->toBeTrue();
+});
+
+it('requires provider transport configuration and credentials before accepting signup readiness', function (): void {
+    config([
+        'mail.default' => 'ses',
+        'mail.from.address' => 'notifications@school.example.org',
+        'mail.mailers.ses' => ['transport' => 'ses'],
+        'services.ses.key' => 'test-key-placeholder',
+        'services.ses.secret' => 'test-secret-placeholder',
+        'services.ses.region' => 'us-east-1',
+    ]);
+    expect(SelfServiceMailTransport::available())->toBeTrue();
+
+    config(['mail.mailers.ses' => null]);
+    expect(SelfServiceMailTransport::available())->toBeFalse();
 });
