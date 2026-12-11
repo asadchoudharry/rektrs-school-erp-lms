@@ -189,6 +189,7 @@ it('deletes all nine sports register types through authenticated routes with ret
                 ->where('aggregate_id', $id)
                 ->count())->toBe(1);
         $this->getJson($base.$register.'/'.$id, $headers)->assertNotFound();
+        $this->getJson($base.$register, $headers)->assertOk()->assertJsonPath('meta.total', 0);
     }
 });
 
