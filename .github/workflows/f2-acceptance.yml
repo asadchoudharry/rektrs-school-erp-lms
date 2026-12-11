@@ -56,7 +56,7 @@ jobs:
         if: always()
         run: |
           mkdir -p artifacts/f2-gate
-          docker compose -p f2-ci-${GITHUB_RUN_ID} -f compose.runtime.yaml run --rm test php artisan test | tee artifacts/f2-gate/pest.log
+          docker compose -p f2-ci-${GITHUB_RUN_ID} -f compose.runtime.yaml run --rm -v "$PWD/scripts:/scripts:ro" test php -d memory_limit=1G vendor/bin/pest | tee artifacts/f2-gate/pest.log
       - name: Preserve gate logs
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
