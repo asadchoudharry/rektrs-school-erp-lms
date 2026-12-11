@@ -12,7 +12,7 @@ on:
       - "scripts/expected-tenant-tables.mjs"
       - ".github/workflows/platform-runtime.yml"
   push:
-    branches: [main, staging]
+    branches: [main, staging, chatgpt/p2-payments]
     paths:
       - "apps/platform/**"
       - "docker/**"
