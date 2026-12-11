@@ -35,8 +35,11 @@ export default function FreshSchoolOwner() {
     const invitation = values.get("invitation_id");
     const secret = values.get("invitation_token");
     if (tenant && invitation && secret) {
-      setTenantId(tenant); setInvitationId(invitation); setInvitationToken(secret);
-      window.history.replaceState(null, "", window.location.pathname);
+      const timer = window.setTimeout(() => {
+        setTenantId(tenant); setInvitationId(invitation); setInvitationToken(secret);
+        window.history.replaceState(null, "", window.location.pathname);
+      }, 0);
+      return () => window.clearTimeout(timer);
     }
   }, []);
 

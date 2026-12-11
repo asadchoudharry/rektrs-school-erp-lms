@@ -45,7 +45,12 @@ RUN composer install \
     --no-scripts
 
 FROM php-base AS development
+# Full-suite PHP CLI budget; production retains its existing limit.
+RUN printf 'memory_limit=512M\n' > "$PHP_INI_DIR/conf.d/99-test-memory.ini"
 COPY apps/platform ./
+# Repository-level acceptance wiring tests resolve the checkout root at /.
+COPY scripts/acceptance /scripts/acceptance
+COPY apps/platform/resources/js/pages /apps/platform/resources/js/pages
 COPY --from=dependencies /app/vendor ./vendor
 COPY --from=assets /build/public/build ./public/build
 RUN test -f .env || cp .env.example .env
