@@ -38,7 +38,7 @@ export function verifyRecovery(source, restored) {
   assert(isDeepStrictEqual(source, restored), 'Source and restored application truth differ');
 }
 
-export function runRecovery({ output, limitMs = 120000 } = {}) {
+export function runRecovery({ output, limitMs = 120000, runtimeChecks } = {}) {
   assert(process.env.REKTRS_SYNTHETIC_RECOVERY === 'yes', 'Set REKTRS_SYNTHETIC_RECOVERY=yes');
   assert(Number.isSafeInteger(limitMs) && limitMs > 0, 'Invalid recovery time limit');
   assert(output && !existsSync(output) && !existsSync(output + '.sha256'), 'Provide a new evidence output path');
@@ -73,8 +73,8 @@ export function runRecovery({ output, limitMs = 120000 } = {}) {
     CACHE_STORE: 'array', QUEUE_CONNECTION: 'sync', SESSION_DRIVER: 'array', MAIL_MAILER: 'array',
     BCRYPT_ROUNDS: '4', ONBOARDING_SELF_SERVICE: 'false',
   });
-  function run(bin, args, { input, binary = false, timeout = 120000, db = sourceDb } = {}) {
-    const r = spawnSync(bin, args, { cwd: platform, env: { ...env, DB_DATABASE: db },
+  function run(bin, args, { input, binary = false, timeout = 120000, db = sourceDb, envOverrides = {} } = {}) {
+    const r = spawnSync(bin, args, { cwd: platform, env: { ...env, DB_DATABASE: db, ...envOverrides },
       input, encoding: binary ? undefined : 'utf8', timeout, maxBuffer: 64 * 1024 * 1024 });
     if (r.error || r.status !== 0) {
       const startupLog = args.at(-1) === 'start' && existsSync(join(dir, 'postgres.log'))
@@ -108,6 +108,7 @@ export function runRecovery({ output, limitMs = 120000 } = {}) {
       'FreshSchoolOnboardingTest', 'FreshSchoolDayOneAcceptanceTest', 'RestoredDatabaseTimezoneTest']
       .map(name => `tests/Feature/${name}.php`);
     const onboardingTests = run(php, ['artisan', 'test', '--compact', ...testFiles], { db: testsDb });
+    const runtime = runtimeChecks?.({ run, env: { ...env, DB_DATABASE: testsDb }, php, pg, platform, dir, db: testsDb });
     run(php, ['artisan', 'migrate', '--force', '--no-interaction']);
     const fixture = join(platform, 'tests/Support/empty-tenant-recovery.php');
     const source = JSON.parse(run(php, [fixture, 'provision']));
@@ -145,6 +146,7 @@ export function runRecovery({ output, limitMs = 120000 } = {}) {
       archive_sha256: backupHash, source_manifest: sourceManifest,
       restore_ms: restoreMs, limit_ms: limitMs,
       onboarding_tests: { status: 'PASS', files: testFiles, output: onboardingTests }, observed: restored };
+    if (runtime) evidence.native_services = runtime;
   } finally {
     if (started || existsSync(join(cluster, 'postmaster.pid'))) {
       // A failed stop preserves the directory for diagnosis; never leave an

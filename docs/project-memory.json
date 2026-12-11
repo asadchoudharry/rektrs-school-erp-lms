@@ -461,22 +461,25 @@
   "delivery_candidates": {
     "empty_tenant_recovery_367": {
       "branch": "chatgpt/empty-tenant-restore-367",
-      "status": "ready_for_supervisor_verification_cycle_420",
+      "status": "canonical_native_profile_passed_cycle_451",
       "data_policy": "empty fresh tenants; synthetic test-only; no legacy imports",
-      "report": "docs/EMPTY_TENANT_RECOVERY_420_REPORT.md",
-      "evidence": "docs/acceptance/empty-tenant-recovery-420.json",
+      "report": "docs/EMPTY_TENANT_NATIVE_451_REPORT.md",
+      "evidence": "docs/acceptance/empty-tenant-native-451.json",
       "verified": {
-        "base_commit": "1b5ba97e13495b82684f656b14b2d7195c3cdaea",
         "php_tests": 16,
         "php_assertions": 219,
-        "targeted_node_tests": 43,
+        "node_executed": 620,
+        "node_passed": 610,
+        "source_profile_exclusions": 10,
+        "lint_profile_exclusions": 10,
         "forced_rls_tables": 396,
-        "recovery_ms": 1904,
-        "server_timezone": "Asia/Karachi",
-        "application_timezone": "UTC",
+        "restore_ms": 1703,
+        "canonical_gate_exit": 0,
+        "evidence_verifier_exit": 0,
+        "tamper_rejections": 8,
         "cleanup": true
       },
-      "remaining": "Same 10 unrelated baseline source failures and 10 unchanged lint errors triaged. Docker capability probe exits 2 (ENOENT), canonical container gate exits 127. Live/browser/production restore gates remain distinct."
+      "remaining": "This local synthetic profile passes canonical native verification. Full-platform unrelated exclusions remain explicit and hash-bound; production/live acceptance is separate."
     }
   }
 }

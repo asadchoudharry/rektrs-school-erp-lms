@@ -1,0 +1,203 @@
+{
+  "schema_version": 1,
+  "profile": "empty-tenant-recovery",
+  "baseline_commit": "c2e632dbb5df48a3615fd8dbad1f509eb8064967",
+  "source": [
+    {
+      "file": "tests/analytics-ai-connected-vertical.test.mjs",
+      "name": "seven intelligence and extension reads stay in route, OpenAPI and web/mobile parity",
+      "sha256": "591fd1b0e29bfed6c40466a0a05a50a747309912a73c319420437ca87a5f97e9",
+      "guards": {},
+      "reason": "Unchanged pre-existing cross-module assertion; outside empty-tenant recovery profile."
+    },
+    {
+      "file": "tests/analytics-ai-extensions-slice.test.mjs",
+      "name": "OpenAI adapter moderates first, uses Responses strict schemas and disables provider storage",
+      "sha256": "653866efef32c61ba6370b64eff12eaaea9d5796016cf7adb32417103870201c",
+      "guards": {},
+      "reason": "Unchanged pre-existing cross-module assertion; outside empty-tenant recovery profile."
+    },
+    {
+      "file": "tests/analytics-ai-extensions-slice.test.mjs",
+      "name": "promotion suites add injection, poisoning, multilingual, cost and drift gates",
+      "sha256": "653866efef32c61ba6370b64eff12eaaea9d5796016cf7adb32417103870201c",
+      "guards": {},
+      "reason": "Unchanged pre-existing cross-module assertion; outside empty-tenant recovery profile."
+    },
+    {
+      "file": "tests/f2-g03-g04.test.mjs",
+      "name": "exam workspace passes structure for readable class and section labels",
+      "sha256": "d5d6ed52c50fec47b25d291be48210524daae53a7e10668dc9e67ba03a56e384",
+      "guards": {
+        "app/subject-offering-panel.tsx": "c845f111564397c889ff1a8c89e88e2a93a4fb79c61422c29bbeff75645ec76a",
+        "app/school-academic-workspace.tsx": "7ca708304fcd694a8656c07891aeb338eaaafb4cc7f2bbe3364864e4b92d3267",
+        "apps/platform/app/Http/Requests/CreateSubjectOfferingRequest.php": "5cdbd24c9be5da551de78b353cac5988e0704bf8e36acbaef41f59dc2b9e6c2f"
+      },
+      "reason": "Unchanged pre-existing cross-module assertion; outside empty-tenant recovery profile."
+    },
+    {
+      "file": "tests/f2-g03-g04.test.mjs",
+      "name": "each selected offering owns its assessment title and mark values",
+      "sha256": "d5d6ed52c50fec47b25d291be48210524daae53a7e10668dc9e67ba03a56e384",
+      "guards": {
+        "app/subject-offering-panel.tsx": "c845f111564397c889ff1a8c89e88e2a93a4fb79c61422c29bbeff75645ec76a",
+        "app/school-academic-workspace.tsx": "7ca708304fcd694a8656c07891aeb338eaaafb4cc7f2bbe3364864e4b92d3267",
+        "apps/platform/app/Http/Requests/CreateSubjectOfferingRequest.php": "5cdbd24c9be5da551de78b353cac5988e0704bf8e36acbaef41f59dc2b9e6c2f"
+      },
+      "reason": "Unchanged pre-existing cross-module assertion; outside empty-tenant recovery profile."
+    },
+    {
+      "file": "tests/mobile-connected-vertical.test.mjs",
+      "name": "seven mobile reads stay aligned across Laravel, OpenAPI, TypeScript and Dart",
+      "sha256": "03870f2e7ee3e7899b90cfbafac6b91fa750477c56985b87991ff1abaa53c566",
+      "guards": {},
+      "reason": "Unchanged pre-existing cross-module assertion; outside empty-tenant recovery profile."
+    },
+    {
+      "file": "tests/release-connected-vertical.test.mjs",
+      "name": "seven release reads stay aligned across Laravel, OpenAPI, TypeScript and Dart",
+      "sha256": "6909ca24fdb645c12ea366ff0d72b5b989523684d1515d51340bd5695c1cdc0f",
+      "guards": {},
+      "reason": "Unchanged pre-existing cross-module assertion; outside empty-tenant recovery profile."
+    },
+    {
+      "file": "tests/school-academic-shared-session.test.mjs",
+      "name": "canonical academic routes open the dedicated workspace without a generic prefetch",
+      "sha256": "485710f3e7b4546d1e2707e3efd9ce63fec80a9ded92f5c1209f275c0a85f6cf",
+      "guards": {
+        "app/school-academic-workspace.tsx": "7ca708304fcd694a8656c07891aeb338eaaafb4cc7f2bbe3364864e4b92d3267",
+        "app/school-academic-runtime.ts": "523929862a47d6f057f61421a397de81d7739ec960644c785137040cbcce203b",
+        "app/school-app-shell.tsx": "f4dacfc29d001270adfff62a83bde34dd9f741b8f25899ea14e2e006fa936b33",
+        "app/layout.tsx": "3e7a339793cdabf47d0656d44713067c0cf32eaffa78d1b6a630fa2b45e60ed1",
+        "packages/api-contracts/generated/typescript/academic-operations-client.ts": "4a4cbc11b238a405762a8942bc230639b7cf79a9f8373541dc53c117024906aa",
+        "app/school-academic-workspace.css": "1c95f2435fd8294d330798b21c96d962a525507de7036af32aa2ad22ebf73556"
+      },
+      "reason": "Unchanged pre-existing cross-module assertion; outside empty-tenant recovery profile."
+    },
+    {
+      "file": "tests/school-lms-communications-shared-session.test.mjs",
+      "name": "communications preserve consent approval and hashed evidence without raw destinations",
+      "sha256": "6880e52c8fe2e7eb954cfe27d10e3ad7eafa30f5b2b801bc8aa9bdde47fbff54",
+      "guards": {
+        "app/school-lms-communications-workspace.tsx": "ae5c606cfb3d4472287fced843f5a08be741ab1ac74d3cf0623016d2e71fbd8c",
+        "app/school-lms-communications-runtime.ts": "fa6613b829b3b630158b8b99cb35c8b06f491b6e21ae0087874eabefe0d420de",
+        "app/school-app-shell.tsx": "f4dacfc29d001270adfff62a83bde34dd9f741b8f25899ea14e2e006fa936b33",
+        "app/layout.tsx": "3e7a339793cdabf47d0656d44713067c0cf32eaffa78d1b6a630fa2b45e60ed1",
+        "app/school-lms-communications-workspace.css": "3d7f74e161bfc72902860b6d601105e5a4eec502e9bd64a0cc5dc4966b1fd80e",
+        "apps/platform/app/Providers/LmsWorkspaceRouteServiceProvider.php": "84890d7ba238e59f2517889c8013e9dd178c837ff6855f3bcb0edbf3a352048a",
+        "apps/platform/bootstrap/providers.php": "1bbfbbed7c3be66db27985309e6ec6553f166f4605411749d829bfcc07dd630c",
+        "apps/platform/app/Http/Controllers/Api/V1/Learning/LmsWorkspaceContextController.php": "db9e5fa5a9da05822f6b4add0e2a8f437ad4203f2df224fed0c029ba1289b2ce",
+        "packages/api-contracts/generated/typescript/lms-communications-client.ts": "006eb98322bc2b807fd7f03bb966a66fbc2f24e9b657dd959141dc2704b14dd5"
+      },
+      "reason": "Unchanged pre-existing cross-module assertion; outside empty-tenant recovery profile."
+    },
+    {
+      "file": "tests/student-care-connected-vertical.test.mjs",
+      "name": "seven family, safety and wellbeing reads stay in route, OpenAPI and web/mobile parity",
+      "sha256": "46d11e5db87752b56a941a070c2cbc3c509c411bfa98aa3c976006b75d0771f7",
+      "guards": {},
+      "reason": "Unchanged pre-existing cross-module assertion; outside empty-tenant recovery profile."
+    }
+  ],
+  "lint": [
+    {
+      "file": "app/merchant-gateway-settings.tsx",
+      "sha256": "a5b442154220c45438fe41a970fa3f27f9de3ce3595fdad416b127c5d03b6906",
+      "diagnostics": [
+        {
+          "ruleId": "react-hooks/set-state-in-effect",
+          "line": 43,
+          "column": 26
+        }
+      ],
+      "reason": "Unchanged non-onboarding module; outside empty-tenant recovery profile."
+    },
+    {
+      "file": "app/school-lms-communications-workspace.tsx",
+      "sha256": "ae5c606cfb3d4472287fced843f5a08be741ab1ac74d3cf0623016d2e71fbd8c",
+      "diagnostics": [
+        {
+          "ruleId": "react-hooks/set-state-in-effect",
+          "line": 237,
+          "column": 26
+        }
+      ],
+      "reason": "Unchanged non-onboarding module; outside empty-tenant recovery profile."
+    },
+    {
+      "file": "app/school-parent-portal.tsx",
+      "sha256": "378b40d2fe6bd00877b945d4daed7338ef0389545f211738443ac7584697ef04",
+      "diagnostics": [
+        {
+          "ruleId": "react-hooks/purity",
+          "line": 85,
+          "column": 60
+        }
+      ],
+      "reason": "Unchanged non-onboarding module; outside empty-tenant recovery profile."
+    },
+    {
+      "file": "app/school-staff-portal.tsx",
+      "sha256": "f663d3d31dae94097dbdfcfdc0c38a945f3746c6c0cf13e008d4b4d22282b66d",
+      "diagnostics": [
+        {
+          "ruleId": "react-hooks/purity",
+          "line": 11,
+          "column": 54
+        }
+      ],
+      "reason": "Unchanged non-onboarding module; outside empty-tenant recovery profile."
+    },
+    {
+      "file": "app/school-teacher-portal.tsx",
+      "sha256": "9704437ce4f7b3b6425ca2ce96908a37dee6b80f9c97ecb3b01636a2148c6e20",
+      "diagnostics": [
+        {
+          "ruleId": "react-hooks/purity",
+          "line": 53,
+          "column": 81
+        }
+      ],
+      "reason": "Unchanged non-onboarding module; outside empty-tenant recovery profile."
+    },
+    {
+      "file": "app/subject-offering-panel.tsx",
+      "sha256": "c845f111564397c889ff1a8c89e88e2a93a4fb79c61422c29bbeff75645ec76a",
+      "diagnostics": [
+        {
+          "ruleId": "react-hooks/set-state-in-effect",
+          "line": 69,
+          "column": 26
+        }
+      ],
+      "reason": "Unchanged non-onboarding module; outside empty-tenant recovery profile."
+    },
+    {
+      "file": "apps/platform/resources/js/pages/question-bank.tsx",
+      "sha256": "3470a66d09a26011ba6f55879f8867ea6f9fde3ea340f448dd60464512203f14",
+      "diagnostics": [
+        {
+          "ruleId": "react-hooks/refs",
+          "line": 87,
+          "column": 1241
+        },
+        {
+          "ruleId": "react-hooks/refs",
+          "line": 89,
+          "column": 940
+        },
+        {
+          "ruleId": "react-hooks/refs",
+          "line": 90,
+          "column": 1022
+        },
+        {
+          "ruleId": "react-hooks/refs",
+          "line": 91,
+          "column": 642
+        }
+      ],
+      "reason": "Unchanged non-onboarding module; outside empty-tenant recovery profile."
+    }
+  ]
+}

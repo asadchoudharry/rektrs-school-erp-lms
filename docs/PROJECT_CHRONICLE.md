@@ -1,5 +1,9 @@
 ## 13 October 2026 — Checkpoint 75 candidate: single-admin fresh SaaS activation
 
+## 11 December 2026 — cycle 451 canonical native verification
+
+Canonical runtime entry and verifier now support a real Docker-free local backend. PostgreSQL/Valkey, live Laravel HTTP, persistent queue receipt, scheduler execution, rollback/reapply and empty-school restore pass. All source/lint run with code-enforced exact 10+10 exclusions and negative drift tests. See `EMPTY_TENANT_NATIVE_451_REPORT.md`; no production acceptance is inferred.
+
 ## 11 December 2026 — cycle 420 empty-school recovery closeout
 
 Reverified exact 1b5ba97e in a clean checkout. Explicit UTC database connections fix the two recorded bearer-auth failures on regional restore servers. Expanded Laravel suite passes 16 tests / 219 assertions; 43 focused Node tests pass. Three onboarding lint errors fixed without design changes. Synthetic recovery passes in 1,904 ms across all 396 forced-RLS tables; learners/families/imports remain empty. Docker absence is reproduced by both a safe capability probe and the canonical gate (exit 127). Unrelated baseline failures are hash-triaged in `EMPTY_TENANT_RECOVERY_420_REPORT.md`; production posture unchanged.

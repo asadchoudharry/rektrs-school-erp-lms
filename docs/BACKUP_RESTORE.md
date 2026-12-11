@@ -60,3 +60,18 @@ blockage. It never starts/installs Docker, changes context, or contacts explicit
 or remote endpoints. Docker CLI absence and canonical runtime exit 127 are
 recorded in `acceptance/empty-tenant-recovery-420.json`; they are not a passed
 container gate.
+
+## Canonical native backend
+
+`bash scripts/runtime-acceptance.sh` automatically selects the native backend
+when Docker is absent. Set `RUNTIME_BACKEND=native` to select it explicitly,
+with PHP, Composer development dependencies, PostgreSQL server/client tools,
+Valkey server/CLI and both frontend dependency sets installed. No paid services.
+Use a fresh `RUNTIME_EVIDENCE_DIR`; it is verified before the gate returns.
+The normal evidence verifier accepts this explicit local-only native contract.
+
+The empty-tenant profile executes full source/lint with the reviewed exact
+hash-bound exclusions in `scripts/acceptance/empty-recovery-exclusions.json`.
+New or changed failures are rejected. This is scoped local acceptance, with
+actual native service and executable evidence, not fabricated container evidence
+or production promotion. Docker mode keeps the existing container contract.

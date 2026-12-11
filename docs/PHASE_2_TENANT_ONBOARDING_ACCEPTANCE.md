@@ -1,5 +1,9 @@
 # Phase 2 institution onboarding and provisioning acceptance
 
+## Cycle 451 executable native acceptance
+
+Local canonical acceptance now covers PostgreSQL and authenticated Valkey, persistent worker/scheduler, HTTP, rollback/reapply and synthetic empty-school recovery. Laravel 16/219 passes. No legacy records are imported, and source/restored tenants remain learner-empty. `acceptance/empty-tenant-native-451.json` records proof.
+
 ## Cycle 420 timezone and bearer-HTTP acceptance
 
 The PostgreSQL application connection now explicitly uses UTC, including after regional server restores. Fresh-school MFA and self-service Day-One HTTP acceptance pass alongside the empty-school guard and replay tests (16 tests / 219 assertions). A fresh-token/expired-token regression runs against a server configured to Asia/Karachi. Scope and security gates remain enforced; recovery source/target tenants stay learner-empty. See `acceptance/empty-tenant-recovery-420.json` for exact evidence and baseline triage.
