@@ -39,8 +39,8 @@ test("seven family, safety and wellbeing reads stay in route, OpenAPI and web/mo
   for (const route of ["overview", "services", "consents", "readiness", "command-view", "support", "restricted-casework"]) {
     assert.match(routes, new RegExp(`Route::get\\('${route}'`));
   }
-  assert.equal((openapi.match(/^    get:/gm) ?? []).length, 76);
-  assert.equal((openapi.match(/^      operationId:/gm) ?? []).length, 408);
+  assert.equal((openapi.match(/^    get:/gm) ?? []).length, 128);
+  assert.equal((openapi.match(/^      operationId:/gm) ?? []).length, 521);
 });
 
 test("read controller binds portal identity to institution, campus and linked learners", () => {
