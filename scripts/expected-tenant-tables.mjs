@@ -22,6 +22,16 @@ for (const migration of migrations) {
       tenantTables.add(match[1]);
     }
   }
+
+  // Some tenant-owned tables are created by an upstream/vendor migration and
+  // receive tenant_id in a later Schema::table alteration. Include those too
+  // so the source manifest matches the runtime information_schema inventory.
+  const alterTable = /Schema::table\('([^']+)'[\\s\\S]*?\\n\\s*\\}\\);/g;
+  while ((match = alterTable.exec(source)) !== null) {
+    if (/(?:foreignUuid|uuid)\\('tenant_id'\\)/.test(match[0])) {
+      tenantTables.add(match[1]);
+    }
+  }
 }
 
 if (tenantTables.size === 0) {
