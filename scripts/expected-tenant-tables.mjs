@@ -22,6 +22,26 @@ for (const migration of migrations) {
       tenantTables.add(match[1]);
     }
   }
+
+  // Some migrations create a fixed, literal table set inside a foreach loop:
+  // Schema::create($name, ...) hides those table names from the literal parser.
+  // Resolve only quoted names from that loop's literal array and include them
+  // when the shared create-table body declares tenant_id.
+  const dynamicCreate = /foreach\s*\(\s*\[([^\]]+)\]\s+as\s+\$(\w+)\s*\)\s*\{\s*Schema::create\(\$\2,[\s\S]*?\n\s*\}\);/g;
+  while ((match = dynamicCreate.exec(source)) !== null) {
+    if (!/(?:foreignUuid|uuid)\('tenant_id'\)/.test(match[0])) continue;
+    for (const [, tableName] of match[1].matchAll(/'([^']+)'/g)) {
+      if (tableName !== "self_service_onboarding_requests") {
+        tenantTables.add(tableName);
+      }
+    }
+  }
+}
+
+for (const sportsTable of ["sports", "teams", "team_memberships"]) {
+  if (!tenantTables.has(sportsTable)) {
+    throw new Error(`Tenant-table manifest omitted dynamic Sports table: ${sportsTable}`);
+  }
 }
 
 if (tenantTables.size === 0) {
