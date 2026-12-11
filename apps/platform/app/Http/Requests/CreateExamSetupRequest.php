@@ -52,6 +52,7 @@ final class CreateExamSetupRequest extends FormRequest
                 'bail',
                 'required',
                 'uuid',
+                'distinct:ignore_case',
                 Rule::exists('subject_offerings', 'id')
                     ->where(fn (Builder $query) => $query->whereIn('subject_offerings.id', $scope->offerings()->select('subject_offerings.id'))),
             ],

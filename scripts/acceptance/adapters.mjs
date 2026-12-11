@@ -8,6 +8,10 @@ import { query, metricsQuery, rlsQuery, compareMetrics } from './sql.mjs';
 import { reconcileAcademic } from './academic.mjs';
 import { reconcileOperations } from './operations.mjs';
 import { reconcileConfigurationPortal } from './configuration-portal.mjs';
+import { verifyCommunicationDeliveryEvidence } from './communications.mjs';
+import { verifyReleaseEvidence } from './aggregate.mjs';
+import { expectedRelease } from './release.mjs';
+import { fileURLToPath } from 'node:url';
 
 const image='postgres:17.10-bookworm@sha256:17b6c778de50f4bb9a878c36e736110fbcd9b7020377d6fdfdf20f7c0347e40a';
 function docker(args, input, timeout=120000) {
@@ -53,10 +57,7 @@ function restore(root, proof, tenant) {
     if(id && /^[a-f0-9]{64}$/.test(id)) docker(['rm','-f','-v',id]);
   }
 }
-export function executeAdapter({gate, profile, commit, dir}) {
-  const root=process.env.A1_EVIDENCE_DIR, tenant=process.env.A1_TENANT_ID;
-  const loaded=loadProof({root,key:process.env.A1_TRUSTED_PUBLIC_KEY,commit,gate,profile,tenant});
-  const p=loaded.proof;
+export async function reconcileGate({gate,root,tenant,proof:p}) {
   let observed={};
   if(gate==='G02'){
     requireProof(p.empty_before && ['students','households','guardians','enrollments','legacy_links'].every(k=>p.empty_before[k]===0),'Fresh empty baseline missing');
@@ -68,14 +69,14 @@ export function executeAdapter({gate, profile, commit, dir}) {
     requireProof(Array.isArray(p.deliveries) && p.deliveries.length>=2 &&
       new Set(p.deliveries.map(d=>d.id)).size===p.deliveries.length &&
       ['J23','J24'].every(j=>p.deliveries.some(d=>d.journey_id===j)),'Campaign and reminder receipts required');
+    const rows=[];
     for(const d of p.deliveries){
       requireProof(uuid(d.id)&&/^[a-f0-9]{64}$/.test(d.provider_message_id_hash),'Invalid provider receipt identity');
       // IDs are validated UUIDs; no user-supplied SQL is accepted.
       const row=query(tenant,"SELECT coalesce((SELECT jsonb_build_object('status',status,'channel',channel,'provider_message_id_hash',provider_message_id_hash) FROM communication_deliveries WHERE id='"+d.id+"'), '{}'::jsonb)::text;");
-      requireProof(row.status==='delivered' && row.channel==='sms' &&
-        row.provider_message_id_hash===d.provider_message_id_hash,'ERP/provider delivery mismatch');
+      rows.push({...row,id:d.id});
     }
-    observed={matched_deliveries:p.deliveries.length};
+    observed=verifyCommunicationDeliveryEvidence(p.deliveries,rows);
   } else if(gate==='G05'){
     const other=p.other_tenant_id;
     requireProof(uuid(other)&&other!==tenant&&uuid(p.student_a)&&uuid(p.student_b)&&p.student_a!==p.student_b,'Two independent tenant probes required');
@@ -87,9 +88,16 @@ export function executeAdapter({gate, profile, commit, dir}) {
     observed=restore(root,p,tenant);
     requireProof(Number.isSafeInteger(p.max_restore_ms)&&p.max_restore_ms>0&&observed.restore_ms<=p.max_restore_ms,'Recovery objective exceeded');
   } else if(gate==='G07'){
-    requireProof(p.owner_approval===true,'Explicit owner approval absent');
-    observed={owner_approval_attested:true};
+    observed=verifyReleaseEvidence({proof:p,evidenceRoot:root,...await expectedRelease(fileURLToPath(new URL('../../',import.meta.url)))});
   } else throw new Error('Unknown gate adapter');
+  return observed;
+}
+
+export async function executeAdapter({gate, profile, commit, dir}) {
+  const root=process.env.A1_EVIDENCE_DIR, tenant=process.env.A1_TENANT_ID;
+  const loaded=loadProof({root,key:process.env.A1_TRUSTED_PUBLIC_KEY,commit,gate,profile,tenant});
+  const p=loaded.proof;
+  const observed=await reconcileGate({gate,root,tenant,proof:p});
   const result={gate_id:gate,commit_sha:commit,tenant_id:tenant,proof_sha256:loaded.digest,observed,
     journeys:p.journeys.map(j=>j.id)};
   const name=gate+'.observed.json';

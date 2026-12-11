@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type {
-  AiGovernanceDocument, AnalyticsMetricsDocument, CredentialStatusDocument, ExtensionCatalogDocument,
+  AiGovernanceDocument, AiProviderCredentialDocument, AnalyticsMetricsDocument, CredentialStatusDocument, ExtensionCatalogDocument,
   ExtensionInstallationsDocument, IntelligenceOverviewDocument, LearnerSignalsDocument,
 } from "../packages/api-contracts/generated/typescript/analytics-ai-client";
 import type { ConnectedIntelligenceRuntime } from "./analytics-ai-runtime";
@@ -119,6 +119,49 @@ function SignalsView({ document, runtime, onRefresh }: { document: LearnerSignal
   return <div className="intel-stack">{state.error && <div className="sis-runtime-error"><CircleAlert size={16} /><span>{state.error}</span></div>}<section className="panel intel-signal-list"><div className="intel-panel-head"><div><h2>Explainable learner signals</h2><p>Pseudonymous support queue · no learner ID, factors or free text returned</p></div><IntelStatus tone="amber">{rows.filter((row) => row.status === "pending_review").length} pending</IntelStatus></div>{rows.map((row) => <div className="intel-connected-signal" key={row.id}><span className={`intel-score ${row.score_basis_points >= 7500 ? "rose" : row.score_basis_points >= 5000 ? "amber" : "blue"}`}>{Math.round(row.score_basis_points / 100)}</span><span><strong>{titleCase(row.signal_type)} support signal</strong><small>Explanation {row.explanation_version} · expires {new Date(row.expires_at).toLocaleDateString("en-PK")}</small></span><IntelStatus tone={row.status === "pending_review" ? "amber" : row.status === "monitor" ? "green" : "blue"}>{titleCase(row.status)}</IntelStatus><div><button disabled={state.loading || row.status !== "pending_review" || !document.data.attributes.capabilities.review_signal} onClick={() => decide(row.id, "dismissed")}>Dismiss</button><button disabled={state.loading || row.status !== "pending_review" || !document.data.attributes.capabilities.review_signal} onClick={() => decide(row.id, "monitor")}><UserCheck size={14} /> Human review</button></div></div>)}{rows.length === 0 && <div className="fin-empty-state"><Target size={24} /><strong>No support signal is visible</strong><small>The selected campus has no authorized signal row.</small></div>}</section><section className="family-runtime-note"><ShieldCheck size={16} /><div><strong>Automatic consequence: {document.data.attributes.automatic_consequence}</strong><p>Grades, discipline, finance, admission, health and safeguarding decisions remain human-only.</p></div></section></div>;
 }
 
+function AiProviderSettings({ runtime }: { runtime: ConnectedIntelligenceRuntime }) {
+  const [document, setDocument] = useState<AiProviderCredentialDocument | null>(null);
+  const [model, setModel] = useState("");
+  const [credential, setCredential] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [refresh, setRefresh] = useState(0);
+  useEffect(() => {
+    let active = true;
+    void runtime.client.getAiProviderCredential().then((value) => {
+      if (!active) return;
+      setDocument(value);
+      setModel(value.data.configuration?.model_key ?? value.data.provider_catalog[0]?.free_tier_models[0] ?? "");
+      setError("");
+    }).catch(() => { if (active) setError("Provider settings unavailable or not authorized."); });
+    return () => { active = false; };
+  }, [runtime, refresh]);
+  const save = async () => {
+    if (!document || !model || !credential || busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      await runtime.client.storeAiProviderCredential({ model_key: model, api_key: credential, configuration_version: document.data.configuration?.configuration_version ?? 0 });
+      setCredential("");
+      setRefresh((value) => value + 1);
+    } catch { setCredential(""); setError("Unable to save provider settings. Refresh and retry."); }
+    finally { setBusy(false); }
+  };
+  return <section className="panel intel-lineage">
+    <div className="intel-panel-head"><div><h2>Tenant AI provider settings</h2><p>Credentials are encrypted; execution remains disabled pending independent free-tier verification.</p></div><KeyRound size={20} /></div>
+    {error && <p role="alert">{error} <button type="button" onClick={() => setRefresh((value) => value + 1)}>Refresh</button></p>}
+    {!document && !error && <p role="status">Loading provider settings…</p>}
+    {document && <form onSubmit={(event) => { event.preventDefault(); void save(); }}>
+      <p>{document.data.provider_catalog[0]?.label}</p>
+      <label>Model <select value={model} onChange={(event) => setModel(event.target.value)} disabled={busy}>{document.data.provider_catalog.flatMap((provider) => provider.free_tier_models).map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
+      <p>{document.data.configuration ? "Credential stored · " + document.data.configuration.credential_mask : "No credential configured"}</p>
+      <label>API credential <input type="password" autoComplete="new-password" value={credential} onChange={(event) => setCredential(event.target.value)} minLength={20} maxLength={4096} required disabled={busy} /></label>
+      <button className="button secondary" type="submit" disabled={busy || credential.length < 20 || !model}>{busy ? "Saving…" : "Save encrypted credential"}</button>
+      <p>Execution disabled. No external requests or paid fallback.</p>
+    </form>}
+  </section>;
+}
+
 function AiGovernanceView({ document }: { document: AiGovernanceDocument }) {
   const data = document.data.attributes;
   return <div className="intel-stack"><section className="intel-kpis">{[
@@ -202,6 +245,7 @@ export default function AnalyticsAiWorkspace({ activeModule, onOpenDelivery }: {
     {runtime && !state.loading && tab === "extensions" && documents.catalog && documents.installations && <ExtensionsView catalog={documents.catalog} installations={documents.installations} runtime={runtime} onRefresh={() => load(runtime)} />}
     {runtime && !state.loading && tab === "trust" && documents.credentials && documents.ai && <TrustView credentials={documents.credentials} ai={documents.ai} />}
     {runtime && !state.loading && tab === "governance" && documents.ai && <AiGovernanceView document={documents.ai} />}
+    {session && runtime && !state.loading && tab === "governance" && (session.abilities.includes("permission:intelligence.runtime_policies.manage") || session.abilities.includes("permission:*")) && <AiProviderSettings key={session.tenantId + ":" + session.institutionId + ":" + session.campusId} runtime={runtime} />}
     {runtime && !state.loading && !({ command: documents.overview, analytics: documents.analytics, signals: documents.signals, copilot: documents.ai, extensions: documents.catalog && documents.installations, trust: documents.credentials && documents.ai, governance: documents.ai } as Record<IntelligenceTab, unknown>)[tab] && <div className="fin-empty-state"><LockKeyhole size={24} /><strong>This view is not authorized</strong><small>Other successfully loaded intelligence views remain available without rehearsal fallback.</small></div>}
     <footer className="intel-trust-strip"><span><ShieldCheck size={16} /><strong>Tenant isolated</strong><small>Institution + campus scope</small></span><span><UserCheck size={16} /><strong>Human authority</strong><small>No autonomous high-impact decisions</small></span><span><Fingerprint size={16} /><strong>Content minimized</strong><small>No raw AI or learner identity</small></span><span><Activity size={16} /><strong>Runtime honest</strong><small>Denied and empty stay visible</small></span></footer>
   </div>;

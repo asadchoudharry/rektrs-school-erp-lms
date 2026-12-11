@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1\Finance;
 
 use App\Contracts\Tenancy\TenantContext;
 use App\Domain\ControlPlane\Models\AuditEvent;
+use App\Domain\Finance\Actions\CreateGatewayServiceActor;
 use App\Domain\Finance\Actions\ManageMerchantGateway;
 use App\Domain\Finance\Actions\ProvisionMerchantCredentials;
 use App\Domain\Finance\Models\PaymentGatewayProfile;
@@ -33,7 +34,9 @@ final class MerchantGatewayProfileController extends Controller
             ->where(function ($query) use ($context): void {
                 $query->whereNull('campus_id')->orWhere('campus_id', $context->campusId());
             })->orderBy('provider')->orderBy('mode')
-            ->get(['id', 'provider', 'mode', 'status', 'allowed_currencies', 'configuration_version', 'verified_at'])]);
+            ->get(['id', 'provider', 'mode', 'status', 'allowed_currencies', 'configuration_version', 'verified_at', 'system_actor_id', 'secret_reference'])->map(static function (PaymentGatewayProfile $profile): array {
+                return [...$profile->toArray(), 'credentials_configured' => $profile->secret_reference !== 'unprovisioned'];
+            })]);
     }
 
     public function transition(Request $request, string $profile, ManageMerchantGateway $action): JsonResponse
@@ -47,6 +50,21 @@ final class MerchantGatewayProfileController extends Controller
         return response()->json(['data' => $action->transition(
             $request->user(), $profile, (int) $input['configuration_version'], $input['operation'],
         )]);
+    }
+
+    public function serviceActor(Request $request, string $profile, CreateGatewayServiceActor $action): JsonResponse
+    {
+        Gate::authorize('finance.gateways.manage');
+        $input = $request->validate(['configuration_version' => ['required', 'integer', 'min:1']]);
+        $issued = $action->handle($request->user(), $profile, (int) $input['configuration_version']);
+
+        return response()->json(['data' => [
+            'service_actor_id' => $issued['actor']->getKey(),
+            'token' => $issued['token'],
+            'token_type' => 'Bearer',
+            'expires_at' => $issued['expires_at'],
+            'abilities' => $issued['abilities'],
+        ], 'meta' => ['token_disclosure' => 'one_time']], 201)->header('Cache-Control', 'no-store');
     }
 
     public function credentials(Request $request, string $profile, ProvisionMerchantCredentials $action): JsonResponse

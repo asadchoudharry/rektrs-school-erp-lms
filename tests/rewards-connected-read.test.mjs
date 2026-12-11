@@ -40,7 +40,8 @@ test("read failures never become empty success or expose raw server errors", asy
 test("connected route gates and workspace state ownership", async () => {
   const [routes, access, shell, session, ui] = await Promise.all(["app/school-routes.ts","app/school-route-access.ts","app/school-app-shell.tsx","app/school-session.tsx","app/school-rewards-workspace.tsx"].map(read));
   assert.match(routes, /href: "\/rewards"/);
-  assert.match(access, /rewards: \{ allOf: \["tenant:access", "role:institution_admin"\]/);
+  assert.match(access, /rewards: \{ allOf: \["tenant:access"\]/);
+  assert.match(access, /routeId === "rewards".*\["role:institution_admin", "role:teacher"\]/);
   assert.match(shell, /if \(dedicatedRewards\) return <SchoolRewardsWorkspace/);
   assert.match(session, /new RewardsApiClient\(baseUrl, academicContext\)/);
   assert.match(ui, /controller\.abort\(\)/);
@@ -52,4 +53,27 @@ test("connected route gates and workspace state ownership", async () => {
   assert.match(ui, /No point entries found/);
   assert.match(ui, /No badges found/);
   assert.doesNotMatch(ui, /Janet Daniel|48\.2K|localStorage|Math\.random/);
+});
+
+test("reward student selector preserves scoped transport and contract parity", async () => {
+  const calls = [];
+  const client = new RewardsApiClient("https://example.test", context, async (url, init) => {
+    calls.push({ url, init }); return Response.json({ data: [], links: [], meta: { current_page: 2, last_page: 2, total: 100, per_page: 100 } });
+  });
+  const controller = new AbortController();
+  await client.listStudents(2, controller.signal);
+  const { url, init } = calls[0];
+  assert.equal(new URL(url).pathname, "/api/v1/rewards/students");
+  assert.equal(new URL(url).searchParams.get("page"), "2");
+  assert.equal(new URL(url).searchParams.get("per_page"), "100");
+  assert.equal(init.signal, controller.signal);
+  assert.equal(init.headers["X-Tenant-ID"], "tenant");
+  assert.equal(init.headers["X-Institution-ID"], "school");
+  assert.equal(init.headers["X-Campus-ID"], "campus");
+  assert.equal(init.headers["X-Academic-Session-ID"], "session");
+  const [contract, dart, ui] = await Promise.all(["packages/api-contracts/openapi.yaml", "apps/mobile/lib/api/generated/rewards_api.dart", "app/school-rewards-workspace.tsx"].map(read));
+  assert.match(contract, /\/api\/v1\/rewards\/students:\s+get:\s+operationId: listRewardStudents/);
+  assert.match(dart, /\/api\/v1\/rewards\/students/);
+  assert.match(ui, /clients\.rewards\.listStudents\(studentPage, signal\)/);
+  assert.doesNotMatch(ui, /clients\.sis\.listStudents/);
 });

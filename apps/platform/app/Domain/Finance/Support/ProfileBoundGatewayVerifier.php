@@ -33,6 +33,7 @@ final class ProfileBoundGatewayVerifier implements PaymentGatewayVerifier
             ->where('institution_id', $context->institutionId())->lockForUpdate()->first();
         if ($profile === null || $profile->provider !== $provider || $profile->mode !== 'sandbox'
             || $profile->status !== 'active' || $profile->verified_at === null
+            || $profile->getAttribute('encrypted_credentials') === null
             || (int) $profile->configuration_version !== $this->version
             || ($profile->campus_id !== null && $profile->campus_id !== $context->campusId())) {
             return false;

@@ -29,13 +29,18 @@ final class MerchantGatewayCallbackController extends Controller
         return DB::transaction(function () use ($context, $actor, $profile, $registry, $process, $input): JsonResponse {
             $merchant = PaymentGatewayProfile::query()->whereKey($profile)
                 ->where('institution_id', $context->institutionId())
-                ->where('system_actor_id', $actor->getKey())->lockForUpdate()->firstOrFail();
+                ->where(function ($query) use ($context): void {
+                    $query->whereNull('campus_id')->orWhere('campus_id', $context->campusId());
+                })->where('system_actor_id', $actor->getKey())->lockForUpdate()->firstOrFail();
             $membership = TenantMembership::query()->where('user_id', $actor->getKey())
                 ->where('role_key', 'finance_gateway_worker')->where('status', 'active')->first();
             abort_if($membership === null, 403);
             $permissions = $membership->getAttribute('permissions');
             abort_unless(is_array($permissions) && array_values($permissions) === ['finance.gateway_events.ingest'], 403);
-            abort_unless($actor->tokenCan('finance.gateway_events.ingest'), 403);
+            $token = $actor->currentAccessToken();
+            abort_unless($token->name === 'gateway-profile-'.$merchant->getKey()
+                && $token->can('tenant:'.$context->tenantId())
+                && $token->can('finance.gateway_events.ingest'), 403);
             abort_unless($merchant->encrypted_credentials !== null, 422);
             $verifier = new ProfileBoundGatewayVerifier($registry, $profile, (int) $input['configuration_version']);
             $result = $process->handle($actor, $merchant->provider, $input['payload'], $input['signature'], $verifier);

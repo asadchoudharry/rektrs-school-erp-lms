@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Medal, Star, Trophy } from "lucide-react";
 import { RewardsApiError, type BadgeDefinition, type BadgeIcon, type PointEntry, type RewardsPage } from "../packages/api-contracts/generated/typescript/rewards-client";
 import { hasSchoolAbility } from "./school-route-access";
@@ -118,10 +118,76 @@ function BadgeDetail({ session, id, close }: { session: SchoolSession; id: strin
   </section>;
 }
 
+function RewardsCommands({ session, refresh }: { session: SchoolSession; refresh: () => void }) {
+  const permitted = (name: string) => (name !== "rewards.badges.manage" || hasSchoolAbility(session.abilities, "role:institution_admin")) && hasSchoolAbility(session.abilities, "permission:" + name);
+  const [mode, setMode] = useState<"points" | "badge" | "create">(() => permitted("rewards.points.award") ? "points" : permitted("rewards.badges.award") ? "badge" : "create");
+  const [student, setStudent] = useState("");
+  const [badge, setBadge] = useState("");
+  const [name, setName] = useState("");
+  const [icon, setIcon] = useState<BadgeIcon>("medal");
+  const [reason, setReason] = useState("");
+  const [points, setPoints] = useState(10);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const lock = useRef(false);
+  const key = useRef("");
+  const [studentPage, setStudentPage] = useState(1);
+  const students = useRead(signal => session.clients.rewards.listStudents(studentPage, signal), "reward-students-" + studentPage);
+  const badges = useRead(signal => session.clients.rewards.listBadges({ page: 1, per_page: 100 }, signal), "reward-badges");
+  const client = session.clients.rewards;
+  const choose = (next: typeof mode) => { setMode(next); setMessage(""); key.current = ""; };
+  return <section className="rewards-card" aria-label="Rewards actions">
+    <h2>Rewards actions</h2>
+    <div className="rewards-filters">
+      {permitted("rewards.points.award") && <button disabled={busy} onClick={() => choose("points")}>Award Points</button>}
+      {permitted("rewards.badges.manage") && <button disabled={busy} onClick={() => choose("create")}>New Badge</button>}
+      {permitted("rewards.badges.award") && <button disabled={busy} onClick={() => choose("badge")}>Award Badge</button>}
+    </div>
+    {permitted(mode === "points" ? "rewards.points.award" : mode === "badge" ? "rewards.badges.award" : "rewards.badges.manage") &&
+    <form className="rewards-filters" onChange={() => { key.current = ""; }} onSubmit={async event => {
+      event.preventDefault();
+      if (lock.current) return;
+      lock.current = true; setBusy(true); setMessage("");
+      try {
+        if (mode === "create") await client.createBadge({ name, icon, criteria: reason });
+        else if (mode === "badge") await client.awardBadge({ student_id: student, badge_definition_id: badge, reason });
+        else { key.current ||= crypto.randomUUID(); await client.awardPoints({ student_id: student, points, reason }, key.current); }
+        key.current = ""; setMessage("Saved successfully."); setReason(""); setName(""); setStudent(""); setBadge(""); refresh(); badges.retry();
+      } catch (error) { setMessage(error instanceof Error ? error.message : "Save failed."); }
+      finally { lock.current = false; setBusy(false); }
+    }}>
+      {mode === "create" ? <>
+        <label>Badge Name<input required maxLength={120} value={name} disabled={busy} onChange={e => setName(e.target.value)} /></label>
+        <label>Icon<select value={icon} disabled={busy} onChange={e => setIcon(e.target.value as BadgeIcon)}><option value="medal">Medal</option><option value="trophy">Trophy</option><option value="star">Star</option></select></label>
+      </> : <ReadContent state={students.state} retry={students.retry}>{data => <><label>Student<select required value={student} disabled={busy} onChange={e => setStudent(e.target.value)}><option value="">Select student</option>{data.data.map(row => <option key={row.id} value={row.id}>{row.attributes.student_number} · {row.attributes.given_name} {row.attributes.family_name}</option>)}</select></label>{data.data.length === 0 && <p>No eligible students.</p>}<Pagination data={data} onPage={value => { if (!busy) { setStudent(""); key.current = ""; setStudentPage(value); } }} /></>}</ReadContent>}
+      {mode === "points" && <label>Points<input type="number" required min={1} max={1000000} value={points} disabled={busy} onChange={e => setPoints(Number(e.target.value))} /></label>}
+      {mode === "badge" && <ReadContent state={badges.state} retry={badges.retry}>{data => <label>Badge<select required value={badge} disabled={busy} onChange={e => setBadge(e.target.value)}><option value="">Select badge</option>{data.data.map(row => <option key={row.id} value={row.id}>{row.attributes.name}</option>)}</select></label>}</ReadContent>}
+      <label>{mode === "create" ? "Criteria" : "Reason"}<input required maxLength={250} value={reason} disabled={busy} onChange={e => setReason(e.target.value)} /></label>
+      <button type="submit" disabled={busy || !reason.trim() || (mode === "create" ? !name.trim() : !student || (mode === "badge" && !badge))}>{busy ? "Saving…" : "Save"}</button>
+    </form>}
+    {message && <p role="status">{message}</p>}
+  </section>;
+}
+
+function Leaderboard({ session }: { session: SchoolSession }) {
+  const { state, retry } = useRead(signal => session.clients.rewards.getLeaderboard(signal), "leaderboard");
+  return <section className="rewards-card"><h2>Leaderboard</h2><ReadContent state={state} retry={retry}>{data => data.data.length === 0 ? <p>No rankings yet.</p> : <div className="rewards-table-wrap"><table><thead><tr><th>Rank</th><th>Student</th><th>Points</th></tr></thead><tbody>{data.data.map(row => <tr key={row.student_id}><td>{row.rank}</td><td>{row.student_name}</td><td>{row.total_points}</td></tr>)}</tbody></table></div>}</ReadContent></section>;
+}
+
+function BadgeAwards({ session }: { session: SchoolSession }) {
+  const [page, setPage] = useState(1);
+  const { state, retry } = useRead(signal => session.clients.rewards.listBadgeAwards(page, signal), String(page));
+  return <section className="rewards-card"><h2>Badge awards</h2><ReadContent state={state} retry={retry}>{data => <>{data.data.length === 0 ? <p>No badge awards yet.</p> : <ul>{data.data.map(row => <li key={row.id}>{row.attributes.badge_name ?? row.attributes.badge_definition_id} · {row.attributes.student_id} · {row.attributes.reason}</li>)}</ul>}<Pagination data={data} onPage={setPage} /></>}</ReadContent></section>;
+}
+
 export default function SchoolRewardsWorkspace({ session }: { session: SchoolSession }) {
-  const allowed = (permission: string) => hasSchoolAbility(session.abilities, "role:institution_admin") && hasSchoolAbility(session.abilities, "permission:" + permission);
+  const allowed = (permission: string) => (hasSchoolAbility(session.abilities, "role:institution_admin") || (hasSchoolAbility(session.abilities, "role:teacher") && permission !== "rewards.badges.manage")) && hasSchoolAbility(session.abilities, "permission:" + permission);
+  const [revision, setRevision] = useState(0);
   return <div className="school-rewards-workspace">
-    {allowed("rewards.points.read") && <Points session={session} />}
-    {allowed("rewards.badges.read") && <Badges session={session} />}
+    {["rewards.points.award", "rewards.badges.manage", "rewards.badges.award"].some(allowed) && <RewardsCommands session={session} refresh={() => setRevision(value => value + 1)} />}
+    {allowed("rewards.leaderboard.read") && <Leaderboard key={"leaderboard-" + revision} session={session} />}
+    {allowed("rewards.badges.read") && <BadgeAwards key={"awards-" + revision} session={session} />}
+    {allowed("rewards.points.read") && <Points key={revision} session={session} />}
+    {allowed("rewards.badges.read") && <Badges key={revision} session={session} />}
   </div>;
 }

@@ -46,6 +46,7 @@ final class ManageMerchantGateway
             }
             switch ($operation) {
                 case 'invalidate':
+                case 'rotate':
                     $profile->forceFill(['status' => 'disabled', 'verified_at' => null, 'configuration_version' => $version + 1]);
                     break;
                 case 'verify':

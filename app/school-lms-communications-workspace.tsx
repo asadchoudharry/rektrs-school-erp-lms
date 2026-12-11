@@ -1,8 +1,8 @@
 "use client";
 
-import { BadgeCheck, BookOpenCheck, ClipboardCheck, CloudCog, GraduationCap, MessageSquareText, Radio, RefreshCcw, ShieldCheck, Users, Video, Workflow } from "lucide-react";
+import { BadgeCheck, BookOpenCheck, ClipboardCheck, CloudCog, GraduationCap, MessageSquareText, Radio, RefreshCcw, ShieldCheck, Users, Video, Workflow, LockKeyhole, Plus } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
-import type { CommunicationCampaignViewDocument, LearningAssessmentViewDocument, LearningCourseListDocument, LearningGradebookViewDocument, LearningOverviewDocument, LiveClassViewDocument } from "../packages/api-contracts/generated/typescript/lms-communications-client";
+import type { CommunicationCampaignViewDocument, CommunicationTemplate, LearningAssessmentViewDocument, LearningCourseListDocument, LearningGradebookViewDocument, LearningOverviewDocument, LiveClassViewDocument } from "../packages/api-contracts/generated/typescript/lms-communications-client";
 import type { SisPortalViewDocument, StudentCollectionDocument } from "../packages/api-contracts/generated/typescript/sis-client";
 import { loadSchoolLmsWorkspaceContext, schoolLearningIdempotencyKey, sha256Hex, strictPercentToBasisPoints, type SchoolLmsWorkspaceContextDocument } from "./school-lms-communications-runtime";
 import type { SchoolSession } from "./school-session";
@@ -206,21 +206,146 @@ function LiveClasses({ document, courses, context, busyKey, runAction, reload, c
 }
 
 function Communications({ document, capabilities, busyKey, runAction, reload, client }: { document: CommunicationCampaignViewDocument | null; capabilities: CapabilityMap; busyKey: string; runAction: ActionRunner; reload: () => Promise<void>; client: SchoolSession["clients"]["learning"] }) {
-  const [form, setForm] = useState({ name: "", kind: "announcement", templateKey: "", contentEvidence: "", consentBasis: "contract", timezone: "Asia/Karachi", quietStart: "20:00", quietEnd: "08:00", scheduledFor: "", channels: ["in_app"] as string[] });
+  const [templates, setTemplates] = useState<CommunicationTemplate[]>([]);
+  const [templateState, setTemplateState] = useState({ loading: false, error: "" });
+  const [profile, setProfile] = useState<{ id: string; mode: "sandbox"; status: string; verified_at: string | null; has_credentials: boolean; configuration_version: number } | null>(null);
+  const [serviceActors, setServiceActors] = useState<Array<{ id: string; label: string }>>([]);
+  const [credentialForm, setCredentialForm] = useState({ merchant: "", token: "", serviceActorId: "" });
+  const [templateForm, setTemplateForm] = useState({ key: "", body: "" });
+  const [editing, setEditing] = useState<{ id: string; body: string } | null>(null);
+  const [form, setForm] = useState({ name: "", kind: "announcement", templateKey: "", consentBasis: "contract", timezone: "Asia/Karachi", quietStart: "20:00", quietEnd: "08:00", scheduledFor: "", channels: ["sms"] as string[] });
   const toggle = (channel: string) => setForm((current) => ({ ...current, channels: current.channels.includes(channel) ? current.channels.filter((item) => item !== channel) : [...current.channels, channel] }));
-  const create = async (event: FormEvent) => {
+  const refreshAdmin = useCallback(async () => {
+    setTemplateState({ loading: true, error: "" });
+    const canReadTemplates = capabilities.manage_templates || capabilities.publish_templates;
+    const canReadProvider = capabilities.manage_providers && capabilities.manage_finance_gateways;
+    const [templateResult, profileResult] = await Promise.allSettled([
+      canReadTemplates ? client.getCommunicationTemplates() : Promise.resolve({ data: [] as CommunicationTemplate[] }),
+      canReadProvider ? client.getSendqonSandboxProfile() : Promise.resolve({ data: { profile: null, service_actors: [] as Array<{ id: string; label: string }> } }),
+    ]);
+    if (templateResult.status === "fulfilled") setTemplates(templateResult.value.data);
+    if (profileResult.status === "fulfilled") {
+      setProfile(profileResult.value.data.profile);
+      setServiceActors(profileResult.value.data.service_actors);
+    }
+    const failures = [templateResult, profileResult].filter((result) => result.status === "rejected");
+    setTemplateState({
+      loading: false,
+      error: failures.length ? "Some communication settings are unavailable to this role. Authorized sections remain usable." : "",
+    });
+  }, [capabilities.manage_finance_gateways, capabilities.manage_providers, capabilities.manage_templates, capabilities.publish_templates, client]);
+  useEffect(() => { void refreshAdmin(); }, [refreshAdmin]);
+  const createTemplate = async (event: FormEvent) => {
+    event.preventDefault();
+    await runAction("create-sms-template", async () => {
+      if (!templateForm.key.trim() || !templateForm.body.trim()) throw new Error("Template key and message body are required.");
+      await client.createCommunicationTemplate({ template_key: templateForm.key.trim(), channel: "sms", body: templateForm.body.trim() });
+      setTemplateForm({ key: "", body: "" });
+      await refreshAdmin();
+    }, "Encrypted SMS template saved as draft. A different authorized checker must publish it.");
+  };
+  const saveTemplate = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!editing || !templates.some((item) => item.id === editing.id && item.can_edit)) return;
+    const draft = editing;
+    await runAction("update-template-" + draft.id, async () => {
+      if (!draft.body.trim()) throw new Error("Template body is required.");
+      await client.updateCommunicationTemplate(draft.id, { body: draft.body.trim() });
+      setEditing(null);
+      await refreshAdmin();
+    }, "Draft template updated.");
+  };
+  const publishTemplate = (id: string) => runAction("publish-template-" + id, async () => {
+    await client.publishCommunicationTemplate(id);
+    await refreshAdmin();
+  }, "Template published by a separate authorized checker.");
+  const provision = async (event: FormEvent) => {
+    event.preventDefault();
+    await runAction("provision-sendqon-sandbox", async () => {
+      if (credentialForm.token.trim().length < 16 || !credentialForm.merchant.trim() || !credentialForm.serviceActorId) throw new Error("Enter the tenant Sendqon API token, workspace reference and select the dedicated gateway worker.");
+      const result = await client.provisionSendqonSandbox({ api_token: credentialForm.token, merchant_reference: credentialForm.merchant.trim(), service_actor_id: credentialForm.serviceActorId });
+      setProfile(result.data);
+      setCredentialForm({ merchant: "", token: "", serviceActorId: "" });
+    }, "Sandbox credentials encrypted and saved. The profile remains disabled; no production activation or send is enabled.");
+  };
+  const createCampaign = async (event: FormEvent) => {
     event.preventDefault();
     await runAction("create-campaign", async () => {
-      if (!form.name.trim() || !form.templateKey.trim() || !form.contentEvidence.trim() || !form.channels.length) throw new Error("Campaign name, approved template, content evidence and at least one channel are required.");
-      await client.createCommunicationCampaign({ name: form.name.trim(), kind: form.kind as "announcement" | "course_update" | "absence" | "result" | "emergency", template_key: form.templateKey.trim(), content_checksum: await sha256Hex(`${form.templateKey.trim()}\n${form.contentEvidence.trim()}`), channels: form.channels as Array<"in_app" | "email" | "sms" | "whatsapp" | "push">, audience_filters: {}, consent_basis: form.consentBasis as "contract" | "legitimate_interest" | "explicit_consent" | "vital_interest", timezone: form.timezone, quiet_hours_start: form.quietStart || null, quiet_hours_end: form.quietEnd || null, scheduled_for: toIso(form.scheduledFor, "Scheduled time") });
-      setForm((current) => ({ ...current, name: "", contentEvidence: "", scheduledFor: "" }));
+      const template = templates.find((item) => item.template_key === form.templateKey && item.channel === "sms" && item.status === "published");
+      if (!form.name.trim() || !template || !form.channels.length) throw new Error("Choose a published SMS template and complete campaign details.");
+      await client.createCommunicationCampaign({
+        name: form.name.trim(), kind: form.kind as "announcement" | "course_update" | "absence" | "result" | "emergency",
+        template_key: template.template_key, content_checksum: template.content_checksum, channels: ["sms"],
+        audience_filters: {}, consent_basis: form.consentBasis as "contract" | "legitimate_interest" | "explicit_consent" | "vital_interest",
+        timezone: form.timezone, quiet_hours_start: form.quietStart || null, quiet_hours_end: form.quietEnd || null,
+        scheduled_for: toIso(form.scheduledFor, "Scheduled time"),
+      });
+      setForm((current) => ({ ...current, name: "", scheduledFor: "" }));
       await reload();
-    }, "Campaign created as a governed draft; raw destinations were never entered.");
+    }, "Campaign created as a governed draft using a published SMS template.");
   };
-  const channelOptions = ["in_app", "email", "sms", "whatsapp", "push"];
-  return <div className="school-learning-stack">{capabilities.create_campaign && <form className="school-learning-panel school-learning-form" onSubmit={(event) => void create(event)}><Heading eyebrow="CONSENT + QUIET HOURS" title="Create governed campaign" detail="Content evidence is hashed in browser memory; recipients are resolved only by server workers after approval." /><div className="school-learning-form-grid"><Field label="Campaign name"><input value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} /></Field><Field label="Kind"><select value={form.kind} onChange={(event) => setForm({ ...form, kind: event.target.value })}>{["announcement", "course_update", "absence", "result", "emergency"].map((kind) => <option key={kind} value={kind}>{humanize(kind)}</option>)}</select></Field><Field label="Approved template key"><input value={form.templateKey} onChange={(event) => setForm({ ...form, templateKey: event.target.value })} /></Field><Field label="Consent basis"><select value={form.consentBasis} onChange={(event) => setForm({ ...form, consentBasis: event.target.value })}><option value="contract">Contract</option><option value="legitimate_interest">Legitimate interest</option><option value="explicit_consent">Explicit consent</option><option value="vital_interest">Vital interest</option></select></Field><Field wide label="Content evidence"><textarea value={form.contentEvidence} onChange={(event) => setForm({ ...form, contentEvidence: event.target.value })} /></Field><Field label="Scheduled for"><input type="datetime-local" value={form.scheduledFor} onChange={(event) => setForm({ ...form, scheduledFor: event.target.value })} /></Field><Field label="Timezone"><input value={form.timezone} onChange={(event) => setForm({ ...form, timezone: event.target.value })} /></Field><Field label="Quiet hours start"><input type="time" value={form.quietStart} onChange={(event) => setForm({ ...form, quietStart: event.target.value })} /></Field><Field label="Quiet hours end"><input type="time" value={form.quietEnd} onChange={(event) => setForm({ ...form, quietEnd: event.target.value })} /></Field><div className="wide school-learning-checks">{channelOptions.map((channel) => <label key={channel}><input type="checkbox" checked={form.channels.includes(channel)} onChange={() => toggle(channel)} /> {humanize(channel)}</label>)}</div></div><Primary busy={busyKey === "create-campaign"}>Create campaign draft</Primary></form>}<section className="school-learning-panel"><Heading eyebrow="DELIVERY GOVERNANCE" title="Campaigns & receipts" detail="Delivery summaries are aggregate evidence; raw addresses and provider message IDs are never shown." />{document?.data.attributes.campaigns.length ? <div className="school-learning-list campaigns">{document.data.attributes.campaigns.map((campaign) => <article key={campaign.id}><div><strong>{campaign.name}</strong><small>{humanize(campaign.kind)} · {campaign.channels.map(humanize).join(" · ")} · {campaign.delivery_summary.map((item) => `${humanize(item.channel)} ${humanize(item.status)} ${item.count}`).join(" · ") || "No receipts yet"}</small></div><Status tone={campaign.status === "draft" ? "amber" : "green"}>{humanize(campaign.status)}</Status>{capabilities.approve_campaign && campaign.status === "draft" && <span className="school-learning-inline-actions"><button disabled={busyKey.includes(campaign.id)} onClick={() => void runAction(`approve-${campaign.id}`, async () => { await client.decideCommunicationCampaign(campaign.id, "approved"); await reload(); }, "Campaign approved by the authorized checker.")}>Approve</button><button className="danger" disabled={busyKey.includes(campaign.id)} onClick={() => void runAction(`reject-${campaign.id}`, async () => { await client.decideCommunicationCampaign(campaign.id, "rejected"); await reload(); }, "Campaign rejected and retained as governance evidence.")}>Reject</button></span>}</article>)}</div> : <Empty>No campaigns are visible for this role.</Empty>}</section></div>;
+  return <div className="school-learning-stack">
+    <section className="school-learning-panel">
+      <Heading eyebrow="SENDQON · TENANT INTEGRATION" title="SMS provider settings" detail="Each school provisions its own Sendqon credentials. This slice stores sandbox credentials only; production activation is owner-gated." />
+      <div className="school-learning-list">
+        <article><div><strong>Sendqon SMS · Sandbox</strong><small>{profile && profile.has_credentials ? "Tenant credentials are stored encrypted." : "No tenant Sendqon credentials configured."} Provider: Sendqon only.</small></div><Status tone={profile && profile.status === "active" ? "green" : "amber"}>{profile ? profile.status : "Not configured"}</Status><span><LockKeyhole size={16}/></span></article>
+      </div>
+      {capabilities.manage_providers && capabilities.manage_finance_gateways && <form className="school-learning-form" onSubmit={(event) => void provision(event)}>
+        <div className="school-learning-form-grid">
+          <Field label="Sendqon workspace reference"><input required value={credentialForm.merchant} onChange={(event) => setCredentialForm({ ...credentialForm, merchant: event.target.value })} autoComplete="off" /></Field>
+          <Field label="Sendqon API token"><input required type="password" value={credentialForm.token} onChange={(event) => setCredentialForm({ ...credentialForm, token: event.target.value })} autoComplete="new-password" /></Field>
+          <Field label="Dedicated gateway worker"><select required value={credentialForm.serviceActorId} onChange={(event) => setCredentialForm({ ...credentialForm, serviceActorId: event.target.value })}><option value="">Select authorized worker</option>{serviceActors.map((actor) => <option key={actor.id} value={actor.id}>{actor.label}</option>)}</select></Field>
+        </div>
+        <div className="school-learning-state"><strong>Sandbox-only provisioning</strong><small>Credentials are submitted directly to the tenant API and encrypted at rest. Saving rotates and disables the profile. No test send, production activation, default credential or fallback is performed.</small></div>
+        <Primary busy={busyKey === "provision-sendqon-sandbox"}>Save sandbox credentials</Primary>
+      </form>}
+    </section>
+    <section className="school-learning-panel">
+      <Heading eyebrow="MESSAGE LIBRARY · SMS" title="Template administration" detail="Draft templates are encrypted at rest. Publishing requires a different authorized checker. Published templates become selectable for SMS campaigns." />
+      {templateState.error && <div className="school-learning-state error">{templateState.error}</div>}
+      {templateState.loading && <div className="school-learning-empty">Loading tenant templates…</div>}
+      {capabilities.manage_templates && <form className="school-learning-form" onSubmit={(event) => void createTemplate(event)}>
+        <div className="school-learning-form-grid">
+          <Field label="Template key"><input required value={templateForm.key} onChange={(event) => setTemplateForm({ ...templateForm, key: event.target.value })} placeholder="fee-reminder" /></Field>
+          <Field label="Channel"><select value="sms" disabled><option value="sms">SMS · Sendqon</option></select></Field>
+          <Field wide label="Message body"><textarea required maxLength={1000} value={templateForm.body} onChange={(event) => setTemplateForm({ ...templateForm, body: event.target.value })} /></Field>
+        </div>
+        <Primary busy={busyKey === "create-sms-template"}><Plus size={14}/> Save template draft</Primary>
+      </form>}
+      {templates.length ? <div className="school-learning-list campaigns">{templates.map((template) => <article key={template.id}>
+        <div><strong>{template.template_key} · {template.channel.toUpperCase()}</strong><small>{template.body} · Version {template.version}</small></div>
+        <Status tone={template.status === "published" ? "green" : "amber"}>{template.status}</Status>
+        <span className="school-learning-inline-actions">
+          {template.can_edit && <button disabled={Boolean(busyKey) || templateState.loading} onClick={() => setEditing({ id: template.id, body: template.body })}>Edit</button>}
+          {template.can_publish && <button disabled={Boolean(busyKey) || templateState.loading || editing?.id === template.id} onClick={() => void publishTemplate(template.id)}>Publish</button>}
+        </span>
+      </article>)}</div> : <Empty>No SMS templates configured for this tenant.</Empty>}
+      {editing && templates.some((item) => item.id === editing.id && item.can_edit) && <form className="school-learning-form" onSubmit={(event) => void saveTemplate(event)}>
+        <Field wide label="Edit draft message"><textarea required maxLength={1000} value={editing.body} disabled={Boolean(busyKey)} onChange={(event) => setEditing({ ...editing, body: event.target.value })} /></Field>
+        <div className="school-learning-inline-actions"><button type="submit" disabled={Boolean(busyKey) || templateState.loading || !editing.body.trim()}>Save draft</button><button type="button" disabled={Boolean(busyKey)} onClick={() => setEditing(null)}>Cancel</button></div>
+      </form>}
+    </section>
+    {capabilities.create_campaign && <form className="school-learning-panel school-learning-form" onSubmit={(event) => void createCampaign(event)}>
+      <Heading eyebrow="CONSENT + QUIET HOURS" title="Create governed campaign" detail="Select a published SMS template. Recipients are resolved only by the tenant-scoped worker after maker-checker approval." />
+      <div className="school-learning-form-grid">
+        <Field label="Campaign name"><input value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} /></Field>
+        <Field label="Kind"><select value={form.kind} onChange={(event) => setForm({ ...form, kind: event.target.value })}>{["announcement", "course_update", "absence", "result", "emergency"].map((kind) => <option key={kind} value={kind}>{humanize(kind)}</option>)}</select></Field>
+        <Field label="Published SMS template"><select required value={form.templateKey} onChange={(event) => setForm({ ...form, templateKey: event.target.value })}><option value="">Select published template</option>{templates.filter((item) => item.status === "published" && item.channel === "sms").map((item) => <option key={item.id} value={item.template_key}>{item.template_key} · v{item.version}</option>)}</select></Field>
+        <Field label="Consent basis"><select value={form.consentBasis} onChange={(event) => setForm({ ...form, consentBasis: event.target.value })}><option value="contract">Contract</option><option value="legitimate_interest">Legitimate interest</option><option value="explicit_consent">Explicit consent</option><option value="vital_interest">Vital interest</option></select></Field>
+        <Field label="Scheduled for"><input required type="datetime-local" value={form.scheduledFor} onChange={(event) => setForm({ ...form, scheduledFor: event.target.value })} /></Field>
+        <Field label="Timezone"><input required value={form.timezone} onChange={(event) => setForm({ ...form, timezone: event.target.value })} /></Field>
+        <Field label="Quiet hours start"><input type="time" value={form.quietStart} onChange={(event) => setForm({ ...form, quietStart: event.target.value })} /></Field>
+        <Field label="Quiet hours end"><input type="time" value={form.quietEnd} onChange={(event) => setForm({ ...form, quietEnd: event.target.value })} /></Field>
+        <div className="wide school-learning-checks">{["sms"].map((channel) => <label key={channel}><input type="checkbox" checked={form.channels.includes(channel)} onChange={() => toggle(channel)} /> {humanize(channel)}</label>)}</div>
+      </div>
+      <Primary busy={busyKey === "create-campaign"}>Create campaign draft</Primary>
+    </form>}
+    <section className="school-learning-panel">
+      <Heading eyebrow="DELIVERY GOVERNANCE" title="Campaigns & receipts" detail="Delivery summaries are aggregate evidence; raw addresses and provider message IDs are never shown." />
+      {document?.data.attributes.campaigns.length ? <div className="school-learning-list campaigns">{document.data.attributes.campaigns.map((campaign) => <article key={campaign.id}><div><strong>{campaign.name}</strong><small>{humanize(campaign.kind)} · {campaign.channels.map(humanize).join(" · ")} · {campaign.delivery_summary.map((item) => humanize(item.channel) + " " + humanize(item.status) + " " + item.count).join(" · ") || "No receipts yet"}</small></div><Status tone={campaign.status === "draft" ? "amber" : "green"}>{humanize(campaign.status)}</Status>{capabilities.approve_campaign && campaign.status === "draft" && <span className="school-learning-inline-actions"><button disabled={busyKey.includes(campaign.id)} onClick={() => void runAction("approve-" + campaign.id, async () => { await client.decideCommunicationCampaign(campaign.id, "approved"); await reload(); }, "Campaign approved by the authorized checker.")}>Approve</button><button className="danger" disabled={busyKey.includes(campaign.id)} onClick={() => void runAction("reject-" + campaign.id, async () => { await client.decideCommunicationCampaign(campaign.id, "rejected"); await reload(); }, "Campaign rejected and retained as governance evidence.")}>Reject</button></span>}</article>)}</div> : <Empty>No campaigns are visible for this role.</Empty>}
+    </section>
+  </div>;
 }
-
 function Extensions({ context, courses, gradebook, busyKey, runAction, reload, client }: { context: SchoolLmsWorkspaceContextDocument; courses: LearningCourseListDocument | null; gradebook: LearningGradebookViewDocument | null; busyKey: string; runAction: ActionRunner; reload: () => Promise<void>; client: SchoolSession["clients"]["learning"] }) {
   const attrs = context.data.attributes;
   const publishedEvidence = gradebook?.data.attributes.entries.filter((entry) => entry.status === "published") ?? [];

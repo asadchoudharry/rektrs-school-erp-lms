@@ -1,0 +1,228 @@
+/*
+ * PreSkool theme base — vendor token layer (theme-base integration, step 1).
+ *
+ * Every value below is copied from the PreSkool template's own token sources,
+ * which are the spec of record for this project:
+ *   docs/design-reference/design-tokens/_variables.scss    (brand values + ramps)
+ *   docs/design-reference/design-tokens/_design-tokens.scss (global token layer)
+ *   docs/design-reference/design-tokens.md                  (compact reference)
+ *
+ * Do not restate or approximate these values elsewhere. If a value is missing,
+ * read it from the copied SCSS, not from a screenshot.
+ *
+ * This file is the seam for all future PreSkool screen work: new and restyled
+ * components consume the --pk-* tokens (or the vendor-named aliases at the
+ * bottom). The app's pre-existing base tokens in app/globals.css :root are
+ * re-pointed at these same values; component-scoped palettes are migrated
+ * screen by screen in later steps.
+ */
+
+:root {
+  /* ---- Brand + status colours (_variables.scss) ---- */
+  --pk-primary: #3d5ee1;
+  --pk-primary-hover: #1f42cc; /* color.adjust($primary, $lightness: -10%) */
+  --pk-secondary: #6fccd8;
+  --pk-success: #1abe17;
+  --pk-info: #0f65cd;
+  --pk-warning: #eab300;
+  --pk-danger: #e82646;
+  --pk-dark: #202c4b;
+  --pk-light: #e9edf4;
+  --pk-tertiary: #3c2371;
+  --pk-white: #ffffff;
+  --pk-black: #000000;
+
+  /* ---- Colour ramps (_variables.scss) ---- */
+  --pk-primary-100: #eceffc;
+  --pk-primary-200: #d8dff9;
+  --pk-primary-300: #c5cff6;
+  --pk-primary-400: #b1bff3;
+  --pk-primary-500: #9eaff0;
+  --pk-primary-600: #8b9eed;
+  --pk-primary-700: #778eea;
+  --pk-primary-800: #647ee7;
+  --pk-primary-900: #506ee4;
+
+  --pk-secondary-100: #f1fafb;
+  --pk-secondary-200: #e2f5f7;
+  --pk-secondary-300: #d4f0f3;
+  --pk-secondary-400: #c5ebef;
+  --pk-secondary-500: #b7e6ec;
+  --pk-secondary-600: #a9e0e8;
+  --pk-secondary-700: #9adbe4;
+  --pk-secondary-800: #8cd6e0;
+  --pk-secondary-900: #7dd1dc;
+
+  --pk-info-100: #e7f1fc;
+  --pk-info-200: #cfe2fa;
+  --pk-info-300: #b8d4f7;
+  --pk-info-400: #a0c6f4;
+  --pk-info-500: #88b8f2;
+  --pk-info-600: #70a9ef;
+  --pk-info-700: #589bec;
+  --pk-info-800: #418de9;
+  --pk-info-900: #1170e4;
+
+  --pk-success-100: #e8f9e8;
+  --pk-success-200: #d1f2d1;
+  --pk-success-300: #baecb9;
+  --pk-success-400: #a3e5a2;
+  --pk-success-500: #8ddf8b;
+  --pk-success-600: #76d874;
+  --pk-success-700: #5fd25d;
+  --pk-success-800: #48cb45;
+  --pk-success-900: #1abe17;
+
+  --pk-warning-100: #fef8ea;
+  --pk-warning-200: #fdf1d6;
+  --pk-warning-300: #fde9c1;
+  --pk-warning-400: #fce2ad;
+  --pk-warning-500: #fbdb98;
+  --pk-warning-600: #fad483;
+  --pk-warning-700: #f9cd6f;
+  --pk-warning-800: #f9c55a;
+  --pk-warning-900: #f7b731;
+
+  --pk-danger-100: #fde9ed;
+  --pk-danger-200: #fad4da;
+  --pk-danger-300: #f8bec8;
+  --pk-danger-400: #f6a8b5;
+  --pk-danger-500: #f493a3;
+  --pk-danger-600: #f17d90;
+  --pk-danger-700: #ef677e;
+  --pk-danger-800: #ed516b;
+  --pk-danger-900: #e82646;
+
+  --pk-light-100: #fdfdfe;
+  --pk-light-200: #fbfbfd;
+  --pk-light-300: #f8fafc;
+  --pk-light-400: #f6f8fb;
+  --pk-light-500: #f4f6fa;
+  --pk-light-600: #f2f4f8;
+  --pk-light-700: #f0f2f7;
+  --pk-light-800: #edf1f6;
+  --pk-light-900: #e9edf4;
+
+  /* ---- Extended accents (_variables.scss) ---- */
+  --pk-purple: #4a00e5;
+  --pk-pink: #e83e8c;
+  --pk-blue: #339dff;
+  --pk-teal: #02a8b5;
+  --pk-violet: #673ab7;
+  --pk-cyan: #299cdb;
+  --pk-green: #2ca87f;
+  --pk-orange: #fd7e14;
+  --pk-indigo: #05c3fb;
+  --pk-red: #dc2626;
+
+  /* ---- Accent tints: brand colour at 12% alpha (_design-tokens.scss) ---- */
+  --pk-tint-primary: rgba(61, 94, 225, 0.12);
+  --pk-tint-secondary: rgba(111, 204, 216, 0.12);
+  --pk-tint-success: rgba(26, 190, 23, 0.12);
+  --pk-tint-warning: rgba(234, 179, 0, 0.12);
+  --pk-tint-danger: rgba(232, 38, 70, 0.12);
+  --pk-tint-info: rgba(15, 101, 205, 0.12);
+  --pk-tint-purple: rgba(74, 0, 229, 0.12);
+  --pk-tint-teal: rgba(2, 168, 181, 0.12);
+  --pk-tint-pink: rgba(232, 62, 140, 0.12);
+
+  /* ---- Component tones: text-safe status tones (_design-tokens.scss) ---- */
+  --pk-tone-brand-soft: rgba(61, 94, 225, 0.1);
+  --pk-tone-success: #16a34a;
+  --pk-tone-success-soft: rgba(22, 163, 74, 0.12);
+  --pk-tone-warning: #d97706;
+  --pk-tone-warning-soft: rgba(217, 119, 6, 0.12);
+  --pk-tone-danger: #dc2626;
+  --pk-tone-danger-soft: rgba(220, 38, 38, 0.12);
+  --pk-tone-info: #0891b2;
+  --pk-tone-info-soft: rgba(8, 145, 178, 0.12);
+  --pk-tone-purple: #7b61ff;
+  --pk-tone-purple-soft: rgba(123, 97, 255, 0.12);
+  --pk-tone-pink: #db2777;
+  --pk-tone-pink-soft: rgba(219, 39, 119, 0.12);
+  --pk-tone-teal: #0d9488;
+  --pk-tone-teal-soft: rgba(13, 148, 136, 0.12);
+
+  /* ---- Text + surfaces ---- */
+  --pk-text: #6a7287; /* $text-color — vendor body ink */
+  --pk-title: #202c4b; /* $title-color — vendor heading ink */
+  --pk-text-muted: #677788; /* $text-muted */
+  --pk-gray-500: #838a9b;
+  --pk-body-bg: #ffffff; /* $body-bg */
+  --pk-surface: #ffffff;
+  --pk-surface-soft: #f6f7fb;
+  --pk-border-soft: #e7eaf1;
+  --pk-border-strong: #edf1f6; /* $light-800 */
+  --pk-track: #f0f2f7; /* $light-700 */
+  --pk-heading: #111827;
+  --pk-muted-widget: #6b7280;
+
+  /* ---- Typography ---- */
+  --pk-font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --pk-font-mono: "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  --pk-font-size-base: 14px;
+  --pk-font-size-sm: 12.25px; /* $font-size-base * 0.875 */
+  --pk-font-size-lg: 17.5px; /* $font-size-base * 1.25 */
+
+  /* ---- Layout ---- */
+  --pk-header-height: 60px; /* $header-height */
+  --pk-sidebar-width: 280px; /* $sidebar-width */
+  --pk-sidebar-collapsed-width: 84px; /* $sidebar-collapsed-width */
+  --pk-sidebar-blue: #07396d;
+  --pk-sidebar-dark: #39435f;
+
+  /* ---- Radii ---- */
+  --pk-radius: 16px;
+  --pk-radius-sm: 12px;
+  --pk-radius-xs: 9px;
+  --pk-radius-list: 11px;
+
+  /* ---- Elevation + motion ---- */
+  --pk-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+  --pk-shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 16px -8px rgba(15, 23, 42, 0.12);
+  --pk-shadow-lift: 0 14px 34px -14px rgba(16, 24, 40, 0.22);
+  --pk-shadow-card-lift: 0 12px 30px -12px rgba(15, 23, 42, 0.28);
+  --pk-transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  --pk-transition-card: 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* ---- Vendor-named aliases (_design-tokens.scss public API) ----
+     Defined under the template's own names where the app does not already
+     own the name, so vendor-derived components can consume them unchanged.
+     --surface / --surface-soft / --muted are already owned by globals.css
+     and are re-pointed there instead. */
+  --tint-primary: var(--pk-tint-primary);
+  --tint-secondary: var(--pk-tint-secondary);
+  --tint-success: var(--pk-tint-success);
+  --tint-warning: var(--pk-tint-warning);
+  --tint-danger: var(--pk-tint-danger);
+  --tint-info: var(--pk-tint-info);
+  --tint-purple: var(--pk-tint-purple);
+  --tint-teal: var(--pk-tint-teal);
+  --tint-pink: var(--pk-tint-pink);
+  --tone-brand-soft: var(--pk-tone-brand-soft);
+  --tone-success: var(--pk-tone-success);
+  --tone-success-soft: var(--pk-tone-success-soft);
+  --tone-warning: var(--pk-tone-warning);
+  --tone-warning-soft: var(--pk-tone-warning-soft);
+  --tone-danger: var(--pk-tone-danger);
+  --tone-danger-soft: var(--pk-tone-danger-soft);
+  --tone-info: var(--pk-tone-info);
+  --tone-info-soft: var(--pk-tone-info-soft);
+  --tone-purple: var(--pk-tone-purple);
+  --tone-purple-soft: var(--pk-tone-purple-soft);
+  --tone-pink: var(--pk-tone-pink);
+  --tone-pink-soft: var(--pk-tone-pink-soft);
+  --tone-teal: var(--pk-tone-teal);
+  --tone-teal-soft: var(--pk-tone-teal-soft);
+  --accent-purple: var(--pk-purple);
+  --accent-teal: var(--pk-teal);
+  --accent-pink: var(--pk-pink);
+  --accent-indigo: var(--pk-indigo);
+  --border-strong: var(--pk-border-strong);
+  --track: var(--pk-track);
+  --font-mono: var(--pk-font-mono);
+  --shadow-card: var(--pk-shadow-card);
+  --shadow-card-lift: var(--pk-shadow-card-lift);
+  --shadow-lift: var(--pk-shadow-lift);
+  --radius-list: var(--pk-radius-list);
+}

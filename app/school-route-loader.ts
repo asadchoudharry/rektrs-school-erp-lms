@@ -112,6 +112,8 @@ export function schoolRouteLoader(routeId: SchoolRouteId, session: SchoolSession
         whenAllowed(portal, () => admissionsFinance.getFinanceOverview()),
         whenAllowed(portal, () => studentCare.getOverview()),
       ]);
+    case "staff":
+      return () => session.clients.operations.getStaffSelfService();
     case "teacher":
       return () => Promise.all([
         whenAllowed(allowed("academic_operations.overview.read"), () => academic.getOverview()),

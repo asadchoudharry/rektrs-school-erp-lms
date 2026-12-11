@@ -28,10 +28,20 @@ return new class extends Migration
                 OR id::text = nullif(current_setting('app.onboarding_request_id', true), '')
             )
             SQL);
+        DB::statement(<<<'SQL'
+            CREATE POLICY self_service_intake_delete ON self_service_onboarding_requests
+            AS RESTRICTIVE FOR DELETE
+            USING (
+                key_hash = nullif(current_setting('app.onboarding_key_hash', true), '')
+                OR id::text = nullif(current_setting('app.onboarding_request_id', true), '')
+                OR provisioned_tenant_id::text = nullif(current_setting('app.tenant_id', true), '')
+            )
+            SQL);
     }
 
     public function down(): void
     {
+        DB::statement('DROP POLICY IF EXISTS self_service_intake_delete ON self_service_onboarding_requests');
         DB::statement('DROP POLICY IF EXISTS self_service_intake_scope ON self_service_onboarding_requests');
         DB::statement('ALTER TABLE self_service_onboarding_requests NO FORCE ROW LEVEL SECURITY');
         DB::statement('ALTER TABLE self_service_onboarding_requests DISABLE ROW LEVEL SECURITY');

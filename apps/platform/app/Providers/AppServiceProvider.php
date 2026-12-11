@@ -75,6 +75,17 @@ final class AppServiceProvider extends ServiceProvider
                 Limit::perDay(15)->by('signup-day:'.$ip),
             ];
         });
+        RateLimiter::for('self-service-signup', function (Request $request): array {
+            $ip = hash('sha256', (string) $request->ip());
+            $email = $request->input('owner_email');
+            $recipient = hash_hmac('sha256', is_string($email) ? Str::lower(trim($email)) : '', (string) config('app.key'));
+
+            return [
+                Limit::perHour(10)->by('self-service-ip:'.$ip),
+                Limit::perDay(15)->by('self-service-day:'.$ip),
+                Limit::perHour(5)->by('self-service-recipient:'.$recipient),
+            ];
+        });
         RateLimiter::for('school-signup-status', function (Request $request): Limit {
             return Limit::perMinute(30)->by('signup-status:'.hash('sha256', (string) $request->ip()));
         });
@@ -719,6 +730,12 @@ final class AppServiceProvider extends ServiceProvider
             'sis.students.read',
             'sis.student_id.issue',
             'sis.student_id.print',
+            'sis.student_id.qr.release',
+            'sis.student_id.qr.verify',
+            'operations.staff_id.issue',
+            'operations.staff_id.print',
+            'operations.staff_id.qr.release',
+            'operations.staff_id.qr.verify',
             'sis.students.profile.correct',
             'sis.students.profile.approve',
             'sis.households.transfer.request',
@@ -739,6 +756,8 @@ final class AppServiceProvider extends ServiceProvider
             'rewards.points.read',
             'rewards.badges.read',
             'rewards.badges.manage',
+            'rewards.badges.award',
+            'rewards.leaderboard.read',
             'attendance.corrections.request',
             'attendance.corrections.approve',
             'staff_attendance.registers.submit',
@@ -785,23 +804,38 @@ final class AppServiceProvider extends ServiceProvider
             'lms.submissions.create',
             'lms.gradebook.manage',
             'lms.quiz_attempts.create',
+            'question_bank.read',
+            'question_bank.author',
+            'question_bank.review',
+            'question_bank.assemble',
+            'question_bank.results.record',
+            'question_bank.analysis.read',
             'live_classes.sessions.manage',
             'live_classes.attendance.ingest',
             'communications.campaigns.create',
             'communications.campaigns.approve',
+            'communications.templates.manage',
+            'communications.templates.publish',
+            'communications.providers.manage',
             'cafeteria.catalog.read',
             'cafeteria.catalog.manage',
- 'cafeteria.orders.serve',
- 'cafeteria.orders.create',
- 'cafeteria.orders.read',
+            'cafeteria.orders.serve',
+            'cafeteria.orders.create',
+            'cafeteria.orders.read',
             'sports.registers.read',
             'sports.registers.create',
+            'sports.registers.update',
+            'sports.registers.delete',
             'operations.overview.read',
             'operations.people.read',
             'operations.library.read',
             'operations.library.categories.manage',
             'operations.transport.read',
             'operations.hostel.read',
+            'operations.hostel.fees.read',
+            'operations.hostel.fees.manage',
+            'operations.hostel.fees.bill',
+            'operations.hostel.fees.collect',
             'operations.hostel.visitors.read',
             'operations.hostel.visitors.register',
             'operations.hostel.visitors.transition',

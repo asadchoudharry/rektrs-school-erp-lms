@@ -1,9 +1,11 @@
 <?php
 
+use App\Models\User;
 use App\Support\Tenancy\PostgresTenantScope;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Laravel\Sanctum\Sanctum;
 
 uses(RefreshDatabase::class);
 
@@ -79,4 +81,59 @@ it('isolates schedule references and reads across tenants and requires register 
     }
     app(PostgresTenantScope::class)->clear();
     expect(DB::table('sporting_events')->count())->toBe(0);
+});
+
+it('completes the sports register journey for an institution administrator and read-only coach', function (): void {
+    $admin = runtimeTenantContext('sports-role-journey');
+    $base = '/api/v1/sports/';
+    $headers = [...$admin['headers'], 'Idempotency-Key' => 'sports-role-admin-001'];
+
+    $sport = $this->postJson($base.'sports', ['name' => 'Athletics'], $headers)
+        ->assertCreated()->json('data.id');
+    $team = $this->postJson($base.'teams', ['name' => 'Track team', 'sport_id' => $sport], $headers)
+        ->assertCreated()->json('data.id');
+    $time = ['starts_at' => '2026-12-12T09:00:00+05:00', 'ends_at' => '2026-12-12T10:00:00+05:00'];
+    $event = $this->postJson($base.'sporting-events', ['name' => 'Annual athletics', 'sport_id' => $sport, ...$time], $headers)
+        ->assertCreated()->json('data.id');
+    $competition = $this->postJson($base.'competitions', [
+        'name' => '100 metre final',
+        'sporting_event_id' => $event,
+        'team_id' => $team,
+    ], $headers)->assertCreated()->json('data.id');
+    $practice = $this->postJson($base.'practice-schedules', ['team_id' => $team, ...$time], $headers)
+        ->assertCreated()->json('data.id');
+
+    $coach = User::query()->create([
+        'name' => 'Synthetic Sports Coach',
+        'email' => 'sports-coach-role@example.test',
+        'password' => 'not-used-in-test',
+        'platform_role' => null,
+        'email_verified_at' => now(),
+    ]);
+    activateTestTenantContext($admin);
+    DB::table('tenant_memberships')->insert([
+        'id' => (string) Str::uuid7(),
+        'tenant_id' => $admin['tenant_id'],
+        'user_id' => $coach->getKey(),
+        'role_key' => 'sports_coach',
+        'permissions' => json_encode(['sports.registers.read'], JSON_THROW_ON_ERROR),
+        'status' => 'active',
+        'accepted_at' => now(),
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+
+    Sanctum::actingAs($coach, ["tenant:{$admin['tenant_id']}", 'tenant:access']);
+    foreach ([
+        'sports' => $sport,
+        'teams' => $team,
+        'sporting-events' => $event,
+        'competitions' => $competition,
+        'practice-schedules' => $practice,
+    ] as $register => $record) {
+        $this->getJson($base.$register, $admin['headers'])->assertOk()->assertJsonPath('meta.total', 1);
+        $this->getJson($base.$register.'/'.$record, $admin['headers'])->assertOk();
+        $this->postJson($base.$register, [], [...$admin['headers'], 'Idempotency-Key' => 'sports-coach-denied-'.$register])
+            ->assertForbidden();
+    }
 });
