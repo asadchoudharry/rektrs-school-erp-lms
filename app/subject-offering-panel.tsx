@@ -66,7 +66,10 @@ export default function SubjectOfferingPanel({ session, structure, mode, onSaved
       setError(academicError(cause, "Unable to load subject offerings."));
     } finally { setLoading(false); }
   }, [client, mode, readable, sessionId]);
-  useEffect(() => { void reload(); }, [reload]);
+  useEffect(() => {
+    const timer = window.setTimeout(() => { void reload(); }, 0);
+    return () => window.clearTimeout(timer);
+  }, [reload]);
   const sections = structure?.programs.flatMap(p => p.classes.flatMap(c => c.sections.filter(s => s.campus_id === session.campusId).map(s => ({ id: s.id, label: c.name + " · " + s.name })))) ?? [];
   const availableSubjects = subjects.filter(subject => subject.attributes.status === "active"
     && !offerings.some(offering => offering.attributes.academic_section_id === sectionId
