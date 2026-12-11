@@ -1,0 +1,32 @@
+name: Grade calculator Pest
+
+on:
+  push:
+    branches:
+      - "chatgpt/grade-calculator-boundaries-422"
+    paths:
+      - ".github/workflows/grade-calculator.yml"
+      - "apps/platform/app/Domain/AcademicOperations/Support/GradeCalculator.php"
+      - "apps/platform/tests/Unit/GradeCalculatorTest.php"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: grade-calculator-pest
+  cancel-in-progress: true
+
+jobs:
+  targeted-pest:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Check out the exact feature-branch commit
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Install locked PHP dependencies and execute the synthetic grade-calculator tests
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE/apps/platform:/app" \
+            -w /app \
+            composer:2.10.2 sh -lc \
+            'php --version && composer install --no-interaction --no-progress --prefer-dist --no-scripts && vendor/bin/pest tests/Unit/GradeCalculatorTest.php'
