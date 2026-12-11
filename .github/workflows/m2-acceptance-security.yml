@@ -1,0 +1,47 @@
+name: M2 acceptance security
+
+on:
+  pull_request:
+    branches: [staging]
+    paths:
+      - "apps/platform/**"
+      - "tests/sports-connected-acceptance.test.mjs"
+      - ".github/workflows/m2-acceptance-security.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  semgrep:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Scan checked-out source
+        run: docker run --rm -v "$PWD:/src:ro" -w /src semgrep/semgrep:1.151.0 semgrep scan --config p/php --config p/javascript --config p/typescript --error --metrics=off apps/platform/app apps/platform/routes apps/platform/resources/js tests/sports-connected-acceptance.test.mjs
+  gitleaks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Scan checked-out tree
+        run: docker run --rm -v "$PWD:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.24.3 dir /repo --config /repo/.gitleaks.toml --redact --exit-code 1
+  sports-node:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - run: node --test tests/sports-connected-acceptance.test.mjs
