@@ -570,7 +570,6 @@ it('F1 existing-account HTTP eligibility records incorrect password without acce
         ->and(DB::table('tenant_invitations')->where('id', $input['invitation_id'])->value('status'))->toBe('pending');
 });
 
-
 it('F1-T27 refuses recipient proof delivery through a log transport', function (): void {
     [$context, $input] = staffRegistrationFixture();
     Mail::fake();

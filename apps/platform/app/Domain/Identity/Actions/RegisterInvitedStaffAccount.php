@@ -3,13 +3,13 @@
 namespace App\Domain\Identity\Actions;
 
 use App\Contracts\Tenancy\TenantContext;
-use App\Domain\Onboarding\Support\SelfServiceMailTransport;
-use App\Mail\StaffInvitationProofMail;
 use App\Domain\Authentication\Support\CredentialPolicy;
 use App\Domain\Identity\Models\TenantInvitation;
 use App\Domain\Identity\Models\TenantMembership;
 use App\Domain\Identity\Models\TenantRole;
 use App\Domain\Identity\Support\IdentityEvidence;
+use App\Domain\Onboarding\Support\SelfServiceMailTransport;
+use App\Mail\StaffInvitationProofMail;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Encryption\DecryptException;
