@@ -1,5 +1,7 @@
 <?php
+
 namespace App\Http\Controllers\Api\V1\Cafeteria;
+
 use App\Contracts\Tenancy\TenantContext;
 use App\Domain\Cafeteria\Actions\PlaceCafeteriaOrder;
 use App\Domain\Cafeteria\Actions\RecordFoodService;
