@@ -1,17 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/mobile_theme.dart';
-import '../../api/generated/rewards_api.dart';
-import '../rewards/teacher_rewards_screen.dart';
 import '../journeys/connected_mobile_workspace.dart';
 
 enum MobileRole { student, guardian, teacher }
 
 class MobileHomeShell extends StatefulWidget {
-  const MobileHomeShell({super.key, this.gateway, this.rewardsApi});
+  const MobileHomeShell({super.key, this.gateway});
 
   final MobileJourneyGateway? gateway;
-  final RewardsApi? rewardsApi;
 
   @override
   State<MobileHomeShell> createState() => _MobileHomeShellState();
@@ -134,15 +131,6 @@ class _MobileHomeShellState extends State<MobileHomeShell> {
                 ),
               ],
             ),
-            if (connected?.roleScope == 'teacher' && widget.rewardsApi != null && !loading && connectionError == null)
-              ListTile(
-                leading: const Icon(Icons.emoji_events_outlined),
-                title: const Text('Rewards'),
-                subtitle: const Text('Recognize assigned students'),
-                onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                  builder: (_) => TeacherRewardsScreen(api: widget.rewardsApi!),
-                )),
-              ),
             const SizedBox(height: 18),
             _HeroCard(role: role, connected: connected),
             const SizedBox(height: 14),

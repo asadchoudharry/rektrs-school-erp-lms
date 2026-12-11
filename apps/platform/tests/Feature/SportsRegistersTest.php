@@ -111,28 +111,3 @@ it('rolls back a sports register write when its audit evidence cannot be persist
         DB::unprepared("DROP FUNCTION IF EXISTS {$function}()");
     }
 });
-
-it('filters sports registers before pagination without exposing another tenant', function (): void {
-    $a = runtimeTenantContext('sports-filter-a');
-    $base = '/api/v1/sports/';
-    $headers = [...$a['headers'], 'Idempotency-Key' => 'sports-filter-a-001'];
-    $second = [...$headers, 'Idempotency-Key' => 'sports-filter-a-002'];
-
-    $football = $this->postJson($base.'sports', ['name' => 'Football'], $headers)->assertCreated()->json('data.id');
-    $basketball = $this->postJson($base.'sports', ['name' => 'Basketball'], $second)->assertCreated()->json('data.id');
-    $team = $this->postJson($base.'teams', ['name' => 'Senior XI', 'sport_id' => $football], $headers)->assertCreated()->json('data.id');
-    $this->postJson($base.'teams', ['name' => 'Senior Squad', 'sport_id' => $basketball], $second)->assertCreated();
-
-    $this->getJson($base.'sports?name=BALL&per_page=1', $headers)
-        ->assertOk()->assertJsonPath('meta.total', 2)->assertJsonCount(1, 'data');
-    $this->getJson($base.'sports?name=%25', $headers)->assertOk()->assertJsonPath('meta.total', 0);
-    $this->getJson($base.'teams?sport_id='.$football.'&name=senior', $headers)
-        ->assertOk()->assertJsonPath('meta.total', 1)->assertJsonPath('data.0.id', $team);
-    $this->getJson($base.'teams?sport_id=invalid', $headers)->assertUnprocessable();
-    $this->getJson($base.'sports?team_id='.$team, $headers)->assertUnprocessable();
-    $this->getJson($base.'teams?tenant_id='.$a['tenant_id'], $headers)->assertUnprocessable();
-
-    $b = runtimeTenantContext('sports-filter-b');
-    $this->getJson($base.'teams?sport_id='.$football, $b['headers'])
-        ->assertOk()->assertJsonPath('meta.total', 0);
-});

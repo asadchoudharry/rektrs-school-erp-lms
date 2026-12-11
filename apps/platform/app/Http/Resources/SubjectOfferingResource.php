@@ -16,9 +16,6 @@ final class SubjectOfferingResource extends JsonResource
             'attributes' => [
                 'academic_session_id' => $this->resource->academic_session_id,
                 'academic_section_id' => $this->resource->academic_section_id,
-                'section_code' => $this->resource->academicSection?->code,
-                'section_name' => $this->resource->academicSection?->name,
-                'class_name' => $this->resource->academicSection?->academicClass?->name,
                 'subject_id' => $this->resource->subject_id,
                 'credits' => $this->resource->credits,
                 'status' => $this->resource->status,

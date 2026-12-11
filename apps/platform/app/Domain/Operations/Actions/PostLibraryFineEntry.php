@@ -21,24 +21,9 @@ final class PostLibraryFineEntry
         Gate::forUser($actor)->authorize('operations.library.fines.post');
 
         return DB::transaction(function () use ($actor, $input, $loan): array {
-            $locked = LibraryLoan::query()->lockForUpdate()->findOrFail($loan->getKey());
-            if (str_starts_with((string) $input['entry_key'], 'system-overdue:')) {
-                throw ValidationException::withMessages(['entry_key' => 'The system overdue charge key is reserved.']);
-            }
+            LibraryLoan::query()->lockForUpdate()->findOrFail($loan->getKey());
             $existing = LibraryFineEntry::query()->where('entry_key', $input['entry_key'])->lockForUpdate()->first();
             if ($existing) {
-                if (
-                    $existing->library_loan_id !== $locked->getKey()
-                    || $existing->posted_by !== $actor->getKey()
-                    || $existing->entry_type !== $input['entry_type']
-                    || (int) $existing->amount_minor !== (int) $input['amount_minor']
-                    || $existing->currency !== $input['currency']
-                    || $existing->reason_code !== $input['reason_code']
-                    || $existing->evidence_checksum !== $input['evidence_checksum']
-                ) {
-                    throw ValidationException::withMessages(['entry_key' => 'Fine entry replay differs from the original request.']);
-                }
-
                 return ['entry' => $existing, 'replayed' => true];
             }
             $amount = (int) $input['amount_minor'];

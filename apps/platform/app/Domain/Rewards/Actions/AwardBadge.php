@@ -32,7 +32,7 @@ final class AwardBadge
             }
         }
         Gate::forUser($actor)->authorize('rewards.badges.award');
-        $membership = TenantMembership::query()->where('tenant_id', $tenant)->where('user_id', $actor->getKey())->where('status', 'active')->first();
+        $membership = TenantMembership::query()->where('user_id', $actor->getKey())->where('status', 'active')->first();
         abort_unless($membership !== null && in_array($membership->role_key, ['institution_admin', 'teacher'], true), 403);
         $validated = Validator::make($input, [
             'student_id' => ['required', 'uuid'],

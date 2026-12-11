@@ -146,22 +146,6 @@ final class StaffInvitationRegistrationApi {
     'email_proof': emailProof,
   });
 
-  Future<Map<String, Object?>> acceptExisting({
-    required String tenantId,
-    required String invitationId,
-    required String invitationToken,
-    required String email,
-    required String password,
-    required String emailProof,
-  }) => _request('/api/v1/auth/staff-invitations/accept-existing', {
-    'tenant_id': tenantId,
-    'invitation_id': invitationId,
-    'invitation_token': invitationToken,
-    'email': email,
-    'password': password,
-    'email_proof': emailProof,
-  });
-
   Future<Map<String, Object?>> _request(
     String path,
     Map<String, Object?> body,

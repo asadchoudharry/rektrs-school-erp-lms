@@ -39,7 +39,7 @@ final class UpdateSubjectOffering
                 'occurred_at' => now(),
             ]);
 
-            return $offering->load(['subject', 'academicSection.academicClass']);
+            return $offering->load('subject');
         }, attempts: 3);
     }
 }

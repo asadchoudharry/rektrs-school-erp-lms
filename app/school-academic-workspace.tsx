@@ -117,7 +117,7 @@ export default function SchoolAcademicWorkspace({ session, routeId }: { session:
     try {
       const [structureDocument, timetableDocument] = await Promise.all([
         sis.getAcademicStructure(),
-        canRead(tabPermission.timetable) ? academic.getTimetable({ perPage: 100 }) : Promise.resolve(null),
+        canRead(tabPermission.timetable) ? academic.getTimetable({ perPage: 200 }) : Promise.resolve(null),
       ]);
       setStructure(structureDocument.data.attributes);
       if (timetableDocument) setTimetable(timetableDocument.data.attributes);
@@ -157,7 +157,7 @@ export default function SchoolAcademicWorkspace({ session, routeId }: { session:
     setLoading("timetable", true);
     setError("");
     try {
-      const document = await academic.getTimetable({ perPage: 100 });
+      const document = await academic.getTimetable({ perPage: 200 });
       setTimetable(document.data.attributes);
     } catch (cause) {
       setError(academicError(cause, "Unable to load timetable operations."));
@@ -238,7 +238,7 @@ export default function SchoolAcademicWorkspace({ session, routeId }: { session:
     {tab === "structure" && <StructureTab session={session} structure={structure} timetable={timetable} loading={loadFlags.structure} onRefresh={loadStructure} />}
     {tab === "attendance" && <AttendanceTab session={session} view={attendance} date={attendanceDate} setDate={setAttendanceDate} sectionId={attendanceSectionId} setSectionId={setAttendanceSectionId} draft={attendanceDraft} setDraft={setAttendanceDraft} loading={loadFlags.attendance} onLoad={loadAttendance} />}
     {tab === "timetable" && <TimetableTab session={session} view={timetable} loading={loadFlags.timetable} onRefresh={loadTimetable} />}
-    {tab === "exams" && <ExamsTab session={session} structure={structure} view={exams} marksDraft={marksDraft} setMarksDraft={setMarksDraft} loading={loadFlags.exams} onLoad={loadExams} />}
+    {tab === "exams" && <ExamsTab session={session} view={exams} marksDraft={marksDraft} setMarksDraft={setMarksDraft} loading={loadFlags.exams} onLoad={loadExams} />}
   </div>;
 }
 
@@ -369,7 +369,7 @@ function TimetableTab({ session, view, loading, onRefresh }: { session: SchoolSe
 
   const createEntry = async (event: FormEvent) => {
     event.preventDefault();
-    if (busy || loading || !selectedOffering || !capabilities?.manage_timetable || !startsAt || !endsAt || endsAt <= startsAt) return;
+    if (!selectedOffering || !capabilities?.manage_timetable) return;
     setBusy(true); setError("");
     try {
       await client.createTimetableEntry({ academic_section_id: selectedOffering.academic_section_id, subject_offering_id: selectedOffering.id, teacher_membership_id: teacherMembershipId || null, room_code: roomCode || null, weekday, starts_at: startsAt, ends_at: endsAt }, schoolAcademicIdempotencyKey("academic-timetable"));
@@ -423,7 +423,7 @@ function TimetableTab({ session, view, loading, onRefresh }: { session: SchoolSe
     <div className="school-academic-split">
       <WorkspaceCard>
         <header className="school-academic-card-head"><div><small>SCHEDULE WRITE</small><h3>Create timetable entry</h3><p>Uses an existing subject offering and exact idempotency key.</p></div><PermissionBadge allowed={Boolean(capabilities?.manage_timetable)} label="Manage timetable" /></header>
-        <form className="school-academic-form" onSubmit={createEntry}><label className="wide"><span>Subject offering</span><select value={offeringId} onChange={(event) => setOfferingId(event.target.value)}><option value="">Select offering</option>{view.offerings.map((offering) => <option key={offering.id} value={offering.id}>{offering.class_name} · {offering.section_name} · {offering.subject_name}</option>)}</select></label><label><span>Weekday</span><select value={weekday} onChange={(event) => setWeekday(Number(event.target.value) as 1 | 2 | 3 | 4 | 5 | 6 | 7)}>{[1, 2, 3, 4, 5, 6, 7].map((day) => <option key={day} value={day}>{weekdayName(day)}</option>)}</select></label><label><span>Room</span><input value={roomCode} onChange={(event) => setRoomCode(event.target.value)} /></label><label><span>Starts</span><input type="time" value={startsAt} onChange={(event) => setStartsAt(event.target.value)} /></label><label><span>Ends</span><input type="time" value={endsAt} onChange={(event) => setEndsAt(event.target.value)} /></label><label className="wide"><span>Teacher membership ID (optional)</span><input value={teacherMembershipId} onChange={(event) => setTeacherMembershipId(event.target.value)} placeholder="Only when assigning a specific membership" /></label><button disabled={busy || loading || !capabilities?.manage_timetable || !selectedOffering || !startsAt || !endsAt || endsAt <= startsAt}>Create timetable entry</button></form>
+        <form className="school-academic-form" onSubmit={createEntry}><label className="wide"><span>Subject offering</span><select value={offeringId} onChange={(event) => setOfferingId(event.target.value)}><option value="">Select offering</option>{view.offerings.map((offering) => <option key={offering.id} value={offering.id}>{offering.class_name} · {offering.section_name} · {offering.subject_name}</option>)}</select></label><label><span>Weekday</span><select value={weekday} onChange={(event) => setWeekday(Number(event.target.value) as 1 | 2 | 3 | 4 | 5 | 6 | 7)}>{[1, 2, 3, 4, 5, 6, 7].map((day) => <option key={day} value={day}>{weekdayName(day)}</option>)}</select></label><label><span>Room</span><input value={roomCode} onChange={(event) => setRoomCode(event.target.value)} /></label><label><span>Starts</span><input type="time" value={startsAt} onChange={(event) => setStartsAt(event.target.value)} /></label><label><span>Ends</span><input type="time" value={endsAt} onChange={(event) => setEndsAt(event.target.value)} /></label><label className="wide"><span>Teacher membership ID (optional)</span><input value={teacherMembershipId} onChange={(event) => setTeacherMembershipId(event.target.value)} placeholder="Only when assigning a specific membership" /></label><button disabled={busy || !capabilities?.manage_timetable || !offeringId}>Create timetable entry</button></form>
       </WorkspaceCard>
       <WorkspaceCard>
         <header className="school-academic-card-head"><div><small>SUBSTITUTION WORKFLOW</small><h3>Request replacement teacher</h3><p>Maker-checker substitution request against an existing timetable entry.</p></div><PermissionBadge allowed={Boolean(capabilities?.request_substitution)} label="Request" /></header>
@@ -438,9 +438,8 @@ function TimetableTab({ session, view, loading, onRefresh }: { session: SchoolSe
   </div>;
 }
 
-function ExamsTab({ session, structure, view, marksDraft, setMarksDraft, loading, onLoad }: {
+function ExamsTab({ session, view, marksDraft, setMarksDraft, loading, onLoad }: {
   session: SchoolSession;
-  structure: Structure | null;
   view: ExamView | null;
   marksDraft: MarksDraft;
   setMarksDraft: React.Dispatch<React.SetStateAction<MarksDraft>>;
@@ -498,7 +497,7 @@ function ExamsTab({ session, structure, view, marksDraft, setMarksDraft, loading
       <div className="school-academic-exam-grid">{view.exams.map((exam) => <article key={exam.id}><div><strong>{exam.name}</strong><small>{exam.code} · {humanizeAcademicState(exam.exam_type)}</small></div><Status value={exam.status} /><p>{exam.starts_on} → {exam.ends_on}</p><span>Setup v{exam.setup_version}</span></article>)}</div>
     </WorkspaceCard>
 
-    <SubjectOfferingPanel session={session} structure={structure ?? undefined} mode="exam" onSaved={() => onLoad()} />
+    <SubjectOfferingPanel session={session} mode="exam" onSaved={() => onLoad()} />
     <WorkspaceCard>
       <header className="school-academic-card-head"><div><small>ASSESSMENT MARKS</small><h3>{selectedAssessment?.title ?? "Select assessment"}</h3><p>{selectedAssessment ? `${selectedAssessment.class_name} · ${selectedAssessment.section_name} · ${selectedAssessment.subject_name}` : "Load an assessment roster to enter marks."}</p></div><PermissionBadge allowed={Boolean(capabilities?.enter_marks)} label="Marks entry" /></header>
       <div className="school-academic-toolbar"><label className="grow"><span>Assessment</span><select value={selectedAssessmentId} onChange={(event) => setAssessmentId(event.target.value)}><option value="">Select assessment</option>{view.assessments.map((assessment) => <option key={assessment.id} value={assessment.id}>{assessment.class_name} · {assessment.section_name} · {assessment.subject_name} · {assessment.title}</option>)}</select></label><button type="button" disabled={!selectedAssessmentId || loading} onClick={() => void loadAssessment()}>Load roster</button></div>

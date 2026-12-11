@@ -29,7 +29,6 @@ use App\Http\Controllers\Api\V1\CampusSafety\CampusSafetyCenterController;
 use App\Http\Controllers\Api\V1\Career\CareerAlumniCenterController;
 use App\Http\Controllers\Api\V1\Communication\CommunicationAdminController;
 use App\Http\Controllers\Api\V1\Communication\CommunicationCampaignController;
-use App\Http\Controllers\Api\V1\Communication\SendqonDeliveryCallbackController;
 use App\Http\Controllers\Api\V1\FamilyEngagement\FamilyEngagementCenterController;
 use App\Http\Controllers\Api\V1\Finance\AdmissionsFinanceQueryController;
 use App\Http\Controllers\Api\V1\Finance\FamilyFinanceController;
@@ -39,7 +38,6 @@ use App\Http\Controllers\Api\V1\Finance\FinanceOperationsController;
 use App\Http\Controllers\Api\V1\Finance\MerchantGatewayCallbackController;
 use App\Http\Controllers\Api\V1\Finance\MerchantGatewayProfileController;
 use App\Http\Controllers\Api\V1\Identity\IdentityAccessController;
-use App\Http\Controllers\Api\V1\Intelligence\AiProviderCredentialController;
 use App\Http\Controllers\Api\V1\Intelligence\IntelligenceOperationsController;
 use App\Http\Controllers\Api\V1\Intelligence\IntelligenceQueryController;
 use App\Http\Controllers\Api\V1\Learning\LearningExtensionsController;
@@ -59,7 +57,6 @@ use App\Http\Controllers\Api\V1\Operations\HostelOperationsController;
 use App\Http\Controllers\Api\V1\Operations\HostelVisitorController;
 use App\Http\Controllers\Api\V1\Operations\InventoryOperationsController;
 use App\Http\Controllers\Api\V1\Operations\LibraryCategoryController;
-use App\Http\Controllers\Api\V1\Operations\LibraryCirculationRuleController;
 use App\Http\Controllers\Api\V1\Operations\LibraryOperationsController;
 use App\Http\Controllers\Api\V1\Operations\OperationsQueryController;
 use App\Http\Controllers\Api\V1\Operations\PeopleOperationsController;
@@ -784,10 +781,6 @@ Route::prefix('v1')
     ->group(function (): void {
         Route::post('identity/invitations', [IdentityAccessController::class, 'invite'])
             ->name('api.v1.identity.invitations.store');
-        Route::get('identity/roles/operations-profiles/review', [IdentityAccessController::class, 'reviewOperationsRoles'])
-            ->name('api.v1.identity.roles.operations-profiles.review');
-        Route::post('identity/roles/operations-profiles', [IdentityAccessController::class, 'provisionOperationsRoles'])
-            ->name('api.v1.identity.roles.operations-profiles');
         Route::put('identity/roles', [IdentityAccessController::class, 'role'])
             ->name('api.v1.identity.roles.upsert');
         Route::post('identity/memberships/{membership}/role-assignments', [IdentityAccessController::class, 'assignRole'])
@@ -821,9 +814,7 @@ Route::prefix('v1')
         Route::get('sis/digital-id-cards', [StudentDigitalIdController::class, 'index'])->name('api.v1.sis.digital-id-cards.index');
         Route::get('sis/digital-id-card-templates', [StudentDigitalIdController::class, 'templates'])->name('api.v1.sis.digital-id-card-templates.index');
         Route::post('sis/digital-id-cards', [StudentDigitalIdController::class, 'store'])->name('api.v1.sis.digital-id-cards.store');
-        Route::post('sis/digital-id-cards/qr-verify', [StudentDigitalIdController::class, 'verifyQr'])->name('api.v1.sis.digital-id-cards.qr-verify');
         Route::post('sis/digital-id-cards/bulk-print', [StudentDigitalIdController::class, 'bulkPrint'])->name('api.v1.sis.digital-id-cards.bulk-print');
-        Route::get('sis/digital-id-cards/{card}/renders/{render}/download', [StudentDigitalIdController::class, 'download'])->whereUuid(['card', 'render'])->name('api.v1.sis.digital-id-cards.download');
         Route::post('sis/digital-id-cards/{card}/print', [StudentDigitalIdController::class, 'print'])->whereUuid('card')->name('api.v1.sis.digital-id-cards.print');
         Route::post('sis/digital-id-cards/{card}/qr-release', [StudentDigitalIdController::class, 'releaseQr'])
             ->whereUuid('card')
@@ -1146,10 +1137,6 @@ Route::prefix('v1')
             [CommunicationAdminController::class, 'provisionSendqon'],
         )->name('api.v1.communications.providers.sendqon.sandbox.update');
         Route::post(
-            'communications/providers/sendqon/{profile}/delivery-callbacks',
-            SendqonDeliveryCallbackController::class,
-        )->middleware('throttle:60,1')->whereUuid('profile')->name('api.v1.communications.providers.sendqon.delivery-callbacks.store');
-        Route::post(
             'communications/campaigns',
             [CommunicationCampaignController::class, 'store'],
         )->name('api.v1.communications.campaigns.store');
@@ -1204,8 +1191,6 @@ Route::prefix('v1')
         Route::get('operations/me', StaffSelfServiceController::class)->name('api.v1.operations.me.show');
         Route::get('operations/people', [OperationsQueryController::class, 'people'])
             ->name('api.v1.operations.people.index');
-        Route::get('operations/library-circulation-rules', [LibraryCirculationRuleController::class, 'index'])->name('api.v1.operations.library-circulation-rules.index');
-        Route::put('operations/library-circulation-rules', [LibraryCirculationRuleController::class, 'store'])->name('api.v1.operations.library-circulation-rules.store');
         Route::get('operations/library-categories', [LibraryCategoryController::class, 'index'])->name('api.v1.operations.library-categories.index');
         Route::post('operations/library-categories', [LibraryCategoryController::class, 'store'])->name('api.v1.operations.library-categories.store');
         Route::get('operations/library-categories/{category}', [LibraryCategoryController::class, 'show'])->whereUuid('category')->name('api.v1.operations.library-categories.show');
@@ -1265,9 +1250,7 @@ Route::prefix('v1')
         Route::get('operations/staff-digital-id-cards', [StaffDigitalIdController::class, 'index'])->name('api.v1.operations.staff-digital-id-cards.index');
         Route::get('operations/staff-digital-id-card-templates', [StaffDigitalIdController::class, 'templates'])->name('api.v1.operations.staff-digital-id-card-templates.index');
         Route::post('operations/staff-digital-id-cards', [StaffDigitalIdController::class, 'store'])->name('api.v1.operations.staff-digital-id-cards.store');
-        Route::post('operations/staff-digital-id-cards/qr-verify', [StaffDigitalIdController::class, 'verifyQr'])->name('api.v1.operations.staff-digital-id-cards.qr-verify');
         Route::post('operations/staff-digital-id-cards/bulk-print', [StaffDigitalIdController::class, 'bulkPrint'])->name('api.v1.operations.staff-digital-id-cards.bulk-print');
-        Route::get('operations/staff-digital-id-cards/{card}/renders/{render}/download', [StaffDigitalIdController::class, 'download'])->whereUuid(['card', 'render'])->name('api.v1.operations.staff-digital-id-cards.download');
         Route::post('operations/staff-digital-id-cards/{card}/print', [StaffDigitalIdController::class, 'print'])->whereUuid('card')->name('api.v1.operations.staff-digital-id-cards.print');
         Route::post('operations/staff-digital-id-cards/{card}/qr-release', [StaffDigitalIdController::class, 'releaseQr'])->whereUuid('card')->name('api.v1.operations.staff-digital-id-cards.qr-release');
         Route::post('operations/employees', [PeopleOperationsController::class, 'employee'])
@@ -1357,8 +1340,6 @@ Route::prefix('v1')
             ->name('api.v1.operations.procurement-requisitions.decide');
         Route::post('operations/service-desk/tickets', [ExtendedOperationsController::class, 'ticket'])
             ->name('api.v1.operations.service-desk-tickets.store');
-        Route::get('intelligence/provider-credentials', [AiProviderCredentialController::class, 'show'])->name('api.v1.intelligence.provider-credentials.show');
-        Route::post('intelligence/provider-credentials', [AiProviderCredentialController::class, 'store'])->name('api.v1.intelligence.provider-credentials.store');
         Route::get('intelligence/overview', [IntelligenceQueryController::class, 'overview'])
             ->name('api.v1.intelligence.overview');
         Route::get('intelligence/analytics', [IntelligenceQueryController::class, 'analytics'])
@@ -1497,7 +1478,6 @@ Route::prefix('v1')
 Route::prefix('v1/rewards')
     ->middleware(['auth:sanctum', 'tenant.context', 'tenant.access'])
     ->group(function (): void {
-        Route::get('students', [RewardsQueryController::class, 'students'])->name('api.v1.rewards.students.index');
         Route::get('point-entries', [RewardsQueryController::class, 'points'])
             ->name('api.v1.rewards.point-entries.index');
         Route::get('point-entries/{entry}', [RewardsQueryController::class, 'point'])
@@ -1534,23 +1514,17 @@ Route::prefix('v1/cafeteria')
 Route::prefix('v1/sports')
     ->middleware(['auth:sanctum', 'tenant.context', 'tenant.access'])
     ->group(function (): void {
-        Route::get('selection/{kind}', [SportsRegisterController::class, 'selection'])->whereIn('kind', ['students', 'employees']);
         Route::get('{register}', [SportsRegisterController::class, 'index'])
-            ->whereIn('register', ['sports', 'teams', 'team-memberships', 'sporting-events', 'competitions', 'practice-schedules', 'team-coaches', 'achievements', 'venues']);
+            ->whereIn('register', ['sports', 'teams', 'team-memberships', 'sporting-events', 'competitions', 'practice-schedules']);
         Route::post('{register}', [SportsRegisterController::class, 'store'])
-            ->whereIn('register', ['sports', 'teams', 'team-memberships', 'sporting-events', 'competitions', 'practice-schedules', 'team-coaches', 'achievements', 'venues']);
-        Route::patch('sports/{record}', [SportsRegisterController::class, 'update'])->whereUuid('record');
-        Route::delete('{register}/{record}', [SportsRegisterController::class, 'destroy'])
-            ->whereIn('register', ['sports', 'teams', 'team-memberships', 'sporting-events', 'competitions', 'practice-schedules', 'team-coaches', 'achievements', 'venues'])->whereUuid('record');
+            ->whereIn('register', ['sports', 'teams', 'team-memberships', 'sporting-events', 'competitions', 'practice-schedules']);
         Route::get('{register}/{record}', [SportsRegisterController::class, 'show'])
-            ->whereIn('register', ['sports', 'teams', 'team-memberships', 'sporting-events', 'competitions', 'practice-schedules', 'team-coaches', 'achievements', 'venues'])->whereUuid('record');
+            ->whereIn('register', ['sports', 'teams', 'team-memberships', 'sporting-events', 'competitions', 'practice-schedules'])->whereUuid('record');
     });
 
 Route::prefix('v1/question-bank')
     ->middleware(['auth:sanctum', 'tenant.context', 'tenant.access'])
     ->group(function (): void {
-        Route::get('items/{item}/review', [QuestionBankController::class, 'review'])->whereUuid('item');
-        Route::get('quiz-options', [QuestionBankController::class, 'quizOptions']);
         Route::get('{register}', [QuestionBankController::class, 'index'])
             ->whereIn('register', ['items', 'blueprints', 'assemblies']);
         Route::post('{register}', [QuestionBankController::class, 'store'])

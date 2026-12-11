@@ -21,7 +21,6 @@ final class RequireTenantMembership
         );
 
         $membership = TenantMembership::query()
-            ->where('tenant_id', app(TenantContext::class)->tenantId())
             ->where('user_id', $user->getKey())
             ->whereIn('status', ['active', 'pending_mfa'])
             ->first();

@@ -1,3 +1,0 @@
-# M2 Sports slice 3 — coaches and achievements
-
-Adds institution-scoped head/assistant coach assignments from existing active employee records, and achievement entries linked to an existing competition. The source Sports page exposes Assign Coach (head/assistant coach selections), Assign Students, and an Achievement Details register with Achievement, Competition, Year and Medal columns. This slice implements coach assignments and achievement records only; it does not claim full FC-4 parity. Employee selection is a system-data lookup, not free text. Medals follow the visible source examples Gold, Silver and Trophy. Both tables use forced tenant RLS, composite institution references, idempotent create, audit, list and show. No seeded tenant data or legacy import.

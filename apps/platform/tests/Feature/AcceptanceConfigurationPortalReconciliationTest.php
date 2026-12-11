@@ -54,13 +54,13 @@ it('reconciles governed settings and isolates guardian and student portal princi
     app(LinkSisPortalIdentity::class)->handle($a['actor'], ['user_id' => $studentUser->getKey(),
         'role_type' => 'student', 'student_id' => $student->getKey()], 'a1-student-'.$suffix);
 
-    expect(DB::table('tenant_configuration_sets')->count())->toBe(1)
-        ->and(DB::table('sis_portal_identities')->where('status', 'active')->count())->toBe(2);
+    expect(DB::table('tenant_configuration_sets')->count())->toBe(1);
+    expect(DB::table('sis_portal_identities')->where('status', 'active')->count())->toBe(2);
 
     $b = runtimeTenantContext('a1-settings-portal-b');
-    expect(DB::table('tenant_configuration_sets')->count())->toBe(0)
-        ->and(DB::table('sis_portal_identities')->count())->toBe(0)
-        ->and(DB::table('students')->count())->toBe(0);
+    expect(DB::table('tenant_configuration_sets')->count())->toBe(0);
+    expect(DB::table('sis_portal_identities')->count())->toBe(0);
+    expect(DB::table('students')->count())->toBe(0);
 
     activateTestTenantContext($a);
     expect(DB::table('sis_portal_identities')->where('status', 'active')->count())->toBe(2);

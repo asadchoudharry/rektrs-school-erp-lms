@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Api\V1\Platform;
 
-use App\Domain\Documents\DigitalIdPdfRenderer;
 use App\Domain\Documents\GovernedDocumentOperations;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
@@ -25,7 +24,6 @@ final class DocumentCenterController extends Controller
             'required_fields' => ['required', 'array', 'min:1', 'max:120'],
             'required_fields.*' => ['required', 'string', 'max:80', 'distinct'],
             'layout_checksum' => ['required', 'regex:/^[a-f0-9]{64}$/'],
-            'digital_id_artwork' => ['sometimes', 'required', Rule::in(DigitalIdPdfRenderer::ARTWORK)],
             'policy_checksum' => ['required', 'regex:/^[a-f0-9]{64}$/'],
         ]));
 

@@ -56,9 +56,7 @@ final class IssueLibraryLoan
                 throw ValidationException::withMessages(['library_item' => 'Only an available accession may be issued.']);
             }
 
-            $snapshot = app(ManageLibraryCirculationRules::class)->enforceIssue($lockedItem, $input);
             $loan = LibraryLoan::query()->create([
-                'circulation_rule_snapshot' => $snapshot,
                 'library_item_id' => $lockedItem->getKey(),
                 'borrower_type' => $input['borrower_type'],
                 'borrower_id' => $input['borrower_id'],

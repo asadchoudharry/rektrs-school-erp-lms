@@ -1,16 +1,11 @@
 <?php
 
-use App\Domain\Documents\DigitalIdPdfRenderer;
-use App\Domain\Documents\DownloadDigitalId;
 use App\Domain\Sis\Actions\StudentDigitalIdCards;
 use App\Domain\Sis\Models\Student;
-use App\Jobs\Documents\RenderDigitalId;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Queue;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
@@ -301,81 +296,4 @@ it('replays student bulk print with replaced and expired items without queuing n
         ->and($items[$ids[1]])->toBe($originalItems[$ids[1]])
         ->and(DB::table('tenant_document_render_jobs')->count())->toBe(3)
         ->and(DB::table('student_digital_id_print_batches')->count())->toBe(1);
-});
-
-it('proves the student ID journey with separated issue, verify and print permissions', function (): void {
-    $f = digitalIdFixture('student-id-role-journey');
-    $action = app(StudentDigitalIdCards::class);
-    $actor = $f['actor'];
-    $membership = DB::table('tenant_memberships')->where('tenant_id', $f['tenant_id'])->where('user_id', $actor->getKey());
-    $membership->update(['permissions' => json_encode(['sis.students.read', 'sis.student_id.issue', 'sis.student_id.qr.release'], JSON_THROW_ON_ERROR)]);
-    expect(collect($action->templates($actor))->pluck('id')->all())->toContain($f['template']);
-    $card = $action->issue($actor, $f['student'], $f['template'], $f['valid'], 'student-journey-issue-001');
-    expect($card['data'])->not->toHaveKey('qr_payload');
-    $qr = $action->releaseQr($actor, $card['data']['id'], 'student-journey-release-001')['data']['qr_payload'];
-    expect(fn () => $action->verifyQr($actor, $qr))->toThrow(AuthorizationException::class);
-
-    $membership->update(['permissions' => json_encode(['sis.students.read', 'sis.student_id.qr.verify'], JSON_THROW_ON_ERROR)]);
-    expect($action->verifyQr($actor, $qr))->toBe(['valid' => true])
-        ->and($action->verifyQr($actor, 'invalid'))->toBe(['valid' => false]);
-    expect(fn () => $action->print($actor, $card['data']['id'], 'student-journey-denied-print'))->toThrow(AuthorizationException::class);
-
-    $membership->update(['permissions' => json_encode(['sis.students.read', 'sis.student_id.print'], JSON_THROW_ON_ERROR)]);
-    $printed = $action->print($actor, $card['data']['id'], 'student-journey-print-001');
-    expect($printed['data']['status'])->toBe('queued')
-        ->and(DB::table('tenant_document_render_jobs')->where('id', $printed['data']['render_id'])->count())->toBe(1);
-    expect(fn () => $action->verifyQr($actor, $qr))->toThrow(AuthorizationException::class);
-
-    $membership->update(['permissions' => json_encode(['sis.students.read', 'sis.student_id.issue', 'sis.student_id.qr.verify'], JSON_THROW_ON_ERROR)]);
-    $action->issue($actor, $f['student'], $f['template'], $f['valid'], 'student-journey-replace-001');
-    expect($action->verifyQr($actor, $qr))->toBe(['valid' => false]);
-});
-
-it('renders a private student PDF artifact and preserves quarantine on worker replay', function (): void {
-    Storage::fake('local');
-    Queue::fake();
-    $f = digitalIdFixture('student-pdf-worker');
-    DB::table('tenant_document_templates')->where('id', $f['template'])->update([
-        'digital_id_artwork' => 'preskool-green',
-        'layout_checksum' => hash('sha256', DigitalIdPdfRenderer::LAYOUT.'|preskool-green'),
-    ]);
-    $action = app(StudentDigitalIdCards::class);
-    $card = $action->issue($f['actor'], $f['student'], $f['template'], $f['valid'], 'student-pdf-worker-issue');
-    $action->releaseQr($f['actor'], $card['data']['id'], 'student-pdf-worker-release');
-    $print = $action->print($f['actor'], $card['data']['id'], 'student-pdf-worker-print');
-    $renderId = $print['data']['render_id'];
-    $job = new RenderDigitalId($f['tenant_id'], $f['institution_id'], $renderId, 'student');
-    $job->renderWithinScope(app(DigitalIdPdfRenderer::class));
-    $job->renderWithinScope(app(DigitalIdPdfRenderer::class));
-    $pdf = Storage::disk('local')->get('digital-id/'.$f['tenant_id'].'/'.$renderId.'.pdf');
-    expect($pdf)->toStartWith('%PDF-1.4')
-        ->and($pdf)->toContain('Scan to verify', '/MediaBox [0 0 340 500]', 'xref', '%%EOF', '0.10 0.45 0.30 rg')
-        ->and(DB::table('tenant_document_artifacts')->where('render_job_id', $renderId)->count())->toBe(1)
-        ->and(DB::table('tenant_document_artifacts')->where('render_job_id', $renderId)->value('status'))->toBe('quarantined')
-        ->and(DB::table('tenant_document_artifacts')->where('render_job_id', $renderId)->value('content_checksum'))->toBe(hash('sha256', $pdf))
-        ->and(DB::table('tenant_document_render_jobs')->where('id', $renderId)->value('status'))->toBe('rendered');
-    $download = app(DownloadDigitalId::class);
-    expect(fn () => $download->download($f['actor'], 'student', $card['data']['id'], $renderId))->toThrow(HttpException::class);
-    $artifact = DB::table('tenant_document_artifacts')->where('render_job_id', $renderId)->firstOrFail();
-    $render = DB::table('tenant_document_render_jobs')->where('id', $renderId)->firstOrFail();
-    DB::table('tenant_document_release_approvals')->insert([
-        'id' => (string) Str::uuid7(),
-        'tenant_id' => $f['tenant_id'],
-        'artifact_id' => $artifact->id,
-        'artifact_checksum' => $artifact->content_checksum,
-        'requested_by_hash' => $render->requested_by_hash,
-        'approved_by_hash' => str_repeat('f', 64),
-        'approval_evidence_checksum' => str_repeat('e', 64),
-        'approved_at' => now(),
-        'created_at' => now(),
-    ]);
-    DB::table('tenant_document_artifacts')->where('id', $artifact->id)->update(['status' => 'released']);
-    expect($download->download($f['actor'], 'student', $card['data']['id'], $renderId))->toBe($pdf);
-    $path = 'digital-id/'.$f['tenant_id'].'/'.$renderId.'.pdf';
-    Storage::disk('local')->put($path, '%PDF-tampered');
-    expect(fn () => $download->download($f['actor'], 'student', $card['data']['id'], $renderId))->toThrow(HttpException::class);
-    Storage::disk('local')->put($path, $pdf);
-    $action->issue($f['actor'], $f['student'], $f['template'], $f['valid'], 'student-pdf-worker-replace');
-    expect(fn () => $download->download($f['actor'], 'student', $card['data']['id'], $renderId))->toThrow(HttpException::class);
-
 });

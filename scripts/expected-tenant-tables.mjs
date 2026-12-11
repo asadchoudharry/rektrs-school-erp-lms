@@ -22,6 +22,18 @@ for (const migration of migrations) {
       tenantTables.add(match[1]);
     }
   }
+  // Literal foreach lists can declare several identically scoped tables.
+  const loopCreate = /foreach\s*\(\s*\[([^\]]+)\]\s+as\s+(\$\w+)\s*\)\s*\{\s*Schema::create\(\s*(\$\w+)\s*,[\s\S]*?\n\s*\}\);/g;
+  for (const loop of source.matchAll(loopCreate)) {
+    if (loop[2] !== loop[3] || !/(?:foreignUuid|uuid)\('tenant_id'\)/.test(loop[0])) continue;
+    if (!/^\s*'[a-z][a-z0-9_]*'\s*(?:,\s*'[a-z][a-z0-9_]*'\s*)*,?\s*$/.test(loop[1])) {
+      throw new Error("Unsupported tenant table list in " + migration);
+    }
+    for (const table of loop[1].matchAll(/'([a-z][a-z0-9_]*)'/g)) {
+      if (table[1] !== "self_service_onboarding_requests") tenantTables.add(table[1]);
+    }
+  }
+
 }
 
 if (tenantTables.size === 0) {

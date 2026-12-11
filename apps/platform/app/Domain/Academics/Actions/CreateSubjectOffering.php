@@ -90,7 +90,7 @@ final class CreateSubjectOffering
                 'occurred_at' => now(),
             ]);
 
-            return $offering->load(['subject', 'academicSection.academicClass']);
+            return $offering->load('subject');
         }, attempts: 3);
     }
 }

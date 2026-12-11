@@ -45,6 +45,8 @@ RUN composer install \
     --no-scripts
 
 FROM php-base AS development
+# Preserve the repository-relative path used by acceptance wiring tests.
+COPY scripts/acceptance /scripts/acceptance
 COPY apps/platform ./
 COPY --from=dependencies /app/vendor ./vendor
 COPY --from=assets /build/public/build ./public/build

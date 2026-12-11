@@ -59,7 +59,7 @@ function staffRegistrationFixture(): array
         'invitation_token' => $result['invitation_token'],
         'email' => $email,
         'name' => 'Finance Recipient',
-        'password' => 'Test-Password-Placeholder-123',
+        'password' => 'Cobalt!Harbor-8341',
         'email_proof' => $proof,
     ], $invitation];
 }
@@ -119,7 +119,7 @@ it('F1-T10 refuses to overwrite an existing account', function (): void {
     $user = User::query()->create([
         'name' => 'Existing Account',
         'email' => $input['email'],
-        'password' => 'Test-Password-Placeholder-123',
+        'password' => 'Violet!Orbit-5729',
         'email_verified_at' => now(),
     ]);
     $password = $user->password;
@@ -181,7 +181,7 @@ it('F1-T11 refuses to replace a platform identity with a tenant staff account', 
     $platform = User::query()->create([
         'name' => 'Platform Operator',
         'email' => $input['email'],
-        'password' => 'Test-Password-Placeholder-123',
+        'password' => 'Violet!Orbit-5729',
         'platform_role' => 'platform_support',
         'email_verified_at' => now(),
         'platform_mfa_verified_at' => now(),
@@ -197,7 +197,7 @@ it('F1-T12 refuses a disabled existing identity without changing its state', fun
     $disabled = User::query()->create([
         'name' => 'Disabled Staff',
         'email' => $input['email'],
-        'password' => 'Test-Password-Placeholder-123',
+        'password' => 'Violet!Orbit-5729',
         'status' => 'disabled',
         'email_verified_at' => now(),
     ]);
@@ -290,7 +290,7 @@ it('F1-T23 rate limits repeated recipient-proof requests', function (): void {
 
 it('F1-T09 rejects a password shorter than the credential policy minimum before creating an identity', function (): void {
     [$context, $input] = staffRegistrationFixture();
-    $input['password'] = 'password';
+    $input['password'] = 'Short!123';
     $this->postJson('/api/v1/auth/staff-invitations/register', $input)->assertUnprocessable()
         ->assertJsonValidationErrorFor('password');
     expect(User::query()->where('email', $input['email'])->exists())->toBeFalse();
@@ -492,7 +492,7 @@ it('F1 existing-account acceptance rejects incorrect credentials and independent
     expect(TenantMembership::query()->where('user_id', $user->getKey())->exists())->toBeFalse()
         ->and(DB::table('tenant_invitations')->where('id', $input['invitation_id'])->value('status'))->toBe('pending');
 })->with([
-    ['password', 'wrong-password-placeholder'],
+    ['password', 'incorrect-password'],
     ['email_proof', 'invalid-proof'],
     ['invitation_token', str_repeat('0', 64)],
 ]);
@@ -516,48 +516,4 @@ it('F1 existing-account acceptance cannot bypass account lockout', function (): 
     expect((int) $user->fresh()->failed_authentication_count)->toBe(10);
     activateTestTenantContext($context);
     expect(TenantMembership::query()->where('user_id', $user->getKey())->exists())->toBeFalse();
-});
-
-it('F1 existing-account HTTP eligibility rejects inactive, unverified and platform identities', function (array $attributes): void {
-    [$context, $input] = staffRegistrationFixture();
-    $user = User::query()->create([
-        'name' => 'Existing Staff Eligibility',
-        'email' => $input['email'],
-        'password' => 'Test-Password-Placeholder-123',
-        'email_verified_at' => now(),
-    ]);
-    $user->forceFill($attributes)->save();
-    $originalPasswordHash = $user->fresh()->password;
-    unset($input['name']);
-
-    $this->postJson('/api/v1/auth/staff-invitations/accept-existing', $input)
-        ->assertUnprocessable();
-
-    expect($user->fresh()->password)->toBe($originalPasswordHash);
-    activateTestTenantContext($context);
-    expect(TenantMembership::query()->where('user_id', $user->getKey())->exists())->toBeFalse()
-        ->and(DB::table('tenant_invitations')->where('id', $input['invitation_id'])->value('status'))->toBe('pending');
-})->with([
-    'disabled account' => [['status' => 'disabled']],
-    'unverified email' => [['email_verified_at' => null]],
-    'platform identity' => [['platform_role' => 'platform_support']],
-]);
-
-it('F1 existing-account HTTP eligibility records incorrect password without accepting the invitation', function (): void {
-    [$context, $input] = staffRegistrationFixture();
-    $user = User::query()->create([
-        'name' => 'Existing Staff Password Check',
-        'email' => $input['email'],
-        'password' => 'Test-Password-Placeholder-123',
-        'email_verified_at' => now(),
-    ]);
-    unset($input['name']);
-    $input['password'] = 'wrong-password-placeholder';
-    $this->postJson('/api/v1/auth/staff-invitations/accept-existing', $input)
-        ->assertUnprocessable();
-    expect((int) $user->fresh()->failed_authentication_count)->toBe(1)
-        ->and($user->fresh()->locked_until)->toBeNull();
-    activateTestTenantContext($context);
-    expect(TenantMembership::query()->where('user_id', $user->getKey())->exists())->toBeFalse()
-        ->and(DB::table('tenant_invitations')->where('id', $input['invitation_id'])->value('status'))->toBe('pending');
 });

@@ -4,10 +4,8 @@ namespace App\Domain\Operations\Actions;
 
 use App\Contracts\Tenancy\TenantContext;
 use App\Domain\ControlPlane\Models\AuditEvent;
-use App\Domain\Documents\DigitalIdPdfRenderer;
 use App\Domain\Documents\GovernedDocumentOperations;
 use App\Domain\Operations\Models\Employee;
-use App\Jobs\Documents\RenderDigitalId;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -48,36 +46,6 @@ final class StaffDigitalIdCards
     {
         $this->authorizeRead($actor);
         Gate::forUser($actor)->authorize('operations.staff_id.qr.release');
-    }
-
-    /** @return array{valid: bool} */
-    public function verifyQr(User $actor, string $payload): array
-    {
-        $this->authorizeRead($actor);
-        Gate::forUser($actor)->authorize('operations.staff_id.qr.verify');
-        if (preg_match('/^rektrs-id:v1:([a-f0-9]{64})$/D', $payload, $matches) !== 1) {
-            return ['valid' => false];
-        }
-
-        return DB::transaction(function () use ($matches): array {
-            $card = DB::table('staff_digital_id_cards')
-                ->where('tenant_id', $this->context->tenantId())
-                ->where('institution_id', $this->context->institutionId())
-                ->where('qr_token', $matches[1])
-                ->where('status', 'active')
-                ->whereNotNull('qr_released_at')
-                ->where('valid_until', '>=', now()->toDateString())
-                ->first();
-            if ($card === null) {
-                return ['valid' => false];
-            }
-
-            $subject = Employee::query()->where('institution_id', $this->context->institutionId())
-                ->where('status', 'active')
-                ->whereKey($card->employee_id)->exists();
-
-            return ['valid' => $subject];
-        });
     }
 
     private function lock(string $key): void
@@ -336,18 +304,11 @@ final class StaffDigitalIdCards
                 return ['data' => ['render_id' => $render->id, 'status' => $render->status], 'replayed' => true];
             }
             $template = $this->template($card->template_id);
-            $payload = [
-                'layout' => DigitalIdPdfRenderer::LAYOUT,
-                'artwork' => $template->digital_id_artwork ?? 'preskool-blue',
-                'name' => $employee->display_name,
-                'institution_name' => DB::table('institutions')->where('tenant_id', $tenant)->where('id', $card->institution_id)->value('name') ?? 'School',
-                'subtitle' => trim($employee->designation_code.' · '.$employee->department_code),
-                'number' => $employee->employee_number,
-                'valid_until' => $card->valid_until,
-                'qr' => self::qrPayload($card->qr_token),
-                'layout_checksum' => $template->layout_checksum,
-            ];
-            $checksum = hash('sha256', json_encode($payload, JSON_THROW_ON_ERROR));
+            $checksum = hash('sha256', json_encode([
+                $card->id, $employee->getKey(), $employee->employee_number, $employee->display_name,
+                $employee->department_code, $employee->designation_code, $card->valid_until,
+                self::qrPayload($card->qr_token), $template->layout_checksum,
+            ], JSON_THROW_ON_ERROR));
             $expires = now()->addHour();
             $snapshot = $this->documents->captureStaffIdSnapshotForPrint($actor, [
                 'snapshot_key' => 'staff-id-'.$request,
@@ -383,17 +344,6 @@ final class StaffDigitalIdCards
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
-
-            DB::table('digital_id_render_inputs')->insert([
-                'id' => (string) Str::uuid7(),
-                'tenant_id' => $tenant,
-                'render_id' => $render['data']->id,
-                'input_checksum' => $checksum,
-                'layout_checksum' => $template->layout_checksum,
-                'encrypted_payload' => encrypt(json_encode($payload, JSON_THROW_ON_ERROR)),
-                'created_at' => now(),
-            ]);
-            RenderDigitalId::dispatch($tenant, $card->institution_id, $render['data']->id, 'staff')->afterCommit();
 
             return ['data' => ['render_id' => $render['data']->id, 'status' => $render['data']->status], 'replayed' => false];
         }, attempts: 3);

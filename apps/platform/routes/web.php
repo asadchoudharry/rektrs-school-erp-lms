@@ -16,14 +16,6 @@ Route::get('/platform/applications', fn () => Inertia::render('school-applicatio
     ->middleware('throttle:platform-mfa')
     ->name('platform.applications');
 
-Route::get('/school/sports', fn () => Inertia::render('sports'))
-    ->middleware('throttle:school-signup-status')
-    ->name('school.sports');
-
-Route::get('/school/question-bank', fn () => Inertia::render('question-bank'))
-    ->middleware('throttle:school-signup-status')
-    ->name('school.question-bank');
-
 Route::get('/school/get-started', fn () => Inertia::render('school-day-one'))
     ->middleware('throttle:school-signup-status')
     ->name('school.day-one');

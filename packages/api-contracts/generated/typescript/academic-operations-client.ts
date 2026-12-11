@@ -314,7 +314,7 @@ export type QueueAcademicReportRequest = {
 export type SubjectInput = { code: string; name: string; subject_type: "theory" | "practical"; status: "active" | "inactive" };
 export type SubjectRow = { id: UUID; type: "subjects"; attributes: SubjectInput };
 export type OfferingInput = { academic_session_id: UUID; academic_section_id: UUID; subject_id: UUID; credits?: number | null };
-export type OfferingRow = { id: UUID; type: "subject_offerings"; attributes: Omit<OfferingInput, "credits"> & { credits: string | null; status: string; section_code: string; section_name: string; class_name: string; subject: SubjectRow } };
+export type OfferingRow = { id: UUID; type: "subject_offerings"; attributes: Omit<OfferingInput, "credits"> & { credits: string | null; status: string; subject: SubjectRow } };
 export type AcademicList<T> = { data: T[]; meta: { current_page: number; last_page: number; total: number; per_page: number } };
 
 type HttpTransport = (input: string, init: RequestInit) => Promise<Response>;
@@ -334,10 +334,8 @@ export class AcademicOperationsApiClient {
     return this.request("POST", "/api/v1/academics/subjects", body);
   }
 
-  getSubjectOfferings(sessionId: UUID, page = 1, filters: { academicSectionId?: UUID; subjectId?: UUID } = {}): Promise<AcademicList<OfferingRow>> {
-    return this.request("GET", this.withQuery("/api/v1/academics/subject-offerings", {
-      academic_session_id: sessionId, academic_section_id: filters.academicSectionId, subject_id: filters.subjectId, page, per_page: 100,
-    }));
+  getSubjectOfferings(sessionId: UUID, page = 1): Promise<AcademicList<OfferingRow>> {
+    return this.request("GET", this.withQuery("/api/v1/academics/subject-offerings", { academic_session_id: sessionId, page, per_page: 100 }));
   }
 
   createSubjectOffering(body: OfferingInput): Promise<{ data: OfferingRow }> {

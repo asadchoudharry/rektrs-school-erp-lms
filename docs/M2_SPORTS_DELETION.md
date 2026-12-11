@@ -1,7 +1,0 @@
-# M2 Sports deletion candidate
-
-All nine register DELETE routes require a distinct delete ability and active institution context. Soft deletion preserves existing foreign keys, edit receipts, create keys and audit history. Active dependents block parent deletion; no cascade or physical erasure. The reference confirmation describes irreversible deletion but does not establish physical storage rules; retained tombstones are a conservative implementation choice. Existing business uniqueness continues to reserve deleted identities (including coach roles); replacement/reactivation is not implemented. Sport deletion requires observed version. Exact actor/scope/register/record replay returns the original deletion result; a different key on a deleted record returns 404. No new tenant tables. Targeted Pest tests added; execution and canonical gates pending supervisor runtime. No claim of connected UI or bulk deletion acceptance.
-
-Supervisor cycle 160 correction: Pint separation/imports, reversible empty tombstone schema under privileged migration connection, restored tenant A authentication after cross-tenant probe. Runtime re-verification pending.
-
-Cycle 169: no global RuntimeException import; rollback uses tenant-by-tenant forced-RLS checks with exclusive table locks and refuses retained tombstones; fresh-key name reuse returns 422; unrelated deletion keys return 404 on tombstones. Explicit delete grants are available through governed role provisioning. Runtime rerun pending.

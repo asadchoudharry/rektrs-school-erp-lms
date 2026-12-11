@@ -38,7 +38,6 @@ final class ExamAssessmentScope
         return DB::table('subject_offerings')
             ->where('subject_offerings.tenant_id', $context->tenantId())
             ->where('subject_offerings.academic_session_id', $context->academicSessionId())
-            ->where('subject_offerings.status', 'active')
             ->whereIn('subject_offerings.academic_section_id', $this->sections()->select('academic_sections.id'))
             ->whereIn('subject_offerings.subject_id', DB::table('subjects')
                 ->select('subjects.id')
