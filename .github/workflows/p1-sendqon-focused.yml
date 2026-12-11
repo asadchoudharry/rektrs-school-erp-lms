@@ -49,6 +49,7 @@ jobs:
           "${compose[@]}" run --rm test composer lint
           "${compose[@]}" run --rm test composer types
           "${compose[@]}" run --rm test php artisan test \
+            tests/Feature/IntegrationRuntimeIntegrityTest.php \
             tests/Feature/SendqonSmsClaimTest.php \
             tests/Feature/SendqonSmsSendTest.php \
             tests/Feature/SendqonDeliveryReceiptTest.php
