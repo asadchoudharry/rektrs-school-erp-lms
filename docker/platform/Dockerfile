@@ -45,6 +45,8 @@ RUN composer install \
     --no-scripts
 
 FROM php-base AS development
+# Test-only bounded memory for the full Laravel suite.
+RUN printf 'memory_limit=512M\n' > "$PHP_INI_DIR/conf.d/99-test-memory.ini"
 RUN apt-get update && apt-get install -y --no-install-recommends poppler-utils zbar-tools imagemagick librsvg2-bin \
     && command -v pdftoppm \
     && command -v rsvg-convert \
