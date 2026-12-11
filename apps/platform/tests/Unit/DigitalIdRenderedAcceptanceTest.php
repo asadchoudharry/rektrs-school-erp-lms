@@ -4,8 +4,9 @@ use App\Domain\Documents\DigitalIdPdfRenderer;
 use BaconQrCode\Common\ErrorCorrectionLevel;
 use BaconQrCode\Encoder\Encoder;
 use Symfony\Component\Process\Process;
+use Tests\TestCase;
 
-uses(Tests\TestCase::class);
+uses(TestCase::class);
 
 function digitalIdQrSvg(string $payload): string
 {
