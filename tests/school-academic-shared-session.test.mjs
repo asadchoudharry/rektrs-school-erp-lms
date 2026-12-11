@@ -25,7 +25,8 @@ test("academic routes reuse the canonical School session instead of creating ano
 test("canonical academic routes open the dedicated workspace without a generic prefetch", () => {
   assert.match(shell, /import SchoolAcademicWorkspace/);
   assert.match(shell, /route\.id === "academics" \|\| route\.id === "attendance" \|\| route\.id === "timetable" \|\| route\.id === "examinations"/);
-  assert.match(shell, /const dedicatedWorkspace = dedicatedSis \|\| dedicatedAcademic/);
+  assert.match(shell, /const dedicatedAcademic = route\.id === "academics" \|\| route\.id === "attendance" \|\| route\.id === "timetable" \|\| route\.id === "examinations"/);
+  assert.match(shell, /const dedicatedWorkspace = .*dedicatedSis .*dedicatedAcademic/);
   assert.match(shell, /if \(!allowed \|\| dedicatedWorkspace\) return;/);
   assert.match(shell, /<SchoolAcademicWorkspace session=\{session\} routeId=\{route\.id\} \/>/);
 });
