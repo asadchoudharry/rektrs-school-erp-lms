@@ -45,6 +45,10 @@ RUN composer install \
     --no-scripts
 
 FROM php-base AS development
+# Runtime acceptance source-wiring tests inspect the repository scripts.
+COPY scripts/acceptance /scripts/acceptance
+# The full Laravel test suite requires more than PHP's 128 MiB CLI default.
+RUN printf 'memory_limit=512M\n' > /usr/local/etc/php/conf.d/zz-test-memory.ini
 COPY apps/platform ./
 COPY --from=dependencies /app/vendor ./vendor
 COPY --from=assets /build/public/build ./public/build
