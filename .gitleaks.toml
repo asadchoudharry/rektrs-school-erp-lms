@@ -1,0 +1,9 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "P1 historical synthetic attempt identifier, not a credential"
+condition = "AND"
+paths = ['''^apps/platform/tests/Feature/SendqonSmsSendTest\.php$''']
+regexTarget = "line"
+regexes = ["attempt_key' => 'p1-material-foreign-test'"]

@@ -3,6 +3,311 @@ info:
   title: School ERP + LMS API
   version: 0.1.0
 paths:
+  /api/v1/academics/subjects:
+    get:
+      operationId: listSubjects
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: page, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
+      responses:
+        "200": { description: Paginated scoped academic records }
+        "403": { description: Permission denied }
+        "422": { description: Invalid context or filters }
+    post:
+      operationId: createSubject
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SubjectInput" }
+      responses:
+        "201": { description: Created academic record }
+        "403": { description: Permission denied }
+        "422": { description: Invalid scope, duplicate or input }
+  /api/v1/academics/subject-offerings:
+    get:
+      operationId: listSubjectOfferings
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: page, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
+        - { name: academic_session_id, in: query, schema: { type: string, format: uuid } }
+        - { name: academic_section_id, in: query, schema: { type: string, format: uuid } }
+        - { name: subject_id, in: query, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Paginated scoped academic records
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data: { type: array, items: { $ref: "#/components/schemas/SubjectOfferingRow" } }
+                  meta: { type: object }
+        "403": { description: Permission denied }
+        "422": { description: Invalid context or filters }
+    post:
+      operationId: createSubjectOffering
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SubjectOfferingInput" }
+      responses:
+        "201":
+          description: Created academic record
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SubjectOfferingDocument" }
+        "403": { description: Permission denied }
+        "422": { description: Invalid scope, duplicate or input }
+  /api/v1/academics/subject-offerings/{subjectOffering}:
+    patch:
+      operationId: updateSubjectOffering
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: subjectOffering, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                credits: { type: [number, "null"], minimum: 0, maximum: 9999.99 }
+                status: { type: string, enum: [active, inactive] }
+      responses:
+        "200":
+          description: Updated offering
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SubjectOfferingDocument" }
+        "403": { description: Permission denied }
+        "404": { description: Offering not found }
+        "422": { description: Invalid scope or offering in use }
+    delete:
+      operationId: deleteSubjectOffering
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: subjectOffering, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: Offering deletion receipt returned }
+        "403": { description: Permission denied }
+        "404": { description: Offering not found }
+        "422": { description: Offering is in use }
+  /api/v1/rewards/leaderboard:
+    get:
+      operationId: readRewardLeaderboard
+      summary: Read scoped ledger rankings
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+        - $ref: "#/components/parameters/AcademicSessionId"
+      responses:
+        "200": { description: Top 100 scoped rankings }
+        "403": { description: Permission denied }
+  /api/v1/rewards/badge-awards:
+    get:
+      operationId: listRewardBadgeAwards
+      summary: List scoped badge awards
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+        - $ref: "#/components/parameters/AcademicSessionId"
+        - { name: page, in: query, schema: { type: integer, minimum: 1, maximum: 100000 } }
+        - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
+      responses:
+        "200": { description: Paginated awards }
+        "403": { description: Permission denied }
+    post:
+      operationId: awardRewardBadge
+      summary: Award a badge to an enrolled learner
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+        - $ref: "#/components/parameters/AcademicSessionId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [student_id, badge_definition_id, reason]
+              properties:
+                student_id: { type: string, format: uuid }
+                badge_definition_id: { type: string, format: uuid }
+                reason: { type: string, minLength: 1, maxLength: 250 }
+      responses:
+        "201": { description: Badge awarded }
+        "403": { description: Permission denied }
+        "422": { description: Invalid input or duplicate award }
+  /api/v1/rewards/students:
+    get:
+      operationId: listRewardStudents
+      summary: List eligible students for reward awards
+      description: Active enrollment in the selected campus and session; teachers are further restricted to their active subject assignments. Requires points or badge award permission.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+        - $ref: "#/components/parameters/AcademicSessionId"
+        - { name: page, in: query, schema: { type: integer, minimum: 1, maximum: 100000, default: 1 } }
+        - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+      responses:
+        "200":
+          description: Paginated eligible students with minimum disclosure
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, links, meta]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, attributes]
+                      properties:
+                        id: { type: string, format: uuid }
+                        attributes:
+                          type: object
+                          required: [display_name]
+                          properties:
+                            display_name: { type: string, minLength: 1, maxLength: 260 }
+                  links: { type: array, items: {} }
+                  meta:
+                    type: object
+                    required: [current_page, last_page, total, per_page]
+                    properties:
+                      current_page: { type: integer }
+                      last_page: { type: integer }
+                      total: { type: integer }
+                      per_page: { type: integer }
+        "401": { description: Authentication required }
+        "403": { description: Award permission or role denied }
+        "422": { description: Invalid context or pagination }
+  /api/v1/rewards/point-entries:
+    get:
+      operationId: listRewardPointEntrys
+      summary: List scoped reward point entries
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+        - $ref: "#/components/parameters/AcademicSessionId"
+        - { name: page, in: query, schema: { type: integer, minimum: 1, maximum: 100000 } }
+        - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
+        - { name: student_id, in: query, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Scoped paginated collection
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RewardPointEntryCollection" }
+        "400": { description: Invalid tenant context }
+        "401": { description: Authentication required }
+        "403": { description: Permission denied }
+        "404": { description: Record or tenant not found }
+        "422": { description: Invalid context or filter }
+    post:
+      operationId: awardRewardPoints
+      summary: Award points to an active enrolled student
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+        - $ref: "#/components/parameters/AcademicSessionId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [student_id, points, reason]
+              properties:
+                student_id: { type: string, format: uuid }
+                points: { type: integer, minimum: 1, maximum: 1000000 }
+                reason: { type: string, minLength: 1, maxLength: 250 }
+      responses:
+        "201":
+          description: Points awarded
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RewardPointEntryDocument" }
+        "200":
+          description: Exact replay
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RewardPointEntryDocument" }
+        "400": { description: Invalid context or idempotency header }
+        "401": { description: Authentication required }
+        "403": { description: Award permission or teacher assignment denied }
+        "422": { description: Invalid award or replay mismatch }
+  /api/v1/platform/overview:
+    get:
+      operationId: readPlatformOverview
+      summary: Read verified platform operator portfolio totals
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Minimum-disclosure platform overview }
+        "403": { description: Verified platform operator required }
+  /api/v1/platform/plans:
+    get:
+      operationId: readPlatformPlans
+      summary: Read the platform plan catalogue
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Platform plans and tenant counts }
+        "403": { description: Verified platform operator required }
+  /api/v1/platform/tenants/{tenant}:
+    get:
+      operationId: readPlatformTenant
+      summary: Read RLS-scoped school setup and actor-specific action availability
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/PlatformTenantPath"
+      responses:
+        "200":
+          description: Minimum-disclosure school detail, including fresh setup when applicable
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PlatformTenantReadDocument" }
+        "403": { description: Verified platform operator required }
+        "404": { description: School not found }
+  /api/v1/auth/school-contexts:
+    post:
+      operationId: discoverSchoolContexts
+      summary: Discover authorized school tenant, institution, campus and academic-session contexts before token issuance
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DiscoverSchoolContextsRequest"
+      responses:
+        "200":
+          description: Authorized school contexts returned without retaining credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SchoolContextDiscoveryDocument"
+        "422": { description: Generic credential or membership denial }
+        "429": { description: Authentication rate limit exceeded }
   /api/v1/auth/tokens:
     post:
       operationId: issueAccessToken
@@ -47,6 +352,19 @@ paths:
         "200": { description: Authenticated identity returned }
         "401": { description: Authentication required }
   /api/v1/platform/tenants:
+    get:
+      operationId: listPlatformTenants
+      summary: Read filtered and paginated tenant portfolio summaries
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+        - { name: status, in: query, schema: { type: string } }
+        - { name: plan, in: query, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 50 } }
+      responses:
+        "200": { description: Tenant portfolio page without internal evidence or personal records }
+        "403": { description: Verified platform operator required }
     post:
       operationId: provisionTenant
       summary: Provision a tenant, institution, campus, subscription, and entitlements
@@ -84,6 +402,151 @@ paths:
           description: Platform permission denied
         "422":
           description: Validation failed
+  /api/v1/auth/fresh-school-owner/claim:
+    post:
+      operationId: claimFreshSchoolOwner
+      summary: Claim a provisioned school owner identity with one-time invitation proof
+      description: New onboarding school only. The owner account is recorded with pending MFA and no active tenant authority before activation.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ClaimFreshSchoolOwnerRequest" }
+      responses:
+        "201": { description: Verified invitation claimed and owner identity recorded }
+        "404": { description: School or invitation unavailable }
+        "422": { description: Invalid or expired invitation, password or existing account proof }
+        "429": { description: Rate limit exceeded }
+  /api/v1/platform/tenants/{tenant}/fresh-setup/owner-invitations:
+    post:
+      operationId: inviteFreshSchoolOwner
+      summary: Issue a one-time claim to the exact owner email fixed at provisioning
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/PlatformTenantPath"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/InviteFreshSchoolOwnerRequest" }
+      responses:
+        "201": { description: One-time invitation claim token issued }
+        "200": { description: Same invitation key replay; claim token is not disclosed again }
+        "403": { description: Verified platform setup permission required }
+        "422": { description: Email mismatch, existing active invitation or activation }
+  /api/v1/platform/tenants/{tenant}/fresh-setup/academic-configuration:
+    post:
+      operationId: configureFreshSchoolAcademics
+      summary: Create the real session, program, classes and campus sections of a new school
+      description: MFA global operator permission, route-derived forced tenant RLS, one atomic configuration per fresh school. The server derives and locks the academic evidence from persisted native academic tables.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/PlatformTenantPath"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ConfigureFreshSchoolAcademicsRequest" }
+      responses:
+        "201": { description: Native academic configuration and immutable evidence created }
+        "200": { description: Exact same configuration replay without additional records }
+        "403": { description: Platform onboarding permission required }
+        "404": { description: School unavailable }
+        "422": { description: Existing or invalid academic data, or conflict with locked evidence }
+  /api/v1/platform/tenants/{tenant}/fresh-setup/launch-preflight:
+    post:
+      operationId: verifyFreshSchoolLaunch
+      summary: Verify owner, academic configuration, empty tenant and commercial readiness
+      description: Checks persisted state and creates server-generated launch evidence; does not certify external providers, mail, browser/device or production UAT.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/PlatformTenantPath"
+      responses:
+        "201": { description: Launch preflight independently computed and recorded }
+        "200": { description: Exact current preflight replay }
+        "403": { description: Platform onboarding permission required }
+        "422": { description: Readiness drift or required configuration missing }
+  /api/v1/platform/tenants/{tenant}/fresh-setup/steps:
+    post:
+      operationId: recordFreshSchoolSetupStep
+      summary: Legacy compatibility endpoint; fresh school academic and launch evidence is server-managed
+      description: Global MFA-verified platform authority; selected fresh school context and forced RLS are initialized server-side. No tenant access or support-session bypass for ordinary school routes.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/PlatformTenantPath"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RecordFreshSchoolSetupStepRequest" }
+      responses:
+        "200":
+          description: Authoritative result or exact replay
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FreshSchoolSetupReceipt" }
+        "201":
+          description: Evidence or activation request recorded
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FreshSchoolSetupReceipt" }
+        "401": { description: Authentication required }
+        "403": { description: Verified platform identity or domain permission denied }
+        "404": { description: School contract or scoped request not found }
+        "422": { description: Invalid evidence, duplicate pending request, readiness drift or self approval }
+  /api/v1/platform/tenants/{tenant}/fresh-setup/activation-requests:
+    post:
+      operationId: requestFreshSchoolActivation
+      summary: Request activation of a verified fresh school
+      description: Global MFA-verified platform authority; selected fresh school context and forced RLS are initialized server-side. No tenant access or support-session bypass for ordinary school routes.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/PlatformTenantPath"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RequestFreshSchoolActivationRequest" }
+      responses:
+        "200":
+          description: Authoritative result or exact replay
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FreshSchoolSetupReceipt" }
+        "201":
+          description: Evidence or activation request recorded
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FreshSchoolSetupReceipt" }
+        "401": { description: Authentication required }
+        "403": { description: Verified platform identity or domain permission denied }
+        "404": { description: School contract or scoped request not found }
+        "422": { description: Invalid evidence, duplicate pending request, readiness drift or self approval }
+  /api/v1/platform/tenants/{tenant}/fresh-setup/activation-requests/{activationRequest}/approval:
+    post:
+      operationId: approveFreshSchoolActivation
+      summary: Approve activation through a separate authorized operator
+      description: Global MFA-verified platform authority; selected fresh school context and forced RLS are initialized server-side. No tenant access or support-session bypass for ordinary school routes.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/PlatformTenantPath"
+        - { name: activationRequest, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ApproveTenantActivationRequest" }
+      responses:
+        "200":
+          description: Authoritative result or exact replay
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FreshSchoolSetupReceipt" }
+        "401": { description: Authentication required }
+        "403": { description: Verified platform identity or domain permission denied }
+        "404": { description: School contract or scoped request not found }
+        "422": { description: Invalid evidence, duplicate pending request, readiness drift or self approval }
   /api/v1/platform/onboarding/tenants/{tenant}/steps:
     post:
       operationId: recordTenantOnboardingStep
@@ -364,6 +827,64 @@ paths:
         "201": { description: Billing reconciliation recorded }
         "200": { description: Idempotent run-key replay }
         "422": { description: Reconciliation evidence invalid }
+  /api/v1/auth/staff-invitations/proof:
+    post:
+      operationId: requestInvitedStaffEmailProof
+      summary: Send an independent email ownership proof for a pending tenant staff invitation
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InvitedStaffRegistrationProofRequest"
+      responses:
+        "202": { description: Recipient verification message accepted for delivery }
+        "404": { description: Tenant or invitation not found }
+        "422": { description: Invitation token, recipient or eligibility invalid }
+        "429": { description: Rate limit exceeded }
+        "503": { description: Recipient verification delivery unavailable }
+  /api/v1/auth/staff-invitations/accept-existing:
+    post:
+      operationId: acceptExistingStaffInvitation
+      summary: Accept a staff invitation with existing account credentials and independent recipient proof
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [tenant_id, invitation_id, invitation_token, email, password, email_proof]
+              properties:
+                tenant_id: { type: string, format: uuid }
+                invitation_id: { type: string, format: uuid }
+                invitation_token: { type: string, pattern: "^[a-f0-9]{64}$", writeOnly: true }
+                email: { type: string, format: email, maxLength: 254 }
+                password: { type: string, maxLength: 255, writeOnly: true }
+                email_proof: { type: string, maxLength: 4096, writeOnly: true }
+      responses:
+        "201": { description: Membership accepted without issuing a token or changing credentials }
+        "404": { description: Tenant unavailable }
+        "422": { description: Invalid credentials, proof, authority or existing membership }
+        "429": { description: Rate limit exceeded }
+  /api/v1/auth/staff-invitations/register:
+    post:
+      operationId: registerInvitedStaffAccount
+      summary: Create a new staff identity and accept its tenant invitation after independent email verification
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InvitedStaffRegistrationRequest"
+      responses:
+        "201": { description: Staff identity and membership created; privileged roles remain pending MFA }
+        "404": { description: Tenant or invitation not found }
+        "422": { description: Invitation, recipient proof, password or authority invalid }
+        "429": { description: Rate limit exceeded }
   /api/v1/identity/invitations:
     post:
       operationId: createTenantInvitation
@@ -643,6 +1164,318 @@ paths:
               schema:
                 $ref: "#/components/schemas/AcademicStructureDocument"
         "403": { description: Academic structure read permission or MFA requirement not satisfied }
+  /api/v1/sis/digital-id-cards:
+    get:
+      operationId: listStudentDigitalIdCards
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+      responses:
+        "200": { description: Institution-scoped issued student cards }
+        "403": { description: Student ID read permission required }
+    post:
+      operationId: issueStudentDigitalIdCard
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [student_id, template_id, valid_until]
+              properties:
+                student_id: { type: string, format: uuid }
+                template_id: { type: string, format: uuid }
+                valid_until: { type: string, format: date }
+      responses:
+        "201": { description: Issued card with opaque QR payload }
+        "200": { description: Exact replay }
+        "403": { description: Dedicated student ID issue permission required }
+        "409": { description: Conflicting replay }
+        "422": { description: Invalid student, template or validity }
+  /api/v1/sis/digital-id-card-templates:
+    get:
+      operationId: listStudentDigitalIdTemplates
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+      responses:
+        "200": { description: Approved student ID templates }
+        "403": { description: Student read permission required }
+  /api/v1/sis/digital-id-cards/{card}/qr-release:
+    post:
+      operationId: releaseStudentDigitalIdQr
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - { name: card, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: QR payload released to separately authorized actor }
+        "403": { description: Dedicated QR release permission required }
+        "404": { description: Card unavailable }
+        "409": { description: QR already released under another request or card inactive }
+        "422": { description: Card expired or invalid }
+  /api/v1/sis/digital-id-cards/qr-verify:
+    post:
+      operationId: verifyStudentDigitalIdQr
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [qr_payload]
+              properties:
+                qr_payload: { type: string, maxLength: 100 }
+      responses:
+        "200":
+          description: Minimal scoped verification result without personal information
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [valid]
+                properties:
+                  valid: { type: boolean }
+        "403": { description: Dedicated QR verification permission required }
+        "422": { description: Invalid request }
+  /api/v1/sis/digital-id-cards/bulk-print:
+    post:
+      operationId: bulkPrintStudentDigitalIdCards
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [card_ids]
+              properties:
+                card_ids:
+                  type: array
+                  minItems: 1
+                  maxItems: 50
+                  uniqueItems: true
+                  items: { type: string, format: uuid }
+      responses:
+        "202": { description: All selected render records queued atomically }
+        "200": { description: Exact batch replay; replaced or expired items return their current status and null render_id without new render jobs }
+        "403": { description: Print permission required }
+        "404": { description: Card unavailable }
+        "409": { description: Inactive or unreleased card or conflicting replay }
+        "422": { description: Invalid selection or expired card }
+  /api/v1/sis/digital-id-cards/{card}/renders/{render}/download:
+    get:
+      operationId: downloadStudentDigitalIdPdf
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+        - { name: card, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: render, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Released checksum-verified private PDF
+          content:
+            application/pdf:
+              schema: { type: string, format: binary }
+        "403": { description: Print permission required }
+        "404": { description: Scoped card or artifact not found }
+        "409": { description: Card or artifact no longer eligible for download }
+  /api/v1/sis/digital-id-cards/{card}/print:
+    post:
+      operationId: queueStudentDigitalIdPrint
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - { name: card, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "202": { description: Governed student ID render request queued; artifact not generated }
+        "200": { description: Exact replay and current queue status }
+        "403": { description: Dedicated student ID print permission required }
+        "409": { description: Conflicting replay }
+  /api/v1/operations/staff-digital-id-cards:
+    get:
+      operationId: listStaffDigitalIdCards
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+      responses:
+        "200": { description: Institution-scoped issued staff cards }
+        "403": { description: Staff ID read permission required }
+    post:
+      operationId: issueStaffDigitalIdCard
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [employee_id, template_id, valid_until]
+              properties:
+                employee_id: { type: string, format: uuid }
+                template_id: { type: string, format: uuid }
+                valid_until: { type: string, format: date }
+      responses:
+        "201": { description: Issued card metadata without QR payload }
+        "200": { description: Exact replay }
+        "403": { description: Dedicated staff ID issue permission required }
+        "409": { description: Conflicting replay }
+        "422": { description: Invalid staff, template or validity }
+  /api/v1/operations/staff-digital-id-card-templates:
+    get:
+      operationId: listStaffDigitalIdTemplates
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+      responses:
+        "200": { description: Approved staff ID templates }
+        "403": { description: Staff read permission required }
+  /api/v1/operations/staff-digital-id-cards/{card}/qr-release:
+    post:
+      operationId: releaseStaffDigitalIdQr
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - { name: card, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: QR payload released to separately authorized actor }
+        "403": { description: Dedicated QR release permission required }
+        "404": { description: Card unavailable }
+        "409": { description: QR already released under another request or card inactive }
+        "422": { description: Card expired or invalid }
+  /api/v1/operations/staff-digital-id-cards/qr-verify:
+    post:
+      operationId: verifyStaffDigitalIdQr
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [qr_payload]
+              properties:
+                qr_payload: { type: string, maxLength: 100 }
+      responses:
+        "200":
+          description: Minimal scoped verification result without personal information
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [valid]
+                properties:
+                  valid: { type: boolean }
+        "403": { description: Dedicated QR verification permission required }
+        "422": { description: Invalid request }
+  /api/v1/operations/staff-digital-id-cards/bulk-print:
+    post:
+      operationId: bulkPrintStaffDigitalIdCards
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [card_ids]
+              properties:
+                card_ids:
+                  type: array
+                  minItems: 1
+                  maxItems: 50
+                  uniqueItems: true
+                  items: { type: string, format: uuid }
+      responses:
+        "202": { description: All selected render records queued atomically }
+        "200": { description: Exact batch replay; replaced or expired items return their current status and null render_id without new render jobs }
+        "403": { description: Print permission required }
+        "404": { description: Card unavailable }
+        "409": { description: Inactive or unreleased card or conflicting replay }
+        "422": { description: Invalid selection or expired card }
+  /api/v1/operations/staff-digital-id-cards/{card}/renders/{render}/download:
+    get:
+      operationId: downloadStaffDigitalIdPdf
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+        - { name: card, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: render, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Released checksum-verified private PDF
+          content:
+            application/pdf:
+              schema: { type: string, format: binary }
+        "403": { description: Print permission required }
+        "404": { description: Scoped card or artifact not found }
+        "409": { description: Card or artifact no longer eligible for download }
+  /api/v1/operations/staff-digital-id-cards/{card}/print:
+    post:
+      operationId: queueStaffDigitalIdPrint
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - { name: card, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "202": { description: Governed staff ID render request queued; artifact not generated }
+        "200": { description: Exact replay and current queue status }
+        "403": { description: Dedicated staff ID print permission required }
+        "409": { description: Conflicting replay }
   /api/v1/sis/students:
     get:
       operationId: listStudents
@@ -735,6 +1568,68 @@ paths:
               schema: { $ref: "#/components/schemas/SisPortalViewDocument" }
         "403": { description: Self-service portal permission or MFA requirement not satisfied }
         "404": { description: No active portal identity is linked to this account and institution }
+  /api/v1/sis/portal/students/{student}/records:
+    get:
+      operationId: getGuardianStudentRecords
+      summary: Read a linked learner's submitted daily attendance and explicitly authorized invoices
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+        - $ref: "#/components/parameters/AcademicSessionId"
+        - { name: student, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, maximum: 10000, default: 1 } }
+      responses:
+        "200":
+          description: Guardian-specific learner records, 25 per collection per page
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [type, id, attributes]
+                    properties:
+                      type: { type: string, enum: [guardian_student_records] }
+                      id: { type: string, format: uuid }
+                      attributes:
+                        type: object
+                        required: [attendance, attendance_has_more, finance_allowed, invoices, finance_has_more, page]
+                        properties:
+                          page: { type: integer }
+                          attendance_has_more: { type: boolean }
+                          finance_allowed: { type: boolean }
+                          finance_has_more: { type: boolean }
+                          attendance:
+                            type: array
+                            items:
+                              type: object
+                              required: [id, attendance_on, status, late_minutes]
+                              properties:
+                                id: { type: string, format: uuid }
+                                attendance_on: { type: string, format: date }
+                                status: { type: string }
+                                late_minutes: { type: integer, nullable: true }
+                          invoices:
+                            type: array
+                            items:
+                              type: object
+                              required: [id, document_number, currency, total_minor, open_minor, status, issued_on, due_on]
+                              properties:
+                                id: { type: string, format: uuid }
+                                document_number: { type: string }
+                                currency: { type: string }
+                                total_minor: { type: integer }
+                                open_minor: { type: integer }
+                                status: { type: string }
+                                issued_on: { type: string, format: date }
+                                due_on: { type: string, format: date }
+        "403": { description: Portal permission denied }
+        "404": { description: Learner not available to guardian }
+        "422": { description: Invalid context or page }
   /api/v1/sis/portal-identities:
     post:
       operationId: linkSisPortalIdentity
@@ -2466,7 +3361,7 @@ paths:
   /api/v1/lms/quizzes/{quiz}/attempts:
     post:
       operationId: submitLmsQuizAttempt
-      summary: Submit an idempotent quiz attempt using a response checksum
+      summary: Submit an idempotent quiz attempt; assembled quizzes require answers and server scoring
       security:
         - bearerAuth: []
       parameters:
@@ -2553,6 +3448,119 @@ paths:
           description: Attendance event recorded
         "200":
           description: Idempotent replay of the provider event
+  /api/v1/communications/templates:
+    get:
+      operationId: getCommunicationTemplates
+      summary: List tenant-scoped SMS templates
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+      responses:
+        "200":
+          description: Authorized template list with server-derived can_edit and can_publish flags for the current actor
+    post:
+      operationId: createCommunicationTemplate
+      summary: Create an encrypted SMS template draft
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCommunicationTemplateRequest"
+      responses:
+        "201":
+          description: Encrypted draft created
+        "422":
+          description: Template key or body validation failed
+  /api/v1/communications/templates/{template}:
+    put:
+      operationId: updateCommunicationTemplate
+      summary: Update an author's own unpublished SMS template draft
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: template
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [body]
+              properties:
+                body: { type: string, minLength: 1, maxLength: 1000 }
+      responses:
+        "200":
+          description: Draft updated and version incremented
+        "422":
+          description: Published or non-owned draft cannot be changed
+  /api/v1/communications/templates/{template}/publish:
+    post:
+      operationId: publishCommunicationTemplate
+      summary: Publish an SMS template using a different authorized checker
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: template
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+      responses:
+        "200":
+          description: Template published
+        "422":
+          description: Maker-checker or state validation failed
+  /api/v1/communications/providers/sendqon/sandbox:
+    get:
+      operationId: getSendqonSandboxProfile
+      summary: Read the tenant's Sendqon sandbox provisioning status
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+      responses:
+        "200":
+          description: Masked sandbox profile status; credentials are never returned
+    put:
+      operationId: provisionSendqonSandbox
+      summary: Store the tenant's Sendqon sandbox credentials encrypted and disabled
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProvisionSendqonSandboxRequest"
+      responses:
+        "201":
+          description: Sandbox credentials stored; profile remains disabled
+        "422":
+          description: Credential input validation failed
   /api/v1/communications/campaigns:
     get:
       operationId: getCommunicationCampaigns
@@ -2827,6 +3835,156 @@ paths:
           description: Authorized HR and payroll queues without contact, document, bank or artifact references
           content: { application/json: { schema: { $ref: "#/components/schemas/OperationsReadDocument" } } }
         "403": { description: People operations permission denied }
+  /api/v1/operations/library-categories:
+    get:
+      operationId: listLibraryCategories
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+        - { name: q, in: query, schema: { type: string, maxLength: 120 } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
+      responses:
+        "200":
+          description: Scoped library result
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { type: array, items: { type: object } }
+        "403": { description: Permission denied }
+        "404": { description: Scoped record not found }
+        "422": { description: Invalid input or category in use }
+    post:
+      operationId: createLibraryCategory
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string, minLength: 1, maxLength: 160 }
+      responses:
+        "201":
+          description: Scoped library result
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { type: object }
+        "403": { description: Permission denied }
+        "404": { description: Scoped record not found }
+        "422": { description: Invalid input or category in use }
+  /api/v1/operations/library-categories/{category}:
+    get:
+      operationId: getLibraryCategory
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+        - { name: category, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Scoped library result
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { type: object }
+        "403": { description: Permission denied }
+        "404": { description: Scoped record not found }
+        "422": { description: Invalid input or category in use }
+    patch:
+      operationId: updateLibraryCategory
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+        - { name: category, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string, minLength: 1, maxLength: 160 }
+      responses:
+        "200":
+          description: Scoped library result
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { type: object }
+        "403": { description: Permission denied }
+        "404": { description: Scoped record not found }
+        "422": { description: Invalid input or category in use }
+    delete:
+      operationId: deleteLibraryCategory
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+        - { name: category, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "204":
+          description: Category removed
+        "403": { description: Permission denied }
+        "404": { description: Scoped record not found }
+        "422": { description: Invalid input or category in use }
+  /api/v1/operations/library-items/{item}/category:
+    put:
+      operationId: assignLibraryCategory
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+        - { name: item, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [library_category_id]
+              properties:
+                library_category_id: { type: [string, 'null'], format: uuid }
+      responses:
+        "200":
+          description: Scoped library result
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { type: object }
+        "403": { description: Permission denied }
+        "404": { description: Scoped record not found }
+        "422": { description: Invalid input or category in use }
   /api/v1/operations/library:
     get:
       operationId: getOperationsLibrary
@@ -2858,6 +4016,218 @@ paths:
           description: Authorized transport view without raw positions or device references
           content: { application/json: { schema: { $ref: "#/components/schemas/OperationsReadDocument" } } }
         "403": { description: Transport permission denied }
+  /api/v1/operations/hostel/visitors:
+    get:
+      operationId: listHostelVisitors
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+        - { name: hostel_allocation_id, in: query, schema: { type: string, format: uuid } }
+        - { name: status, in: query, schema: { type: string, enum: [expected, checked_in, checked_out, cancelled] } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
+      responses:
+        "200":
+          description: Scoped result or exact replay
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { type: array, items: { $ref: "#/components/schemas/HostelVisitor" } }
+        "403": { description: Permission denied }
+        "404": { description: Scoped record not found }
+        "422": { description: Invalid request or transition }
+    post:
+      operationId: registerHostelVisitor
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [hostel_allocation_id, visit_key, visitor_name, purpose, expected_at, retention_expires_at]
+              properties:
+                hostel_allocation_id: { type: string, format: uuid }
+                visit_key: { type: string, minLength: 16, maxLength: 180 }
+                visitor_name: { type: string, maxLength: 160 }
+                contact_number: { type: [string, 'null'], maxLength: 32 }
+                purpose: { type: string, maxLength: 240 }
+                expected_at: { type: string, format: date-time }
+                retention_expires_at: { type: string, format: date-time }
+      responses:
+        "200":
+          description: Scoped result or exact replay
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: "#/components/schemas/HostelVisitor" }
+        "201":
+          description: Visitor registered
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: "#/components/schemas/HostelVisitor" }
+                  meta: { type: object, properties: { replayed: { type: boolean } } }
+        "403": { description: Permission denied }
+        "404": { description: Scoped record not found }
+        "422": { description: Invalid request or transition }
+  /api/v1/operations/hostel/visitors/{visitor}:
+    get:
+      operationId: getHostelVisitor
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+        - { name: visitor, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Scoped result or exact replay
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: "#/components/schemas/HostelVisitor" }
+        "403": { description: Permission denied }
+        "404": { description: Scoped record not found }
+        "422": { description: Invalid request or transition }
+  /api/v1/operations/hostel/visitors/{visitor}/transitions:
+    post:
+      operationId: transitionHostelVisitor
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+        - { name: visitor, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [to_status, evidence_checksum]
+              properties:
+                to_status: { type: string, enum: [checked_in, checked_out, cancelled] }
+                evidence_checksum: { type: string, pattern: '^[a-f0-9]{64}$' }
+      responses:
+        "200":
+          description: Scoped result or exact replay
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: "#/components/schemas/HostelVisitor" }
+        "403": { description: Permission denied }
+        "404": { description: Scoped record not found }
+        "422": { description: Invalid request or transition }
+  /api/v1/operations/hostel/fee-schedules:
+    get:
+      operationId: listHostelFeeSchedules
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+      responses:
+        "200": { description: Paginated scoped schedules }
+        "403": { description: Permission denied }
+    post:
+      operationId: configureHostelFeeSchedule
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [hostel_code, fee_plan_id]
+              properties:
+                hostel_code: { type: string, maxLength: 80 }
+                fee_plan_id: { type: string, format: uuid }
+      responses:
+        "201": { description: Published Finance fee plan linked to hostel }
+        "403": { description: Permission denied }
+        "422": { description: Invalid hostel or fee plan }
+  /api/v1/operations/hostel/allocations/{allocation}/fee-invoices:
+    post:
+      operationId: billHostelResident
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+        - { name: allocation, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string, minLength: 16, maxLength: 180 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [period_key, issued_on, due_on, number_sequence_id]
+              properties:
+                period_key: { type: string, minLength: 4, maxLength: 24 }
+                issued_on: { type: string, format: date }
+                due_on: { type: string, format: date }
+                number_sequence_id: { type: string, format: uuid }
+      responses:
+        "201": { description: Finance invoice posted }
+        "200": { description: Exact replay }
+        "403": { description: Permission denied }
+        "422": { description: Invalid resident or missing family account }
+  /api/v1/operations/hostel/fee-charges/{charge}/payments:
+    post:
+      operationId: collectHostelFeePayment
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+        - { name: charge, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string, minLength: 16, maxLength: 180 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [number_sequence_id, period_key, provider, channel, currency, amount_minor]
+              properties:
+                number_sequence_id: { type: string, format: uuid }
+                period_key: { type: string }
+                provider: { type: string, maxLength: 48 }
+                provider_reference: { type: [string, 'null'], maxLength: 160 }
+                channel: { type: string, enum: [cash, bank, card, cheque, gateway, wallet, offline_proof] }
+                currency: { type: string, minLength: 3, maxLength: 3 }
+                amount_minor: { type: integer, minimum: 1 }
+      responses:
+        "201": { description: Existing family Finance payment posted }
+        "200": { description: Exact replay }
+        "403": { description: Permission denied }
+        "422": { description: Invalid payment or outstanding balance }
   /api/v1/operations/hostel:
     get:
       operationId: getOperationsHostel
@@ -2888,6 +4258,172 @@ paths:
           description: Authorized inventory and asset view without serial references
           content: { application/json: { schema: { $ref: "#/components/schemas/OperationsReadDocument" } } }
         "403": { description: Inventory permission denied }
+  /api/v1/operations/front-office/gate-passes:
+    get:
+      operationId: listGatePasses
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+        - { name: status, in: query, schema: { type: string, enum: [expected, checked_in, checked_out] } }
+        - { name: q, in: query, schema: { type: string, maxLength: 80 } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
+      responses:
+        "200":
+          description: Scoped gate pass result
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { type: array, items: { $ref: "#/components/schemas/GatePass" } }
+                  total: { type: integer }
+                  current_page: { type: integer }
+                  per_page: { type: integer }
+        "403": { description: Permission denied }
+        "404": { description: Scoped record not found }
+        "422": { description: Invalid context input or transition }
+  /api/v1/operations/front-office/gate-passes/{visit}:
+    get:
+      operationId: getGatePass
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+        - { name: visit, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Scoped gate pass result
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: "#/components/schemas/GatePass" }
+        "403": { description: Permission denied }
+        "404": { description: Scoped record not found }
+        "422": { description: Invalid context input or transition }
+  /api/v1/operations/front-office/gate-passes/{visit}/transitions:
+    post:
+      operationId: transitionGatePass
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+        - { name: visit, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [to_status, evidence_checksum]
+              properties:
+                to_status: { type: string, enum: [checked_in, checked_out] }
+                evidence_checksum: { type: string, pattern: '^[a-f0-9]{64}$' }
+      responses:
+        "200":
+          description: Scoped gate pass result
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: "#/components/schemas/GatePass" }
+        "403": { description: Permission denied }
+        "404": { description: Scoped record not found }
+        "422": { description: Invalid context input or transition }
+  /api/v1/operations/front-office/calls:
+    get:
+      operationId: listFrontOfficeCalls
+      summary: List restricted campus call history
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+        - { name: direction, in: query, schema: { type: string, enum: [incoming, outgoing] } }
+        - { name: from, in: query, schema: { type: string, format: date-time } }
+        - { name: to, in: query, schema: { type: string, format: date-time } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
+      responses:
+        "200":
+          description: Paginated calls
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, total, current_page, per_page]
+                properties:
+                  data: { type: array, items: { $ref: "#/components/schemas/FrontOfficeCall" } }
+                  total: { type: integer }
+                  current_page: { type: integer }
+                  per_page: { type: integer }
+        "403": { description: Call-log permission denied }
+        "422": { description: Invalid input or context }
+    post:
+      operationId: registerFrontOfficeCall
+      summary: Record a call with exact replay protection
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [call_key, direction, contact_name, phone_number, called_at]
+              properties:
+                call_key: { type: string, minLength: 16, maxLength: 180 }
+                direction: { type: string, enum: [incoming, outgoing] }
+                contact_name: { type: string, maxLength: 160 }
+                phone_number: { type: string, maxLength: 31 }
+                called_at: { type: string, format: date-time }
+                duration_seconds: { type: [integer, 'null'], minimum: 0, maximum: 86400 }
+                notes: { type: [string, 'null'], maxLength: 2000 }
+      responses:
+        "201":
+          description: Created
+          content: { application/json: { schema: { $ref: "#/components/schemas/FrontOfficeCallResult" } } }
+        "200":
+          description: Exact replay
+          content: { application/json: { schema: { $ref: "#/components/schemas/FrontOfficeCallResult" } } }
+        "403": { description: Call-log permission denied }
+        "422": { description: Invalid input or context }
+  /api/v1/operations/front-office/calls/{call}:
+    get:
+      operationId: getFrontOfficeCall
+      summary: Read a restricted campus call record
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+        - { name: call, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Scoped call
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: "#/components/schemas/FrontOfficeCall" }
+        "404": { description: Scoped record not found }
+        "403": { description: Call-log permission denied }
+        "422": { description: Invalid input or context }
   /api/v1/operations/front-office:
     get:
       operationId: getOperationsFrontOffice
@@ -3381,6 +4917,30 @@ paths:
           description: Service ticket created
         "200":
           description: Idempotent ticket replay
+  /api/v1/intelligence/provider-credentials:
+    get:
+      operationId: getAiProviderCredential
+      summary: Read tenant provider catalogue and masked configuration
+      responses:
+        "200":
+          description: Masked institution configuration
+    post:
+      operationId: storeAiProviderCredential
+      summary: Store encrypted credentials pending independent free-tier verification
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [model_key, api_key, configuration_version]
+              properties:
+                model_key: { type: string, enum: [gemini-3.1-flash-lite, gemini-3.8-flash] }
+                api_key: { type: string, writeOnly: true, minLength: 20, maxLength: 4096 }
+                configuration_version: { type: integer, minimum: 0 }
+      responses:
+        "201": { description: Stored with execution disabled }
+        "409": { description: Configuration conflict }
   /api/v1/intelligence/overview:
     get:
       operationId: getIntelligenceOverview
@@ -5055,7 +6615,7 @@ paths:
               properties:
                 template_key: { type: string, minLength: 16, maxLength: 180 }
                 version: { type: integer, minimum: 1 }
-                document_type: { enum: [fee_receipt, student_id, result_card, certificate, admission_letter, ledger, attendance_report, custom_report] }
+                document_type: { enum: [fee_receipt, student_id, staff_id, result_card, certificate, admission_letter, ledger, attendance_report, custom_report] }
                 locale: { enum: [en, ur, ar, en-PK, ar-SA] }
                 page_profile: { enum: [a4_portrait, a4_landscape, letter, thermal_80mm, label] }
                 allowed_formats:
@@ -5071,6 +6631,7 @@ paths:
                   uniqueItems: true
                   items: { type: string, maxLength: 80 }
                 layout_checksum: { type: string, pattern: "^[a-f0-9]{64}$" }
+                digital_id_artwork: { type: string, enum: [preskool-blue, preskool-green, preskool-navy] }
                 policy_checksum: { type: string, pattern: "^[a-f0-9]{64}$" }
       responses:
         "201": { description: Document template staged }
@@ -7803,12 +9364,725 @@ paths:
         "201": { description: Add-on compatibility reconciliation recorded }
         "200": { description: Idempotent reconciliation replay }
         "422": { description: Add-on count, capability or control-total mismatch }
+  /api/v1/rewards/point-entries/{entry}:
+    get:
+      operationId: readRewardPointEntry
+      summary: Read scoped reward point entries
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+        - $ref: "#/components/parameters/AcademicSessionId"
+        - { name: entry, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Scoped record
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RewardPointEntryDocument" }
+        "400": { description: Invalid tenant context }
+        "401": { description: Authentication required }
+        "403": { description: Permission denied }
+        "404": { description: Record or tenant not found }
+        "422": { description: Invalid context or filter }
+  /api/v1/rewards/badge-definitions:
+    post:
+      operationId: createRewardBadgeDefinition
+      summary: Create a manual badge definition
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, icon, criteria]
+              properties:
+                name: { type: string, minLength: 1, maxLength: 120 }
+                icon: { type: string, enum: [medal, trophy, star] }
+                criteria: { type: string, minLength: 1, maxLength: 250 }
+      responses:
+        "201":
+          description: Badge definition created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RewardBadgeDefinitionDocument" }
+        "400": { description: Invalid tenant context }
+        "401": { description: Authentication required }
+        "403": { description: Permission denied }
+        "422": { description: Invalid input, context or duplicate name }
+    get:
+      operationId: listRewardBadgeDefinitions
+      summary: List scoped reward badge definitions
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - { name: page, in: query, schema: { type: integer, minimum: 1, maximum: 100000 } }
+        - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
+        - { name: icon, in: query, schema: { type: string, enum: [medal, trophy, star] } }
+        - { name: q, in: query, schema: { type: string, maxLength: 100 } }
+      responses:
+        "200":
+          description: Scoped paginated collection
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RewardBadgeDefinitionCollection" }
+        "400": { description: Invalid tenant context }
+        "401": { description: Authentication required }
+        "403": { description: Permission denied }
+        "404": { description: Record or tenant not found }
+        "422": { description: Invalid context or filter }
+  /api/v1/rewards/badge-definitions/{badge}:
+    get:
+      operationId: readRewardBadgeDefinition
+      summary: Read scoped reward badge definitions
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - { name: badge, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Scoped record
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RewardBadgeDefinitionDocument" }
+        "400": { description: Invalid tenant context }
+        "401": { description: Authentication required }
+        "403": { description: Permission denied }
+        "404": { description: Record or tenant not found }
+        "422": { description: Invalid context or filter }
+  /api/v1/sports/sports:
+    get:
+      operationId: listSportsSports
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, maximum: 100000 } }
+        - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
+        - { name: name, in: query, schema: { type: string, minLength: 1, maxLength: 120 } }
+      responses:
+        "200": { description: Scoped paginated register }
+        "403": { description: Permission denied }
+        "422": { description: Invalid or unsupported register filter }
+    post:
+      operationId: createSportsSports
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string, minLength: 8, maxLength: 128 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string, maxLength: 120 }
+      responses:
+        "201": { description: Created }
+        "200": { description: Exact replay }
+        "403": { description: Permission denied }
+        "422": { description: Invalid reference or duplicate }
+  /api/v1/sports/sports/{record}:
+    get:
+      operationId: readSportsSports
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: record, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: Scoped register record }
+        "403": { description: Permission denied }
+        "404": { description: Record unavailable }
+    patch:
+      operationId: updateSportsSport
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: record, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string, minLength: 8, maxLength: 128 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, version]
+              properties:
+                name: { type: string, maxLength: 120 }
+                version: { type: integer, minimum: 1 }
+      responses:
+        "200": { description: Updated sport or original replay response }
+        "403": { description: Permission denied }
+        "404": { description: Sport unavailable }
+        "409": { description: Stale version }
+        "422": { description: Invalid name or conflicting replay }
+  /api/v1/sports/teams:
+    get:
+      operationId: listSportsTeams
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, maximum: 100000 } }
+        - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
+        - { name: name, in: query, schema: { type: string, minLength: 1, maxLength: 120 } }
+        - { name: sport_id, in: query, schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: Scoped paginated register }
+        "403": { description: Permission denied }
+        "422": { description: Invalid or unsupported register filter }
+    post:
+      operationId: createSportsTeams
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string, minLength: 8, maxLength: 128 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, sport_id]
+              properties:
+                name: { type: string, maxLength: 120 }
+                sport_id: { type: string, format: uuid }
+      responses:
+        "201": { description: Created }
+        "200": { description: Exact replay }
+        "403": { description: Permission denied }
+        "422": { description: Invalid reference or duplicate }
+  /api/v1/sports/teams/{record}:
+    get:
+      operationId: readSportsTeams
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: record, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: Scoped register record }
+        "403": { description: Permission denied }
+        "404": { description: Record unavailable }
+  /api/v1/sports/team-memberships:
+    get:
+      operationId: listSportsTeamMemberships
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, maximum: 100000 } }
+        - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
+        - { name: team_id, in: query, schema: { type: string, format: uuid } }
+        - { name: student_id, in: query, schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: Scoped paginated register }
+        "403": { description: Permission denied }
+        "422": { description: Invalid or unsupported register filter }
+    post:
+      operationId: createSportsTeamMemberships
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string, minLength: 8, maxLength: 128 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [team_id, student_id]
+              properties:
+                team_id: { type: string, format: uuid }
+                student_id: { type: string, format: uuid }
+      responses:
+        "201": { description: Created }
+        "200": { description: Exact replay }
+        "403": { description: Permission denied }
+        "422": { description: Invalid reference or duplicate }
+  /api/v1/sports/team-memberships/{record}:
+    get:
+      operationId: readSportsTeamMemberships
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: record, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: Scoped register record }
+        "403": { description: Permission denied }
+        "404": { description: Record unavailable }
+  /api/v1/sports/sporting-events:
+    get:
+      operationId: listSportsSportingEvents
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, maximum: 100000 } }
+        - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
+        - { name: name, in: query, schema: { type: string, minLength: 1, maxLength: 120 } }
+        - { name: sport_id, in: query, schema: { type: string, format: uuid } }
+        - { name: venue_id, in: query, schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: Scoped paginated register }
+        "403": { description: Permission denied }
+        "422": { description: Invalid or unsupported register filter }
+    post:
+      operationId: createSportsSportingEvent
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string, minLength: 8, maxLength: 128 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, sport_id, starts_at, ends_at]
+              properties:
+                name: { type: string, maxLength: 120 }
+                sport_id: { type: string, format: uuid }
+                starts_at: { type: string, format: date-time }
+                ends_at: { type: string, format: date-time }
+                venue_id: { type: string, format: uuid }
+      responses:
+        "201": { description: Created }
+        "200": { description: Exact replay }
+        "403": { description: Permission denied }
+        "422": { description: Invalid reference, date range, duplicate or overlapping practice }
+  /api/v1/sports/sporting-events/{record}:
+    get:
+      operationId: readSportsSportingEvent
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: record, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: Scoped register record }
+        "403": { description: Permission denied }
+        "404": { description: Record unavailable }
+  /api/v1/sports/competitions:
+    get:
+      operationId: listSportsCompetitions
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, maximum: 100000 } }
+        - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
+        - { name: name, in: query, schema: { type: string, minLength: 1, maxLength: 120 } }
+        - { name: sport_id, in: query, schema: { type: string, format: uuid } }
+        - { name: team_id, in: query, schema: { type: string, format: uuid } }
+        - { name: sporting_event_id, in: query, schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: Scoped paginated register }
+        "403": { description: Permission denied }
+        "422": { description: Invalid or unsupported register filter }
+    post:
+      operationId: createSportsCompetition
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string, minLength: 8, maxLength: 128 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, sporting_event_id, team_id]
+              properties:
+                name: { type: string, maxLength: 120 }
+                sporting_event_id: { type: string, format: uuid }
+                team_id: { type: string, format: uuid }
+      responses:
+        "201": { description: Created }
+        "200": { description: Exact replay }
+        "403": { description: Permission denied }
+        "422": { description: Invalid reference, date range, duplicate or overlapping practice }
+  /api/v1/sports/competitions/{record}:
+    get:
+      operationId: readSportsCompetition
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: record, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: Scoped register record }
+        "403": { description: Permission denied }
+        "404": { description: Record unavailable }
+  /api/v1/sports/practice-schedules:
+    get:
+      operationId: listSportsPracticeSchedules
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, maximum: 100000 } }
+        - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
+        - { name: sport_id, in: query, schema: { type: string, format: uuid } }
+        - { name: team_id, in: query, schema: { type: string, format: uuid } }
+        - { name: venue_id, in: query, schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: Scoped paginated register }
+        "403": { description: Permission denied }
+        "422": { description: Invalid or unsupported register filter }
+    post:
+      operationId: createSportsPracticeSchedule
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string, minLength: 8, maxLength: 128 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [team_id, starts_at, ends_at]
+              properties:
+                team_id: { type: string, format: uuid }
+                starts_at: { type: string, format: date-time }
+                ends_at: { type: string, format: date-time }
+                venue_id: { type: string, format: uuid }
+      responses:
+        "201": { description: Created }
+        "200": { description: Exact replay }
+        "403": { description: Permission denied }
+        "422": { description: Invalid reference, date range, duplicate or overlapping practice }
+  /api/v1/sports/practice-schedules/{record}:
+    get:
+      operationId: readSportsPracticeSchedule
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: record, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: Scoped register record }
+        "403": { description: Permission denied }
+        "404": { description: Record unavailable }
+  /api/v1/question-bank/items:
+    get:
+      operationId: listQuestionBankItems
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
+      responses:
+        "200": { description: Scoped register }
+        "403": { description: Permission denied }
+    post:
+      operationId: createQuestionBankItems
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string, minLength: 8, maxLength: 128 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type":"object","required":["title","prompt","options","correct_index","difficulty"],"properties":{"title":{"type":"string","maxLength":180},"prompt":{"type":"string","maxLength":10000},"options":{"type":"array","minItems":2,"maxItems":8,"items":{"type":"string"}},"correct_index":{"type":"integer","minimum":0},"difficulty":{"type":"string","enum":["easy","medium","hard"]}}}
+      responses:
+        "201": { description: Created }
+        "200": { description: Exact replay }
+        "403": { description: Permission denied }
+        "422": { description: Invalid input or reference }
+  /api/v1/question-bank/blueprints:
+    get:
+      operationId: listQuestionBankBlueprints
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
+      responses:
+        "200": { description: Scoped register }
+        "403": { description: Permission denied }
+    post:
+      operationId: createQuestionBankBlueprints
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string, minLength: 8, maxLength: 128 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type":"object","required":["title","quotas"],"properties":{"title":{"type":"string"},"quotas":{"type":"object","required":["easy","medium","hard"],"properties":{"easy":{"type":"integer","minimum":0,"maximum":100},"medium":{"type":"integer","minimum":0,"maximum":100},"hard":{"type":"integer","minimum":0,"maximum":100}}}}}
+      responses:
+        "201": { description: Created }
+        "200": { description: Exact replay }
+        "403": { description: Permission denied }
+        "422": { description: Invalid input or reference }
+  /api/v1/question-bank/assemblies:
+    get:
+      operationId: listQuestionBankAssemblies
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
+      responses:
+        "200": { description: Scoped register }
+        "403": { description: Permission denied }
+    post:
+      operationId: createQuestionBankAssemblies
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string, minLength: 8, maxLength: 128 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type":"object","required":["blueprint_id","quiz_id"],"properties":{"blueprint_id":{"type":"string","format":"uuid"},"quiz_id":{"type":"string","format":"uuid"}}}
+      responses:
+        "201": { description: Created }
+        "200": { description: Exact replay }
+        "403": { description: Permission denied }
+        "422": { description: Invalid input or reference }
+  /api/v1/question-bank/item-results:
+    post:
+      operationId: createQuestionBankItemResults
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string, minLength: 8, maxLength: 128 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type":"object","required":["assembly_id","attempt_id","item_id","selected_index"],"properties":{"assembly_id":{"type":"string","format":"uuid"},"attempt_id":{"type":"string","format":"uuid"},"item_id":{"type":"string","format":"uuid"},"selected_index":{"type":"integer","minimum":0}}}
+      responses:
+        "201": { description: Created }
+        "200": { description: Exact replay }
+        "403": { description: Permission denied }
+        "422": { description: Invalid input or reference }
+  /api/v1/question-bank/items/{item}/transitions:
+    post:
+      operationId: transitionQuestionBankItem
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: item, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [status], properties: { status: { type: string, enum: [in_review, approved, retired] } } }
+      responses:
+        "200": { description: Transition applied }
+        "403": { description: Permission denied }
+        "404": { description: Item unavailable }
+        "422": { description: Invalid transition }
+  /api/v1/question-bank/assemblies/{assembly}/analysis:
+    get:
+      operationId: readQuestionBankItemAnalysis
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: assembly, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: Verified facility and option-frequency counts; historical rows without selections and unverified evidence counted separately }
+        "403": { description: Permission denied }
+        "404": { description: Assembly unavailable }
+  /api/v1/sports/team-coaches:
+    get:
+      operationId: listSportsTeamCoaches
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, maximum: 100000 } }
+        - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
+        - { name: team_id, in: query, schema: { type: string, format: uuid } }
+        - { name: employee_id, in: query, schema: { type: string, format: uuid } }
+        - { name: role, in: query, schema: { type: string, enum: [head, assistant] } }
+      responses:
+        "200": { description: Institution-scoped team coach assignments }
+        "403": { description: Permission denied }
+        "422": { description: Invalid or unsupported register filter }
+    post:
+      operationId: assignSportsTeamCoach
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string, minLength: 8, maxLength: 128 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [team_id, employee_id, role]
+              properties:
+                team_id: { type: string, format: uuid }
+                employee_id: { type: string, format: uuid }
+                role: { type: string, enum: [head, assistant] }
+      responses:
+        "201": { description: Coach assigned }
+        "200": { description: Exact replay }
+        "403": { description: Permission denied }
+        "422": { description: Invalid team, employee or duplicate role }
+  /api/v1/sports/team-coaches/{record}:
+    get:
+      operationId: readSportsTeamCoach
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: record, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: Team coach assignment }
+        "403": { description: Permission denied }
+        "404": { description: Assignment unavailable }
+  /api/v1/sports/achievements:
+    get:
+      operationId: listSportsAchievements
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, maximum: 100000 } }
+        - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
+        - { name: name, in: query, schema: { type: string, minLength: 1, maxLength: 120 } }
+        - { name: sport_id, in: query, schema: { type: string, format: uuid } }
+        - { name: competition_id, in: query, schema: { type: string, format: uuid } }
+        - { name: year, in: query, schema: { type: integer, minimum: 1900, maximum: 2100 } }
+        - { name: medal, in: query, schema: { type: string, enum: [gold, silver, trophy] } }
+      responses:
+        "200": { description: Institution-scoped achievements }
+        "403": { description: Permission denied }
+        "422": { description: Invalid or unsupported register filter }
+    post:
+      operationId: createSportsAchievement
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string, minLength: 8, maxLength: 128 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [competition_id, name, year, medal]
+              properties:
+                competition_id: { type: string, format: uuid }
+                name: { type: string, maxLength: 120 }
+                year: { type: integer, minimum: 1900, maximum: 2100 }
+                medal: { type: string, enum: [gold, silver, trophy] }
+      responses:
+        "201": { description: Achievement recorded }
+        "200": { description: Exact replay }
+        "403": { description: Permission denied }
+        "422": { description: Invalid competition or achievement }
+  /api/v1/sports/achievements/{record}:
+    get:
+      operationId: readSportsAchievement
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: record, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: Sport achievement }
+        "403": { description: Permission denied }
+        "404": { description: Achievement unavailable }
+  /api/v1/sports/venues:
+    get:
+      operationId: listSportsVenues
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, maximum: 100000 } }
+        - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
+        - { name: name, in: query, schema: { type: string, minLength: 1, maxLength: 120 } }
+      responses:
+        "200": { description: Scoped paginated register }
+        "403": { description: Permission denied }
+        "422": { description: Invalid or unsupported register filter }
+    post:
+      operationId: createSportsVenues
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string, minLength: 8, maxLength: 128 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string, maxLength: 120 }
+      responses:
+        "201": { description: Created }
+        "200": { description: Exact replay }
+        "403": { description: Permission denied }
+        "422": { description: Invalid reference or duplicate }
+  /api/v1/sports/venues/{record}:
+    get:
+      operationId: readSportsVenue
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: X-Tenant-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Institution-ID, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: record, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: Scoped register record }
+        "403": { description: Permission denied }
+        "404": { description: Record unavailable }
 components:
   securitySchemes:
     bearerAuth:
       type: http
       scheme: bearer
   parameters:
+    PlatformTenantPath:
+      name: tenant
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
     TenantId:
       name: X-Tenant-ID
       in: header
@@ -7893,6 +10167,312 @@ components:
             minProperties: 1
             additionalProperties: true
   schemas:
+    SubjectInput:
+      type: object
+      required: [code, name, subject_type, status]
+      properties:
+        code: { type: string, maxLength: 40 }
+        name: { type: string, maxLength: 140 }
+        subject_type: { type: string, enum: [theory, practical] }
+        status: { type: string, enum: [active, inactive] }
+    SubjectOfferingDocument:
+      type: object
+      required: [data]
+      properties:
+        data: { $ref: "#/components/schemas/SubjectOfferingRow" }
+    SubjectOfferingRow:
+      type: object
+      required: [id, type, attributes]
+      properties:
+        id: { type: string, format: uuid }
+        type: { type: string, enum: [subject_offerings] }
+        attributes:
+          type: object
+          required: [academic_session_id, academic_section_id, subject_id, credits, status, section_code, section_name, class_name, subject]
+          properties:
+            academic_session_id: { type: string, format: uuid }
+            academic_section_id: { type: string, format: uuid }
+            subject_id: { type: string, format: uuid }
+            credits: { type: [string, "null"] }
+            status: { type: string, enum: [active, inactive] }
+            section_code: { type: string }
+            section_name: { type: string }
+            class_name: { type: string }
+            subject:
+              type: object
+              required: [id, type, attributes]
+              properties:
+                id: { type: string, format: uuid }
+                type: { type: string, enum: [subjects] }
+                attributes: { $ref: "#/components/schemas/SubjectInput" }
+    SubjectOfferingInput:
+      type: object
+      required: [academic_session_id, academic_section_id, subject_id]
+      properties:
+        academic_session_id: { type: string, format: uuid }
+        academic_section_id: { type: string, format: uuid }
+        subject_id: { type: string, format: uuid }
+        credits: { type: [number, "null"], minimum: 0, maximum: 9999.99 }
+    HostelVisitor:
+      type: object
+      required: [id, hostel_allocation_id, status, expected_at, retention_expires_at]
+      properties:
+        id: { type: string, format: uuid }
+        hostel_allocation_id: { type: string, format: uuid }
+        status: { type: string, enum: [expected, checked_in, checked_out, cancelled] }
+        expected_at: { type: string, format: date-time }
+        retention_expires_at: { type: string, format: date-time }
+        checked_in_at: { type: [string, 'null'], format: date-time }
+        checked_out_at: { type: [string, 'null'], format: date-time }
+        visitor_name: { type: string }
+        contact_number: { type: [string, 'null'] }
+        purpose: { type: string }
+    GatePass:
+      type: object
+      required: [id, gate_pass_number, purpose_code, allowed_areas, status, expected_at, retention_expires_at]
+      properties:
+        id: { type: string, format: uuid }
+        gate_pass_number: { type: string }
+        purpose_code: { type: string }
+        allowed_areas: { type: array, items: { type: string } }
+        status: { type: string, enum: [expected, checked_in, checked_out] }
+        expected_at: { type: string, format: date-time }
+        retention_expires_at: { type: string, format: date-time }
+        checked_in_at: { type: [string, 'null'], format: date-time }
+        checked_out_at: { type: [string, 'null'], format: date-time }
+    FrontOfficeCall:
+      type: object
+      required: [id, direction, contact_name, phone_number, called_at]
+      properties:
+        id: { type: string, format: uuid }
+        direction: { type: string, enum: [incoming, outgoing] }
+        contact_name: { type: string }
+        phone_number: { type: string }
+        called_at: { type: string, format: date-time }
+        duration_seconds: { type: [integer, 'null'] }
+        notes: { type: [string, 'null'] }
+    FrontOfficeCallResult:
+      type: object
+      required: [data, meta]
+      properties:
+        data: { $ref: "#/components/schemas/FrontOfficeCall" }
+        meta:
+          type: object
+          required: [replayed]
+          properties:
+            replayed: { type: boolean }
+    RewardBadgeDefinitionDocument:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [type, id, attributes]
+          properties:
+            type: { const: reward_badge_definitions }
+            id: { type: string, format: uuid }
+            attributes:
+              type: object
+              required: [name, icon, criteria]
+              properties:
+                name: { type: string }
+                icon: { type: string, enum: [medal, trophy, star] }
+                criteria: { type: string }
+    RewardPointEntryCollection:
+      type: object
+      required: [data, links, meta]
+      properties:
+        data:
+          type: array
+          items: { $ref: "#/components/schemas/RewardPointEntryDocument/properties/data" }
+        links: { type: object }
+        meta: { type: object }
+    RewardBadgeDefinitionCollection:
+      type: object
+      required: [data, links, meta]
+      properties:
+        data:
+          type: array
+          items: { $ref: "#/components/schemas/RewardBadgeDefinitionDocument/properties/data" }
+        links: { type: object }
+        meta: { type: object }
+    RewardPointEntryDocument:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [type, id, attributes]
+          properties:
+            type: { const: reward_point_entries }
+            id: { type: string, format: uuid }
+            attributes:
+              type: object
+              required: [student_id, academic_session_id, campus_id, points_delta, reason, created_at]
+              properties:
+                student_id: { type: string, format: uuid }
+                academic_session_id: { type: string, format: uuid }
+                campus_id: { type: string, format: uuid }
+                points_delta: { type: integer, minimum: 1, maximum: 1000000 }
+                reason: { type: string, maxLength: 250 }
+                created_at: { type: string, format: date-time }
+    InviteFreshSchoolOwnerRequest:
+      type: object
+      additionalProperties: false
+      required: [invitation_key, email, expires_at]
+      properties:
+        invitation_key: { type: string, minLength: 16, maxLength: 180 }
+        email: { type: string, format: email, maxLength: 254 }
+        expires_at: { type: string, format: date-time }
+    ClaimFreshSchoolOwnerRequest:
+      type: object
+      additionalProperties: false
+      required: [tenant_id, invitation_id, invitation_token, email, name, password]
+      properties:
+        tenant_id: { type: string, format: uuid }
+        invitation_id: { type: string, format: uuid }
+        invitation_token: { type: string, pattern: "^[a-f0-9]{64}$" }
+        email: { type: string, format: email, maxLength: 254 }
+        name: { type: string, minLength: 2, maxLength: 120 }
+        password: { type: string, minLength: 14, maxLength: 255 }
+    RequestFreshSchoolActivationRequest:
+      type: object
+      additionalProperties: false
+      required: [request_key]
+      properties:
+        request_key: { type: string, minLength: 16, maxLength: 180 }
+        readiness_checksum: { type: string, pattern: "^[a-f0-9]{64}$", deprecated: true, description: "Ignored for fresh schools. Server derives current preflight evidence." }
+    ConfigureFreshSchoolAcademicsRequest:
+      type: object
+      additionalProperties: false
+      required: [session, program, classes]
+      properties:
+        session:
+          type: object
+          additionalProperties: false
+          required: [code, name, starts_on, ends_on]
+          properties:
+            code: { type: string, minLength: 2, maxLength: 40 }
+            name: { type: string, minLength: 3, maxLength: 120 }
+            starts_on: { type: string, format: date }
+            ends_on: { type: string, format: date }
+        program:
+          type: object
+          additionalProperties: false
+          required: [code, name]
+          properties:
+            code: { type: string, minLength: 2, maxLength: 40 }
+            name: { type: string, minLength: 3, maxLength: 140 }
+        classes:
+          type: array
+          minItems: 1
+          maxItems: 12
+          items:
+            type: object
+            additionalProperties: false
+            required: [code, name, sections]
+            properties:
+              code: { type: string, minLength: 1, maxLength: 40 }
+              name: { type: string, minLength: 2, maxLength: 120 }
+              sections:
+                type: array
+                minItems: 1
+                maxItems: 4
+                items:
+                  type: object
+                  additionalProperties: false
+                  required: [code, name]
+                  properties:
+                    code: { type: string, minLength: 1, maxLength: 40 }
+                    name: { type: string, minLength: 1, maxLength: 120 }
+                    capacity: { type: [integer, "null"], minimum: 1, maximum: 1000 }
+    RecordFreshSchoolSetupStepRequest:
+      type: object
+      additionalProperties: false
+      required: [step_key, evidence_checksum, completed_at]
+      properties:
+        step_key: { enum: [academic_setup, launch_readiness] }
+        evidence_checksum: { type: string, pattern: "^[a-f0-9]{64}$" }
+        evidence_summary: { type: object, maxProperties: 12, additionalProperties: true }
+        completed_at: { type: string, format: date-time }
+    FreshSchoolSetupReceipt:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [id, status]
+          properties:
+            id: { type: string, format: uuid }
+            status: { type: string }
+            step_key: { type: string }
+            completed_at: { type: string }
+            requested_at: { type: string }
+            approved_at: { type: [string, "null"] }
+        meta:
+          type: object
+          properties:
+            replayed: { type: boolean }
+    PlatformFreshSchoolSetup:
+      type: object
+      additionalProperties: false
+      required: [required_steps, completed_steps, activated, empty_database_verified, activation_ready, recordable_steps, can_request_activation, activation_requests]
+      properties:
+        required_steps: { type: array, items: { type: string } }
+        completed_steps: { type: array, items: { type: string } }
+        activated: { type: boolean }
+        empty_database_verified: { type: [boolean, "null"] }
+        activation_ready: { type: boolean }
+        owner_claimed: { type: boolean }
+        can_invite_owner: { type: boolean }
+        can_configure_academics: { type: boolean }
+        can_verify_launch: { type: boolean }
+        academic_integrity: { type: [boolean, "null"] }
+        academic_configuration: { type: [object, "null"] }
+        recordable_steps:
+          type: array
+          items: { enum: [academic_setup, launch_readiness] }
+        can_request_activation: { type: boolean }
+        activation_requests:
+          type: array
+          maxItems: 5
+          items:
+            type: object
+            additionalProperties: false
+            required: [id, status, requested_at, approved_at, can_approve]
+            properties:
+              id: { type: string, format: uuid }
+              status: { type: string }
+              requested_at: { type: [string, "null"] }
+              approved_at: { type: [string, "null"] }
+              can_approve: { type: boolean }
+    PlatformTenantReadDocument:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [type, id, attributes]
+          properties:
+            type: { const: platform_tenants }
+            id: { type: string, format: uuid }
+            attributes:
+              type: object
+              additionalProperties: true
+              properties:
+                portfolio:
+                  type: object
+                  additionalProperties: true
+                  properties:
+                    onboarding:
+                      type: [object, "null"]
+                      additionalProperties: true
+                      properties:
+                        data_setup_mode: { enum: [fresh_start, legacy_import] }
+                    fresh_setup:
+                      anyOf:
+                        - $ref: "#/components/schemas/PlatformFreshSchoolSetup"
+                        - { type: "null" }
     AcademicOperationsOverviewDocument:
       type: object
       required: [data]
@@ -7940,6 +10520,104 @@ components:
         meta:
           type: object
           additionalProperties: true
+    DiscoverSchoolContextsRequest:
+      type: object
+      additionalProperties: false
+      required: [email, password]
+      properties:
+        email: { type: string, format: email, maxLength: 254 }
+        password: { type: string, minLength: 1, maxLength: 4096, writeOnly: true }
+    SchoolAcademicSessionOption:
+      type: object
+      additionalProperties: false
+      required: [id, code, name, starts_on, ends_on, is_current]
+      properties:
+        id: { type: string, format: uuid }
+        code: { type: string }
+        name: { type: string }
+        starts_on: { type: [string, "null"], format: date }
+        ends_on: { type: [string, "null"], format: date }
+        is_current: { type: boolean }
+    SchoolCampusOption:
+      type: object
+      additionalProperties: false
+      required: [id, name, code, timezone, academic_sessions]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        code: { type: string }
+        timezone: { type: string }
+        academic_sessions:
+          type: array
+          items: { $ref: "#/components/schemas/SchoolAcademicSessionOption" }
+    SchoolInstitutionOption:
+      type: object
+      additionalProperties: false
+      required: [id, name, timezone, locale, campuses]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        timezone: { type: string }
+        locale: { type: string }
+        campuses:
+          type: array
+          items: { $ref: "#/components/schemas/SchoolCampusOption" }
+    SchoolTenantContextOption:
+      type: object
+      additionalProperties: false
+      required: [tenant, membership, institutions]
+      properties:
+        tenant:
+          type: object
+          additionalProperties: false
+          required: [id, name, slug, timezone, locale, currency]
+          properties:
+            id: { type: string, format: uuid }
+            name: { type: string }
+            slug: { type: string }
+            timezone: { type: string }
+            locale: { type: string }
+            currency: { type: string, minLength: 3, maxLength: 3 }
+        membership:
+          type: object
+          additionalProperties: false
+          required: [id, role_key, status, access_state]
+          properties:
+            id: { type: string, format: uuid }
+            role_key: { type: string }
+            status: { type: string }
+            access_state:
+              enum: [ready, mfa_enrollment_required, mfa_verification_required]
+        institutions:
+          type: array
+          items: { $ref: "#/components/schemas/SchoolInstitutionOption" }
+    SchoolContextDiscoveryDocument:
+      type: object
+      additionalProperties: false
+      required: [data, meta]
+      properties:
+        data:
+          type: object
+          additionalProperties: false
+          required: [type, id, attributes]
+          properties:
+            type: { const: school_context_discovery }
+            id: { type: string }
+            attributes:
+              type: object
+              additionalProperties: false
+              required: [contexts]
+              properties:
+                contexts:
+                  type: array
+                  items: { $ref: "#/components/schemas/SchoolTenantContextOption" }
+        meta:
+          type: object
+          additionalProperties: false
+          required: [credential_retention, selection_required]
+          properties:
+            credential_retention: { const: none }
+            selection_required: { type: boolean }
     IssueAccessTokenRequest:
       type: object
       additionalProperties: false
@@ -8751,9 +11429,9 @@ components:
     ApproveTenantActivationRequest:
       type: object
       additionalProperties: false
-      required: [approval_evidence_checksum]
       properties:
-        approval_evidence_checksum: { type: string, pattern: "^[a-f0-9]{64}$" }
+        approval_confirmed: { type: boolean, description: "Explicit MFA-verified Platform Super Admin consent is required for fresh schools." }
+        approval_evidence_checksum: { type: string, pattern: "^[a-f0-9]{64}$", description: "Legacy governed onboarding only. For fresh SaaS schools the server derives audit evidence." }
     RecordTenantOnboardingReconciliationRequest:
       type: object
       additionalProperties: false
@@ -8875,7 +11553,7 @@ components:
             id: { type: string, format: uuid }
             attributes:
               type: object
-              required: [current_campus_id, campuses, sessions, programs, totals]
+              required: [current_campus_id, campuses, sessions, programs, number_sequences, totals]
               properties:
                 current_campus_id: { type: [string, "null"], format: uuid }
                 campuses:
@@ -8934,6 +11612,13 @@ components:
                                   name: { type: string }
                                   capacity: { type: [integer, "null"], minimum: 0 }
                                   active_enrollments: { type: integer, minimum: 0 }
+                number_sequences:
+                  type: object
+                  description: Active tenant-scoped enrollment sequences. Both null for roles without enroll permission.
+                  required: [student, household]
+                  properties:
+                    student: { type: [string, "null"], format: uuid }
+                    household: { type: [string, "null"], format: uuid }
                 totals:
                   type: object
                   required: [campuses, sessions, programs, classes, sections, capacity, active_enrollments]
@@ -9926,6 +12611,7 @@ components:
           type: array
           minItems: 1
           maxItems: 500
+          description: Each active subject offering must occur only once and belong to the selected academic session and section.
           items:
             type: object
             required:
@@ -9944,9 +12630,11 @@ components:
               title:
                 type: string
               maximum_marks:
+                description: Positive maximum marks, with up to two decimal places.
                 type: string
                 pattern: "^\\d{1,6}(?:\\.\\d{1,2})?$"
               pass_marks:
+                description: Nonnegative pass marks not exceeding maximum marks.
                 type: string
                 pattern: "^\\d{1,6}(?:\\.\\d{1,2})?$"
               extension:
@@ -11044,6 +13732,38 @@ components:
                 role_scope: { enum: [institution, teacher, student, guardian] }
                 campaigns: { type: array, items: { type: object } }
                 capabilities: { type: object, additionalProperties: { type: boolean } }
+    CreateCommunicationTemplateRequest:
+      type: object
+      additionalProperties: false
+      required: [template_key, channel, body]
+      properties:
+        template_key:
+          type: string
+          maxLength: 120
+          pattern: "^[a-zA-Z0-9][a-zA-Z0-9._-]*$"
+        channel:
+          const: sms
+        body:
+          type: string
+          minLength: 1
+          maxLength: 1000
+    ProvisionSendqonSandboxRequest:
+      type: object
+      additionalProperties: false
+      required: [api_token, merchant_reference, service_actor_id]
+      properties:
+        api_token:
+          type: string
+          minLength: 16
+          maxLength: 4096
+          writeOnly: true
+        merchant_reference:
+          type: string
+          minLength: 1
+          maxLength: 160
+        service_actor_id:
+          type: string
+          format: uuid
     CreateLmsCourseRequest:
       type: object
       additionalProperties: false
@@ -11157,7 +13877,15 @@ components:
     SubmitLmsQuizAttemptRequest:
       type: object
       additionalProperties: false
-      required: [student_id, attempt_number, idempotency_key, response_checksum, score_basis_points, started_at]
+      required: [student_id, attempt_number, idempotency_key, started_at]
+      oneOf:
+        - required: [answers]
+          not:
+            anyOf:
+              - required: [response_checksum]
+              - required: [score_basis_points]
+        - required: [response_checksum, score_basis_points]
+          not: { required: [answers] }
       properties:
         student_id:
           type: string
@@ -11175,6 +13903,17 @@ components:
           type: integer
           minimum: 0
           maximum: 10000
+        answers:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items:
+            type: object
+            additionalProperties: false
+            required: [item_id, selected_index]
+            properties:
+              item_id: { type: string, format: uuid }
+              selected_index: { type: integer, minimum: 0 }
         started_at:
           type: string
           format: date-time
@@ -12271,6 +15010,27 @@ components:
         decision: { enum: [go, no_go] }
         reason_code: { type: string, maxLength: 64 }
         evidence_checksum: { type: string, pattern: "^[a-f0-9]{64}$" }
+    InvitedStaffRegistrationProofRequest:
+      type: object
+      additionalProperties: false
+      required: [tenant_id, invitation_id, invitation_token, email]
+      properties:
+        tenant_id: { type: string, format: uuid }
+        invitation_id: { type: string, format: uuid }
+        invitation_token: { type: string, pattern: "^[a-f0-9]{64}$" }
+        email: { type: string, format: email, maxLength: 254 }
+    InvitedStaffRegistrationRequest:
+      type: object
+      additionalProperties: false
+      required: [tenant_id, invitation_id, invitation_token, email, name, password, email_proof]
+      properties:
+        tenant_id: { type: string, format: uuid }
+        invitation_id: { type: string, format: uuid }
+        invitation_token: { type: string, pattern: "^[a-f0-9]{64}$" }
+        email: { type: string, format: email, maxLength: 254 }
+        name: { type: string, minLength: 2, maxLength: 120 }
+        password: { type: string, minLength: 14, maxLength: 255, writeOnly: true }
+        email_proof: { type: string, maxLength: 4096, writeOnly: true }
     CreateTenantInvitationRequest:
       type: object
       additionalProperties: false
@@ -12535,3 +15295,4 @@ components:
         passed_control_count: { type: integer, const: 19 }
         blocking_item_count: { type: integer, const: 0 }
         verified_at: { type: string, format: date-time }
+

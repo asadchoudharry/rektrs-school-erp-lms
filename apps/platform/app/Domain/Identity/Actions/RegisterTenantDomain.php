@@ -7,11 +7,12 @@ use App\Domain\Identity\Support\IdentityEvidence;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 
 final class RegisterTenantDomain
 {
     /**
-     * @param array{domain_key:string,hostname:string} $input
+     * @param  array{domain_key:string,hostname:string}  $input
      * @return array{domain:TenantDomain,verification_token:?string,replayed:bool}
      */
     public function handle(User $actor, array $input): array
@@ -22,7 +23,7 @@ final class RegisterTenantDomain
             $existing = TenantDomain::query()->where('domain_key', $input['domain_key'])->lockForUpdate()->first();
             if ($existing) {
                 if ($existing->hostname !== strtolower(rtrim($input['hostname'], '.'))) {
-                    throw \Illuminate\Validation\ValidationException::withMessages([
+                    throw ValidationException::withMessages([
                         'domain_key' => 'Domain key was replayed with a different hostname.',
                     ]);
                 }

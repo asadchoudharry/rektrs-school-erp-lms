@@ -1,0 +1,3 @@
+# Question bank — verified scoring integration
+
+Assembled quizzes now require one selected answer per immutable item. SubmitLmsQuizAttempt derives correctness, score and canonical checksum from the stored assembly and answer keys. Attempt and item evidence are written in the same transaction. Exact replay checks quiz, student, attempt number, score and checksum. Non-assembled quizzes retain the existing adapter contract; answer-based submission is rejected there. Existing manual evidence intake remains privileged for historical submissions; it cannot overwrite existing item evidence. Tests cover answer validation, score spoof rejection, replay, analysis and row counts. Runtime gate pending supervisor execution.

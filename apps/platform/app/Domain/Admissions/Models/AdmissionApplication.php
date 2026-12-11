@@ -3,8 +3,16 @@
 namespace App\Domain\Admissions\Models;
 
 use App\Domain\Shared\Models\TenantModel;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property CarbonImmutable|null $date_of_birth
+ * @property CarbonImmutable|null $submitted_at
+ * @property CarbonImmutable|null $decided_at
+ * @property array<mixed> $document_checklist
+ * @property array<mixed> $duplicate_fingerprint
+ */
 final class AdmissionApplication extends TenantModel
 {
     protected function casts(): array
@@ -20,6 +28,7 @@ final class AdmissionApplication extends TenantModel
         ];
     }
 
+    /** @return HasMany<AdmissionApplicationEvent, $this> */
     public function events(): HasMany
     {
         return $this->hasMany(AdmissionApplicationEvent::class);

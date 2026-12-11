@@ -177,6 +177,41 @@ class AcademicOperationsApi {
         body,
       );
 
+  Future<JsonMap> getSubjects({int page = 1, int perPage = 100}) =>
+      _request('GET', _withQuery('/api/v1/academics/subjects', {
+        'page': '$page',
+        'per_page': '$perPage',
+      }), const {});
+
+  Future<JsonMap> createSubject(JsonMap body) =>
+      _request('POST', '/api/v1/academics/subjects', body);
+
+  Future<JsonMap> getSubjectOfferings({
+    required String academicSessionId,
+    String? academicSectionId,
+    String? subjectId,
+    int page = 1,
+    int perPage = 100,
+  }) =>
+      _request('GET', _withQuery('/api/v1/academics/subject-offerings', {
+        'academic_session_id': academicSessionId,
+        if (academicSectionId != null) 'academic_section_id': academicSectionId,
+        if (subjectId != null) 'subject_id': subjectId,
+        'page': '$page',
+        'per_page': '$perPage',
+      }), const {});
+
+  Future<JsonMap> createSubjectOffering(JsonMap body) =>
+      _request('POST', '/api/v1/academics/subject-offerings', body);
+
+  Future<JsonMap> updateSubjectOffering(String id, JsonMap body) => _request('PATCH', '/api/v1/academics/subject-offerings/$id', body);
+  Future<JsonMap> deleteSubjectOffering(String id) => _request('DELETE', '/api/v1/academics/subject-offerings/$id', const {});
+  Future<JsonMap> createExamSetupWithAssessments(JsonMap body) {
+    final assessments = body['assessments'];
+    if (assessments is! List || assessments.isEmpty) throw ArgumentError.value(assessments, 'assessments', 'At least one assessment is required.');
+    return createExamSetup(body);
+  }
+
   Future<JsonMap> createExamSetup(JsonMap body) => _request(
         'POST',
         '/api/v1/academic-operations/exams',

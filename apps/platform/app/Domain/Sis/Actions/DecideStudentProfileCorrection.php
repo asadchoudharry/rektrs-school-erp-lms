@@ -9,6 +9,7 @@ use App\Domain\Sis\Models\Household;
 use App\Domain\Sis\Models\Student;
 use App\Domain\Sis\Models\StudentProfileCorrectionRequest;
 use App\Models\User;
+use DateTimeInterface;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
@@ -52,6 +53,7 @@ final class DecideStudentProfileCorrection
                 throw ValidationException::withMessages(['student' => 'The student profile changed after this correction was requested.']);
             }
 
+            /** @var array<string, mixed> $changes */
             $changes = $correction->changes_ciphertext;
             $studentChanges = $this->studentChanges($changes);
             if ($studentChanges !== []) {
@@ -103,6 +105,10 @@ final class DecideStudentProfileCorrection
         }, attempts: 3);
     }
 
+    /**
+     * @param  array<string, mixed>  $changes
+     * @return array<string, mixed>
+     */
     private function studentChanges(array $changes): array
     {
         $mapped = [];
@@ -113,16 +119,20 @@ final class DecideStudentProfileCorrection
         }
         if (array_key_exists('student_email', $changes)) {
             $mapped['email_ciphertext'] = $changes['student_email'];
-            $mapped['email_hash'] = $changes['student_email'] === null ? null : hash('sha256', $changes['student_email']);
+            $mapped['email_hash'] = $changes['student_email'] === null ? null : hash('sha256', (string) $changes['student_email']);
         }
         if (array_key_exists('student_phone', $changes)) {
             $mapped['phone_ciphertext'] = $changes['student_phone'];
-            $mapped['phone_hash'] = $changes['student_phone'] === null ? null : hash('sha256', $changes['student_phone']);
+            $mapped['phone_hash'] = $changes['student_phone'] === null ? null : hash('sha256', (string) $changes['student_phone']);
         }
 
         return $mapped;
     }
 
+    /**
+     * @param  array<string, mixed>  $changes
+     * @return array<string, mixed>
+     */
     private function guardianChanges(array $changes, Guardian $guardian): array
     {
         $mapped = [];
@@ -136,10 +146,10 @@ final class DecideStudentProfileCorrection
                 continue;
             }
             $value = $changes[$source];
-            $hash = $value === null ? null : hash('sha256', $value);
+            $hash = $value === null ? null : hash('sha256', (string) $value);
             if ($hash !== null) {
                 DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', [
-                    "guardian-profile-contact:" . app(TenantContext::class)->tenantId() . ":{$kind}:{$hash}",
+                    'guardian-profile-contact:'.app(TenantContext::class)->tenantId().":{$kind}:{$hash}",
                 ]);
                 $collision = Guardian::query()
                     ->whereKeyNot($guardian->getKey())
@@ -157,6 +167,7 @@ final class DecideStudentProfileCorrection
         return $mapped;
     }
 
+    /** @param array<string, mixed> $changes */
     private function guardStudentIdentity(Student $student, array &$changes): void
     {
         $identityFields = ['given_name', 'middle_name', 'family_name', 'date_of_birth'];
@@ -170,12 +181,14 @@ final class DecideStudentProfileCorrection
             array_key_exists('family_name', $changes) ? $changes['family_name'] : $student->family_name,
         ], fn ($value): bool => $value !== null && $value !== '')));
         $name = mb_strtolower(preg_replace('/\s+/u', ' ', $rawName) ?? $rawName);
-        $dob = $changes['date_of_birth'] ?? $student->date_of_birth?->toDateString();
+        $dob = array_key_exists('date_of_birth', $changes)
+            ? $changes['date_of_birth']
+            : $this->dateString($student->date_of_birth);
         $identityHash = hash('sha256', implode('|', [
             app(TenantContext::class)->tenantId(),
             $student->institution_id,
             $name,
-            $dob,
+            (string) $dob,
         ]));
         DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', ["student-identity:{$identityHash}"]);
         $collision = Student::query()
@@ -198,7 +211,7 @@ final class DecideStudentProfileCorrection
             'given_name' => $student->given_name,
             'middle_name' => $student->middle_name,
             'family_name' => $student->family_name,
-            'date_of_birth' => $student->date_of_birth?->toDateString(),
+            'date_of_birth' => $this->dateString($student->date_of_birth),
             'gender' => $student->gender,
             'student_email' => $student->email_ciphertext,
             'student_phone' => $student->phone_ciphertext,
@@ -209,7 +222,9 @@ final class DecideStudentProfileCorrection
             'household_name' => $household?->display_name,
             'primary_language' => $household?->primary_language,
         ];
-        $values = array_intersect_key($values, array_flip($correction->change_keys));
+        /** @var list<string> $changeKeys */
+        $changeKeys = $correction->change_keys;
+        $values = array_intersect_key($values, array_flip($changeKeys));
         ksort($values, SORT_STRING);
 
         return hash('sha256', json_encode($values, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES));
@@ -232,5 +247,14 @@ final class DecideStudentProfileCorrection
             ],
             'occurred_at' => now(),
         ]);
+    }
+
+    private function dateString(mixed $value): ?string
+    {
+        if ($value instanceof DateTimeInterface) {
+            return $value->format('Y-m-d');
+        }
+
+        return $value === null ? null : (string) $value;
     }
 }

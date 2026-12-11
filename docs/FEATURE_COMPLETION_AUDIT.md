@@ -1,26 +1,39 @@
 # Functional completion audit
 
-Audit date: 12 August 2026.
+Audit date: 4 October 2026.
 
 ## Executive truth
 
-The repository contains a broad domain schema, write-side Laravel operations,
-security controls, API contracts, migration tooling and visually rich review
-workspaces. It is not yet a complete operational ERP frontend/backend.
+The repository contains broad domain schema, write-side Laravel operations,
+security controls, API contracts, migration tooling and source-connected role
+workspaces. It is not yet a production-accepted operational ERP/LMS.
 
 At this checkpoint:
 
-- 397 Laravel API operations are declared, including 72 GET/read operations;
-- the hosted SIS workspace can authenticate directly to the Laravel runtime,
-  replace rehearsal rows, enroll students, stage/decide profile corrections,
-  transfer households, reconcile duplicate identities, read academic structure,
-  execute five lifecycle transitions and render role-scoped student/guardian views;
-- the academics workspace now has the same source-connected boundary for
-  teacher/admin overview, attendance, timetable, examinations and report jobs;
-- admissions and finance now add role-scoped application, plan, family,
-  ledger, adjustment and operations reads plus a partial connected command desk;
-- all nine indexed verticals now have source-connected runtime adapters; several
-  command forms and the platform/tenancy administration surface remain partial;
+- 404 Laravel API operations are declared, including 76 GET/read operations;
+- SIS and academics use connected source adapters for their principal role
+  journeys under the shared authenticated School context;
+- admissions and finance now run their canonical routes through the shared
+  School session with application, family-ledger and finance command workflows;
+- LMS and communications now run canonical `/lms` and `/communications` through
+  the same shared School session, with live course, assessment, gradebook,
+  live-class, communication and governed trust workflows rather than a second
+  module login or manual context identifiers;
+- all nine indexed verticals have source-connected runtime adapters, although
+  several later verticals still have partial command surfaces;
+- the repository-level Laravel/PostgreSQL/Valkey runtime gate has executed
+  successfully across the checkpoint-63 workflow, SIS, academics, admissions,
+  finance-receipt, operations, LMS submission/certificate and wellbeing
+  hardening tranche; this is still not a substitute for Dokploy staging,
+  provider, approved-data, browser/device or role-UAT acceptance;
+- checkpoint 71 fresh SaaS setup passed the canonical runtime gate (121 tests,
+  883 assertions) and initially passed live Dokploy smoke; the later recheck
+  37154100698 timed out and captured HTTP 504 for `/up` and frontend. Subsequent
+  live smoke 37155671408 passed marker, `/up` and frontend checks; reachability
+  recovered, while the upstream root cause remains unverified;
+- checkpoint 67 makes the richer operations, student-care and intelligence
+  workspaces canonical on their school routes while mobile and release
+  governance reuse the same authenticated School session;
 - zero modules have passed the full completion definition below; and
 - production remains NO-GO.
 
@@ -34,7 +47,7 @@ A feature is complete only when all six layers exist and pass:
 4. role-based frontend connected to those APIs, including loading, empty,
    validation, conflict and failure states;
 5. executable Laravel/PostgreSQL/Valkey and browser/device acceptance; and
-6. approved Smart School or institution data reconciliation.
+6. fresh tenant setup and newly created school-data acceptance; no legacy student/related-data import.
 
 Source code, a schema, a test fixture or an interactive rehearsal does not by
 itself satisfy this definition.
@@ -43,128 +56,269 @@ itself satisfy this definition.
 
 | Module | Database | Write API | Read API | Connected UI | Runtime QA | Approved data |
 | --- | --- | --- | --- | --- | --- | --- |
-| Platform and tenancy | Implemented source | Implemented source | Partial | Rehearsal | Pending | Required |
-| SIS and lifecycle | Implemented source | Implemented source | Student/household/governance/structure/portal reads implemented | Connected source adapter | Pending | Required |
-| Academics | Implemented source | Implemented source | Role-scoped overview/attendance/timetable/exam/report reads implemented | Connected source adapter | Pending | Required |
-| Admissions and finance | Implemented source | Implemented source | Role-scoped admission/family/ledger/operations reads implemented | Partial connected source adapter | Pending | Required |
-| LMS and communications | Implemented source | Implemented source | Role-scoped learning and communication reads implemented | Partial connected source adapter | Pending | Required |
-| HR and operations | Implemented source | Implemented source | Seven role-scoped operations reads implemented | Partial connected source adapter | Pending | Required |
-| Family, safety and wellbeing | Implemented source | Implemented source | Seven role-scoped minimum-disclosure reads implemented | Partial connected source adapter | Pending | Required |
-| Analytics, AI and extensions | Implemented source | Implemented source | Seven staff-only aggregate/governance/extension reads implemented | Partial connected source adapter | Pending | Required |
+| Platform and tenancy | Implemented source | Implemented source | Global portfolio and persisted fresh-setup reads; wider platform reads partial | Connected platform fresh setup; wider commands partial | Repository HTTP gate passed; owner/browser acceptance required | Fresh new-data acceptance required |
+| SIS and lifecycle | Implemented source | Implemented source | Student/household/governance/structure/portal reads implemented | Connected source adapter | Repository gate passed; approved-data/role acceptance pending | Required |
+| Academics | Implemented source | Implemented source | Role-scoped overview/attendance/timetable/exam/report reads implemented | Connected source adapter | Repository gate passed; approved-data/role acceptance pending | Required |
+| Admissions and finance | Implemented source | Implemented source | Role-scoped admission/family/ledger/operations reads implemented | Shared-session operational source workspace | Runtime gate passed; role/data acceptance pending | Required |
+| LMS and communications | Implemented source | Implemented source | Role-scoped learning and communication reads implemented | Shared-session operational source workspace | Runtime gate passed; provider/role/data acceptance pending | Required |
+| HR and operations | Implemented source | Implemented source | Seven role-scoped operations reads implemented | Canonical shared-session connected workspace | Repository gate passed; device/data/role acceptance pending | Required |
+| Family, safety and wellbeing | Implemented source | Implemented source | Seven role-scoped minimum-disclosure reads implemented | Canonical shared-session connected workspace | Repository gate passed for wellbeing hardening; broader role/data acceptance pending | Required |
+| Analytics, AI and extensions | Implemented source | Implemented source | Seven staff-only aggregate/governance/extension reads implemented | Canonical shared-session connected workspace | Provider/data/role acceptance pending | Required |
 | Flutter mobile | Implemented source | Implemented source | Seven user-owned and role-scoped reads implemented | Partial connected source adapter | Device runtime required | Required |
-| Migration and release | Implemented source | Implemented source | Seven staff-only minimum-disclosure reads implemented | Partial connected source adapter | Pending | Required |
+| Migration and release | Implemented source | Implemented source | Seven staff-only minimum-disclosure reads implemented | Shared-session connected source workspace | Repository runtime established; checkpoint-70 live staging smoke passed; external acceptance pending | Required |
 
 ## Current functional slice
 
 The completion-oriented source verticals now include release governance,
-Flutter mobile control,
-staff-only analytics,
-AI-governance and extension controls alongside SIS directory, enrollment,
-profile correction, household transfer, duplicate reconciliation, academic
-structure, lifecycle execution and role-scoped portal views, plus academic
-teacher/admin operations:
+Flutter mobile control, staff-only analytics, AI-governance and extension
+controls alongside SIS directory, enrollment, profile correction, household
+transfer, duplicate reconciliation, academic structure, lifecycle execution,
+role-scoped portals, academic teacher/admin operations, shared-session
+admissions/finance and shared-session LMS/communications.
+
+Release/mobile/intelligence boundaries:
 
 - seven staff-only release reads for readiness totals, migration rehearsals,
   runtime/assurance evidence, restore drills, four UAT cohorts, candidates and
   cutover/rollback state;
 - release documents exclude source/artifact/backup/command/evidence checksums,
   actor hashes and provider or infrastructure secrets;
-- the connected release workspace uses memory-only authentication, independent
-  view loading and no rehearsal fallback, while keeping live cutover unavailable;
-- source progress is explicitly 9/9 connected verticals while operational
-  acceptance remains 0/9 until runtime, data and launch evidence pass;
-
 - seven mobile reads for the signed-in role's overview, own installations,
   monotonic sync state, push consent, handoffs/media/jobs, journey acceptance and
   staff-only release readiness;
-- connected web and injectable Flutter adapters that never substitute rehearsal
-  records after authentication, plus a platform secure-session vault;
-- minimum-disclosure mobile documents that exclude device/public-key hashes,
-  session or push secrets, aggregate/payload checksums, storage references,
-  signing identity, evidence checksums and actor hashes;
+- connected web and injectable Flutter adapters never substitute rehearsal rows
+  after authentication; and
+- seven staff-only intelligence reads expose aggregate/governance state while
+  withholding protected factors, direct identities, raw AI content, provider
+  request IDs and credential proof references.
 
-- seven staff-only intelligence reads for command totals, versioned metrics,
-  pseudonymous learner-support signals, AI profiles/budgets/evaluations, signed
-  packages, scoped installations/policy packs and credential status;
-- institutional intelligence is denied to student/guardian portals and excludes
-  protected factors, direct identities, free text, raw AI content, provider
-  request IDs, evidence/signature/configuration hashes and credential proof
-  references;
-- the connected management workspace uses memory-only authentication, loads
-  documents independently, preserves denied/empty states and connects human
-  signal review plus extension/installation decisions; and
+SIS and academic boundaries:
 
-- tenant/institution-scoped paginated student list;
-- student detail with household, guardians, active enrollment and lifecycle
-  evidence;
-- versioned student, guardian and household profile records;
-- encrypted correction payloads;
-- one pending correction per student;
-- exact idempotent request replay;
-- maker-checker approval;
-- stale-version, no-op, student-identity and guardian-contact duplicate guards;
-- checksum-only immutable audit evidence; and
-- OpenAPI, TypeScript, Flutter and visible SIS register/correction/governance
-  workspace alignment;
-- fail-closed explicit browser-origin configuration; and
-- non-destructive canonical aliases that refuse to hide an active enrollment.
-- institution-scoped campus/session/program/class/section capacity reads;
-- real promotion, transfer, withdrawal, graduation and re-admission commands;
-- server-reloaded lifecycle results guarded by enrollment ID/version; and
-- exact-replay portal identities with minimum-disclosure learner access.
-- role-scoped academic command overview and capabilities;
-- teacher-limited sections, registers, rosters, timetable entries, assessments
-  and report jobs;
-- connected attendance submission, correction decisions, timetable creation,
-  substitution decisions, marks/lock/approval/publication and report queues;
-- storage-path-free report reads with checksum and expiry authorization; and
-- OpenAPI, strict TypeScript and Flutter parity for all five academic reads.
+- tenant/institution-scoped paginated student list and student detail with
+  household, guardians, active enrollment and lifecycle evidence;
+- versioned student/guardian/household profiles, encrypted corrections,
+  one-pending-correction guards, exact replay and maker-checker approval;
+- institution-scoped campus/session/program/class/section structure;
+- promotion, transfer, withdrawal, graduation and re-admission commands;
+- role-scoped academic overview, teacher-limited rosters/registers/timetable,
+  assessments and report jobs; and
+- connected attendance submission, correction decisions, timetable/substitution
+  actions, marks/lock/approval/publication and report queues.
+
+Governed SIS migration execution additionally has a non-PII academic-structure
+target-write stage. It is dry-run first, requires an approved zero-blocker
+Import Center batch, binds execution to the persisted independent approval
+checksum for the exact compiled plan, validates tenant/institution/campus
+hierarchy, serializes current-session creation per campus, records stable
+replay-safe target checkpoints and fails preflight on dependent legacy-link
+conflicts. A restricted PII bundle sealer now binds student/household/guardian/enrollment direct-identifier input to the exact approved structural plan and source fingerprint before any database write. A separately approved privileged PostgreSQL PII executor and dry-run command passed canonical Laravel/PostgreSQL/Valkey runtime (114 tests, 841 assertions), with encryption, atomic bounded chunks, ownership links and exact target replay. Checkpoint 70 live Dokploy smoke passed. That migration tooling is now historical reference. Fresh tenant/new-record acceptance, restore and authenticated role UAT remain gates.
+
+Admissions and finance boundaries:
+
+- fee-plan publication exact replay is bound to the independently authorized
+  publisher plus the canonical staged-plan/request fingerprint; payload or
+  publisher drift fails closed without duplicating publication evidence;
+
 - eight institution/context-scoped admissions and finance reads;
 - portal family-account scope restricted to the caller's linked household;
 - minimum-disclosure family documents, payments, allocations and append-only
   ledger evidence without provider secrets or delivery destinations;
-- connected application decisions, fee-plan stage/publish, invoice posting,
-  payment allocation, adjustment decisions, period close and governed export;
-  and
-- fail-closed connected role gaps that cannot silently fall back to rehearsal
-  counts or mutate illustrative state.
-- seven institution/campus-scoped HR and operations read models covering
-  control totals, employee/leave/payroll, library custody, transport, hostel,
-  inventory/assets and front-office/service queues;
-- connected leave, payroll, hostel-leave, procurement and visitor-transition
-  decisions using server capabilities; and
-- minimum disclosure that withholds bank profiles/artifact paths, raw GPS and
-  device identities, visitor/requester hashes, guardian destinations, welfare
-  narratives and asset serial references.
-- seven role-scoped family, safety and wellbeing reads covering cross-domain
-  action totals, family service/consent, campus readiness/command, learner
-  support and separately authorized safeguarding case state;
-- portal identities restricted to linked learners with active enrollment in
-  the selected campus, with portal access always denied to restricted casework;
-- connected family-request, appointment, safety-incident and safeguarding
-  transitions that refresh server truth; and
-- minimum-disclosure documents that omit direct identities, guardian
-  destinations, actor hashes, evidence checksums, clinical notes and all
-  safeguarding narratives.
+- canonical `/admissions` and `/finance` reuse the shared School session;
+- connected application intake/decisions/conversion, fee-plan stage/publish and
+  assignment, family-account/ledger, invoice posting, payment collection,
+  receipt jobs, adjustments, reminders, period close and governed exports; and
+- server-owned number-sequence references are resolved through a minimal
+  authenticated workspace context without exposing counters, format patterns or
+  allocation internals.
 
-The hosted SIS screen remains a review surface until the Laravel runtime is
-connected. That connection and real PostgreSQL feature execution are still
-open gates, not hidden completion claims.
+LMS and communications boundaries:
+
+- course publication exact replay is bound to the original publisher and the
+  locked ordered section/learning-item graph; parent or in-place child-content
+  drift fails closed without duplicating publication evidence;
+
+- canonical `/lms` and `/communications` reuse the same in-memory School token
+  and selected institution/campus/academic-session context; there is no second
+  learning login or manual tenant/context UUID form;
+- course creation, separate course publication and student enrollment use the
+  existing typed APIs, human-readable selectors and generated replay identities;
+- assessment grading uses optimistic grading versions and integer basis-point
+  transport; gradebook publication remains server-authoritative;
+- enabled non-secret live-provider references can schedule governed live classes
+  while provider credentials and meeting identifiers remain server-side;
+- communication campaigns retain consent basis, timezone, quiet hours, approved
+  template key, in-memory content checksum and maker-checker decisions while raw
+  destinations and provider-message IDs never enter the browser document;
+- the minimum-disclosure LMS workspace context exposes only active academic
+  session metadata, enabled provider references, published certificate
+  templates, enabled/verified LTI tool references, review-ready packages,
+  moderator-visible posts and capability booleans;
+- interoperability review, discussion moderation and certificate issuance are
+  connected to human governance, with certificates requiring published
+  gradebook evidence; and
+- learner artifact upload, quiz-engine scoring, SCORM package upload, xAPI/LTI
+  protocol ingestion, realtime transport and channel-provider execution remain
+  behind provider/object-storage adapters until official fixtures are bound.
+
+HR/operations and care boundaries now use the canonical shared-session workspaces:
+
+- seven institution/campus-scoped HR and operations read models cover employee/
+  leave/payroll, library custody, transport, hostel, inventory/assets and front
+  office/service queues with connected leave, payroll, hostel-leave,
+  procurement and visitor transitions;
+- minimum disclosure withholds bank profiles/artifact paths, raw GPS/device
+  identities, visitor/requester hashes, guardian destinations, welfare
+  narratives and asset serial references;
+- seven role-scoped family, safety and wellbeing reads cover family service/
+  consent, campus readiness, learner support and separately authorized
+  safeguarding state; and
+- portal users are restricted to linked learners while restricted casework
+  remains staff-only and narratives/direct identities are withheld.
+
+Checkpoint-63 runtime integrity additionally proves executable exact-replay and
+concurrency controls for admissions decisions, finance receipt rendering,
+inventory/library/transport custody, payroll approval, LMS assignment
+submission/certificate issuance and wellbeing policy/clinic operations. Legacy
+operations receipts are accepted only when the old key hash, actor and persisted
+business evidence all match; unverifiable or drifted retries fail closed.
+
+Checkpoint-66 release evidence separates live deployment identity from generic
+health. The built frontend exposes only a non-secret project/checkpoint marker;
+the staging smoke workflow matched that marker and then passed Laravel `/up`
+and frontend reachability on merged `staging`. Checkpoint 67 independently
+repeated that evidence after its merge; the smoke run still does not replace
+approved-data, provider/device, role-UAT, backup/restore or production-cutover acceptance.
+
+Checkpoint-68 hardens the first governed Smart School target-write stage:
+the non-PII academic structure is bound to the persisted independent approval
+checksum for the exact compiled plan, target identity is replay-stable, target
+tenant/institution/campus hierarchy is validated, and current-session creation
+shares the same campus-scoped serialization boundary as normal academic writes.
+Checkpoint 70 carries that structural executor plus the separately approved PII
+executor through the canonical runtime and retained Dokploy marker/health smoke.
+Legacy institution-data import is excluded from the fresh app; fresh tenant/new-record acceptance remains a separate gate.
+
+Repository runtime success proves the code can execute against the canonical
+Laravel/PostgreSQL/Valkey acceptance harness. It does not establish approved
+institution-data correctness, provider conformance, authenticated browser/device
+journeys or production readiness.
 
 ## Implementation priority
 
 Continue module by module in complete vertical slices, not by adding more
 isolated write contracts:
 
-1. execute and reconcile the complete connected SIS vertical on the approved
-   PostgreSQL runtime and institution data;
+1. accept authenticated fresh school-owner accounts and the connected platform setup, then native new
+   SIS records and role journeys;
 2. execute and reconcile the connected academic teacher/admin vertical;
-3. execute and reconcile admissions/finance, while completing its remaining
-   connected application-conversion, assignment, receipt and reminder forms;
-4. execute and reconcile LMS/communications and complete its remaining forms;
-5. execute and reconcile HR/operations and bind approved devices/providers;
-6. execute and reconcile family, safety and wellbeing, while completing its
-   evidence-heavy consent, accountability, clinic and disclosure forms;
-7. connect analytics, AI and extensions to approved aggregate/provider reads;
+3. execute and reconcile admissions/finance against new family/fee fixtures
+   and complete institution role acceptance;
+4. reconcile LMS/communications against newly created data and bind official live,
+   channel, interoperability and tenant-object-storage providers with browser
+   role acceptance;
+5. execute the canonical shared-session HR/operations workspace against newly created
+   data, complete its evidence-heavy workflows and bind approved devices/providers;
+6. execute and reconcile the canonical family, safety and wellbeing workspace,
+   completing its evidence-heavy consent, accountability, clinic and disclosure forms;
+7. execute analytics, AI and extensions against approved aggregate/provider reads;
 8. complete Flutter domain journeys; and
-9. execute the integrated runtime, migration, provider, data and UAT gates.
+9. execute the integrated provider, data, security, performance, backup/restore,
+   UAT and cutover gates.
+
+Checkpoint 71 changes the active product to fresh SaaS setup. New schools receive verified empty learner/family/enrollment records and activate without legacy import plans. Legacy imports are blocked for fresh tenants. Canonical runtime passed (121 tests, 883 assertions), PR #52 merged, and checkpoint 71 live Dokploy smoke passed. Historical migration acceptance sections are reference only and are not prerequisites for this fresh app.
+
+Checkpoint 72 adds the authenticated platform fresh-school setup
+connection: persisted readiness/action reads, three authorized scoped commands,
+independent activation approval and safe TypeScript/Dart transport. The source
+preview links to the real console. Canonical PR HTTP/build passed (126 runtime tests, 972 assertions; 553 source
+tests); merged runtime/live smoke passed. Owner accounts, browser role UAT and native new-data acceptance remain pending.
+No additional module is operationally accepted. The replacement Smart School
+7.2 archive is schema/feature reference only; no legacy data import took place.
+
+PR #53 merged as `f7f899f31e20bd84524e149b0159a1052b2dd46d` after final-head
+Source Quality 37184680040 and Platform Runtime 37184680042. The runtime evidence
+verifier bound the pass to PR merge checkout
+`353bd7667e907751e81a60f80be30e9212ba0a0b`. Merged canonical Platform Runtime 37184944125 passed 126 tests and 972 assertions,
+with the evidence verifier bound to `f7f899f31e20bd84524e149b0159a1052b2dd46d`
+and retained artifact 11296118566. Source Quality 37185157645 passed frontend
+build, lint, Dokploy compose and all 553 source tests on
+`7be44e4ed4a8ca731c607b62dd5f665111ec123c`. Live smoke 37185157637 matched
+checkpoint 72 on attempt 1 and passed Laravel `/up` and frontend checks; artifact
+11297116118 retains that evidence. Owner accounts, authenticated browser/role,
+native new-data, providers/devices, restore and production acceptance remain
+pending. No legacy data was imported and no existing database was reset.
+
+
+#### Checkpoint 73 candidate — production owner onboarding (not accepted)
+
+A feature branch adds native Laravel/Inertia owner-claim and MFA enrollment user flow. On pre-UI head `e5e82f9`, Source Quality and Platform Runtime passed (37976487754, 37976487671). Subsequent native UI and transport test commits require independent exact-head gates. Operational modules accepted remain **0**. Missing: actual provider invitation delivery, staging/browser role UAT, real academic setup, fresh student/guardian enrollment and production readiness. No old Smart School rows imported.
+
+#### Checkpoint 73 — Actual tenant MFA broker candidate (not accepted)
+
+Added encrypted TOTP challenge broker, lossless schema widening, transactional enrollment/verification, one-time recovery-code non-replay behavior, resumable production owner MFA screen and synthetic acceptance tests. Existing `4299afb7` CI had a green canonical runtime but one failing source assertion due to commentary mentioning a browser-storage API. Fix was committed, but exact-head gates are not yet verified. **0 operational modules accepted, production NO-GO**. Actual invitation channel, academic setup records, browser role UAT and post-activation newly created student/family records remain outstanding.
+
+#### Checkpoint 74 native academic setup and internal preflight (candidate; not operationally accepted)
+
+Real academic-year/program/class/section database writes and tenant-scoped platform API/UI have been added on a feature branch. Academic evidence and launch preflight are derived from current PostgreSQL rows rather than operator-provided arbitrary hashes. This corrects a source-level onboarding readiness gap but does not satisfy provider, live staging, browser/role, academic operating data or production gates. **Verified checkpoint 72; operationally accepted modules 0; production NO-GO.**
+
+#### Checkpoint 75 candidate — single-admin SaaS activation policy (not accepted)
+
+Fresh-school activation is changed from two different platform actors to one explicit MFA-verified platform super-admin review. Normal readiness, restricted RLS, current academic data, learner-empty startup, subscription and audit gates remain; historical governed maker-checker remains. Web approval no longer asks the operator to invent an SHA-256 checksum; the server binds one to the request. **Not a public paid self-service signup**: registration, payments and settlement verification still require connected implementation and QA. Production NO-GO; verified operational modules 0.
+
+
+### Fresh first-student flow candidate — 2026-10-13
+
+A new tenant receives active STUDENT/HOUSEHOLD numbering sequences as system configuration while preserving empty learner/family counts. The SIS form now loads authorized selectors and session/section choices from Laravel; read-only roles do not receive numbering IDs. Synthetic acceptance covers first new learner/guardian/household/enrollment, idempotent replay, roster and permission denial. These are source changes only until CI and external live staging, real-role browser, provider, newly created data and recovery gates pass. No operational module acceptance is claimed; production remains NO-GO.
+
+
+### Fresh provisioning idempotency hardening — feature candidate
+
+ProvisionTenant now enforces serialized exact replay against original actor and payload using the tenant provisioning audit as durable checksum authority. Old unreconciled receipts fail closed. No database migration, production database reset or learner import is introduced. Tests and CI must pass for the candidate's exact head before merge. This does not upgrade any module to operationally complete or change the production NO-GO posture.
+
+### Fresh owner MFA workflow candidate
+
+Fresh owner authenticator candidate: Source includes connected TOTP setup and one-time recovery-code display using the established identity API. PostgreSQL integration exercises initial restricted login and newly authorized account access. User/device/browser verification and staging availability are separate outstanding gates; no operational module is accepted.
+
+### Production school-facing application intake — 2026-10-13
+
+Source candidate provides a public school application route, private
+application status lookup, responsive production landing page and a protected
+platform intake review API. Synthetic PostgreSQL acceptance validates no
+student/family/tenant creation, exact replay, consent, encrypted contact, and
+unauthorized review denial. This is **not** school self-provisioning or
+self-activation: conversion and approved launch remain platform-governed.
+Production web MVP, real browser journey and live Dokploy acceptance stay
+open. Operational modules accepted remains zero.
+
+### School registration to governed provisioning — code candidate
+
+Global application intake now has a connected production operator review
+screen and a transactionally linked conversion to a fresh onboarding tenant.
+Native ProvisionTenant retains numbering, subscription, system setup, empty
+learner/family counts and RLS. A single application cannot attach to multiple
+tenants; retries are actor/request bound. No automatic activation or unverified
+owner login is granted. Backend feature tests and source assertions cover
+authorization, exact replay and zero legacy import; passing CI and live
+deployment are separately required. Operational modules accepted remains 0/9.
+
+### Activated-school first student UI — candidate
+
+Production frontend connects academic and SIS APIs for active owner/registrar, while preserving existing tenant scope, RLS, server numbering and enrollment idempotency. Zero mocked school data; empty roster and error paths included. Operational SIS remains unaccepted until genuine fresh-tenant browser, per-login MFA, mobile/accessibility, live Dokploy routing and restore gates pass.
+
+### Owner self-service academic setup — source candidate, 2026-10-13
+
+Prelaunch academic configuration now has claimed-owner restricted credential exchange, tenant-scoped token and real production Laravel form. It reuses validated native academic setup and evidence checks; ordinary SIS/finance and activation permissions are not granted. Tests cover login, read-before/read-after, exact replay, unauthorized identity and zero imported records. This is not production accepted: vendor delivery, real owner UAT, runtime CI, independent readiness, per-login MFA, recovery and live Dokploy smoke remain open.
+
+## 13 October 2026 — Connected dashboard repair and design candidate (unverified)
+
+The reported production-facing browser experience on `staging.rektrs.com/dashboard` had `Illegal invocation` before live metrics loaded. Code review traced a browser `fetch` receiver hazard in the eight typed API clients used by the connected ERP. The isolated feature candidate wraps default transport calls through `globalThis.fetch` with its correct receiver and adds a Node-executed browser-style regression; the existing typed request headers, role checks, RLS boundaries and injectable transports are preserved. The main Next/Vinext shell also gains enterprise navigation and responsive styling; dashboard indicators show `—` when an authorized read is unavailable rather than fake zero records, and shortcuts are permission-filtered.
+
+**Status:** source candidate only. Browser runtime, full CI/source/build and canonical PostgreSQL/Valkey evidence are pending at the time of this checkpoint; do not infer Dokploy deploy or production acceptance. Operationally accepted modules remain **0**, production remains **NO-GO**, verified release checkpoint remains **72**. The older separate Laravel `/school/get-started` first-student workflow is not silently replaced or given shared browser session access by this CSS/client fix. Fresh tenants remain empty until native creation; legacy student/family import is disabled.
+
+### 13 October 2026 — Phase 75 authenticated owner factor (staging candidate)
+
+Under the previous login path, verified school memberships could request new `tenant:access` tokens without a per-login factor. The candidate requires encrypted TOTP with a one-time persisted counter for school owner/admin or explicitly MFA-required active memberships. Enrolled but revoked/tampered/missing credentials fail closed. A pending-MFA identity may mint only a limited enrollment token.
+
+**Security corrections:** School-context projection now includes user_id, verified enrollment lookup bypasses the uninitialized TenantContext global model scope but remains protected by explicit tenant/user selectors and forced PostgreSQL RLS, and password-only school discovery no longer resets failed-MFA attempts/locks. The 6-digit field is optional for roles without MFA. Typed school token request keeps the per-login mfa_code. Tests cover enrollment, absent/wrong credentials, replay, discovery and lockout counter retention.
+
+**Truth:** source work only until PHP/PostgreSQL/Valkey test run, migration proof, Dokploy deployed commit and real owner/browser acceptance. GitHub Actions are not used as a merge gate per owner instruction. Zero operational modules accepted; production NO-GO. Old learner/family imports remain disabled.

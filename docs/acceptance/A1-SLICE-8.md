@@ -1,0 +1,5 @@
+# A1 slice 8 — aggregate and release verification
+
+The existing pilot runner and verifier now share strict envelope checks: exact tenant/commit, required gate and journey coverage, profile metadata, runtime exit codes, observed evidence and signed journey identity. G07 requires a supervisor-signed release object with origin, frontend_status=200, backend_status=200 and marker={path,sha256}. The marker must also appear in the signed release-identity check artifacts. The exact marker bytes are checked against the canonical checkout source digest and marker metadata. This is signed external observation, not an independent live HTTP probe or build attestation. Missing release proof is BLOCKED. Production remains NO_GO; real UAT and owner review remain independent. Set A1_TENANT_ID explicitly for verification. Existing G07 evidence must be regenerated for the exact release checkout, not copied across commits.
+
+Tests: node --test scripts/acceptance/aggregate.test.mjs; Pest Unit/AcceptanceAggregateWiringTest.php (source wiring only). No live release acceptance or finance closure claimed.

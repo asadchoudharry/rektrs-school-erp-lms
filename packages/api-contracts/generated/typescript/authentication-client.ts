@@ -16,8 +16,74 @@ export type IssuedAccessToken = {
   abilities: string[];
 };
 
+export type DiscoverSchoolContextsRequest = {
+  email: string;
+  password: string;
+};
+
+export type SchoolAcademicSessionOption = {
+  id: UUID;
+  code: string;
+  name: string;
+  starts_on: string | null;
+  ends_on: string | null;
+  is_current: boolean;
+};
+
+export type SchoolCampusOption = {
+  id: UUID;
+  name: string;
+  code: string;
+  timezone: string;
+  academic_sessions: SchoolAcademicSessionOption[];
+};
+
+export type SchoolInstitutionOption = {
+  id: UUID;
+  name: string;
+  timezone: string;
+  locale: string;
+  campuses: SchoolCampusOption[];
+};
+
+export type SchoolTenantContextOption = {
+  tenant: {
+    id: UUID;
+    name: string;
+    slug: string;
+    timezone: string;
+    locale: string;
+    currency: string;
+  };
+  membership: {
+    id: UUID;
+    role_key: string;
+    status: string;
+    access_state: "ready" | "mfa_enrollment_required" | "mfa_verification_required";
+  };
+  institutions: SchoolInstitutionOption[];
+};
+
 export class AuthenticationClient {
   constructor(private readonly baseUrl: string) {}
+
+  async discoverSchoolContexts(input: DiscoverSchoolContextsRequest): Promise<SchoolTenantContextOption[]> {
+    const response = await fetch(`${this.baseUrl}/api/v1/auth/school-contexts`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(input),
+    });
+
+    if (!response.ok) {
+      throw new Error(`School context discovery failed with ${response.status}`);
+    }
+
+    const document = (await response.json()) as {
+      data: { attributes: { contexts: SchoolTenantContextOption[] } };
+    };
+
+    return document.data.attributes.contexts;
+  }
 
   async issueToken(input: IssueAccessTokenRequest): Promise<IssuedAccessToken> {
     const response = await fetch(`${this.baseUrl}/api/v1/auth/tokens`, {

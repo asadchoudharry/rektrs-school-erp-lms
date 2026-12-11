@@ -7,11 +7,12 @@ use App\Domain\Identity\Support\IdentityEvidence;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 
 final class RequestTenantSupportSession
 {
     /**
-     * @param array{session_key:string,purpose_code:string,scopes:list<string>,approval_evidence_checksum:string} $input
+     * @param  array{session_key:string,purpose_code:string,scopes:list<string>,approval_evidence_checksum:string}  $input
      * @return array{session:TenantSupportSession,replayed:bool}
      */
     public function handle(User $actor, array $input): array
@@ -30,7 +31,7 @@ final class RequestTenantSupportSession
                     || $existingScopes !== $requestedScopes
                     || ! hash_equals($existing->approval_evidence_checksum, $input['approval_evidence_checksum'])
                 ) {
-                    throw \Illuminate\Validation\ValidationException::withMessages([
+                    throw ValidationException::withMessages([
                         'session_key' => 'Support session key was replayed with different purpose, scope or evidence.',
                     ]);
                 }

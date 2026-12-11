@@ -37,16 +37,38 @@ final class GovernedWellbeingOperations
         return DB::transaction(function () use ($actor, $input): array {
             $tenantId = $this->tenantContext->tenantId();
             $keyHash = $this->hash($input['policy_key']);
+            $actorHash = $this->actorHash($actor);
+
+            DB::select(
+                'SELECT pg_advisory_xact_lock(hashtextextended(?, 0))',
+                ["wellbeing-policy-version:{$tenantId}"],
+            );
+            DB::select(
+                'SELECT pg_advisory_xact_lock(hashtextextended(?, 0))',
+                ["wellbeing-policy-key:{$tenantId}:{$keyHash}"],
+            );
+
             $existing = DB::table('wellbeing_policy_versions')
                 ->where('tenant_id', $tenantId)
                 ->where('policy_key_hash', $keyHash)
                 ->lockForUpdate()
                 ->first();
             if ($existing) {
-                if (! hash_equals($existing->consent_rules_checksum, $input['consent_rules_checksum'])
-                    || ! hash_equals($existing->disclosure_rules_checksum, $input['disclosure_rules_checksum'])) {
+                $effectiveMatches = ($existing->effective_at === null && empty($input['effective_at']))
+                    || ($existing->effective_at !== null
+                        && ! empty($input['effective_at'])
+                        && Carbon::parse($existing->effective_at)->equalTo(Carbon::parse($input['effective_at'])));
+
+                if ((int) $existing->version !== (int) $input['version']
+                    || (int) $existing->clinical_retention_days !== (int) $input['clinical_retention_days']
+                    || (int) $existing->safeguarding_retention_days !== (int) $input['safeguarding_retention_days']
+                    || ! hash_equals($existing->safeguarding_thresholds_checksum, $input['safeguarding_thresholds_checksum'])
+                    || ! hash_equals($existing->consent_rules_checksum, $input['consent_rules_checksum'])
+                    || ! hash_equals($existing->disclosure_rules_checksum, $input['disclosure_rules_checksum'])
+                    || ! hash_equals($existing->requested_by_hash, $actorHash)
+                    || ! $effectiveMatches) {
                     throw ValidationException::withMessages([
-                        'policy_key' => 'Wellbeing-policy replay has conflicting consent or disclosure evidence.',
+                        'policy_key' => 'Wellbeing-policy replay has conflicting version, retention, requester or evidence.',
                     ]);
                 }
 
@@ -73,7 +95,7 @@ final class GovernedWellbeingOperations
                 'safeguarding_thresholds_checksum' => $input['safeguarding_thresholds_checksum'],
                 'consent_rules_checksum' => $input['consent_rules_checksum'],
                 'disclosure_rules_checksum' => $input['disclosure_rules_checksum'],
-                'requested_by_hash' => $this->actorHash($actor),
+                'requested_by_hash' => $actorHash,
                 'status' => 'pending_approval',
                 'effective_at' => $input['effective_at'] ?? null,
                 'created_at' => now(),
@@ -90,8 +112,36 @@ final class GovernedWellbeingOperations
         Gate::forUser($actor)->authorize('wellbeing.approve');
 
         return DB::transaction(function () use ($actor, $policyId, $input): object {
-            $policy = DB::table('wellbeing_policy_versions')->where('id', $policyId)->lockForUpdate()->firstOrFail();
+            $tenantId = $this->tenantContext->tenantId();
+            $policy = DB::table('wellbeing_policy_versions')
+                ->where('tenant_id', $tenantId)
+                ->where('id', $policyId)
+                ->lockForUpdate()
+                ->firstOrFail();
             $actorHash = $this->actorHash($actor);
+
+            if ($policy->status === 'published') {
+                $receipt = DB::table('wellbeing_audit_receipts')
+                    ->where('tenant_id', $tenantId)
+                    ->where('event_code', 'wellbeing.policy.published')
+                    ->where('aggregate_type', 'wellbeing_policy')
+                    ->where('aggregate_id', $policyId)
+                    ->where('actor_hash', $actorHash)
+                    ->where('evidence_checksum', $input['approval_evidence_checksum'])
+                    ->first();
+
+                if ($receipt !== null
+                    && hash_equals((string) $policy->approved_by_hash, $actorHash)
+                    && hash_equals($policy->consent_rules_checksum, $input['consent_rules_checksum'])
+                    && hash_equals($policy->disclosure_rules_checksum, $input['disclosure_rules_checksum'])) {
+                    return $policy;
+                }
+
+                throw ValidationException::withMessages([
+                    'policy' => 'Wellbeing policy approval replay has conflicting approver or evidence.',
+                ]);
+            }
+
             if ($policy->status !== 'pending_approval'
                 || hash_equals($policy->requested_by_hash, $actorHash)
                 || ! hash_equals($policy->consent_rules_checksum, $input['consent_rules_checksum'])
@@ -102,8 +152,9 @@ final class GovernedWellbeingOperations
             }
 
             DB::table('wellbeing_policy_versions')
-                ->where('tenant_id', $this->tenantContext->tenantId())
+                ->where('tenant_id', $tenantId)
                 ->where('status', 'published')
+                ->where('id', '<>', $policyId)
                 ->update(['status' => 'superseded', 'updated_at' => now()]);
             DB::table('wellbeing_policy_versions')->where('id', $policyId)->update([
                 'approved_by_hash' => $actorHash,
@@ -203,14 +254,47 @@ final class GovernedWellbeingOperations
         return DB::transaction(function () use ($actor, $input): array {
             $tenantId = $this->tenantContext->tenantId();
             $studentHash = $this->hash($input['student_reference']);
+            $actorHash = $this->actorHash($actor);
             $keyHash = $this->hash($input['encounter_key']);
+            $symptomCodes = array_values(array_unique($input['symptom_codes']));
+
+            DB::select(
+                'SELECT pg_advisory_xact_lock(hashtextextended(?, 0))',
+                ["wellbeing-clinic:{$tenantId}:{$keyHash}"],
+            );
+
             $existing = DB::table('wellbeing_clinic_encounters')
                 ->where('tenant_id', $tenantId)
                 ->where('encounter_key_hash', $keyHash)
+                ->lockForUpdate()
                 ->first();
             if ($existing) {
-                if (! hash_equals($existing->note_checksum, $input['note_checksum'])) {
-                    throw ValidationException::withMessages(['encounter_key' => 'Clinic-encounter replay has conflicting evidence.']);
+                $storedSymptoms = json_decode((string) $existing->symptom_codes, true);
+                $storedSymptoms = is_array($storedSymptoms) ? array_values($storedSymptoms) : [];
+                $emergencyOverride = (bool) ($input['emergency_override'] ?? false);
+                $followUpMatches = ($existing->follow_up_due_at === null && empty($input['follow_up_due_at']))
+                    || ($existing->follow_up_due_at !== null
+                        && ! empty($input['follow_up_due_at'])
+                        && Carbon::parse($existing->follow_up_due_at)->equalTo(Carbon::parse($input['follow_up_due_at'])));
+                $protocolMatches = ($existing->emergency_protocol_checksum === null && empty($input['emergency_protocol_checksum']))
+                    || ($existing->emergency_protocol_checksum !== null
+                        && ! empty($input['emergency_protocol_checksum'])
+                        && hash_equals($existing->emergency_protocol_checksum, $input['emergency_protocol_checksum']));
+
+                if (! hash_equals($existing->student_reference_hash, $studentHash)
+                    || ! hash_equals($existing->recorded_by_hash, $actorHash)
+                    || $storedSymptoms !== $symptomCodes
+                    || $existing->action_code !== $input['action_code']
+                    || $existing->disposition_code !== $input['disposition_code']
+                    || ! hash_equals($existing->note_checksum, $input['note_checksum'])
+                    || $existing->guardian_notification_status !== $input['guardian_notification_status']
+                    || (bool) $existing->emergency_override !== $emergencyOverride
+                    || ! $protocolMatches
+                    || ! Carbon::parse($existing->occurred_at)->equalTo(Carbon::parse($input['occurred_at']))
+                    || ! $followUpMatches) {
+                    throw ValidationException::withMessages([
+                        'encounter_key' => 'Clinic-encounter replay has conflicting learner, actor, clinical or emergency evidence.',
+                    ]);
                 }
 
                 return ['data' => $existing, 'replayed' => true];
@@ -239,8 +323,8 @@ final class GovernedWellbeingOperations
                 'campus_id' => $input['campus_id'] ?? null,
                 'encounter_key_hash' => $keyHash,
                 'student_reference_hash' => $studentHash,
-                'recorded_by_hash' => $this->actorHash($actor),
-                'symptom_codes' => json_encode(array_values(array_unique($input['symptom_codes']))),
+                'recorded_by_hash' => $actorHash,
+                'symptom_codes' => json_encode($symptomCodes, JSON_THROW_ON_ERROR),
                 'action_code' => $input['action_code'],
                 'disposition_code' => $input['disposition_code'],
                 'note_checksum' => $input['note_checksum'],

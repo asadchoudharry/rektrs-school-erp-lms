@@ -10,14 +10,18 @@ use App\Domain\Sis\Models\Student;
 use App\Domain\Sis\Models\StudentProfileCorrectionRequest;
 use App\Domain\Sis\Support\StudentProfileCorrectionFingerprint;
 use App\Models\User;
+use DateTimeImmutable;
+use DateTimeInterface;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
-use DateTimeImmutable;
 
 final class RequestStudentProfileCorrection
 {
-    /** @return array{correction:StudentProfileCorrectionRequest,replayed:bool} */
+    /**
+     * @param  array<string, mixed>  $input
+     * @return array{correction:StudentProfileCorrectionRequest,replayed:bool}
+     */
     public function handle(User $actor, string $studentId, array $input, string $idempotencyKey): array
     {
         Gate::forUser($actor)->authorize('sis.students.profile.correct');
@@ -77,7 +81,9 @@ final class RequestStudentProfileCorrection
 
             $guardian = $this->lockedGuardian($student, $input);
             $household = $this->lockedHousehold($student, $input);
-            $changes = $this->normalizeChanges($input['changes']);
+            /** @var array<string, mixed> $requestedChanges */
+            $requestedChanges = $input['changes'];
+            $changes = $this->normalizeChanges($requestedChanges);
             $before = $this->snapshot($student, $guardian, $household, array_keys($changes));
             $proposed = array_replace($before, $changes);
             if ($before === $proposed) {
@@ -138,6 +144,7 @@ final class RequestStudentProfileCorrection
         }, attempts: 3);
     }
 
+    /** @param array<string, mixed> $input */
     private function lockedGuardian(Student $student, array $input): ?Guardian
     {
         if (! isset($input['guardian_id'])) {
@@ -158,6 +165,7 @@ final class RequestStudentProfileCorrection
         return $guardian;
     }
 
+    /** @param array<string, mixed> $input */
     private function lockedHousehold(Student $student, array $input): ?Household
     {
         if (! isset($input['expected_household_version'])) {
@@ -177,6 +185,10 @@ final class RequestStudentProfileCorrection
         return $household;
     }
 
+    /**
+     * @param  array<string, mixed>  $changes
+     * @return array<string, mixed>
+     */
     private function normalizeChanges(array $changes): array
     {
         foreach ($changes as $key => $value) {
@@ -196,6 +208,7 @@ final class RequestStudentProfileCorrection
         return $changes;
     }
 
+    /** @param array<string, mixed> $input */
     private function assertInput(array $input, string $idempotencyKey): void
     {
         if (strlen($idempotencyKey) < 16 || strlen($idempotencyKey) > 180) {
@@ -252,13 +265,17 @@ final class RequestStudentProfileCorrection
         }
     }
 
+    /**
+     * @param  list<string>  $keys
+     * @return array<string, mixed>
+     */
     private function snapshot(Student $student, ?Guardian $guardian, ?Household $household, array $keys): array
     {
         $values = [
             'given_name' => $student->given_name,
             'middle_name' => $student->middle_name,
             'family_name' => $student->family_name,
-            'date_of_birth' => $student->date_of_birth?->toDateString(),
+            'date_of_birth' => $this->dateString($student->date_of_birth),
             'gender' => $student->gender,
             'student_email' => $student->email_ciphertext,
             'student_phone' => $student->phone_ciphertext,
@@ -273,10 +290,20 @@ final class RequestStudentProfileCorrection
         return array_intersect_key($values, array_flip($keys));
     }
 
+    /** @param array<string, mixed> $values */
     private function checksum(array $values): string
     {
         ksort($values, SORT_STRING);
 
         return hash('sha256', json_encode($values, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES));
+    }
+
+    private function dateString(mixed $value): ?string
+    {
+        if ($value instanceof DateTimeInterface) {
+            return $value->format('Y-m-d');
+        }
+
+        return $value === null ? null : (string) $value;
     }
 }

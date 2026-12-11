@@ -1,6 +1,5 @@
 <?php
 
-use App\Contracts\Tenancy\TenantContext;
 use App\Domain\Sis\Actions\DecideStudentProfileCorrection;
 use App\Domain\Sis\Actions\RequestStudentProfileCorrection;
 use App\Domain\Sis\Models\Guardian;

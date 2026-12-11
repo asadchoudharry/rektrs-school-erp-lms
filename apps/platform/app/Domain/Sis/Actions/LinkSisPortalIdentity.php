@@ -4,10 +4,10 @@ namespace App\Domain\Sis\Actions;
 
 use App\Contracts\Tenancy\TenantContext;
 use App\Domain\ControlPlane\Models\AuditEvent;
+use App\Domain\Identity\Models\TenantMembership;
 use App\Domain\Sis\Models\Guardian;
 use App\Domain\Sis\Models\SisPortalIdentity;
 use App\Domain\Sis\Models\Student;
-use App\Domain\Identity\Models\TenantMembership;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -15,7 +15,10 @@ use Illuminate\Validation\ValidationException;
 
 final class LinkSisPortalIdentity
 {
-    /** @param array<string, mixed> $input @return array{identity:SisPortalIdentity,replayed:bool} */
+    /**
+     * @param  array<string, mixed>  $input
+     * @return array{identity:SisPortalIdentity,replayed:bool}
+     */
     public function handle(User $actor, array $input, string $idempotencyKey): array
     {
         Gate::forUser($actor)->authorize('sis.portals.manage');

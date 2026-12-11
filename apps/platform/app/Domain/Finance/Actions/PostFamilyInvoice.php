@@ -30,7 +30,7 @@ final class PostFamilyInvoice
     ) {}
 
     /**
-     * @param array<string, mixed> $input
+     * @param  array<string, mixed>  $input
      * @return array{document:FinanceDocument,replayed:bool}
      */
     public function handle(User $actor, FamilyAccount $account, array $input, string $idempotencyKey): array

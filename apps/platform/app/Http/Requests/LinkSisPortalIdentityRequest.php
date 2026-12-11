@@ -12,6 +12,7 @@ final class LinkSisPortalIdentityRequest extends FormRequest
         return $this->user()?->can('sis.portals.manage') ?? false;
     }
 
+    /** @return array<string, mixed> */
     public function rules(): array
     {
         return [

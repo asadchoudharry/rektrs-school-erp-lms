@@ -68,6 +68,7 @@ final class RequestTenantDataExport
                         'export_key' => 'Export key was replayed with different purpose or scope.',
                     ]);
                 }
+
                 return ['export' => $existing, 'replayed' => true];
             }
 

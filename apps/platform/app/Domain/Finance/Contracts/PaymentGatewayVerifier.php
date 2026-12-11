@@ -8,7 +8,7 @@ interface PaymentGatewayVerifier
     public function verify(string $provider, array $payload, string $signature): bool;
 
     /**
-     * @param array<string, mixed> $payload
+     * @param  array<string, mixed>  $payload
      * @return array{
      *   event_id:string,
      *   event_type:string,

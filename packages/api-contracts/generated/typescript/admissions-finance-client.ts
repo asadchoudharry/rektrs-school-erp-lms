@@ -326,7 +326,7 @@ export class AdmissionsFinanceApiClient {
   constructor(
     private readonly baseUrl: string,
     private readonly context: AdmissionsFinanceContext,
-    private readonly transport: HttpTransport = fetch,
+    private readonly transport: HttpTransport = (input, init) => globalThis.fetch(input, init),
   ) {}
 
   getAdmissionsOverview(): Promise<AdmissionsOverviewDocument> {

@@ -20,14 +20,18 @@ final class GovernedCareerAlumniOperations
             ->where('tenant_id', $this->tenantContext->tenantId())
             ->orderByDesc('opens_at');
         foreach (['opportunity_type', 'status'] as $filter) {
-            if (! empty($filters[$filter])) $query->where($filter, $filters[$filter]);
+            if (! empty($filters[$filter])) {
+                $query->where($filter, $filters[$filter]);
+            }
         }
+
         return $query->paginate((int) ($filters['per_page'] ?? 25));
     }
 
     public function stagePolicy(User $actor, array $input): array
     {
         Gate::forUser($actor)->authorize('career.manage');
+
         return DB::transaction(function () use ($actor, $input): array {
             $tenantId = $this->tenantContext->tenantId();
             $keyHash = $this->hash($input['policy_key']);
@@ -37,12 +41,14 @@ final class GovernedCareerAlumniOperations
                 if (! hash_equals($existing->portfolio_rules_checksum, $input['portfolio_rules_checksum'])) {
                     throw ValidationException::withMessages(['policy_key' => 'Career policy replay conflicts with governed evidence.']);
                 }
+
                 return ['data' => $existing, 'replayed' => true];
             }
             $latest = (int) DB::table('career_policy_versions')->where('tenant_id', $tenantId)->max('version');
             if ($input['version'] !== $latest + 1) {
                 throw ValidationException::withMessages(['version' => 'Career policy versions must advance monotonically without gaps.']);
             }
+
             return $this->insert($actor, 'career_policy_versions', [
                 'version' => $input['version'],
                 'policy_key_hash' => $keyHash,
@@ -60,6 +66,7 @@ final class GovernedCareerAlumniOperations
     public function approvePolicy(User $actor, string $policyId, array $input): object
     {
         Gate::forUser($actor)->authorize('career.approve');
+
         return DB::transaction(function () use ($actor, $policyId, $input): object {
             $policy = DB::table('career_policy_versions')->where('id', $policyId)->lockForUpdate()->firstOrFail();
             $actorHash = $this->actorHash($actor);
@@ -75,6 +82,7 @@ final class GovernedCareerAlumniOperations
                 'approved_by_hash' => $actorHash, 'status' => 'published', 'updated_at' => now(),
             ]);
             $this->receipt($actor, 'career.policy.published', 'career_policy', $policyId, $input['approval_evidence_checksum']);
+
             return DB::table('career_policy_versions')->where('id', $policyId)->first();
         }, attempts: 3);
     }
@@ -82,6 +90,7 @@ final class GovernedCareerAlumniOperations
     public function createPortfolio(User $actor, array $input): array
     {
         Gate::forUser($actor)->authorize('career.portfolio');
+
         return $this->idempotentInsert($actor, 'learner_portfolios', 'portfolio_key_hash', $input['portfolio_key'], [
             'learner_reference_hash' => $this->hash($input['learner_reference']),
             'version' => $input['version'],
@@ -100,6 +109,7 @@ final class GovernedCareerAlumniOperations
         if ($portfolio->status === 'revoked') {
             throw ValidationException::withMessages(['portfolio' => 'Revoked portfolios cannot accept new evidence.']);
         }
+
         return $this->idempotentInsert($actor, 'portfolio_evidence_items', 'evidence_key_hash', $input['evidence_key'], [
             'portfolio_id' => $portfolioId,
             'evidence_type' => $input['evidence_type'],
@@ -114,6 +124,7 @@ final class GovernedCareerAlumniOperations
     public function publishPortfolio(User $actor, string $portfolioId, array $input): array
     {
         Gate::forUser($actor)->authorize('career.publish');
+
         return DB::transaction(function () use ($actor, $portfolioId, $input): array {
             $portfolio = DB::table('learner_portfolios')->where('id', $portfolioId)->lockForUpdate()->firstOrFail();
             $verified = DB::table('portfolio_evidence_items')->where('portfolio_id', $portfolioId)
@@ -133,6 +144,7 @@ final class GovernedCareerAlumniOperations
             DB::table('learner_portfolios')->where('id', $portfolioId)->update([
                 'visibility' => $input['audience_code'], 'status' => 'published', 'updated_at' => now(),
             ]);
+
             return $receipt;
         }, attempts: 3);
     }
@@ -140,6 +152,7 @@ final class GovernedCareerAlumniOperations
     public function createOpportunity(User $actor, array $input): array
     {
         Gate::forUser($actor)->authorize('career.opportunity');
+
         return $this->idempotentInsert($actor, 'career_opportunities', 'opportunity_key_hash', $input['opportunity_key'], [
             'provider_reference_hash' => $this->hash($input['provider_reference']),
             'opportunity_type' => $input['opportunity_type'],
@@ -156,6 +169,7 @@ final class GovernedCareerAlumniOperations
     public function approveOpportunity(User $actor, string $opportunityId, array $input): object
     {
         Gate::forUser($actor)->authorize('career.approve');
+
         return DB::transaction(function () use ($actor, $opportunityId, $input): object {
             $opportunity = DB::table('career_opportunities')->where('id', $opportunityId)->lockForUpdate()->firstOrFail();
             if ($opportunity->status !== 'pending_approval' || hash_equals($opportunity->requested_by_hash, $this->actorHash($actor))
@@ -167,6 +181,7 @@ final class GovernedCareerAlumniOperations
                 'approved_by_hash' => $this->actorHash($actor), 'status' => 'published', 'updated_at' => now(),
             ]);
             $this->receipt($actor, 'career.opportunity.published', 'career_opportunity', $opportunityId, $input['approval_evidence_checksum']);
+
             return DB::table('career_opportunities')->where('id', $opportunityId)->first();
         }, attempts: 3);
     }
@@ -180,6 +195,7 @@ final class GovernedCareerAlumniOperations
             || $portfolio->status !== 'published') {
             throw ValidationException::withMessages(['application' => 'Application requires an open approved opportunity and a published portfolio.']);
         }
+
         return $this->idempotentInsert($actor, 'career_applications', 'application_key_hash', $input['application_key'], [
             'opportunity_id' => $opportunityId,
             'learner_reference_hash' => $this->hash($input['learner_reference']),
@@ -194,6 +210,7 @@ final class GovernedCareerAlumniOperations
     public function transitionApplication(User $actor, string $applicationId, array $input): object
     {
         Gate::forUser($actor)->authorize('career.review');
+
         return DB::transaction(function () use ($actor, $applicationId, $input): object {
             $application = DB::table('career_applications')->where('id', $applicationId)->lockForUpdate()->firstOrFail();
             $latest = (int) DB::table('career_application_events')->where('application_id', $applicationId)->max('sequence');
@@ -211,6 +228,7 @@ final class GovernedCareerAlumniOperations
                 'state' => $input['transition_code'], 'updated_at' => now(),
             ]);
             $this->receipt($actor, 'career.application.transitioned', 'career_application', $applicationId, $input['decision_checksum']);
+
             return DB::table('career_applications')->where('id', $applicationId)->first();
         }, attempts: 3);
     }
@@ -222,6 +240,7 @@ final class GovernedCareerAlumniOperations
         if (! in_array($application->state, ['selected', 'offered', 'accepted'], true)) {
             throw ValidationException::withMessages(['application_id' => 'Placement verification requires a selected or accepted application.']);
         }
+
         return $this->idempotentInsert($actor, 'career_placements', 'placement_key_hash', $input['placement_key'], [
             'application_id' => $input['application_id'],
             'provider_reference_hash' => $this->hash($input['provider_reference']),
@@ -239,6 +258,7 @@ final class GovernedCareerAlumniOperations
         if (! $input['graduation_confirmed']) {
             throw ValidationException::withMessages(['graduation_confirmed' => 'Alumni transition requires final graduation evidence.']);
         }
+
         return $this->idempotentInsert($actor, 'alumni_profiles', 'transition_key_hash', $input['transition_key'], [
             'learner_reference_hash' => $this->hash($input['learner_reference']),
             'alumni_reference_hash' => $this->hash($input['alumni_reference']),
@@ -257,6 +277,7 @@ final class GovernedCareerAlumniOperations
         if ($alumni->status !== 'active' || now()->gte($alumni->consent_expires_at)) {
             throw ValidationException::withMessages(['alumni_profile_id' => 'Mentorship requires active alumni consent and safeguarding evidence.']);
         }
+
         return $this->idempotentInsert($actor, 'alumni_mentorship_matches', 'match_key_hash', $input['match_key'], [
             'alumni_profile_id' => $input['alumni_profile_id'],
             'learner_reference_hash' => $this->hash($input['learner_reference']),
@@ -273,6 +294,7 @@ final class GovernedCareerAlumniOperations
     public function recordEngagement(User $actor, array $input): array
     {
         Gate::forUser($actor)->authorize('career.alumni');
+
         return $this->idempotentInsert($actor, 'alumni_engagements', 'engagement_key_hash', $input['engagement_key'], [
             'alumni_profile_id' => $input['alumni_profile_id'],
             'engagement_type' => $input['engagement_type'],
@@ -290,6 +312,7 @@ final class GovernedCareerAlumniOperations
         if ($input['control_count'] !== 22 || $input['passed_control_count'] !== 22 || $input['blocking_item_count'] !== 0) {
             throw ValidationException::withMessages(['controls' => 'Career and alumni reconciliation requires exact control totals and zero blockers.']);
         }
+
         return $this->idempotentInsert($actor, 'career_reconciliations', 'reconciliation_key_hash', $input['reconciliation_key'], [
             'snapshot_checksum' => $input['snapshot_checksum'],
             'portfolio_count' => $input['portfolio_count'],
@@ -312,7 +335,10 @@ final class GovernedCareerAlumniOperations
             $keyHash = $this->hash($key);
             $existing = DB::table($table)->where('tenant_id', $this->tenantContext->tenantId())
                 ->where($keyColumn, $keyHash)->lockForUpdate()->first();
-            if ($existing) return ['data' => $existing, 'replayed' => true];
+            if ($existing) {
+                return ['data' => $existing, 'replayed' => true];
+            }
+
             return $this->insert($actor, $table, array_merge([$keyColumn => $keyHash], $values), $event, $type, $checksum);
         }, attempts: 3);
     }
@@ -325,6 +351,7 @@ final class GovernedCareerAlumniOperations
             'created_at' => now(), 'updated_at' => now(),
         ], $values));
         $this->receipt($actor, $event, $type, $id, $checksum);
+
         return ['data' => DB::table($table)->where('id', $id)->first(), 'replayed' => false];
     }
 

@@ -3,11 +3,16 @@
 namespace App\Providers;
 
 use App\Contracts\Tenancy\TenantContext;
+use App\Domain\Communication\Contracts\SendqonSendMaterial;
+use App\Domain\Communication\Providers\DatabaseSendqonSendMaterial;
+use App\Domain\Identity\Contracts\MfaChallengeBroker;
+use App\Domain\Identity\Support\EncryptedTotpChallengeBroker;
 use App\Domain\Intelligence\Contracts\EducationalAiProvider;
 use App\Domain\Intelligence\Providers\OpenAiEducationalAssistant;
+use App\Domain\Onboarding\Support\SystemActor;
 use App\Models\User;
-use App\Support\Tenancy\RequestTenantContext;
 use App\Support\Tenancy\PostgresTenantScope;
+use App\Support\Tenancy\RequestTenantContext;
 use App\Support\Tenancy\TenantSupportAccess;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -24,15 +29,19 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->scoped(PostgresTenantScope::class);
         $this->app->scoped(TenantSupportAccess::class);
         $this->app->singleton(EducationalAiProvider::class, OpenAiEducationalAssistant::class);
+        $this->app->bind(MfaChallengeBroker::class, EncryptedTotpChallengeBroker::class);
+        $this->app->bind(SendqonSendMaterial::class, DatabaseSendqonSendMaterial::class);
     }
 
     public function boot(): void
     {
         Gate::before(
-            fn (User $user, string $ability): ?bool => $user->isPlatformIdentity()
-                && ! $user->isPlatformOperatorReady()
-                    ? false
-                    : null,
+            fn (User $user, string $ability): ?bool => $user->platform_role === 'platform_system'
+                ? SystemActor::allows($user, $ability)
+                : ($user->isPlatformIdentity()
+                    && ! $user->isPlatformOperatorReady()
+                        ? false
+                        : null),
         );
 
         RateLimiter::for('auth-token', function (Request $request): array {
@@ -45,6 +54,40 @@ final class AppServiceProvider extends ServiceProvider
                 Limit::perMinute((int) config('auth.login_ip_attempts_per_minute', 30))
                     ->by(hash('sha256', $ipAddress)),
             ];
+        });
+        RateLimiter::for('owner-setup-auth', function (Request $request): array {
+            $email = Str::lower(trim((string) $request->input('email')));
+            $ipAddress = (string) $request->ip();
+
+            return [
+                Limit::perMinute(5)->by('owner-setup-email:'.hash('sha256', $email.'|'.$ipAddress)),
+                Limit::perMinute(30)->by('owner-setup-ip:'.hash('sha256', $ipAddress)),
+            ];
+        });
+        RateLimiter::for('owner-setup-data', function (Request $request): Limit {
+            return Limit::perMinute(30)->by('owner-setup-data:'.hash('sha256', (string) $request->ip().'|'.(string) $request->user()?->getAuthIdentifier()));
+        });
+        RateLimiter::for('school-signup', function (Request $request): array {
+            $ip = hash('sha256', (string) $request->ip());
+
+            return [
+                Limit::perHour(10)->by('signup-hour:'.$ip),
+                Limit::perDay(15)->by('signup-day:'.$ip),
+            ];
+        });
+        RateLimiter::for('self-service-signup', function (Request $request): array {
+            $ip = hash('sha256', (string) $request->ip());
+            $email = $request->input('owner_email');
+            $recipient = hash_hmac('sha256', is_string($email) ? Str::lower(trim($email)) : '', (string) config('app.key'));
+
+            return [
+                Limit::perHour(10)->by('self-service-ip:'.$ip),
+                Limit::perDay(15)->by('self-service-day:'.$ip),
+                Limit::perHour(5)->by('self-service-recipient:'.$recipient),
+            ];
+        });
+        RateLimiter::for('school-signup-status', function (Request $request): Limit {
+            return Limit::perMinute(30)->by('signup-status:'.hash('sha256', (string) $request->ip()));
         });
         RateLimiter::for(
             'platform-mfa',
@@ -685,6 +728,14 @@ final class AppServiceProvider extends ServiceProvider
             'sis.students.graduate',
             'sis.students.readmit',
             'sis.students.read',
+            'sis.student_id.issue',
+            'sis.student_id.print',
+            'sis.student_id.qr.release',
+            'sis.student_id.qr.verify',
+            'operations.staff_id.issue',
+            'operations.staff_id.print',
+            'operations.staff_id.qr.release',
+            'operations.staff_id.qr.verify',
             'sis.students.profile.correct',
             'sis.students.profile.approve',
             'sis.households.transfer.request',
@@ -701,6 +752,12 @@ final class AppServiceProvider extends ServiceProvider
             'timetable.substitutions.request',
             'timetable.substitutions.approve',
             'attendance.registers.submit',
+            'rewards.points.award',
+            'rewards.points.read',
+            'rewards.badges.read',
+            'rewards.badges.manage',
+            'rewards.badges.award',
+            'rewards.leaderboard.read',
             'attendance.corrections.request',
             'attendance.corrections.approve',
             'staff_attendance.registers.submit',
@@ -726,6 +783,7 @@ final class AppServiceProvider extends ServiceProvider
             'finance.fee_assignments.manage',
             'finance.invoices.post',
             'finance.payments.collect',
+            'finance.gateways.manage',
             'finance.concessions.decide',
             'finance.refunds.decide',
             'finance.receipts.generate',
@@ -746,17 +804,64 @@ final class AppServiceProvider extends ServiceProvider
             'lms.submissions.create',
             'lms.gradebook.manage',
             'lms.quiz_attempts.create',
+            'question_bank.read',
+            'question_bank.author',
+            'question_bank.review',
+            'question_bank.assemble',
+            'question_bank.results.record',
+            'question_bank.analysis.read',
             'live_classes.sessions.manage',
             'live_classes.attendance.ingest',
             'communications.campaigns.create',
             'communications.campaigns.approve',
+            'communications.templates.manage',
+            'communications.templates.publish',
+            'communications.providers.manage',
+            'cafeteria.catalog.read',
+            'cafeteria.catalog.manage',
+            'sports.registers.read',
+            'sports.registers.create',
+            'sports.registers.update',
             'operations.overview.read',
             'operations.people.read',
             'operations.library.read',
+            'operations.library.categories.manage',
             'operations.transport.read',
             'operations.hostel.read',
+            'operations.hostel.fees.read',
+            'operations.hostel.fees.manage',
+            'operations.hostel.fees.bill',
+            'operations.hostel.fees.collect',
+            'operations.hostel.visitors.read',
+            'operations.hostel.visitors.register',
+            'operations.hostel.visitors.transition',
             'operations.inventory.read',
             'operations.front_office.read',
+            'operations.front_office.calls.read',
+            'operations.front_office.calls.register',
+            'operations.front_office.visits.register',
+            'operations.front_office.visits.transition',
+            'operations.inventory.movements.post',
+            'operations.library.issue',
+            'operations.transport.events.record',
+            'operations.payroll.approve',
+            'operations.employees.create',
+            'operations.employees.transition',
+            'operations.front_office.visits.register',
+            'operations.front_office.visits.transition',
+            'operations.hostel.allocate',
+            'operations.hostel.leave.decide',
+            'operations.leave.decide',
+            'operations.library.fines.post',
+            'operations.library.reservations.create',
+            'operations.library.return',
+            'operations.payroll.exports.generate',
+            'operations.payroll.prepare',
+            'operations.procurement.requisitions.create',
+            'operations.procurement.requisitions.decide',
+            'operations.recruitment.manage',
+            'operations.service_desk.tickets.create',
+            'operations.transport.location.record',
             'lms.interoperability.import',
             'lms.interoperability.approve',
             'lms.xapi.ingest',

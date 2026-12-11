@@ -1,6 +1,6 @@
 # Phase 7 acceptance — operational modules
 
-Status: **In progress — source controls are implemented and executable runtime acceptance is pending**.
+Status: **In progress — the repository Laravel/PostgreSQL/Valkey gate now passes for the checkpoint-63 custody/payroll hardening slice; device/provider, approved-data and authenticated operational acceptance remain pending**.
 
 ## Source-complete evidence
 
@@ -44,9 +44,22 @@ Status: **In progress — source controls are implemented and executable runtime
 - Memory-only runtime authentication; connected mode never falls back to
   rehearsal counts or fake custody, money and safety actions.
 
+## Checkpoint-63 runtime evidence
+
+- Inventory movement, library issue and transport boarding identities are
+  advisory-serialized and exact retries are actor/evidence bound.
+- Pre-hardening audit receipts retain compatibility only when the legacy key
+  hash, actor and every persisted business field still match; drifted or
+  unverifiable retries fail closed.
+- Payroll decisions reject invalid transitions and accept an already-decided
+  replay only when the original approver and control checksum evidence match.
+- The required operations mutation abilities are now wired through tenant
+  permission checks, and the Source Quality plus PostgreSQL/Valkey runtime gates
+  passed on the merged slice.
+
 ## Runtime acceptance still required
 
-- Execute Laravel migrations, Pest journeys and adversarial RLS tests.
+- Extend the passing repository Laravel/PostgreSQL/Valkey coverage through authenticated role/browser, device-provider and adversarial cross-tenant acceptance.
 - Bind country-pack payroll rules and official bank/export renderers.
 - Bind barcode/RFID/NFC/GPS fixtures, scanner hardware, retry queues and
   tenant-isolated object storage.

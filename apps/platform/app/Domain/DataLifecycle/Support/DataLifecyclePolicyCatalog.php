@@ -7,6 +7,7 @@ use Illuminate\Validation\ValidationException;
 final class DataLifecyclePolicyCatalog
 {
     public const DATA_REGIONS = ['pk', 'ksa', 'uae', 'eu', 'uk', 'us'];
+
     public const DATASETS = [
         'identity',
         'academics',
@@ -17,10 +18,15 @@ final class DataLifecyclePolicyCatalog
         'analytics',
         'audit',
     ];
+
     public const REQUEST_TYPES = ['access', 'correction', 'erasure', 'portability', 'restriction'];
+
     public const JURISDICTIONS = ['pk', 'ksa', 'uae', 'gdpr', 'uk_gdpr', 'coppa'];
+
     public const RETENTION_MIN_DAYS = 1;
+
     public const RETENTION_MAX_DAYS = 3650;
+
     public const EXPORT_MAX_HOURS = 72;
 
     public static function assertRetentionRules(array $rules): void

@@ -24,10 +24,10 @@ export const featureCompletionMatrix: Array<{
     database: "Implemented",
     writeApi: "Implemented",
     readApi: "Partial",
-    connectedUi: "Rehearsal",
+    connectedUi: "Partial",
     executableQa: "Pending runtime",
     productionData: "External",
-    next: "Add operational read models and connect tenant-admin screens after runtime proof.",
+    next: "Platform fresh setup is source-connected; accept owner accounts, native new academic/student records and authenticated role journeys.",
   },
   {
     module: "SIS & student lifecycle",
@@ -313,9 +313,9 @@ export const currentVerticalSlice = [
   { title: "Explainable entitlement decisions", state: "Source complete", detail: "Every allow or deny receipt keeps a bounded reason, entitlement version, pseudonymous subject hash and checksum; kill switches override every rollout." },
   { title: "Sanitized entitlement reconciliation", state: "Source complete", detail: "A deterministic 30-row fixture passes 13/13 policy, tenant, privacy, quota, rollout, checksum and control-total checks with zero blockers." },
   { title: "Entitlement runtime acceptance", state: "Pending runtime", detail: "PostgreSQL forced RLS, concurrent quota consumption, cache invalidation, full HTTP/queue/mobile enforcement and approved production data still gate Phase 2 completion." },
-  { title: "Tenant onboarding and provisioning completion", state: "Source complete", detail: "New institutions stay fail-closed in onboarding until seven immutable setup steps, a separately reviewed import plan, zero blockers and maker-checker activation all pass." },
-  { title: "Sanitized onboarding reconciliation", state: "Source complete", detail: "A deterministic 24-row fixture passes 11/11 tenant, step, checksum, import, approval, status and linkage controls with zero blockers while remaining non-production evidence." },
-  { title: "Onboarding runtime acceptance", state: "Pending runtime", detail: "Real PostgreSQL forced RLS, mail/MFA/DNS providers, approved Smart School data, concurrency attacks and authenticated owner/operations activation approvals still gate Phase 2 completion." },
+  { title: "Tenant onboarding and provisioning completion", state: "Source complete", detail: "New institutions require seven immutable fresh setup steps, verified empty startup, zero blockers and independent activation. The authenticated platform console records reviewed evidence and reloads server truth; legacy imports are disabled." },
+  { title: "Sanitized onboarding reconciliation", state: "Source complete", detail: "Historical optional migration reference: a deterministic 24-row fixture covers 11 controls. It does not populate new schools or gate the fresh SaaS workflow." },
+  { title: "Onboarding runtime acceptance", state: "Pending runtime", detail: "Fresh setup repository HTTP gate passed (126 tests, 972 assertions). Merged runtime and checkpoint-72 live marker/health passed. Authenticated owner/browser journeys, native new-data acceptance and mail/MFA/DNS providers remain pending. No old school data is required." },
   { title: "Platform subscription and billing completion", state: "Source complete", detail: "Immutable plan versions, expected-version subscription changes, separate SaaS invoices, double-entry ledger, signed gateway events, dunning and usage controls now share one commercial truth boundary." },
   { title: "Sanitized billing reconciliation", state: "Source complete", detail: "A deterministic 34-row fixture passes 10/10 row, invoice, line, ledger, gateway, usage and dunning controls with zero blockers while remaining explicitly non-production evidence." },
   { title: "Billing provider runtime acceptance", state: "Pending runtime", detail: "Real PostgreSQL forced RLS, official Stripe/PayPal/JazzCash/Easypaisa/2Checkout sandboxes, tax/accounting review, rendering, dunning workers and approved production-data reconciliation still gate Phase 2 completion." },
@@ -411,3 +411,4 @@ export const remainingWorkstreams = [
   ["Accessibility and UAT", "Complete WCAG 2.2 AA, English/Urdu/Arabic/RTL device checks and authenticated sign-off across the four role cohorts."],
   ["Authorized production cutover", "Prepare and separately approve the release candidate, final backup, delta migration, go/no-go, traffic switch, stabilization and rollback evidence."],
 ];
+

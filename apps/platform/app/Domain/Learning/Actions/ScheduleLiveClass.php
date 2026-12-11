@@ -14,7 +14,7 @@ use Illuminate\Validation\ValidationException;
 final class ScheduleLiveClass
 {
     /**
-     * @param array<string, mixed> $input
+     * @param  array<string, mixed>  $input
      * @return array{session:LiveClassSession,replayed:bool}
      */
     public function handle(User $actor, array $input): array

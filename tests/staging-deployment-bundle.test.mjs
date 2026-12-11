@@ -25,20 +25,28 @@ test("gateway sends API paths to Laravel before frontend fallback", () => {
 });
 
 test("all connected workspaces use the build-time staging API origin", () => {
-  const workspaces = [
+  const directWorkspaces = [
     "app/sis-workspace.tsx",
     "app/academic-operations-workspace.tsx",
     "app/admissions-finance-workspace.tsx",
     "app/lms-communications-workspace.tsx",
+  ];
+  for (const workspace of directWorkspaces) {
+    assert.match(read(workspace), /baseUrl: defaultRuntimeBaseUrl\(\)/, workspace);
+  }
+  assert.match(read("app/school-session.tsx"), /baseUrl: defaultRuntimeBaseUrl\(\)/);
+  for (const workspace of [
     "app/operations-workspace.tsx",
     "app/student-care-workspace.tsx",
     "app/analytics-ai-workspace.tsx",
     "app/mobile-workspace.tsx",
     "app/release-workspace.tsx",
-  ];
-  for (const workspace of workspaces) {
-    assert.match(read(workspace), /baseUrl: defaultRuntimeBaseUrl\(\)/, workspace);
+  ]) {
+    assert.match(read(workspace), /useSchoolSession/, workspace);
   }
+  const sharedModal = read("app/shared-school-session-modal.tsx");
+  assert.match(sharedModal, /initialSchoolCredentials/);
+  assert.doesNotMatch(sharedModal, /Laravel API URL/);
   assert.match(read("app/runtime-origin.ts"), /NEXT_PUBLIC_RUNTIME_API_URL/);
 });
 
@@ -69,11 +77,14 @@ test("Dokploy topology delegates TLS and exposes only the internal gateway", () 
 test("Dokploy gateway routes API first without owning public TLS", () => {
   const caddy = read("docker/gateway/Caddyfile");
   const apiPosition = caddy.indexOf("@laravel path /api/*");
-  const frontendPosition = caddy.indexOf("reverse_proxy frontend:3000");
+  const appPosition = caddy.indexOf("dynamic a app 8000");
+  const frontendPosition = caddy.indexOf("dynamic a frontend 3000");
   assert.match(caddy, /auto_https off/);
   assert.match(caddy, /:8080/);
   assert.ok(apiPosition >= 0);
-  assert.ok(frontendPosition > apiPosition);
+  assert.ok(appPosition > apiPosition);
+  assert.ok(frontendPosition > appPosition);
+  assert.match(caddy, /refresh 5s/);
   assert.match(read("docker/gateway/Dockerfile"), /EXPOSE 8080/);
   assert.match(read("docker/postgres/Dockerfile"), /COPY docker\/postgres\/init\/10-school-roles\.sh/);
 });

@@ -1,7 +1,11 @@
 # Phase 3 Smart School to Laravel SIS map
 
-Status: lifecycle and reconciliation source adaptation implemented; executable
-Laravel/PostgreSQL and production-data reconciliation remain acceptance gates.
+**Fresh SaaS scope:** Legacy SQL is a feature/schema reference only. Old student/family/enrollment data is excluded; migration/reconciliation is not the active backlog. New school onboarding and native new records own acceptance.
+
+
+Status: lifecycle, privacy-safe SQL projection, reconciliation, deterministic
+structural import planning and governed non-PII academic-structure target
+execution and restricted PII bundle sealing and separately approved privileged student/household/guardian/enrollment database executor source implemented; canonical runtime, approved-data execution and complete target reconciliation remain acceptance gates.
 
 | Smart School 7.2 evidence | New bounded model | Migration rule |
 | --- | --- | --- |
@@ -35,6 +39,23 @@ Laravel/PostgreSQL and production-data reconciliation remain acceptance gates.
 - OpenAPI requests and JSON:API-style resources.
 - Deterministic sanitized reconciliation, source fingerprints, explicit checks
   and blocking duplicate/orphan review queues.
+- A privacy-safe Smart School SQL projector that HMAC-pseudonymizes legacy
+  identities and derives current enrollment from the configured session plus
+  student/leave/alumni state without committing direct identifiers.
+- A checksum-bound structural import-plan compiler that requires explicit
+  tenant/institution/campus, session dates, program, class progression,
+  class-section mappings and deliberate handling of unused source sections
+  before any privileged write executor may run.
+- A dry-run-first academic-structure executor that binds the exact approved
+  plan to a zero-blocker governed Import Center batch, adopts existing rows only
+  on exact approved-field equality, writes tenant-scoped legacy links and commits
+  Import Center chunk 1 atomically with program/session/class/section effects.
+- A restricted PII bundle sealer that accepts direct identifiers only outside Git,
+  verifies exact plan/source binding and student/enrollment coverage, normalizes
+  contact evidence, derives deterministic lookup/learner hashes, rejects ambiguous
+  guardian/household relationships and emits mode-0600 operator-controlled input
+  for the separately approved privileged PostgreSQL executor.
+- A separately approved PostgreSQL PII executor and private operator command, with immutable approver/requester identity, encrypted contacts, atomic bounded chunks, tenant-hashed checkpoints and exact live-target replay. Checkpoint 70 canonical runtime passed (114 tests, 841 assertions), and retained Dokploy marker/health smoke passed. Actual institution-data reconciliation and restore remain pending.
 - Typed TypeScript and Flutter/Dart contract snapshots.
 
 ## Required acceptance evidence
@@ -44,8 +65,14 @@ Laravel/PostgreSQL and production-data reconciliation remain acceptance gates.
    concurrent different-key lifecycle commands, duplicate roll numbers,
    adversarial cross-tenant headers and RLS queries.
 3. Add invitation/MFA integration tests for non-platform tenant users.
-4. Import a sanitized Smart School database rehearsal.
-5. Reconcile sessions, classes, sections, students, guardians and enrollments.
-6. Resolve duplicates and orphans through review queues, never silent merges.
-7. Execute the generated TypeScript and Dart clients against the accepted API
+4. Run the privacy-safe SQL projection and deterministic structural-plan
+   compiler against the approved source fingerprint and approved target mapping.
+5. Preflight and execute governed academic-structure chunk 1 against
+   PostgreSQL, seal the approved direct-identifier package against that exact plan,
+   then execute the separately approved privileged PII-bearing student / household /
+   guardian / enrollment database importer under the governed batch.
+6. Reconcile sessions, classes, sections, students, guardians and enrollments.
+7. Resolve duplicates and orphans through review queues, never silent merges.
+8. Execute the generated TypeScript and Dart clients against the accepted API
    and complete Flutter device/offline integration.
+

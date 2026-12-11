@@ -85,7 +85,7 @@ export type WellbeingRestrictedDocument = StudentCareDocument<{
 type HttpTransport = (input: string, init: RequestInit) => Promise<Response>;
 
 export class StudentCareApiClient {
-  constructor(private readonly baseUrl: string, private readonly context: StudentCareContext, private readonly transport: HttpTransport = fetch) {}
+  constructor(private readonly baseUrl: string, private readonly context: StudentCareContext, private readonly transport: HttpTransport = (input, init) => globalThis.fetch(input, init)) {}
 
   getOverview(): Promise<StudentCareOverviewDocument> { return this.request("GET", "/api/v1/wellbeing/overview") as Promise<StudentCareOverviewDocument>; }
   getFamilyServices(query: { page?: number; perPage?: number } = {}): Promise<FamilyServiceDocument> {

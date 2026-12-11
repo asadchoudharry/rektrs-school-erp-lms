@@ -11,14 +11,28 @@ RUN npm run build
 FROM composer:2.10.2@sha256:5946476338742b200bb9ff88f8be56275ddae4b3949c72305cb0dbf10cfcb760 AS composer
 
 FROM dunglas/frankenphp:1.12.6-php8.5-bookworm@sha256:ee60c45ee50f3d712e5fcb51ca74fc9cb1bad1be0402c147912e70aeec7c5aa7 AS php-base
-RUN install-php-extensions \
-    bcmath \
-    intl \
-    opcache \
-    pcntl \
-    pdo_pgsql \
-    redis \
-    zip
+RUN set -eux; \
+    install-php-extensions \
+        bcmath \
+        intl \
+        opcache \
+        pcntl \
+        pdo_pgsql \
+        zip; \
+    attempt=1; \
+    while :; do \
+        if install-php-extensions redis-6.3.0; then \
+            break; \
+        fi; \
+        if [ "$attempt" -ge 3 ]; then \
+            echo "Redis PHP extension installation failed after ${attempt} attempts" >&2; \
+            exit 1; \
+        fi; \
+        rm -rf /tmp/pear/download /tmp/pear/cache; \
+        sleep "$((attempt * 2))"; \
+        attempt="$((attempt + 1))"; \
+    done; \
+    php -m | grep -qx redis
 COPY --from=composer /usr/bin/composer /usr/local/bin/composer
 WORKDIR /app
 
@@ -34,6 +48,7 @@ FROM php-base AS development
 COPY apps/platform ./
 COPY --from=dependencies /app/vendor ./vendor
 COPY --from=assets /build/public/build ./public/build
+RUN test -f .env || cp .env.example .env
 RUN composer dump-autoload --optimize \
     && php artisan package:discover --ansi
 CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000"]

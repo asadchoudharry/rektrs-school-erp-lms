@@ -41,7 +41,10 @@ final class PlatformMfaAuthenticator
         }
 
         $challengeHash = hash('sha256', $normalized);
-        $recoveryHashes = $user->platform_mfa_recovery_codes ?? [];
+        $recoveryHashes = $user->getAttribute('platform_mfa_recovery_codes');
+        if (! is_array($recoveryHashes)) {
+            $recoveryHashes = [];
+        }
         foreach ($recoveryHashes as $index => $recoveryHash) {
             if (is_string($recoveryHash) && hash_equals($recoveryHash, $challengeHash)) {
                 unset($recoveryHashes[$index]);

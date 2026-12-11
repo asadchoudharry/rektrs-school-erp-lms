@@ -71,6 +71,13 @@ export type CredentialStatusDocument = IntelligenceDocument<{
   capabilities: IntelligenceCapabilities;
 }>;
 
+export type AiProviderCredentialDocument = {
+  data: {
+    provider_catalog: Array<{ provider_key: string; label: string; free_tier_models: string[]; free_tier_note: string }>;
+    configuration: null | { id: UUID; provider_key: string; model_key: string; credential_configured: boolean; credential_mask: string; configuration_version: number; status: string; execution_enabled: false };
+  };
+};
+
 export type RecordAnalyticsSnapshotRequest = {
   snapshot_key: string;
   window_starts_at: ISODateTime;
@@ -168,8 +175,16 @@ export class AnalyticsAiApiClient {
   constructor(
     private readonly baseUrl: string,
     private readonly context: IntelligenceContext,
-    private readonly transport: HttpTransport = fetch,
+    private readonly transport: HttpTransport = (input, init) => globalThis.fetch(input, init),
   ) {}
+
+  getAiProviderCredential(): Promise<AiProviderCredentialDocument> {
+    return this.request("GET", "/api/v1/intelligence/provider-credentials") as Promise<AiProviderCredentialDocument>;
+  }
+
+  storeAiProviderCredential(body: { model_key: string; api_key: string; configuration_version: number }): Promise<unknown> {
+    return this.request("POST", "/api/v1/intelligence/provider-credentials", body);
+  }
 
   getOverview(): Promise<IntelligenceOverviewDocument> {
     return this.request("GET", "/api/v1/intelligence/overview") as Promise<IntelligenceOverviewDocument>;

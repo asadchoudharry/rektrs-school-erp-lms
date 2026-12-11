@@ -9,7 +9,7 @@ final class GradeCalculator
     private const SCALE = 100;
 
     /**
-     * @param list<array{code:string,min_basis_points:int,points_scaled?:int}> $bands
+     * @param  list<array{code:string,min_basis_points:int,points_scaled?:int}>  $bands
      * @return array{marks_scaled:int,maximum_marks_scaled:int,percentage_basis_points:int,grade_code:string,grade_points_scaled:int}
      */
     public function calculate(string $marks, string $maximumMarks, array $bands): array

@@ -4,10 +4,10 @@ namespace App\Http\Controllers\Api\V1\Mobile;
 
 use App\Domain\Mobile\Actions\CreateMobileBootstrap;
 use App\Domain\Mobile\Actions\CreateMobileDeepLinkHandoff;
-use App\Domain\Mobile\Actions\QueueMobileCommandBatch;
 use App\Domain\Mobile\Actions\QueueMobileBackgroundJob;
-use App\Domain\Mobile\Actions\RecordMobileSyncCheckpoint;
+use App\Domain\Mobile\Actions\QueueMobileCommandBatch;
 use App\Domain\Mobile\Actions\RecordMobileReleaseArtifact;
+use App\Domain\Mobile\Actions\RecordMobileSyncCheckpoint;
 use App\Domain\Mobile\Actions\RegisterMobileInstallation;
 use App\Domain\Mobile\Actions\RegisterMobileMediaUpload;
 use App\Domain\Mobile\Actions\RegisterMobilePushSubscription;

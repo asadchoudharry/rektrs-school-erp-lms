@@ -17,7 +17,7 @@ it('provisions a tenant idempotently with institution campus subscription entitl
         'email_verified_at' => now(),
         'platform_mfa_verified_at' => now(),
     ]);
-    Sanctum::actingAs($actor);
+    Sanctum::actingAs($actor, ['platform:operator']);
 
     Plan::query()->create([
         'code' => 'growth',
@@ -61,12 +61,16 @@ it('provisions a tenant idempotently with institution campus subscription entitl
     $this->assertDatabaseCount('subscriptions', 1);
     $this->assertDatabaseCount('feature_entitlements', 2);
     $this->assertDatabaseCount('tenant_onboarding_runs', 1);
-    $this->assertDatabaseCount('tenant_onboarding_steps', 3);
+    $this->assertDatabaseCount('tenant_onboarding_steps', 4);
     $this->assertDatabaseHas('tenant_onboarding_runs', [
         'tenant_id' => $tenantId,
         'status' => 'in_progress',
-        'completed_step_count' => 3,
+        'data_setup_mode' => 'fresh_start',
+        'completed_step_count' => 4,
     ]);
+    foreach (['students', 'households', 'guardians', 'student_guardians', 'enrollments', 'legacy_record_links', 'tenant_import_plans'] as $table) {
+        $this->assertDatabaseCount($table, 0);
+    }
     $this->assertDatabaseHas('audit_events', [
         'tenant_id' => $tenantId,
         'action' => 'platform.tenant.provisioned',

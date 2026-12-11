@@ -7,6 +7,7 @@ use Illuminate\Validation\Rule;
 
 final class RequestStudentDuplicateReviewRequest extends FormRequest
 {
+    /** @return array<string, mixed> */
     public function rules(): array
     {
         return [

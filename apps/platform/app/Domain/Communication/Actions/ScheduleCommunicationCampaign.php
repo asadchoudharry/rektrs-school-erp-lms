@@ -4,6 +4,7 @@ namespace App\Domain\Communication\Actions;
 
 use App\Contracts\Tenancy\TenantContext;
 use App\Domain\Communication\Models\CommunicationCampaign;
+use App\Domain\Communication\Models\CommunicationMessageTemplate;
 use App\Domain\ControlPlane\Models\AuditEvent;
 use App\Jobs\Communication\PlanCommunicationCampaignDeliveries;
 use App\Models\User;
@@ -18,6 +19,17 @@ final class ScheduleCommunicationCampaign
     {
         Gate::forUser($actor)->authorize('communications.campaigns.create');
         $context = app(TenantContext::class);
+        if (in_array('sms', $input['channels'], true)) {
+            $template = CommunicationMessageTemplate::query()
+                ->where('institution_id', $context->institutionId())
+                ->where('template_key', $input['template_key'])
+                ->where('channel', 'sms')
+                ->where('status', 'published')
+                ->first();
+            if ($template === null || ! hash_equals((string) $template->content_checksum, (string) $input['content_checksum'])) {
+                throw ValidationException::withMessages(['template_key' => 'Select a published SMS template with the matching content checksum.']);
+            }
+        }
 
         return CommunicationCampaign::query()->create([
             'institution_id' => $context->institutionId(),

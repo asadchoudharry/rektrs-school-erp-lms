@@ -40,6 +40,7 @@ final class RenderPayrollBankExport implements ShouldQueue
                 $job = PayrollBankExportJob::query()->lockForUpdate()->findOrFail($this->exportJobId);
                 if ($job->expires_at?->isPast()) {
                     $job->update(['status' => 'expired', 'failure_code' => 'artifact_window_expired']);
+
                     return;
                 }
                 if (! in_array($job->status, ['queued', 'retrying'], true)) {

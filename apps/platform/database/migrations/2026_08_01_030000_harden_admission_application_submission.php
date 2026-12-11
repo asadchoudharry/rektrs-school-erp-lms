@@ -38,13 +38,13 @@ return new class extends Migration
 
         if (DB::getDriverName() === 'pgsql') {
             DB::statement(
-                'ALTER TABLE admission_applications ADD CONSTRAINT admission_applications_request_evidence_complete ' .
-                'CHECK ((request_key_hash IS NULL AND request_fingerprint IS NULL AND number_allocation_id IS NULL) OR ' .
+                'ALTER TABLE admission_applications ADD CONSTRAINT admission_applications_request_evidence_complete '.
+                'CHECK ((request_key_hash IS NULL AND request_fingerprint IS NULL AND number_allocation_id IS NULL) OR '.
                 '(request_key_hash IS NOT NULL AND request_fingerprint IS NOT NULL AND number_allocation_id IS NOT NULL))',
             );
             DB::statement(
-                "CREATE UNIQUE INDEX admission_applications_active_duplicate_identity_unique " .
-                "ON admission_applications (tenant_id, institution_id, duplicate_identity_hash) " .
+                'CREATE UNIQUE INDEX admission_applications_active_duplicate_identity_unique '.
+                'ON admission_applications (tenant_id, institution_id, duplicate_identity_hash) '.
                 "WHERE duplicate_identity_hash IS NOT NULL AND status NOT IN ('rejected', 'withdrawn')",
             );
         }

@@ -82,3 +82,22 @@ test("OpenAPI, TypeScript, Flutter, permissions and connected UI remain aligned"
   assert.match(workspace, /only that account’s learner or household children/i);
   await access(new URL("apps/platform/tests/Feature/SisAcademicPortalVerticalTest.php", root));
 });
+
+
+test("fresh school enrollment never needs operator-entered numbering UUIDs and retries preserve one key", async () => {
+  const [provision, structure, workspace, contract] = await Promise.all([
+    text("apps/platform/app/Domain/ControlPlane/Actions/ProvisionTenant.php"),
+    text("apps/platform/app/Http/Controllers/Api/V1/Academics/AcademicStructureController.php"),
+    text("app/sis-workspace.tsx"),
+    text("packages/api-contracts/openapi.yaml"),
+  ]);
+  assert.match(provision, /'STUDENT' => 'STU', 'HOUSEHOLD' => 'HH'/);
+  assert.match(structure, /'number_sequences' => \[/);
+  assert.match(structure, /allows\('sis\.students\.enroll'\)/);
+  assert.match(contract, /number_sequences:/);
+  assert.match(workspace, /getAcademicStructure\(\)/);
+  assert.match(workspace, /enrollStudent\(enrollment, enrollmentKey\)/);
+  assert.match(workspace, /busyRef\.current/);
+  assert.doesNotMatch(workspace, /<span>Student sequence ID<\/span>/);
+  assert.doesNotMatch(workspace, /<span>Household sequence ID<\/span>/);
+});

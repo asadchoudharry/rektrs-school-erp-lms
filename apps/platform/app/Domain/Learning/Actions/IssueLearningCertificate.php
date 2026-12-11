@@ -16,7 +16,7 @@ use Illuminate\Validation\ValidationException;
 final class IssueLearningCertificate
 {
     /** @param array<string, mixed> $input
-     *  @return array{issuance: LearningCertificateIssuance, replayed: bool}
+     * @return array{issuance: LearningCertificateIssuance, replayed: bool}
      */
     public function handle(
         User $actor,
@@ -26,71 +26,116 @@ final class IssueLearningCertificate
     ): array {
         Gate::forUser($actor)->authorize('lms.certificates.issue');
         $context = app(TenantContext::class);
-        $existing = LearningCertificateIssuance::query()
-            ->where('issuance_key', $input['issuance_key'])
-            ->first();
-        if ($existing !== null) {
-            if (
-                (string) $existing->student_id !== (string) $input['student_id']
-                || ! hash_equals((string) $existing->evidence_checksum, (string) $input['evidence_checksum'])
-            ) {
+        $institutionId = $context->institutionId()
+            ?? throw ValidationException::withMessages(['context' => 'Institution context is required.']);
+        $tenantId = $context->tenantId();
+        $issuanceKey = trim((string) $input['issuance_key']);
+
+        if (mb_strlen($issuanceKey) < 16 || mb_strlen($issuanceKey) > 180) {
+            throw ValidationException::withMessages([
+                'issuance_key' => 'A bounded certificate issuance identity is required.',
+            ]);
+        }
+
+        return DB::transaction(function () use (
+            $actor,
+            $context,
+            $course,
+            $input,
+            $institutionId,
+            $issuanceKey,
+            $template,
+            $tenantId,
+        ): array {
+            DB::select(
+                'SELECT pg_advisory_xact_lock(hashtextextended(?, 0))',
+                ["learning-certificate:{$tenantId}:{$issuanceKey}"],
+            );
+
+            $lockedTemplate = LearningCertificateTemplate::query()
+                ->whereKey($template->getKey())
+                ->where('institution_id', $institutionId)
+                ->lockForUpdate()
+                ->first();
+            $lockedCourse = LmsCourse::query()
+                ->whereKey($course->getKey())
+                ->where('institution_id', $institutionId)
+                ->lockForUpdate()
+                ->first();
+
+            if ($lockedTemplate === null || $lockedCourse === null) {
                 throw ValidationException::withMessages([
-                    'issuance_key' => 'Certificate identity was replayed with different learner or evidence.',
+                    'certificate' => 'Certificate template and course must belong to the active institution.',
                 ]);
             }
 
-            return ['issuance' => $existing, 'replayed' => true];
-        }
-        if ($template->status !== 'published' || $course->status !== 'published') {
-            throw ValidationException::withMessages([
-                'certificate' => 'Certificates require a published template and course.',
-            ]);
-        }
-        if ((string) $template->created_by === (string) $actor->getKey()) {
-            throw ValidationException::withMessages([
-                'actor' => 'Maker-checker control requires a different certificate issuer.',
-            ]);
-        }
-        if (
-            (string) $template->institution_id !== (string) $course->institution_id
-            || (string) $template->institution_id !== (string) $context->institutionId()
-        ) {
-            throw ValidationException::withMessages([
-                'certificate' => 'Certificate template, course and active institution must match.',
-            ]);
-        }
-        $publishedEvidence = DB::table('lms_gradebook_entries')
-            ->where('student_id', $input['student_id'])
-            ->where('lms_course_id', $course->getKey())
-            ->where('status', 'published')
-            ->exists();
-        if (! $publishedEvidence) {
-            throw ValidationException::withMessages([
-                'gradebook' => 'Published gradebook evidence is required before certificate issuance.',
-            ]);
-        }
+            $existing = LearningCertificateIssuance::query()
+                ->where('issuance_key', $issuanceKey)
+                ->lockForUpdate()
+                ->first();
+            if ($existing !== null) {
+                if (
+                    (string) $existing->learning_certificate_template_id !== (string) $lockedTemplate->getKey()
+                    || (string) $existing->lms_course_id !== (string) $lockedCourse->getKey()
+                    || (string) $existing->student_id !== (string) $input['student_id']
+                    || ! hash_equals((string) $existing->evidence_checksum, (string) $input['evidence_checksum'])
+                    || ! hash_equals((string) $existing->verification_hash, (string) $input['verification_hash'])
+                    || (string) $existing->approved_by !== (string) $actor->getKey()
+                ) {
+                    throw ValidationException::withMessages([
+                        'issuance_key' => 'Certificate identity was replayed with different template, course, learner, evidence, verification or approver.',
+                    ]);
+                }
 
-        return DB::transaction(function () use ($actor, $context, $course, $input, $template): array {
+                return ['issuance' => $existing->refresh(), 'replayed' => true];
+            }
+
+            if ($lockedTemplate->status !== 'published' || $lockedCourse->status !== 'published') {
+                throw ValidationException::withMessages([
+                    'certificate' => 'Certificates require a published template and course.',
+                ]);
+            }
+            if ((string) $lockedTemplate->created_by === (string) $actor->getKey()) {
+                throw ValidationException::withMessages([
+                    'actor' => 'Maker-checker control requires a different certificate issuer.',
+                ]);
+            }
+
+            $publishedEvidence = DB::table('lms_gradebook_entries')
+                ->where('tenant_id', $tenantId)
+                ->where('student_id', $input['student_id'])
+                ->where('lms_course_id', $lockedCourse->getKey())
+                ->where('status', 'published')
+                ->lockForUpdate()
+                ->exists();
+            if (! $publishedEvidence) {
+                throw ValidationException::withMessages([
+                    'gradebook' => 'Published gradebook evidence is required before certificate issuance.',
+                ]);
+            }
+
             $issuance = LearningCertificateIssuance::query()->create([
-                'institution_id' => $context->institutionId(),
-                'learning_certificate_template_id' => $template->getKey(),
-                'lms_course_id' => $course->getKey(),
+                'institution_id' => $institutionId,
+                'learning_certificate_template_id' => $lockedTemplate->getKey(),
+                'lms_course_id' => $lockedCourse->getKey(),
                 'student_id' => $input['student_id'],
-                'issuance_key' => $input['issuance_key'],
+                'issuance_key' => $issuanceKey,
                 'verification_hash' => $input['verification_hash'],
                 'evidence_checksum' => $input['evidence_checksum'],
                 'status' => 'queued',
-                'requested_by' => $template->created_by,
+                'requested_by' => $lockedTemplate->created_by,
                 'approved_by' => $actor->getKey(),
             ]);
+
             RenderLearningCertificate::dispatch(
-                $context->tenantId(),
-                $context->institutionId(),
+                $tenantId,
+                $institutionId,
                 $context->campusId(),
                 $issuance->getKey(),
             )->afterCommit();
+
             AuditEvent::query()->create([
-                'tenant_id' => $context->tenantId(),
+                'tenant_id' => $tenantId,
                 'actor_id' => $actor->getKey(),
                 'action' => 'lms.certificate.queued',
                 'aggregate_type' => 'learning_certificate_issuance',
@@ -99,6 +144,8 @@ final class IssueLearningCertificate
                 'metadata' => [
                     'verification_hash' => $issuance->verification_hash,
                     'evidence_checksum' => $issuance->evidence_checksum,
+                    'template_id' => $lockedTemplate->getKey(),
+                    'course_id' => $lockedCourse->getKey(),
                 ],
                 'occurred_at' => now(),
             ]);

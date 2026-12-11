@@ -123,6 +123,10 @@ export type AcademicStructureDocument = {
           }>;
         }>;
       }>;
+      number_sequences: {
+        student: UUID | null;
+        household: UUID | null;
+      };
       totals: {
         campuses: number;
         sessions: number;
@@ -144,6 +148,21 @@ export type SisPortalViewDocument = {
       role_type: "student" | "guardian";
       students: StudentDocument["data"][];
       capabilities: string[];
+    };
+  };
+};
+
+export type GuardianStudentRecordsDocument = {
+  data: {
+    type: "guardian_student_records";
+    id: UUID;
+    attributes: {
+      attendance: Array<{ id: UUID; attendance_on: ISODate; status: string; late_minutes: number | null }>;
+      attendance_has_more: boolean;
+      finance_allowed: boolean;
+      invoices: Array<{ id: UUID; document_number: string; currency: string; total_minor: number; open_minor: number; status: string; issued_on: ISODate; due_on: ISODate }>;
+      finance_has_more: boolean;
+      page: number;
     };
   };
 };
@@ -393,7 +412,7 @@ export class SisApiClient {
   constructor(
     private readonly baseUrl: string,
     private readonly context: SisRequestContext,
-    private readonly transport: HttpTransport = fetch,
+    private readonly transport: HttpTransport = (input, init) => globalThis.fetch(input, init),
   ) {}
 
   enrollStudent(body: EnrollStudentRequest, idempotencyKey: string): Promise<StudentDocument> {
@@ -419,6 +438,10 @@ export class SisApiClient {
 
   getPortalView(): Promise<SisPortalViewDocument> {
     return this.request<SisPortalViewDocument>("/api/v1/sis/portal", { method: "GET" });
+  }
+
+  getGuardianStudentRecords(studentId: UUID, page = 1): Promise<GuardianStudentRecordsDocument> {
+    return this.request<GuardianStudentRecordsDocument>(`/api/v1/sis/portal/students/${encodeURIComponent(studentId)}/records?page=${page}`, { method: "GET", cache: "no-store" });
   }
 
   linkSisPortalIdentity(body: LinkSisPortalIdentityRequest, idempotencyKey: string): Promise<SisPortalIdentityDocument> {

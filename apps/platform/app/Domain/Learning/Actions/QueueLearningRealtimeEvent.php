@@ -14,7 +14,7 @@ use Illuminate\Validation\ValidationException;
 final class QueueLearningRealtimeEvent
 {
     /** @param array<string, mixed> $input
-     *  @return array{event: LearningRealtimeEvent, replayed: bool}
+     * @return array{event: LearningRealtimeEvent, replayed: bool}
      */
     public function handle(User $actor, array $input): array
     {

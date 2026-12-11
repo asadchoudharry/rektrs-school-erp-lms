@@ -13,6 +13,7 @@ use Illuminate\Validation\ValidationException;
 final class RegisterMobileMediaUpload
 {
     private const ALLOWED_PURPOSES = ['assignment', 'profile_document', 'medical_note', 'service_desk'];
+
     private const ALLOWED_MIME_TYPES = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
 
     /** @param array<string, mixed> $input

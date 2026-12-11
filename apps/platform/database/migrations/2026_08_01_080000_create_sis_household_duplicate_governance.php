@@ -4,7 +4,6 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use RuntimeException;
 
 return new class extends Migration
 {
@@ -91,8 +90,8 @@ return new class extends Migration
             DB::statement("ALTER TABLE {$table} ENABLE ROW LEVEL SECURITY");
             DB::statement("ALTER TABLE {$table} FORCE ROW LEVEL SECURITY");
             DB::statement(
-                "CREATE POLICY tenant_isolation ON {$table} AS PERMISSIVE FOR ALL " .
-                "USING (tenant_id::text = nullif(current_setting('app.tenant_id', true), '')) " .
+                "CREATE POLICY tenant_isolation ON {$table} AS PERMISSIVE FOR ALL ".
+                "USING (tenant_id::text = nullif(current_setting('app.tenant_id', true), '')) ".
                 "WITH CHECK (tenant_id::text = nullif(current_setting('app.tenant_id', true), ''))",
             );
         }

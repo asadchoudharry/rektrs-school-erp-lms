@@ -6,6 +6,7 @@ use App\Contracts\Tenancy\TenantContext;
 use App\Domain\Identity\Models\TenantMembership;
 use App\Domain\Sis\Models\SisPortalIdentity;
 use App\Http\Controllers\Controller;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -32,7 +33,7 @@ final class ReleaseReadinessQueryController extends Controller
             'migration' => [
                 'rehearsals' => $this->tenantRows('release_migration_rehearsals', $scope)->count(),
                 'reconciled' => $this->tenantRows('release_migration_rehearsals', $scope)->where('status', 'reconciled')->count(),
-                'blocking_items' => (int) ($this->tenantRows('release_migration_rehearsals', $scope)->sum('blocking_item_count') ?? 0),
+                'blocking_items' => (int) $this->tenantRows('release_migration_rehearsals', $scope)->sum('blocking_item_count'),
             ],
             'assurance' => [
                 'evidence_runs' => $this->tenantRows('release_evidence_runs', $scope)->count(),
@@ -42,7 +43,7 @@ final class ReleaseReadinessQueryController extends Controller
             'uat' => [
                 'required_cohorts' => 4,
                 'signed_cohorts' => $signedCohorts,
-                'blocking_defects' => (int) ($this->tenantRows('release_uat_signoffs', $scope)->sum('blocking_defect_count') ?? 0),
+                'blocking_defects' => (int) $this->tenantRows('release_uat_signoffs', $scope)->sum('blocking_defect_count'),
             ],
             'cutover' => [
                 'candidates' => $this->tenantRows('release_candidates', $scope)->count(),
@@ -179,7 +180,7 @@ final class ReleaseReadinessQueryController extends Controller
     }
 
     /** @param array<string,mixed> $scope */
-    private function tenantRows(string $table, array $scope)
+    private function tenantRows(string $table, array $scope): Builder
     {
         return DB::table($table)->where('tenant_id', $scope['tenant_id']);
     }
@@ -218,7 +219,10 @@ final class ReleaseReadinessQueryController extends Controller
         return $passed ? 'passed' : 'pending_external';
     }
 
-    /** @param array<string,mixed> $scope @param array<string,mixed> $attributes */
+    /**
+     * @param  array<string,mixed>  $scope
+     * @param  array<string,mixed>  $attributes
+     */
     private function document(string $type, array $scope, array $attributes): JsonResponse
     {
         return response()->json(['data' => [

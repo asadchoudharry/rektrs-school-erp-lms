@@ -1,0 +1,3 @@
+# M2 Sports — role journey acceptance
+
+Adds a real authenticated institution-admin to sports-coach API journey. The administrator creates sport, team, event, competition and practice records. A separate tenant member with the sports_coach role and read-only sports.registers.read permission can list and retrieve all five registers but cannot create records. The test uses synthetic school data and existing Sanctum/tenant membership infrastructure; it does not seed tenant business data at provisioning. This closes the build-plan real-role journey proof for backend APIs. Connected PreSkool-matched UI and exact FC-4 workflow parity remain unverified because the vendor Sports page and detailed FC-4 spec were unavailable in the supplied reference pack.

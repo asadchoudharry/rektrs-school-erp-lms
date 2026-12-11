@@ -3,6 +3,7 @@
 namespace App\Domain\Imports;
 
 use App\Contracts\Tenancy\TenantContext;
+use App\Domain\Onboarding\Support\FreshSchoolDatabase;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -48,6 +49,7 @@ final class GovernedImportOperations
                 'foreign_key_rules' => json_encode($input['foreign_key_rules'], JSON_THROW_ON_ERROR),
                 'schema_signature' => $input['schema_signature'],
                 'requested_by_hash' => $this->actorHash($actor),
+                'requested_actor_hash' => $this->stableActorHash($actor),
                 'status' => 'staged',
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -68,7 +70,8 @@ final class GovernedImportOperations
         return DB::transaction(function () use ($actor, $templateId, $evidenceChecksum): object {
             $template = DB::table('tenant_import_templates')->where('id', $templateId)->lockForUpdate()->firstOrFail();
             $actorHash = $this->actorHash($actor);
-            if ($template->status !== 'staged' || hash_equals($template->requested_by_hash, $actorHash)) {
+            if ($template->status !== 'staged' || $template->requested_actor_hash === null
+                || hash_equals($template->requested_actor_hash, $this->stableActorHash($actor))) {
                 throw ValidationException::withMessages([
                     'template' => 'A staged template requires approval by a different authorized actor.',
                 ]);
@@ -76,6 +79,7 @@ final class GovernedImportOperations
             DB::table('tenant_import_templates')->where('id', $templateId)->update([
                 'status' => 'approved',
                 'approved_by_hash' => $actorHash,
+                'approved_actor_hash' => $this->stableActorHash($actor),
                 'approval_evidence_checksum' => $evidenceChecksum,
                 'approved_at' => now(),
                 'updated_at' => now(),
@@ -92,6 +96,9 @@ final class GovernedImportOperations
 
         return DB::transaction(function () use ($actor, $input): array {
             $tenantId = $this->tenantContext->tenantId();
+            if ($input['source_system'] === 'smart_school_7_2') {
+                FreshSchoolDatabase::rejectLegacyImport($tenantId);
+            }
             $template = DB::table('tenant_import_templates')
                 ->where('id', $input['template_id'])
                 ->where('status', 'approved')
@@ -131,6 +138,7 @@ final class GovernedImportOperations
                 'chunk_size' => $input['chunk_size'],
                 'status' => 'staged',
                 'requested_by_hash' => $this->actorHash($actor),
+                'requested_actor_hash' => $this->stableActorHash($actor),
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
@@ -222,7 +230,8 @@ final class GovernedImportOperations
                 || $validation->status !== 'passed'
                 || (int) $validation->blocking_item_count !== 0
                 || $validation->report_checksum !== $input['validation_report_checksum']
-                || hash_equals($batch->requested_by_hash, $actorHash)) {
+                || $batch->requested_actor_hash === null
+                || hash_equals($batch->requested_actor_hash, $this->stableActorHash($actor))) {
                 throw ValidationException::withMessages([
                     'approval' => 'Batch requires zero blockers, matching validation evidence, and a different approver.',
                 ]);
@@ -234,6 +243,8 @@ final class GovernedImportOperations
                 'validation_report_checksum' => $input['validation_report_checksum'],
                 'requested_by_hash' => $batch->requested_by_hash,
                 'approved_by_hash' => $actorHash,
+                'requested_actor_hash' => $batch->requested_actor_hash,
+                'approved_actor_hash' => $this->stableActorHash($actor),
                 'approval_evidence_checksum' => $input['approval_evidence_checksum'],
                 'approved_at' => now(),
                 'created_at' => now(),
@@ -434,6 +445,11 @@ final class GovernedImportOperations
             (string) $actor->getKey(),
             (string) $actor->email_verified_at?->getTimestamp(),
         ]));
+    }
+
+    public function stableActorHash(User $actor): string
+    {
+        return hash('sha256', implode('|', ['import-actor-v2', $this->tenantContext->tenantId(), (string) $actor->getKey()]));
     }
 
     private function hash(string $value): string

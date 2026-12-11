@@ -32,8 +32,8 @@ return new class extends Migration
 
         if (DB::getDriverName() === 'pgsql') {
             DB::statement(
-                'ALTER TABLE finance_payments ADD CONSTRAINT finance_payments_request_evidence_complete ' .
-                'CHECK ((request_key_hash IS NULL AND request_fingerprint IS NULL AND number_allocation_id IS NULL) OR ' .
+                'ALTER TABLE finance_payments ADD CONSTRAINT finance_payments_request_evidence_complete '.
+                'CHECK ((request_key_hash IS NULL AND request_fingerprint IS NULL AND number_allocation_id IS NULL) OR '.
                 '(request_key_hash IS NOT NULL AND request_fingerprint IS NOT NULL AND number_allocation_id IS NOT NULL))',
             );
         }

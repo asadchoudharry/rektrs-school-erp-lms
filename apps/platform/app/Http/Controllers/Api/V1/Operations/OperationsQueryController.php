@@ -73,7 +73,7 @@ final class OperationsQueryController extends Controller
         $employees = $this->employees($scope);
         if ($query = trim((string) $request->query('q', ''))) {
             $term = '%'.str_replace(['%', '_'], ['\\%', '\\_'], $query).'%';
-            $employees->where(fn (Builder $builder) => $builder->whereILike('display_name', $term)->orWhereILike('employee_number', $term));
+            $employees->where(fn (Builder $builder) => $builder->whereLike('display_name', $term)->orWhereLike('employee_number', $term));
         }
         $total = (clone $employees)->count();
         $employeeRows = $employees->select([
@@ -113,10 +113,10 @@ final class OperationsQueryController extends Controller
         $items = $this->libraryItems($scope);
         if ($query = trim((string) $request->query('q', ''))) {
             $term = '%'.str_replace(['%', '_'], ['\\%', '\\_'], $query).'%';
-            $items->where(fn (Builder $builder) => $builder->whereILike('title', $term)->orWhereILike('accession_number', $term)->orWhereILike('barcode', $term));
+            $items->where(fn (Builder $builder) => $builder->whereLike('title', $term)->orWhereLike('accession_number', $term)->orWhereLike('barcode', $term));
         }
         $total = (clone $items)->count();
-        $itemRows = $items->select(['id', 'accession_number', 'barcode', 'title', 'isbn', 'shelf_code', 'status', 'replacement_cost_minor'])
+        $itemRows = $items->select(['id', 'accession_number', 'barcode', 'title', 'isbn', 'shelf_code', 'status', 'replacement_cost_minor', 'library_category_id'])
             ->orderBy('title')->offset(($page - 1) * $perPage)->limit($perPage)->get();
         $loans = $this->libraryLoans($scope)->select(['loans.id', 'loans.library_item_id', 'items.title', 'items.accession_number',
             'loans.borrower_type', 'loans.borrower_id', 'loans.issued_at', 'loans.due_at', 'loans.returned_at', 'loans.status', 'loans.fine_minor'])
@@ -245,36 +245,94 @@ final class OperationsQueryController extends Controller
     }
 
     /** @param array<string,string> $scope */
-    private function employees(array $scope): Builder { return DB::table('employees')->where('institution_id', $scope['institution_id'])->where(fn (Builder $query) => $this->campus($query, $scope)); }
-    /** @param array<string,string> $scope */
-    private function payrollRuns(array $scope): Builder { return DB::table('payroll_runs')->where('institution_id', $scope['institution_id'])->where(fn (Builder $query) => $this->campus($query, $scope)); }
-    /** @param array<string,string> $scope */
-    private function libraryItems(array $scope): Builder { return DB::table('library_items as items')->where('items.institution_id', $scope['institution_id'])->where(fn (Builder $query) => $query->where('items.campus_id', $scope['campus_id'])->orWhereNull('items.campus_id')); }
-    /** @param array<string,string> $scope */
-    private function libraryLoans(array $scope): Builder { return DB::table('library_loans as loans')->joinSub($this->libraryItems($scope)->select('items.id'), 'scoped_items', 'scoped_items.id', '=', 'loans.library_item_id')->join('library_items as items', 'items.id', '=', 'loans.library_item_id'); }
-    /** @param array<string,string> $scope */
-    private function transportRoutes(array $scope): Builder { return DB::table('transport_routes as routes')->where('routes.institution_id', $scope['institution_id'])->where(fn (Builder $query) => $query->where('routes.campus_id', $scope['campus_id'])->orWhereNull('routes.campus_id')); }
-    /** @param array<string,string> $scope */
-    private function transportVehicles(array $scope): Builder { return DB::table('transport_vehicles as vehicles')->where('vehicles.institution_id', $scope['institution_id'])->where(fn (Builder $query) => $query->where('vehicles.campus_id', $scope['campus_id'])->orWhereNull('vehicles.campus_id')); }
-    /** @param array<string,string> $scope */
-    private function transportAssignments(array $scope): Builder { return DB::table('transport_assignments as assignments')->joinSub($this->transportRoutes($scope)->select('routes.id'), 'scoped_routes', 'scoped_routes.id', '=', 'assignments.transport_route_id'); }
-    /** @param array<string,string> $scope */
-    private function hostelRooms(array $scope): Builder { return DB::table('hostel_rooms as rooms')->where('rooms.institution_id', $scope['institution_id'])->where(fn (Builder $query) => $query->where('rooms.campus_id', $scope['campus_id'])->orWhereNull('rooms.campus_id')); }
-    /** @param array<string,string> $scope */
-    private function hostelAllocations(array $scope): Builder { return DB::table('hostel_allocations as allocations')->joinSub($this->hostelRooms($scope)->select('rooms.id'), 'scoped_rooms', 'scoped_rooms.id', '=', 'allocations.hostel_room_id'); }
-    /** @param array<string,string> $scope */
-    private function hostelLeaves(array $scope): Builder { return DB::table('hostel_leave_requests as leave')->joinSub($this->hostelAllocations($scope)->select('allocations.id'), 'scoped_allocations', 'scoped_allocations.id', '=', 'leave.hostel_allocation_id')->join('hostel_allocations as allocations', 'allocations.id', '=', 'leave.hostel_allocation_id'); }
-    /** @param array<string,string> $scope */
-    private function inventoryItems(array $scope): Builder { return DB::table('inventory_items')->where('institution_id', $scope['institution_id'])->where(fn (Builder $query) => $this->campus($query, $scope)); }
-    /** @param array<string,string> $scope */
-    private function procurementRequisitions(array $scope): Builder { return DB::table('procurement_requisitions')->where('institution_id', $scope['institution_id'])->where(fn (Builder $query) => $this->campus($query, $scope)); }
-    /** @param array<string,string> $scope */
-    private function frontOfficeVisits(array $scope): Builder { return DB::table('front_office_visits')->where('institution_id', $scope['institution_id'])->where(fn (Builder $query) => $this->campus($query, $scope)); }
-    /** @param array<string,string> $scope */
-    private function serviceDeskTickets(array $scope): Builder { return DB::table('service_desk_tickets')->where('institution_id', $scope['institution_id'])->where(fn (Builder $query) => $this->campus($query, $scope)); }
+    private function employees(array $scope): Builder
+    {
+        return DB::table('employees')->where('institution_id', $scope['institution_id'])->where(fn (Builder $query) => $this->campus($query, $scope));
+    }
 
     /** @param array<string,string> $scope */
-    private function campus(Builder $query, array $scope): Builder { return $query->where('campus_id', $scope['campus_id'])->orWhereNull('campus_id'); }
+    private function payrollRuns(array $scope): Builder
+    {
+        return DB::table('payroll_runs')->where('institution_id', $scope['institution_id'])->where(fn (Builder $query) => $this->campus($query, $scope));
+    }
+
+    /** @param array<string,string> $scope */
+    private function libraryItems(array $scope): Builder
+    {
+        return DB::table('library_items as items')->where('items.institution_id', $scope['institution_id'])->where(fn (Builder $query) => $query->where('items.campus_id', $scope['campus_id'])->orWhereNull('items.campus_id'));
+    }
+
+    /** @param array<string,string> $scope */
+    private function libraryLoans(array $scope): Builder
+    {
+        return DB::table('library_loans as loans')->joinSub($this->libraryItems($scope)->select('items.id'), 'scoped_items', 'scoped_items.id', '=', 'loans.library_item_id')->join('library_items as items', 'items.id', '=', 'loans.library_item_id');
+    }
+
+    /** @param array<string,string> $scope */
+    private function transportRoutes(array $scope): Builder
+    {
+        return DB::table('transport_routes as routes')->where('routes.institution_id', $scope['institution_id'])->where(fn (Builder $query) => $query->where('routes.campus_id', $scope['campus_id'])->orWhereNull('routes.campus_id'));
+    }
+
+    /** @param array<string,string> $scope */
+    private function transportVehicles(array $scope): Builder
+    {
+        return DB::table('transport_vehicles as vehicles')->where('vehicles.institution_id', $scope['institution_id'])->where(fn (Builder $query) => $query->where('vehicles.campus_id', $scope['campus_id'])->orWhereNull('vehicles.campus_id'));
+    }
+
+    /** @param array<string,string> $scope */
+    private function transportAssignments(array $scope): Builder
+    {
+        return DB::table('transport_assignments as assignments')->joinSub($this->transportRoutes($scope)->select('routes.id'), 'scoped_routes', 'scoped_routes.id', '=', 'assignments.transport_route_id');
+    }
+
+    /** @param array<string,string> $scope */
+    private function hostelRooms(array $scope): Builder
+    {
+        return DB::table('hostel_rooms as rooms')->where('rooms.institution_id', $scope['institution_id'])->where(fn (Builder $query) => $query->where('rooms.campus_id', $scope['campus_id'])->orWhereNull('rooms.campus_id'));
+    }
+
+    /** @param array<string,string> $scope */
+    private function hostelAllocations(array $scope): Builder
+    {
+        return DB::table('hostel_allocations as allocations')->joinSub($this->hostelRooms($scope)->select('rooms.id'), 'scoped_rooms', 'scoped_rooms.id', '=', 'allocations.hostel_room_id');
+    }
+
+    /** @param array<string,string> $scope */
+    private function hostelLeaves(array $scope): Builder
+    {
+        return DB::table('hostel_leave_requests as leave')->joinSub($this->hostelAllocations($scope)->select('allocations.id'), 'scoped_allocations', 'scoped_allocations.id', '=', 'leave.hostel_allocation_id')->join('hostel_allocations as allocations', 'allocations.id', '=', 'leave.hostel_allocation_id');
+    }
+
+    /** @param array<string,string> $scope */
+    private function inventoryItems(array $scope): Builder
+    {
+        return DB::table('inventory_items')->where('institution_id', $scope['institution_id'])->where(fn (Builder $query) => $this->campus($query, $scope));
+    }
+
+    /** @param array<string,string> $scope */
+    private function procurementRequisitions(array $scope): Builder
+    {
+        return DB::table('procurement_requisitions')->where('institution_id', $scope['institution_id'])->where(fn (Builder $query) => $this->campus($query, $scope));
+    }
+
+    /** @param array<string,string> $scope */
+    private function frontOfficeVisits(array $scope): Builder
+    {
+        return DB::table('front_office_visits')->where('institution_id', $scope['institution_id'])->where(fn (Builder $query) => $this->campus($query, $scope));
+    }
+
+    /** @param array<string,string> $scope */
+    private function serviceDeskTickets(array $scope): Builder
+    {
+        return DB::table('service_desk_tickets')->where('institution_id', $scope['institution_id'])->where(fn (Builder $query) => $this->campus($query, $scope));
+    }
+
+    /** @param array<string,string> $scope */
+    private function campus(Builder $query, array $scope): Builder
+    {
+        return $query->where('campus_id', $scope['campus_id'])->orWhereNull('campus_id');
+    }
 
     /** @return array<string,bool> */
     private function capabilities(Request $request): array
@@ -298,25 +356,41 @@ final class OperationsQueryController extends Controller
     private function pagination(Request $request): array
     {
         $validated = validator($request->query(), ['page' => ['nullable', 'integer', 'min:1'], 'per_page' => ['nullable', 'integer', 'min:10', 'max:100']])->validate();
+
         return [(int) ($validated['page'] ?? 1), (int) ($validated['per_page'] ?? 50)];
     }
 
     /** @return array{page:int,per_page:int,total:int,last_page:int} */
-    private function pageMeta(int $page, int $perPage, int $total): array { return ['page' => $page, 'per_page' => $perPage, 'total' => $total, 'last_page' => max(1, (int) ceil($total / $perPage))]; }
+    private function pageMeta(int $page, int $perPage, int $total): array
+    {
+        return ['page' => $page, 'per_page' => $perPage, 'total' => $total, 'last_page' => max(1, (int) ceil($total / $perPage))];
+    }
 
-    /** @param array<string,string> $scope @param array<string,mixed> $attributes @param array<string,int>|null $meta */
+    /**
+     * @param  array<string,string>  $scope
+     * @param  array<string,mixed>  $attributes
+     * @param  array<string,int>|null  $meta
+     */
     private function document(string $type, array $scope, array $attributes, ?array $meta = null): JsonResponse
     {
         $document = ['data' => ['type' => $type, 'id' => $scope['institution_id'].':'.$scope['campus_id'], 'attributes' => $attributes]];
-        if ($meta !== null) $document['meta'] = $meta;
+        if ($meta !== null) {
+            $document['meta'] = $meta;
+        }
+
         return response()->json($document);
     }
 
     /** @return array<mixed> */
     private function jsonArray(mixed $value): array
     {
-        if (is_array($value)) return $value;
-        if (is_string($value)) return json_decode($value, true) ?: [];
+        if (is_array($value)) {
+            return $value;
+        }
+        if (is_string($value)) {
+            return json_decode($value, true) ?: [];
+        }
+
         return [];
     }
 }

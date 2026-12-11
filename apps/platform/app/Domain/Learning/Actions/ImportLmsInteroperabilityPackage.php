@@ -17,7 +17,7 @@ use Illuminate\Validation\ValidationException;
 final class ImportLmsInteroperabilityPackage
 {
     /** @param array<string, mixed> $input
-     *  @return array{package: LmsInteroperabilityPackage, replayed: bool}
+     * @return array{package: LmsInteroperabilityPackage, replayed: bool}
      */
     public function handle(User $actor, LmsCourse $course, array $input): array
     {

@@ -1,5 +1,20 @@
 # Production cutover and rollback runbook
 
+## Fresh SaaS initial launch (current scope)
+
+Launch a new SaaS with empty learner/family/enrollment records. Do not stop a
+legacy system, import a delta, or route rollback traffic to an old school app.
+Use normal schema migrations, the platform owner bootstrap and fresh school
+provisioning. Verify tenant isolation, empty startup, independent activation,
+then newly created native records and authenticated role journeys. Require
+provider/device, security/performance/accessibility and isolated restore proof
+before the independent production go/no-go. Roll back to the previous approved
+SaaS artifact/configuration; preserve new school data and its backup evidence.
+
+The migration-specific sequence below is historical guidance only and is not
+a prerequisite for this fresh app. It applies only to a separately explicit
+future legacy migration request. `docs/FRESH_SAAS_SETUP.md` owns current setup.
+
 ## Authority
 
 This runbook is executable only after the Phase 10 acceptance gates are
@@ -101,3 +116,4 @@ Cutover is complete only when:
 - no critical UAT journey has regressed;
 - backup/restore evidence remains current; and
 - the release commander and school operations owner close the incident bridge.
+

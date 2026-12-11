@@ -20,7 +20,7 @@ final class MobileQueryController extends Controller
     {
         $scope = $this->scope($request);
         $this->authorizeRead($request, $scope, 'mobile.overview.read');
-        $installations = $this->installations($scope);
+        $installations = $this->installationQuery($scope);
         $installationIds = (clone $installations)->pluck('id');
 
         return $this->document('mobile_overviews', $scope, [
@@ -43,8 +43,8 @@ final class MobileQueryController extends Controller
                 'queued_background_jobs' => $this->related('mobile_background_jobs', $scope, $installationIds)->where('status', 'queued')->count(),
             ],
             'journeys' => [
-                'accepted' => $this->journeys($scope)->where('status', 'source_accepted')->count(),
-                'runtime_verified' => $this->journeys($scope)->where('status', 'runtime_verified')->count(),
+                'accepted' => $this->journeyQuery($scope)->where('status', 'source_accepted')->count(),
+                'runtime_verified' => $this->journeyQuery($scope)->where('status', 'runtime_verified')->count(),
             ],
             'capabilities' => $this->capabilities($request),
             'privacy_boundary' => $this->privacyBoundary(),
@@ -55,7 +55,7 @@ final class MobileQueryController extends Controller
     {
         $scope = $this->scope($request);
         $this->authorizeRead($request, $scope, 'mobile.installations.read');
-        $rows = $this->installations($scope)->select([
+        $rows = $this->installationQuery($scope)->select([
             'id', 'platform', 'app_version', 'os_version', 'attestation_status', 'trust_state',
             'last_seen_at', 'revoked_at', 'created_at',
         ])->orderByDesc('last_seen_at')->limit(25)->get();
@@ -162,7 +162,7 @@ final class MobileQueryController extends Controller
     {
         $scope = $this->scope($request);
         $this->authorizeRead($request, $scope, 'mobile.journeys.read');
-        $rows = $this->journeys($scope)->select([
+        $rows = $this->journeyQuery($scope)->select([
             'id', 'journey_group', 'role_scope', 'legacy_screen_count', 'api_operation_count',
             'offline_policy', 'locales', 'accessibility_status', 'status', 'updated_at',
         ])->orderBy('journey_group')->orderBy('role_scope')->get()
@@ -221,8 +221,10 @@ final class MobileQueryController extends Controller
         $membership = TenantMembership::query()->where('tenant_id', $context->tenantId())
             ->where('user_id', $request->user()->getKey())->where('status', 'active')->first();
         abort_unless($identity !== null || $membership !== null, 403, 'An active portal identity or tenant membership is required.');
-        $roleKey = Str::lower((string) ($membership?->role_key ?? ''));
-        $roleScope = $identity?->role_type ?? (Str::contains($roleKey, 'teacher') ? 'teacher' : 'institution');
+        $roleKey = $membership instanceof TenantMembership ? Str::lower((string) $membership->role_key) : '';
+        $roleScope = $identity instanceof SisPortalIdentity
+            ? (string) $identity->role_type
+            : (Str::contains($roleKey, 'teacher') ? 'teacher' : 'institution');
 
         return [
             'tenant_id' => $context->tenantId(),
@@ -241,7 +243,7 @@ final class MobileQueryController extends Controller
     }
 
     /** @param array<string,mixed> $scope */
-    private function installations(array $scope): Builder
+    private function installationQuery(array $scope): Builder
     {
         return DB::table('mobile_device_installations')->where('tenant_id', $scope['tenant_id'])
             ->where('institution_id', $scope['institution_id'])->where('user_id', $scope['user_id'])
@@ -255,7 +257,7 @@ final class MobileQueryController extends Controller
     }
 
     /** @param array<string,mixed> $scope */
-    private function journeys(array $scope): Builder
+    private function journeyQuery(array $scope): Builder
     {
         return DB::table('mobile_journey_acceptances')->where('tenant_id', $scope['tenant_id'])
             ->when($scope['role_scope'] !== 'institution', fn (Builder $query) => $query->where('role_scope', $scope['role_scope']));
@@ -304,7 +306,10 @@ final class MobileQueryController extends Controller
         ];
     }
 
-    /** @param array<string,mixed> $scope @param array<string,mixed> $attributes */
+    /**
+     * @param  array<string,mixed>  $scope
+     * @param  array<string,mixed>  $attributes
+     */
     private function document(string $type, array $scope, array $attributes): JsonResponse
     {
         return response()->json(['data' => [
@@ -314,7 +319,10 @@ final class MobileQueryController extends Controller
         ]]);
     }
 
-    /** @param array<string,mixed> $scope @param array<string,mixed> $attributes */
+    /**
+     * @param  array<string,mixed>  $scope
+     * @param  array<string,mixed>  $attributes
+     */
     private function installationDocument(string $type, array $scope, MobileDeviceInstallation $installation, array $attributes): JsonResponse
     {
         return response()->json(['data' => [
@@ -324,11 +332,17 @@ final class MobileQueryController extends Controller
         ]]);
     }
 
-    /** @param array<string,mixed> $row @param array<string> $fields @return array<string,mixed> */
+    /**
+     * @param  array<string,mixed>  $row
+     * @param  list<string>  $fields
+     * @return array<string,mixed>
+     */
     private function jsonFields(array $row, array $fields): array
     {
         foreach ($fields as $field) {
-            if (is_string($row[$field] ?? null)) $row[$field] = json_decode($row[$field], true) ?: [];
+            if (is_string($row[$field] ?? null)) {
+                $row[$field] = json_decode($row[$field], true) ?: [];
+            }
         }
 
         return $row;

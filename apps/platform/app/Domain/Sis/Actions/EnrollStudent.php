@@ -27,7 +27,7 @@ final class EnrollStudent
     ) {}
 
     /**
-     * @param array<string, mixed> $input
+     * @param  array<string, mixed>  $input
      * @return array{student:Student,replayed:bool}
      */
     public function handle(
