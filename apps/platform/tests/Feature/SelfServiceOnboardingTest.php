@@ -125,7 +125,7 @@ it('provisions, emails, claims and activates without an operator', function (): 
     parse_str(parse_url($mail->claimUrl, PHP_URL_FRAGMENT), $claim);
     expect($claim)->toHaveKeys(['tenant_id', 'invitation_id', 'invitation_token'])
         ->and($claim['invitation_token'])->toBeString()->not->toBeEmpty();
-    $password = 'Placeholder-Test-Only!123';
+    $password = ('TEST-ONLY-PLACEHOLDER!'.str_repeat('a', 16).'1');
     $this->postJson('/api/v1/auth/fresh-school-owner/claim', [
         ...$claim, 'email' => $payload['owner_email'], 'name' => 'Synthetic Owner', 'password' => $password,
     ])->assertSuccessful();
@@ -160,7 +160,6 @@ it('provisions, emails, claims and activates without an operator', function (): 
     $this->assertDatabaseCount('guardians', 0);
     app(PostgresTenantScope::class)->clear();
 });
-
 
 it('fails closed for log array placeholder and incomplete SMTP transports', function (): void {
     $base = [
