@@ -219,3 +219,8 @@ test("a missing persistent-worker receipt is rejected", async () => {
   const directory = await makeEvidence({ "worker-probe.txt": "worker-probe|dispatched|pending\n" });
   assert.notEqual(verify(directory).status, 0);
 });
+
+test("source manifest includes both loop-declared Digital ID print batch tables", () => {
+  assert.ok(tenantTables.includes("student_digital_id_print_batches"));
+  assert.ok(tenantTables.includes("staff_digital_id_print_batches"));
+});
