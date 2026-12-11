@@ -8,7 +8,7 @@ use Tests\TestCase;
 
 uses(TestCase::class);
 
-function digitalIdQrSvg(string $payload): string
+function m4RenderedAcceptanceQrSvg(string $payload): string
 {
     $matrix = Encoder::encode($payload, ErrorCorrectionLevel::M())->getMatrix();
     $size = $matrix->getWidth();
@@ -24,7 +24,7 @@ function digitalIdQrSvg(string $payload): string
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '.$size.' '.$size.'" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="'.$path.'" fill="#000"/></svg>';
 }
 
-function digitalIdPreviewSvg(string $qrSvg): string
+function m4RenderedAcceptancePreviewSvg(string $qrSvg): string
 {
     $qr = base64_encode($qrSvg);
 
@@ -52,7 +52,7 @@ it('renders the PDF to a 340x500 image and records its pixel comparison with a s
     $payload = 'rektrs-id:v1:'.str_repeat('a', 64);
     $renderer = new DigitalIdPdfRenderer;
     $pdf = $renderer->render('Test Student', 'TEST-STUDENT-001', 'student', 'Mar 2027', $payload, 'preskool-blue', 'Test School', 'Student · Test Class');
-    $directory = storage_path('framework/testing/digital-id-visual');
+    $directory = storage_path('framework/testing/digital-id-visual-'.bin2hex(random_bytes(8)));
     if (! is_dir($directory)) {
         mkdir($directory, 0770, true);
     }
@@ -61,7 +61,7 @@ it('renders the PDF to a 340x500 image and records its pixel comparison with a s
     $referenceSvg = $directory.'/preskool-preview.svg';
     $referencePng = $directory.'/preskool-preview.png';
     file_put_contents($pdfPath, $pdf);
-    file_put_contents($referenceSvg, digitalIdPreviewSvg(digitalIdQrSvg($payload)));
+    file_put_contents($referenceSvg, m4RenderedAcceptancePreviewSvg(m4RenderedAcceptanceQrSvg($payload)));
 
     $raster = new Process(['pdftoppm', '-f', '1', '-singlefile', '-r', '72', '-png', $pdfPath, $pngPrefix]);
     $raster->mustRun();
@@ -101,7 +101,7 @@ it('renders the PDF to a 340x500 image and records its pixel comparison with a s
 it('independently decodes the QR from the rasterized PDF to the exact card payload', function (): void {
     $payload = 'rektrs-id:v1:'.str_repeat('c', 64);
     $pdf = (new DigitalIdPdfRenderer)->render('Test Student', 'TEST-QR-001', 'student', '2027-12-08', $payload);
-    $directory = storage_path('framework/testing/digital-id-qr');
+    $directory = storage_path('framework/testing/digital-id-qr-'.bin2hex(random_bytes(8)));
     if (! is_dir($directory)) {
         mkdir($directory, 0770, true);
     }

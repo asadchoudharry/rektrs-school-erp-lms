@@ -384,7 +384,9 @@ it('renders a private staff PDF artifact and preserves quarantine on worker repl
         ->assertHeader('content-type', 'text/html; charset=utf-8')
         ->assertSee('application/pdf')
         ->assertSee(base64_encode($pdf), false)
-        ->assertDontSee('Print card');
+        ->assertDontSee('Print card')
+        ->assertDontSee('contentWindow.print()', false);
+    expect($printView->headers->get('Cache-Control'))->toContain('no-store');
     activateTestTenantContext($f);
     expect($download->download($f['actor'], 'staff', $card['data']['id'], $renderId))->toBe($pdf);
     $path = 'digital-id/'.$f['tenant_id'].'/'.$renderId.'.pdf';
