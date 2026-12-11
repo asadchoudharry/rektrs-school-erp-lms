@@ -45,6 +45,8 @@ RUN composer install \
     --no-scripts
 
 FROM php-base AS development
+RUN printf 'memory_limit=512M\n' > /usr/local/etc/php/conf.d/zz-test-memory.ini
+COPY scripts/acceptance /scripts/acceptance
 COPY apps/platform ./
 COPY --from=dependencies /app/vendor ./vendor
 COPY --from=assets /build/public/build ./public/build
