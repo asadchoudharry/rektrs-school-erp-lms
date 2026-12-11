@@ -82,7 +82,7 @@ export default function SchoolParentPortal({ session }: { session: SchoolSession
   };
   const current = result?.session === session && result.revision === revision ? result : null;
   const deadline = Date.parse(session.expiresAt);
-  if (expired === session || !Number.isFinite(deadline) || Date.now() >= deadline) {
+  if (expired === session || !Number.isFinite(deadline)) {
     return <section className="school-route-error" role="alert"><strong>Session expired</strong><span>Sign out and sign in again to view your family.</span></section>;
   }
   if (!current) return <section className="school-loading-card" role="status">Loading family information…</section>;
