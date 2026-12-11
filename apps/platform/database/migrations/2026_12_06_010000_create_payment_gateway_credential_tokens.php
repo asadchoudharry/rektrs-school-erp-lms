@@ -7,8 +7,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration
-{
+return new class extends Migration {
     public function up(): void
     {
         Schema::create('payment_gateway_credential_tokens', function (Blueprint $table): void {
@@ -26,9 +25,10 @@ return new class extends Migration
         if (DB::getDriverName() === 'pgsql') {
             DB::statement('ALTER TABLE payment_gateway_credential_tokens ENABLE ROW LEVEL SECURITY');
             DB::statement('ALTER TABLE payment_gateway_credential_tokens FORCE ROW LEVEL SECURITY');
-            DB::statement('CREATE POLICY tenant_isolation ON payment_gateway_credential_tokens USING (tenant_id::text = nullif(current_setting(\'app.tenant_id\', true), \'\')) WITH CHECK (tenant_id::text = nullif(current_setting(\'app.tenant_id\', true), \'\'))');
+            DB::statement("CREATE POLICY tenant_isolation ON payment_gateway_credential_tokens USING ((tenant_id)::text = nullif(current_setting('app.tenant_id'::text, true), ''::text)) WITH CHECK ((tenant_id)::text = nullif(current_setting('app.tenant_id'::text, true), ''::text))");
         }
     }
+
     public function down(): void
     {
         Schema::dropIfExists('payment_gateway_credential_tokens');

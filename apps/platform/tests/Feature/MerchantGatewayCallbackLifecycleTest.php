@@ -73,7 +73,9 @@ it('accepts signed non-paid callbacks exactly once and rejects stale or rotated 
         'configuration_version' => 1,
         'credential_token' => $credentialToken,
         'service_actor_id' => $worker->getKey(),
-    ], $headers)->assertOk()->assertJsonPath('data.configuration_version', 2);
+    ], $headers)->assertOk()->assertJsonPath('data.configuration_version', 2)
+        ->assertJsonMissingPath('data.encrypted_credentials')
+        ->assertJsonMissingPath('data.secret_reference');
     $issued = $this->postJson($profile.'/service-actors', ['configuration_version' => 2], $headers)->assertCreated();
     $serviceActor = User::query()->findOrFail($issued->json('data.service_actor_id'));
     $token = $issued->json('data.token');
@@ -112,7 +114,9 @@ it('accepts signed non-paid callbacks exactly once and rejects stale or rotated 
         'configuration_version' => 2,
         'credential_token' => $replacementToken,
         'service_actor_id' => $serviceActor->getKey(),
-    ], $headers)->assertOk()->assertJsonPath('data.configuration_version', 3)->assertJsonPath('data.status', 'disabled');
+    ], $headers)->assertOk()->assertJsonPath('data.configuration_version', 3)->assertJsonPath('data.status', 'disabled')
+        ->assertJsonMissingPath('data.encrypted_credentials')
+        ->assertJsonMissingPath('data.secret_reference');
     $this->postJson($profile.'/transitions', ['operation' => 'verify', 'configuration_version' => 3], $headers)->assertOk();
     $this->postJson($profile.'/transitions', ['operation' => 'enable', 'configuration_version' => 3], $headers)->assertOk();
 

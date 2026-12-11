@@ -13,13 +13,14 @@ use Illuminate\Validation\ValidationException;
 
 final class IssueGatewayCredentialToken
 {
-    /** @return array{token:string,expires_at:?string} */
+    /** @return array{token:string,expires_at:string} */
     public function handle(string $profileId, string $merchantReference, string $secret, ?\DateTimeInterface $expiresAt = null): array
     {
         $context = app(TenantContext::class);
         $tenantId = $context->tenantId();
         $institutionId = $context->institutionId() ?? throw ValidationException::withMessages(['context' => 'Institution context is required.']);
         $expiresAt ??= now()->addMinutes(15);
+
         return DB::transaction(function () use ($profileId, $merchantReference, $secret, $expiresAt, $tenantId, $institutionId, $context): array {
             $profile = PaymentGatewayProfile::query()->whereKey($profileId)->where('institution_id', $institutionId)
                 ->where('campus_id', $context->campusId())->lockForUpdate()->firstOrFail();

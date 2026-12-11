@@ -6,6 +6,11 @@ namespace App\Domain\Finance\Models;
 
 use App\Domain\Shared\Models\TenantModel;
 
+/**
+ * @property array<string, mixed> $encrypted_payload
+ * @property \Illuminate\Support\Carbon|null $expires_at
+ * @property \Illuminate\Support\Carbon|null $revoked_at
+ */
 final class PaymentGatewayCredentialToken extends TenantModel
 {
     protected $hidden = ['id', 'encrypted_payload'];

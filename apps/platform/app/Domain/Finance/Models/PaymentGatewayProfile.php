@@ -8,9 +8,11 @@ final class PaymentGatewayProfile extends TenantModel
 {
     protected $hidden = ['secret_reference', 'merchant_reference_hash', 'encrypted_credentials'];
 
+    /** @return array<string, mixed>|null */
     public function decryptedCredentials(): ?array
     {
         $credentials = $this->getAttribute('encrypted_credentials');
+
         return is_array($credentials) ? $credentials : null;
     }
 

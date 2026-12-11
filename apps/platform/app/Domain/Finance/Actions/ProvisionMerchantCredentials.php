@@ -8,11 +8,12 @@ use App\Contracts\Tenancy\TenantContext;
 use App\Domain\ControlPlane\Models\AuditEvent;
 use App\Domain\Finance\Models\PaymentGatewayCredentialToken;
 use App\Domain\Finance\Models\PaymentGatewayProfile;
-use App\Domain\Identity\Models\TenantMembership;
 use App\Domain\Finance\Support\GatewayCredentialVault;
+use App\Domain\Identity\Models\TenantMembership;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 final class ProvisionMerchantCredentials
@@ -49,7 +50,7 @@ final class ProvisionMerchantCredentials
             $credential = PaymentGatewayCredentialToken::query()->whereKey($credentialToken)
                 ->where('tenant_id', $context->tenantId())->where('institution_id', $institution)
                 ->where('payment_gateway_profile_id', $profile->getKey())->where('status', 'active')->lockForUpdate()->first();
-            if ($credential === null || ($credential->expires_at !== null && $credential->expires_at->isPast())) {
+            if ($credential === null || $credential->expires_at === null || $credential->expires_at->isPast()) {
                 throw ValidationException::withMessages(['credential_token' => 'Credential token is invalid, expired or outside this profile.']);
             }
             $payload = $credential->getAttribute('encrypted_payload');
@@ -57,15 +58,15 @@ final class ProvisionMerchantCredentials
                 throw ValidationException::withMessages(['credential_token' => 'Credential payload is invalid.']);
             }
             $previousCredentials = app(GatewayCredentialVault::class)->resolve($profile);
-            if (is_array($previousCredentials) && hash_equals((string) ($previousCredentials['secret'] ?? ''), $payload['secret'])) {
+            if ($previousCredentials !== null && hash_equals((string) ($previousCredentials['secret'] ?? ''), $payload['secret'])) {
                 throw ValidationException::withMessages(['secret' => 'Replacement credentials must contain a different secret.']);
             }
 
             $oldReference = $profile->secret_reference;
-            if (is_string($oldReference) && $oldReference !== 'unprovisioned') {
+            if (Str::isUuid($oldReference)) {
                 PaymentGatewayCredentialToken::query()->whereKey($oldReference)->where('payment_gateway_profile_id', $profile->getKey())->where('institution_id', $institution)->update(['status' => 'revoked', 'revoked_at' => now()]);
             }
-            $credential->forceFill(['status' => 'consumed', 'expires_at' => null])->save();
+            $credential->forceFill(['status' => 'consumed'])->save();
             $profile->forceFill([
                 'merchant_reference_hash' => hash('sha256', $payload['merchant']),
                 'secret_reference' => $credential->getKey(),

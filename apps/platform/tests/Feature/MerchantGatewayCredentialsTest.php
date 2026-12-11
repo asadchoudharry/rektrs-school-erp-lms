@@ -59,7 +59,8 @@ it('encrypts credentials and replaces the actual secret with version protection'
         ->assertJsonMissingPath('data.secret_reference');
     activateTestTenantContext($scope);
     expect(DB::table('payment_gateway_credential_tokens')->where('id', $credentialToken)->value('encrypted_payload'))->not->toContain($firstSecret);
-    expect(DB::table('payment_gateway_credential_tokens')->where('id', $credentialToken)->value('status'))->toBe('consumed');
+    expect(DB::table('payment_gateway_credential_tokens')->where('id', $credentialToken)->value('status'))->toBe('consumed')
+        ->and(DB::table('payment_gateway_credential_tokens')->where('id', $credentialToken)->value('expires_at'))->not->toBeNull();
     $this->postJson($endpoint, [...$input, 'configuration_version' => 2], $scope['headers'])->assertUnprocessable();
     activateTestTenantContext($scope);
     DB::table('payment_gateway_profiles')->where('id', $id)->update(['status' => 'active', 'verified_at' => now()]);
@@ -75,7 +76,8 @@ it('encrypts credentials and replaces the actual secret with version protection'
     $this->postJson($endpoint, [...$input, 'configuration_version' => 2, 'credential_token' => $secondToken], $scope['headers'])
         ->assertOk()->assertJsonPath('data.configuration_version', 3)
         ->assertJsonPath('data.status', 'disabled')->assertJsonPath('data.verified_at', null)
-        ->assertJsonMissingPath('data.encrypted_credentials');
+        ->assertJsonMissingPath('data.encrypted_credentials')
+        ->assertJsonMissingPath('data.secret_reference');
     activateTestTenantContext($scope);
     $second = PaymentGatewayProfile::query()->findOrFail($id);
     expect($second->secret_reference)->toBe($secondToken)
