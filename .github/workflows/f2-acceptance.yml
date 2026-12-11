@@ -1,0 +1,73 @@
+name: F2 acceptance gate
+on:
+  push:
+    branches: [chatgpt/f2-subjects]
+    paths:
+      - 'scripts/acceptance/f2-browser.mjs'
+      - 'tests/f2-*.test.mjs'
+      - 'apps/platform/**'
+      - 'app/subject-offering-panel.tsx'
+      - 'app/school-academic-workspace.tsx'
+      - 'packages/api-contracts/**'
+      - 'docker/platform/**'
+      - 'docker/postgres/**'
+      - 'compose.runtime.yaml'
+      - '.github/workflows/f2-acceptance.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: f2-acceptance-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  gate:
+    if: github.ref == 'refs/heads/chatgpt/f2-subjects'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Node F2 regression
+        run: |
+          mkdir -p artifacts/f2-gate
+          printf '%s\n' "$GITHUB_SHA" > artifacts/f2-gate/commit.txt
+          node --check scripts/acceptance/f2-browser.mjs
+          node --test tests/f2-browser-acceptance-contract.test.mjs | tee artifacts/f2-gate/node.log
+      - name: Build isolated Laravel test service
+        if: always()
+        run: |
+          docker compose -p f2-ci-${GITHUB_RUN_ID} -f compose.runtime.yaml build test
+          docker compose -p f2-ci-${GITHUB_RUN_ID} -f compose.runtime.yaml up -d --wait postgres valkey
+      - name: Pint
+        if: always()
+        run: |
+          mkdir -p artifacts/f2-gate
+          docker compose -p f2-ci-${GITHUB_RUN_ID} -f compose.runtime.yaml run --rm --no-deps test vendor/bin/pint --parallel --test | tee artifacts/f2-gate/pint.log
+      - name: Larastan
+        if: always()
+        run: |
+          mkdir -p artifacts/f2-gate
+          docker compose -p f2-ci-${GITHUB_RUN_ID} -f compose.runtime.yaml run --rm --no-deps test vendor/bin/phpstan analyse --memory-limit=1G | tee artifacts/f2-gate/larastan.log
+      - name: Pest
+        if: always()
+        run: |
+          mkdir -p artifacts/f2-gate
+          docker compose -p f2-ci-${GITHUB_RUN_ID} -f compose.runtime.yaml run --rm test php artisan test | tee artifacts/f2-gate/pest.log
+      - name: Preserve gate logs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: f2-gate-${{ github.sha }}-${{ github.run_id }}
+          path: artifacts/f2-gate/
+          retention-days: 7
+          if-no-files-found: error
+      - name: Remove disposable runtime
+        if: always()
+        run: docker compose -p f2-ci-${GITHUB_RUN_ID} -f compose.runtime.yaml down --volumes --remove-orphans
+defaults:
+  run:
+    shell: bash
