@@ -23,10 +23,20 @@ for (const migration of migrations) {
     }
   }
 
+  // Migrations that define their RLS inventory in tenantTables() are the
+  // authoritative table-name source for shared/dynamic schema declarations.
+  // Include these names as well as direct Schema::create declarations.
+  const tenantTableLists = /function\s+tenantTables\s*\(\s*\)\s*:\s*array\s*\{[\s\S]*?return\s*\[([\s\S]*?)\];/gi;
+  while ((match = tenantTableLists.exec(source)) !== null) {
+    for (const [, tableName] of match[1].matchAll(/'([a-z][a-z0-9_]*)'/g)) {
+      if (tableName !== "self_service_onboarding_requests") {
+        tenantTables.add(tableName);
+      }
+    }
+  }
+
   // Some migrations create a fixed, literal table set inside a foreach loop:
   // Schema::create($name, ...) hides those table names from the literal parser.
-  // Resolve only quoted names from that loop's literal array and include them
-  // when the shared create-table body declares tenant_id.
   const dynamicCreate = /foreach\s*\(\s*\[([^\]]+)\]\s+as\s+\$(\w+)\s*\)\s*\{\s*Schema::create\(\$\2,[\s\S]*?\n\s*\}\);/g;
   while ((match = dynamicCreate.exec(source)) !== null) {
     if (!/(?:foreignUuid|uuid)\('tenant_id'\)/.test(match[0])) continue;
