@@ -1,5 +1,7 @@
 <?php
+
 namespace App\Domain\Cafeteria\Actions;
+
 use App\Contracts\Tenancy\TenantContext;
 use App\Domain\Cafeteria\Models\CafeteriaOrder;
 use App\Domain\Cafeteria\Models\Menu;
