@@ -1558,3 +1558,5 @@ Route::prefix('v1/question-bank')
         Route::post('items/{item}/transitions', [QuestionBankController::class, 'transition'])->whereUuid('item');
         Route::get('assemblies/{assembly}/analysis', [QuestionBankController::class, 'analysis'])->whereUuid('assembly');
     });
+
+require __DIR__.'/reporting.php';
