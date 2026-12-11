@@ -95,13 +95,17 @@ export function runRecovery({ output, limitMs = 120000 } = {}) {
     run(pg('initdb'), ['-D', cluster, '-U', 'recovery_admin', '--auth-local=reject',
       '--auth-host=scram-sha-256', '--pwfile', passwordFile, '--no-locale', '-E', 'UTF8']);
     run(pg('pg_ctl'), ['-D', cluster, '-l', join(dir, 'postgres.log'), '-o',
-      `-p ${port} -c listen_addresses=127.0.0.1 -c unix_socket_directories='' -c max_connections=20`, '-w', 'start']);
+      `-p ${port} -c listen_addresses=127.0.0.1 -c unix_socket_directories='' -c max_connections=20 -c timezone=Asia/Karachi`, '-w', 'start']);
     started = true;
     const connection = ['-h', '127.0.0.1', '-p', port];
     run(pg('psql'), [...connection, '-X', '-v', 'ON_ERROR_STOP=1', '-U', 'recovery_admin', '-d', 'postgres'], {
       input: `CREATE ROLE school_app LOGIN NOSUPERUSER NOBYPASSRLS PASSWORD '${password}';\nCREATE DATABASE ${sourceDb} OWNER school_app;\nCREATE DATABASE ${restoredDb} OWNER school_app;\nCREATE DATABASE ${testsDb} OWNER school_app;\n`,
     });
-    const testFiles = ['FreshSchoolEmptyScopeTest', 'FreshTenantProvisioningReplayTest']
+    const serverTimezone = run(pg('psql'), [...connection, '-X', '-qAt', '-v', 'ON_ERROR_STOP=1',
+      '-U', 'recovery_admin', '-d', 'postgres'], { input: 'SHOW TimeZone;\n' }).trim();
+    assert(serverTimezone === 'Asia/Karachi', 'Regional restore-server timezone regression was not exercised');
+    const testFiles = ['FreshSchoolEmptyScopeTest', 'FreshTenantProvisioningReplayTest',
+      'FreshSchoolOnboardingTest', 'FreshSchoolDayOneAcceptanceTest', 'RestoredDatabaseTimezoneTest']
       .map(name => `tests/Feature/${name}.php`);
     const onboardingTests = run(php, ['artisan', 'test', '--compact', ...testFiles], { db: testsDb });
     run(php, ['artisan', 'migrate', '--force', '--no-interaction']);
@@ -129,12 +133,15 @@ export function runRecovery({ output, limitMs = 120000 } = {}) {
       'apps/platform/app/Domain/Onboarding/Support/FreshSchoolDatabase.php',
       'apps/platform/tests/Support/empty-tenant-recovery.php',
       'apps/platform/tests/Feature/FreshSchoolEmptyScopeTest.php',
+      'apps/platform/config/database.php',
+      'apps/platform/tests/Feature/RestoredDatabaseTimezoneTest.php',
       'scripts/acceptance/empty-tenant-recovery.mjs', 'scripts/expected-tenant-tables.mjs',
       'scripts/tenant-table-inventory.mjs',
     ].map(path => [path, digest(readFileSync(join(root, path)))]));
     evidence = { schema_version: 1, status: 'PASS', synthetic_only: true,
       scope: 'local_empty_tenant_database_recovery', production_accepted: false,
       base_commit: run('git', ['rev-parse', 'HEAD']).trim(),
+      server_timezone: serverTimezone, application_timezone: 'UTC',
       archive_sha256: backupHash, source_manifest: sourceManifest,
       restore_ms: restoreMs, limit_ms: limitMs,
       onboarding_tests: { status: 'PASS', files: testFiles, output: onboardingTests }, observed: restored };

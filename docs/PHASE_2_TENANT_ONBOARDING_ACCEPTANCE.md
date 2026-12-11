@@ -1,5 +1,9 @@
 # Phase 2 institution onboarding and provisioning acceptance
 
+## Cycle 420 timezone and bearer-HTTP acceptance
+
+The PostgreSQL application connection now explicitly uses UTC, including after regional server restores. Fresh-school MFA and self-service Day-One HTTP acceptance pass alongside the empty-school guard and replay tests (16 tests / 219 assertions). A fresh-token/expired-token regression runs against a server configured to Asia/Karachi. Scope and security gates remain enforced; recovery source/target tenants stay learner-empty. See `acceptance/empty-tenant-recovery-420.json` for exact evidence and baseline triage.
+
 ## Cycle 367 additional local verification
 
 Native provisioning, owner claim, academic setup and confirmed activation leave learner/family/import tables empty. An actual isolated dump/restore preserves both a completed school and a pending school; wrong/unset tenant scope is rejected as empty-data evidence. Local evidence only: `acceptance/empty-tenant-recovery-367.json`; authenticated browser and production recovery remain separate.

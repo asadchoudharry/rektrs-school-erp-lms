@@ -1,0 +1,265 @@
+{
+  "cycle": 420,
+  "status": "READY_FOR_VERIFICATION",
+  "branch": "chatgpt/empty-tenant-restore-367",
+  "verified_base_commit": "1b5ba97e13495b82684f656b14b2d7195c3cdaea",
+  "synthetic_only": true,
+  "production_accepted": false,
+  "base_reverification": {
+    "status": "PASS",
+    "php_tests": 4,
+    "assertions": 38,
+    "recovery_ms": 1875,
+    "rls": {
+      "tables": 396,
+      "missing": 0
+    },
+    "cluster_removed": true,
+    "source_manifest": {
+      "apps/platform/app/Domain/Onboarding/Support/FreshSchoolDatabase.php": "c6d887f34debda42100686316f434373343aa8a8bcbc114f9356ca720f210d04",
+      "apps/platform/tests/Support/empty-tenant-recovery.php": "5f4c6f56aa75cc26f66423a816730b0e451cad33e5a217003115af8e6fd54eda",
+      "apps/platform/tests/Feature/FreshSchoolEmptyScopeTest.php": "9b91dfa0e12fe73036c081d6ffae9ed1260a9bab54217edd61eee2f169c7ef60",
+      "scripts/acceptance/empty-tenant-recovery.mjs": "bc3acf3dd609aae2145c8945dd8b7a12a991d32909f77eb0e008cf82ce68b060",
+      "scripts/expected-tenant-tables.mjs": "676ad031894f15febbe4fcf7e258bf843a23a5daf5c3abdcf10fb6cf2436c459",
+      "scripts/tenant-table-inventory.mjs": "85980404941c99395e7da816446f1d35a806faf625087f5a614624bf93380c72"
+    }
+  },
+  "candidate_verification": {
+    "status": "PASS",
+    "php_tests": 16,
+    "assertions": 219,
+    "targeted_node_tests": 43,
+    "server_timezone": "Asia/Karachi",
+    "application_timezone": "UTC",
+    "recovery_ms": 1904,
+    "rls": {
+      "tables": 396,
+      "missing": 0
+    },
+    "cluster_removed": true,
+    "source_manifest": {
+      "apps/platform/app/Domain/Onboarding/Support/FreshSchoolDatabase.php": "c6d887f34debda42100686316f434373343aa8a8bcbc114f9356ca720f210d04",
+      "apps/platform/tests/Support/empty-tenant-recovery.php": "5f4c6f56aa75cc26f66423a816730b0e451cad33e5a217003115af8e6fd54eda",
+      "apps/platform/tests/Feature/FreshSchoolEmptyScopeTest.php": "9b91dfa0e12fe73036c081d6ffae9ed1260a9bab54217edd61eee2f169c7ef60",
+      "apps/platform/config/database.php": "9e961757ecaa01a2924c695c89880676f8125f98fd09e0567e2b0f53a8e34a46",
+      "apps/platform/tests/Feature/RestoredDatabaseTimezoneTest.php": "8d4275e0ccf964cd0d780535293a10c9619b6fef6f909764e0c2a0ff3094f0f8",
+      "scripts/acceptance/empty-tenant-recovery.mjs": "26a745a55e003cda3c485f661ee19f18b0940456e442496640d07d9d1f49d61b",
+      "scripts/expected-tenant-tables.mjs": "676ad031894f15febbe4fcf7e258bf843a23a5daf5c3abdcf10fb6cf2436c459",
+      "scripts/tenant-table-inventory.mjs": "85980404941c99395e7da816446f1d35a806faf625087f5a614624bf93380c72"
+    },
+    "empty_counts": [
+      {
+        "households": 0,
+        "guardians": 0,
+        "students": 0,
+        "student_guardians": 0,
+        "enrollments": 0,
+        "legacy_record_links": 0,
+        "tenant_import_plans": 0,
+        "tenant_import_batches": 0
+      },
+      {
+        "households": 0,
+        "guardians": 0,
+        "students": 0,
+        "student_guardians": 0,
+        "enrollments": 0,
+        "legacy_record_links": 0,
+        "tenant_import_plans": 0,
+        "tenant_import_batches": 0
+      }
+    ]
+  },
+  "full_source": {
+    "baseline": {
+      "tests": 615,
+      "pass": 605,
+      "fail": 10
+    },
+    "candidate": {
+      "tests": 618,
+      "pass": 608,
+      "fail": 10
+    },
+    "triage": [
+      {
+        "file": "tests/analytics-ai-connected-vertical.test.mjs",
+        "line": 27,
+        "test": "seven intelligence and extension reads stay in route, OpenAPI and web/mobile parity",
+        "baseline_sha256": "591fd1b0e29bfed6c40466a0a05a50a747309912a73c319420437ca87a5f97e9",
+        "candidate_sha256": "591fd1b0e29bfed6c40466a0a05a50a747309912a73c319420437ca87a5f97e9",
+        "unchanged": true,
+        "disposition": "outside empty-tenant/restore scope; same failure on clean 1b5ba97e"
+      },
+      {
+        "file": "tests/analytics-ai-extensions-slice.test.mjs",
+        "line": 134,
+        "test": "OpenAI adapter moderates first, uses Responses strict schemas and disables provider storage",
+        "baseline_sha256": "653866efef32c61ba6370b64eff12eaaea9d5796016cf7adb32417103870201c",
+        "candidate_sha256": "653866efef32c61ba6370b64eff12eaaea9d5796016cf7adb32417103870201c",
+        "unchanged": true,
+        "disposition": "outside empty-tenant/restore scope; same failure on clean 1b5ba97e"
+      },
+      {
+        "file": "tests/analytics-ai-extensions-slice.test.mjs",
+        "line": 185,
+        "test": "promotion suites add injection, poisoning, multilingual, cost and drift gates",
+        "baseline_sha256": "653866efef32c61ba6370b64eff12eaaea9d5796016cf7adb32417103870201c",
+        "candidate_sha256": "653866efef32c61ba6370b64eff12eaaea9d5796016cf7adb32417103870201c",
+        "unchanged": true,
+        "disposition": "outside empty-tenant/restore scope; same failure on clean 1b5ba97e"
+      },
+      {
+        "file": "tests/f2-g03-g04.test.mjs",
+        "line": 10,
+        "test": "exam workspace passes structure for readable class and section labels",
+        "baseline_sha256": "d5d6ed52c50fec47b25d291be48210524daae53a7e10668dc9e67ba03a56e384",
+        "candidate_sha256": "d5d6ed52c50fec47b25d291be48210524daae53a7e10668dc9e67ba03a56e384",
+        "unchanged": true,
+        "disposition": "outside empty-tenant/restore scope; same failure on clean 1b5ba97e"
+      },
+      {
+        "file": "tests/f2-g03-g04.test.mjs",
+        "line": 15,
+        "test": "each selected offering owns its assessment title and mark values",
+        "baseline_sha256": "d5d6ed52c50fec47b25d291be48210524daae53a7e10668dc9e67ba03a56e384",
+        "candidate_sha256": "d5d6ed52c50fec47b25d291be48210524daae53a7e10668dc9e67ba03a56e384",
+        "unchanged": true,
+        "disposition": "outside empty-tenant/restore scope; same failure on clean 1b5ba97e"
+      },
+      {
+        "file": "tests/mobile-connected-vertical.test.mjs",
+        "line": 50,
+        "test": "seven mobile reads stay aligned across Laravel, OpenAPI, TypeScript and Dart",
+        "baseline_sha256": "03870f2e7ee3e7899b90cfbafac6b91fa750477c56985b87991ff1abaa53c566",
+        "candidate_sha256": "03870f2e7ee3e7899b90cfbafac6b91fa750477c56985b87991ff1abaa53c566",
+        "unchanged": true,
+        "disposition": "outside empty-tenant/restore scope; same failure on clean 1b5ba97e"
+      },
+      {
+        "file": "tests/release-connected-vertical.test.mjs",
+        "line": 32,
+        "test": "seven release reads stay aligned across Laravel, OpenAPI, TypeScript and Dart",
+        "baseline_sha256": "6909ca24fdb645c12ea366ff0d72b5b989523684d1515d51340bd5695c1cdc0f",
+        "candidate_sha256": "6909ca24fdb645c12ea366ff0d72b5b989523684d1515d51340bd5695c1cdc0f",
+        "unchanged": true,
+        "disposition": "outside empty-tenant/restore scope; same failure on clean 1b5ba97e"
+      },
+      {
+        "file": "tests/school-academic-shared-session.test.mjs",
+        "line": 25,
+        "test": "canonical academic routes open the dedicated workspace without a generic prefetch",
+        "baseline_sha256": "485710f3e7b4546d1e2707e3efd9ce63fec80a9ded92f5c1209f275c0a85f6cf",
+        "candidate_sha256": "485710f3e7b4546d1e2707e3efd9ce63fec80a9ded92f5c1209f275c0a85f6cf",
+        "unchanged": true,
+        "disposition": "outside empty-tenant/restore scope; same failure on clean 1b5ba97e"
+      },
+      {
+        "file": "tests/school-lms-communications-shared-session.test.mjs",
+        "line": 72,
+        "test": "communications preserve consent approval and hashed evidence without raw destinations",
+        "baseline_sha256": "6880e52c8fe2e7eb954cfe27d10e3ad7eafa30f5b2b801bc8aa9bdde47fbff54",
+        "candidate_sha256": "6880e52c8fe2e7eb954cfe27d10e3ad7eafa30f5b2b801bc8aa9bdde47fbff54",
+        "unchanged": true,
+        "disposition": "outside empty-tenant/restore scope; same failure on clean 1b5ba97e"
+      },
+      {
+        "file": "tests/student-care-connected-vertical.test.mjs",
+        "line": 33,
+        "test": "seven family, safety and wellbeing reads stay in route, OpenAPI and web/mobile parity",
+        "baseline_sha256": "46d11e5db87752b56a941a070c2cbc3c509c411bfa98aa3c976006b75d0771f7",
+        "candidate_sha256": "46d11e5db87752b56a941a070c2cbc3c509c411bfa98aa3c976006b75d0771f7",
+        "unchanged": true,
+        "disposition": "outside empty-tenant/restore scope; same failure on clean 1b5ba97e"
+      }
+    ]
+  },
+  "full_lint": {
+    "baseline_errors": 13,
+    "candidate_errors": 10,
+    "warnings": 8,
+    "fixed_onboarding_files": [
+      "app/school-owner/claim/page.tsx",
+      "apps/platform/resources/js/pages/fresh-school-owner.tsx",
+      "apps/platform/resources/js/pages/school-initial-academics.tsx"
+    ],
+    "remaining_triage": [
+      {
+        "file": "app/merchant-gateway-settings.tsx",
+        "baseline_sha256": "a5b442154220c45438fe41a970fa3f27f9de3ce3595fdad416b127c5d03b6906",
+        "candidate_sha256": "a5b442154220c45438fe41a970fa3f27f9de3ce3595fdad416b127c5d03b6906",
+        "unchanged": true,
+        "disposition": "outside onboarding scope; unchanged pre-existing lint errors"
+      },
+      {
+        "file": "app/school-lms-communications-workspace.tsx",
+        "baseline_sha256": "ae5c606cfb3d4472287fced843f5a08be741ab1ac74d3cf0623016d2e71fbd8c",
+        "candidate_sha256": "ae5c606cfb3d4472287fced843f5a08be741ab1ac74d3cf0623016d2e71fbd8c",
+        "unchanged": true,
+        "disposition": "outside onboarding scope; unchanged pre-existing lint errors"
+      },
+      {
+        "file": "app/school-parent-portal.tsx",
+        "baseline_sha256": "378b40d2fe6bd00877b945d4daed7338ef0389545f211738443ac7584697ef04",
+        "candidate_sha256": "378b40d2fe6bd00877b945d4daed7338ef0389545f211738443ac7584697ef04",
+        "unchanged": true,
+        "disposition": "outside onboarding scope; unchanged pre-existing lint errors"
+      },
+      {
+        "file": "app/school-staff-portal.tsx",
+        "baseline_sha256": "f663d3d31dae94097dbdfcfdc0c38a945f3746c6c0cf13e008d4b4d22282b66d",
+        "candidate_sha256": "f663d3d31dae94097dbdfcfdc0c38a945f3746c6c0cf13e008d4b4d22282b66d",
+        "unchanged": true,
+        "disposition": "outside onboarding scope; unchanged pre-existing lint errors"
+      },
+      {
+        "file": "app/school-teacher-portal.tsx",
+        "baseline_sha256": "9704437ce4f7b3b6425ca2ce96908a37dee6b80f9c97ecb3b01636a2148c6e20",
+        "candidate_sha256": "9704437ce4f7b3b6425ca2ce96908a37dee6b80f9c97ecb3b01636a2148c6e20",
+        "unchanged": true,
+        "disposition": "outside onboarding scope; unchanged pre-existing lint errors"
+      },
+      {
+        "file": "app/subject-offering-panel.tsx",
+        "baseline_sha256": "c845f111564397c889ff1a8c89e88e2a93a4fb79c61422c29bbeff75645ec76a",
+        "candidate_sha256": "c845f111564397c889ff1a8c89e88e2a93a4fb79c61422c29bbeff75645ec76a",
+        "unchanged": true,
+        "disposition": "outside onboarding scope; unchanged pre-existing lint errors"
+      },
+      {
+        "file": "apps/platform/resources/js/pages/question-bank.tsx",
+        "baseline_sha256": "3470a66d09a26011ba6f55879f8867ea6f9fde3ea340f448dd60464512203f14",
+        "candidate_sha256": "3470a66d09a26011ba6f55879f8867ea6f9fde3ea340f448dd60464512203f14",
+        "unchanged": true,
+        "disposition": "outside onboarding scope; unchanged pre-existing lint errors"
+      }
+    ]
+  },
+  "docker": {
+    "probe": {
+      "schema_version": 1,
+      "status": "BLOCKED",
+      "reason": "docker executable absent (ENOENT)",
+      "production_accepted": false,
+      "uid": 1000,
+      "default_socket_exists": false,
+      "process_security": {
+        "CapEff": "0000000000000000",
+        "Seccomp": "2"
+      }
+    },
+    "probe_exit": 2,
+    "canonical_runtime_exit": 127,
+    "canonical_runtime_message": "scripts/runtime-acceptance.sh: line 71: docker: command not found",
+    "canonical_runtime_log_sha256": "1d71dc7c7dbe4ea1459408109864bacb9289efa6f638e35f0f3a206c339c4339",
+    "production_or_external_docker_contacted": false
+  },
+  "local_builds": {
+    "root_build": "PASS",
+    "root_artifact": "PASS",
+    "laravel_vite_build": "PASS",
+    "changed_file_eslint": "PASS",
+    "pint": "PASS",
+    "larastan": "PASS"
+  }
+}

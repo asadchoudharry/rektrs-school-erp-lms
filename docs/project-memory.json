@@ -461,19 +461,22 @@
   "delivery_candidates": {
     "empty_tenant_recovery_367": {
       "branch": "chatgpt/empty-tenant-restore-367",
-      "status": "ready_for_supervisor_verification_local_slice",
+      "status": "ready_for_supervisor_verification_cycle_420",
       "data_policy": "empty fresh tenants; synthetic test-only; no legacy imports",
-      "report": "docs/EMPTY_TENANT_RECOVERY_367_REPORT.md",
-      "evidence": "docs/acceptance/empty-tenant-recovery-367.json",
+      "report": "docs/EMPTY_TENANT_RECOVERY_420_REPORT.md",
+      "evidence": "docs/acceptance/empty-tenant-recovery-420.json",
       "verified": {
-        "php_tests": 4,
-        "php_assertions": 38,
-        "targeted_node_tests": 28,
+        "base_commit": "1b5ba97e13495b82684f656b14b2d7195c3cdaea",
+        "php_tests": 16,
+        "php_assertions": 219,
+        "targeted_node_tests": 43,
         "forced_rls_tables": 396,
-        "recovery_ms": 1810,
+        "recovery_ms": 1904,
+        "server_timezone": "Asia/Karachi",
+        "application_timezone": "UTC",
         "cleanup": true
       },
-      "remaining": "Existing full-source/lint and bearer-auth test failures; Docker runtime, authenticated browser and real production recovery remain unverified."
+      "remaining": "Same 10 unrelated baseline source failures and 10 unchanged lint errors triaged. Docker capability probe exits 2 (ENOENT), canonical container gate exits 127. Live/browser/production restore gates remain distinct."
     }
   }
 }

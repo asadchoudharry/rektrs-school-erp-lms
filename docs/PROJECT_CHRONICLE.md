@@ -1,5 +1,9 @@
 ## 13 October 2026 — Checkpoint 75 candidate: single-admin fresh SaaS activation
 
+## 11 December 2026 — cycle 420 empty-school recovery closeout
+
+Reverified exact 1b5ba97e in a clean checkout. Explicit UTC database connections fix the two recorded bearer-auth failures on regional restore servers. Expanded Laravel suite passes 16 tests / 219 assertions; 43 focused Node tests pass. Three onboarding lint errors fixed without design changes. Synthetic recovery passes in 1,904 ms across all 396 forced-RLS tables; learners/families/imports remain empty. Docker absence is reproduced by both a safe capability probe and the canonical gate (exit 127). Unrelated baseline failures are hash-triaged in `EMPTY_TENANT_RECOVERY_420_REPORT.md`; production posture unchanged.
+
 ## 11 December 2026 — supervisor cycle 367
 
 Empty-school evidence now fails closed on wrong/unset tenant scope. A local synthetic PostgreSQL dump/restore verifies one activated empty school and one pending empty school, exact records/receipts/replay and all 396 forced-RLS tenant tables. Four Laravel tests (38 assertions), 21 targeted Node tests, Pint and Larastan passed. Production posture remains unchanged; baseline source/lint/auth failures and container/live recovery gates are recorded in `EMPTY_TENANT_RECOVERY_367_REPORT.md`.

@@ -46,3 +46,17 @@ cluster and generated test configuration are removed before evidence is saved.
 This database regression is additional local evidence. The signed G06 pilot
 gate, canonical container runtime, live volume/object/PITR restoration and
 production incident authority retain their existing contracts.
+
+## Regional-server clock and container capability checks
+
+The local recovery regression deliberately runs PostgreSQL with server timezone
+Asia/Karachi while Laravel's connection timezone is explicitly UTC. It also runs
+the onboarding/MFA/Day-One HTTP feature tests in a separate disposable database,
+including proof that fresh tokens work and expired tokens remain rejected.
+
+`node scripts/acceptance/docker-capability.mjs` is a read-only local probe. Exit
+0 means an actual local daemon answered; exit 2 records a precise environment
+blockage. It never starts/installs Docker, changes context, or contacts explicit
+or remote endpoints. Docker CLI absence and canonical runtime exit 127 are
+recorded in `acceptance/empty-tenant-recovery-420.json`; they are not a passed
+container gate.

@@ -1,5 +1,7 @@
 # Cycle 367 — empty-tenant onboarding and synthetic recovery
 
+Cycle-375 follow-up closed in [cycle-420 report](EMPTY_TENANT_RECOVERY_420_REPORT.md): UTC/auth fix, expanded tests, scoped lint fixes and precise Docker evidence. Historical results below remain unchanged.
+
 Status: READY FOR VERIFICATION (local slice). Branch: `chatgpt/empty-tenant-restore-367`.
 Base: `f02d0944f7c31514ea45b493ac9fab7a3d98d116`. No staging/main write or deployment.
 
