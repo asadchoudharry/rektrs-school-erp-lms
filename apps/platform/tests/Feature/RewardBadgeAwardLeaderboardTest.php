@@ -1,9 +1,12 @@
 <?php
 
 use App\Contracts\Tenancy\TenantContext;
+use App\Domain\Identity\Actions\UpsertTenantRole;
 use App\Domain\Rewards\Actions\AwardBadge;
 use App\Domain\Rewards\Actions\AwardPoints;
 use App\Domain\Rewards\Actions\CreateBadgeDefinition;
+use App\Domain\Sis\Models\Enrollment;
+use App\Domain\Sis\Models\Student;
 use App\Support\Tenancy\PostgresTenantScope;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -72,4 +75,95 @@ it('does not borrow administrator authority from another tenant for reward write
     expect(DB::table('reward_point_entries')->count())->toBe(0)
         ->and(DB::table('reward_badge_awards')->count())->toBe(0)
         ->and(DB::table('audit_events')->whereIn('action', ['rewards.points.awarded', 'rewards.badge.awarded'])->count())->toBe(0);
+});
+
+it('limits teacher leaderboard and badge award history to actively assigned learners', function (): void {
+    $f = rewardsFixture('teacher-reward-aggregate-scope');
+    $otherStudent = Student::query()->create([
+        'institution_id' => $f['institution_id'],
+        'student_number' => 'TEST-2',
+        'given_name' => 'Other',
+        'admitted_on' => '2026-08-01',
+        'status' => 'active',
+    ]);
+    $assignedSection = DB::table('academic_sections')->where('id', $f['section_id'])->first();
+    $otherSectionId = (string) Str::uuid7();
+    DB::table('academic_sections')->insert([
+        'id' => $otherSectionId,
+        'tenant_id' => $f['tenant_id'],
+        'campus_id' => $f['campus_id'],
+        'academic_class_id' => $assignedSection->academic_class_id,
+        'code' => 'OTHER',
+        'name' => 'Unassigned Section',
+        'capacity' => 20,
+        'status' => 'active',
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+    Enrollment::query()->create([
+        'student_id' => $otherStudent->getKey(),
+        'campus_id' => $f['campus_id'],
+        'academic_session_id' => $f['session'],
+        'academic_section_id' => $otherSectionId,
+        'started_on' => '2026-08-01',
+        'status' => 'active',
+    ]);
+
+    app(AwardPoints::class)->handle($f['actor'], $f['input'], 'teacher-aggregate-points-001');
+    app(AwardPoints::class)->handle($f['actor'], [
+        ...$f['input'],
+        'student_id' => $otherStudent->getKey(),
+        'points' => 40,
+    ], 'teacher-aggregate-points-002');
+    $badge = app(CreateBadgeDefinition::class)->handle($f['actor'], [
+        'name' => 'Teacher Scope Star',
+        'icon' => 'star',
+        'criteria' => 'Manual recognition',
+    ]);
+    app(AwardBadge::class)->handle($f['actor'], [
+        'student_id' => $f['input']['student_id'],
+        'badge_definition_id' => $badge->getKey(),
+        'reason' => 'Assigned learner',
+    ]);
+    app(AwardBadge::class)->handle($f['actor'], [
+        'student_id' => $otherStudent->getKey(),
+        'badge_definition_id' => $badge->getKey(),
+        'reason' => 'Other learner',
+    ]);
+
+    rewardAssignTeacher($f);
+    DB::table('tenant_memberships')->where('tenant_id', $f['tenant_id'])
+        ->where('user_id', $f['actor']->getKey())->update([
+            'permissions' => json_encode([
+                'rewards.points.read',
+                'rewards.badges.read',
+                'rewards.leaderboard.read',
+            ], JSON_THROW_ON_ERROR),
+        ]);
+
+    $this->getJson('/api/v1/rewards/leaderboard', $f['headers'])->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.student_id', $f['input']['student_id'])
+        ->assertJsonPath('data.0.total_points', 10)
+        ->assertJsonPath('meta.scope', 'teacher_assigned_students');
+    $this->getJson('/api/v1/rewards/badge-awards', $f['headers'])->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.attributes.student_id', $f['input']['student_id']);
+});
+
+it('provisions the read permissions required by teacher reward award roles', function (): void {
+    $f = rewardsFixture('teacher-reward-role-provision');
+    $result = app(UpsertTenantRole::class)->handle($f['actor'], [
+        'role_key' => 'teacher',
+        'name' => 'Teacher',
+        'permissions' => ['rewards.points.award'],
+        'expected_version' => null,
+    ]);
+
+    expect($result['role']->permissions)->toContain(
+        'rewards.points.award',
+        'rewards.points.read',
+        'rewards.badges.read',
+        'rewards.leaderboard.read',
+    )->not->toContain('*');
 });

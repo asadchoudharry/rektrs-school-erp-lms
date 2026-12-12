@@ -176,7 +176,7 @@ test("one CI command executes migration, quality, queue, rollback and reapply ev
   assert.match(evidenceVerifier, /exact canonical forced-RLS policy/);
   assert.match(evidenceVerifier, /persistent worker receipt/);
   assert.match(evidenceVerifier, /Valkey health result is not PONG/);
-  assert.match(tenantTableManifest, /Schema::create/);
+  assert.match(tenantTableManifest, /tenantTablesIn/);
   const tenantTableNames = execFileSync(process.execPath, ["scripts/expected-tenant-tables.mjs"], { encoding: "utf8" }).trim().split("\n");
   for (const table of [
     "cafeteria_meal_plans", "cafeteria_menu_items", "cafeteria_menus",

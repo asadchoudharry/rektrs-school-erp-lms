@@ -17,6 +17,9 @@ return [
             'prefix' => '',
             'prefix_indexes' => true,
             'search_path' => 'public',
+            // Eloquent serializes timestamps in UTC without an offset. A
+            // restored server's regional default must not expire fresh tokens.
+            'timezone' => 'UTC',
             'sslmode' => env('DB_SSLMODE', 'prefer'),
         ],
     ],

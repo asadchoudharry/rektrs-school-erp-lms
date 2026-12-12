@@ -1,5 +1,18 @@
 ## 13 October 2026 — Checkpoint 75 candidate: single-admin fresh SaaS activation
 
+## 11 December 2026 — cycle 451 canonical native verification
+
+Canonical runtime entry and verifier now support a real Docker-free local backend. PostgreSQL/Valkey, live Laravel HTTP, persistent queue receipt, scheduler execution, rollback/reapply and empty-school restore pass. All source/lint run with code-enforced exact 10+10 exclusions and negative drift tests. See `EMPTY_TENANT_NATIVE_451_REPORT.md`; no production acceptance is inferred.
+
+## 11 December 2026 — cycle 420 empty-school recovery closeout
+
+Reverified exact 1b5ba97e in a clean checkout. Explicit UTC database connections fix the two recorded bearer-auth failures on regional restore servers. Expanded Laravel suite passes 16 tests / 219 assertions; 43 focused Node tests pass. Three onboarding lint errors fixed without design changes. Synthetic recovery passes in 1,904 ms across all 396 forced-RLS tables; learners/families/imports remain empty. Docker absence is reproduced by both a safe capability probe and the canonical gate (exit 127). Unrelated baseline failures are hash-triaged in `EMPTY_TENANT_RECOVERY_420_REPORT.md`; production posture unchanged.
+
+## 11 December 2026 — supervisor cycle 367
+
+Empty-school evidence now fails closed on wrong/unset tenant scope. A local synthetic PostgreSQL dump/restore verifies one activated empty school and one pending empty school, exact records/receipts/replay and all 396 forced-RLS tenant tables. Four Laravel tests (38 assertions), 21 targeted Node tests, Pint and Larastan passed. Production posture remains unchanged; baseline source/lint/auth failures and container/live recovery gates are recorded in `EMPTY_TENANT_RECOVERY_367_REPORT.md`.
+
+
 - The live pilot school has seven verified onboarding steps and a pending activation request; the current maker/checker fresh-school rule prevents a sole platform owner from approving their own request. User clarified a single Platform Super Admin owns approval.
 - Fresh schools (`data_setup_mode=fresh_start`) now permit a single MFA-verified Platform Super Admin to explicitly confirm a pending request, even if that operator initiated it. Exact readiness, run locks, tenant forced RLS, unique request replay, non-superadmin denial, and audit evidence remain enforced.
 - Approval evidence is derived on the server from the bound request/readiness/operator instead of manually entered SHA-256. The connected Platform Admin approval action uses an explicit confirmation checkbox.

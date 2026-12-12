@@ -1,0 +1,124 @@
+{
+  "cycle": 451,
+  "status": "PASS",
+  "canonical_entrypoint": "scripts/runtime-acceptance.sh",
+  "verifier": "scripts/verify-runtime-evidence.sh",
+  "backend": "native",
+  "profile": "empty-tenant-recovery",
+  "tested_parent": "c2e632dbb5df48a3615fd8dbad1f509eb8064967",
+  "production_accepted": false,
+  "node_counts": {
+    "tests": 620,
+    "failed": 10,
+    "passed": 610,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "topLevel": 620,
+    "suites": 0
+  },
+  "source_exclusions": 10,
+  "lint_exclusions": 10,
+  "php_tests": 16,
+  "php_assertions": 219,
+  "role": {
+    "name": "school_app",
+    "super": false,
+    "bypass": false
+  },
+  "rls": {
+    "tables": 396,
+    "missing": 0
+  },
+  "restore_ms": 1703,
+  "cluster_removed": true,
+  "native_services": {
+    "status": "PASS",
+    "valkey": "PONG",
+    "valkey_version": "Valkey server v=8.1.1 sha=00000000:0 malloc=jemalloc-5.3.0 bits=64 build=384b3c0d511f998a",
+    "http_status": 200,
+    "http_body_sha256": "8ced3e2b20faba869b411560fb1a1c3dc1a70b4b7c1f571dc0307e09d2a8add0",
+    "worker_receipt": "worker-probe|processed|3b9ff0984a55564a27fb30ece9a52776086c3f78dca2cc8e59305ea6880cc8ca",
+    "scheduler_inventory": "\n  0 0 * * *  php artisan model:prune ............. Next Due: 12 hours from now\n\n",
+    "scheduler_executed": true,
+    "rollback_reapplied": true,
+    "migrations_sha256": "676f4b5340e9d44f0b0dba7b21952ff344fed6c3e0aadab9f25bd53c30515ea8",
+    "services": [
+      {
+        "name": "valkey",
+        "state": "running",
+        "executable": {
+          "path": "/workspace/scratch/dfc356a8e5eb/runtime-debs/root/usr/bin/valkey-check-rdb",
+          "sha256": "f61cde9745537a2a55f38c2ff6d062af9e5b6b1a6331934d0c21c3afcbd0b364"
+        }
+      },
+      {
+        "name": "worker",
+        "state": "running",
+        "executable": {
+          "path": "/workspace/scratch/dfc356a8e5eb/runtime-debs/root/usr/bin/php8.4",
+          "sha256": "c984d1f078b3b0c457520723e36ab0fdf34d53a587495784228e2e52e7e23e44"
+        }
+      },
+      {
+        "name": "scheduler",
+        "state": "running",
+        "executable": {
+          "path": "/workspace/scratch/dfc356a8e5eb/runtime-debs/root/usr/bin/php8.4",
+          "sha256": "c984d1f078b3b0c457520723e36ab0fdf34d53a587495784228e2e52e7e23e44"
+        }
+      },
+      {
+        "name": "app",
+        "state": "running",
+        "executable": {
+          "path": "/workspace/scratch/dfc356a8e5eb/runtime-debs/root/usr/bin/php8.4",
+          "sha256": "c984d1f078b3b0c457520723e36ab0fdf34d53a587495784228e2e52e7e23e44"
+        }
+      },
+      {
+        "name": "postgres",
+        "state": "running",
+        "executable": {
+          "path": "/workspace/scratch/dfc356a8e5eb/runtime-debs/root/usr/lib/postgresql/17/bin/postgres",
+          "sha256": "d017c9d01498f3dcb99a9d8c277cdd727764237ccaf2e1cdb5ee7dca51a2c67f"
+        }
+      }
+    ],
+    "processes_stopped": true
+  },
+  "tamper_cases": {
+    "checksum": {
+      "rejected": true,
+      "exit_code": 1
+    },
+    "production-promotion": {
+      "rejected": true,
+      "exit_code": 1
+    },
+    "worker-receipt": {
+      "rejected": true,
+      "exit_code": 1
+    },
+    "role-bypass": {
+      "rejected": true,
+      "exit_code": 1
+    },
+    "omitted-tests": {
+      "rejected": true,
+      "exit_code": 1
+    },
+    "new-unscoped-failure": {
+      "rejected": true,
+      "exit_code": 1
+    },
+    "binary-drift": {
+      "rejected": true,
+      "exit_code": 1
+    },
+    "stale-commit": {
+      "rejected": true,
+      "exit_code": 1
+    }
+  }
+}

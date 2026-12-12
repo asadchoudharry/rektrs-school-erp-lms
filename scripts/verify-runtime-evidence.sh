@@ -12,6 +12,9 @@ fail() {
 }
 
 [[ -d "$evidence_dir" ]] || fail "evidence directory is missing"
+if [[ -f "$evidence_dir/native-result.json" ]]; then
+    exec node "$repo_root/scripts/acceptance/verify-native-runtime.mjs" "$evidence_dir" "$expected_commit" "$expected_run_id"
+fi
 [[ "$expected_commit" =~ ^[0-9a-f]{40}$ ]] || fail "expected commit must be a full lowercase SHA-1"
 [[ "$expected_run_id" =~ ^[0-9]+$ ]] || fail "expected workflow run ID must be a non-local numeric ID"
 

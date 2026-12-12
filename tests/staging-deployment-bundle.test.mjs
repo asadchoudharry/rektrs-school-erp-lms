@@ -164,3 +164,14 @@ test("connected workspaces use the shared build-time API origin", () => {
   assert.doesNotMatch(sharedModal, /Laravel API URL/);
   assert.match(read("app/runtime-origin.ts"), /NEXT_PUBLIC_RUNTIME_API_URL/);
 });
+
+test("retired standalone services are gated behind an explicit profile", () => {
+  const compose = read("compose.staging.yaml");
+  for (const service of ["gateway", "frontend", "postgres", "valkey", "migrate"]) {
+    const marker = new RegExp("\\n  " + service + ":\\n");
+    const section = compose.split(marker)[1]?.split(/\n  [a-z-]+:\n|\nvolumes:\n/)[0] ?? "";
+    assert.match(section, /profiles: \["legacy-standalone"\]/, service);
+  }
+  assert.match(compose, /x-platform-service: &platform-service\n  profiles: \["legacy-standalone"\]/);
+  assert.doesNotMatch(compose, /depends_on:\n\s+profiles:/);
+});
