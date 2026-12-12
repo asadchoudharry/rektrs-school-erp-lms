@@ -24,12 +24,12 @@ RUN set -eux; \
         if install-php-extensions redis-6.3.0; then \
             break; \
         fi; \
-        if [ "$attempt" -ge 3 ]; then \
+        if [ "$attempt" -ge 5 ]; then \
             echo "Redis PHP extension installation failed after ${attempt} attempts" >&2; \
             exit 1; \
         fi; \
         rm -rf /tmp/pear/download /tmp/pear/cache; \
-        sleep "$((attempt * 2))"; \
+        sleep "$((attempt * 10))"; \
         attempt="$((attempt + 1))"; \
     done; \
     php -m | grep -qx redis
