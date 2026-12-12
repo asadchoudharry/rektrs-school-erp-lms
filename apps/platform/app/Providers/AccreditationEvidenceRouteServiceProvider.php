@@ -3,7 +3,7 @@
 namespace App\Providers;
 
 use App\Http\Controllers\Api\V1\Accreditation\AccreditationEvidenceController;
-use App\Http\Controllers\Api\V1\Accreditation\AccreditationEvidenceSnapshotController;
+use App\Http\Controllers\Api\V1\Platform\DocumentCenterController;
 use App\Models\User;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
@@ -30,7 +30,7 @@ final class AccreditationEvidenceRouteServiceProvider extends ServiceProvider
             ->group(function (): void {
                 Route::get('catalog', [AccreditationEvidenceController::class, 'catalog']);
                 Route::get('evidence/artifacts', [AccreditationEvidenceController::class, 'artifacts']);
-                Route::post('evidence/snapshots', [AccreditationEvidenceSnapshotController::class, 'store']);
+                Route::post('evidence/snapshots', [DocumentCenterController::class, 'snapshot']);
                 Route::get('evidence', [AccreditationEvidenceController::class, 'index']);
                 Route::post('evidence', [AccreditationEvidenceController::class, 'store']);
                 Route::post('evidence/{evidence}/review', [AccreditationEvidenceController::class, 'review'])
