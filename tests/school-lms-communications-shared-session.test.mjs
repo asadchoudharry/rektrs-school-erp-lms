@@ -78,7 +78,7 @@ test("communications preserve consent approval and hashed evidence without raw d
   assert.match(workspace, /consent_basis/);
   assert.match(workspace, /quiet_hours_start/);
   assert.match(workspace, /audience_filters: \{\}/);
-  assert.match(workspace, /raw destinations were never entered/i);
+  assert.match(workspace, /raw addresses and provider message IDs are never shown/i);
   assert.doesNotMatch(workspace + runtime, /destination_hash|provider_message_id_hash|email_ciphertext|phone_ciphertext/);
 });
 

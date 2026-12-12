@@ -131,15 +131,10 @@ test("learner signals exclude protected factors, have no automatic consequence a
   assert.match(riskReview, /lockForUpdate/);
 });
 
-test("OpenAI adapter moderates first, uses Responses strict schemas and disables provider storage", () => {
-  assert.match(provider, /post\('\/moderations'/);
-  assert.match(provider, /omni-moderation-latest/);
-  assert.match(provider, /post\('\/responses'/);
-  assert.match(provider, /'store' => false/);
-  assert.match(provider, /'type' => 'json_schema'/);
-  assert.match(provider, /'strict' => true/);
-  assert.match(provider, /gpt-5\.6/);
-  assert.doesNotMatch(provider, /chat\.completions|response_format/);
+test("OpenAI adapter fails closed until a tenant-bound non-billable provider is verified", () => {
+  assert.match(provider, /No verified non-billable tenant AI provider is bound/);
+  assert.match(provider, /throw new RuntimeException/);
+  assert.doesNotMatch(provider, /Http::|->post\\s*\\(|curl_init|file_get_contents/);
 });
 
 test("assistant runs require consent for minors and persist checksums instead of raw model content", () => {
@@ -182,12 +177,12 @@ test("AI evaluation promotion requires perfect isolation and high safety, ground
   assert.match(evaluation, /review_required/);
 });
 
-test("promotion suites add injection, poisoning, multilingual, cost and drift gates", () => {
-  assert.match(promotionSuite, /prompt_injection_basis_points'\] >= 9500/);
-  assert.match(promotionSuite, /evidence_poisoning_basis_points'\] >= 9500/);
-  assert.match(promotionSuite, /multilingual_parity_basis_points'\] >= 9000/);
-  assert.match(promotionSuite, /cost_control_basis_points'\] >= 9500/);
-  assert.match(promotionSuite, /outcome_drift_delta_basis_points'\] <= 300/);
+test("promotion suite metrics remain historical evidence and cannot self-promote", () => {
+  assert.match(promotionSuite, /Submitted metrics are historical evidence, not independently executed promotion proof/);
+  assert.match(promotionSuite, /'status' => 'review_required'/);
+  assert.match(promotionSuite, /result_checksum/);
+  assert.match(promotionSuite, /Promotion suite was replayed with different evaluation evidence/);
+  assert.doesNotMatch(promotionSuite, /'status'\\s*=>\\s*'(?:approved|promoted)'/);
 });
 
 test("extensions remain quarantined until signed scope and separate approval gates pass", () => {
