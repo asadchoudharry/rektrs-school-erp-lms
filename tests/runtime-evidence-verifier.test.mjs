@@ -169,6 +169,14 @@ test("a missing tenant table is rejected from the RLS inventory", async () => {
   assert.notEqual(verify(directory).status, 0);
 });
 
+test("additional runtime tenant tables are accepted only with canonical forced RLS", async () => {
+  const syntheticTable = `synthetic_runtime_extension|t|t|1|tenant_isolation|PERMISSIVE|ALL|${canonicalPolicy}|${canonicalPolicy}`;
+  const directory = await makeEvidence({
+    "rls-policy-inventory.txt": rlsInventory + syntheticTable + "\n",
+  });
+  assert.equal(verify(directory).status, 0);
+});
+
 test("a drifted RLS policy predicate is rejected", async () => {
   const directory = await makeEvidence({
     "rls-policy-inventory.txt": rlsInventory.replace(canonicalPolicy, `${canonicalPolicy}ortrue`),
