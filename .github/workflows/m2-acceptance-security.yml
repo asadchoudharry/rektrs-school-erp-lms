@@ -1,0 +1,120 @@
+name: M2 acceptance security
+
+on:
+  pull_request:
+    branches: [staging]
+    paths:
+      - "apps/platform/**"
+      - "docker/platform/Dockerfile"
+      - "scripts/expected-tenant-tables.mjs"
+      - "scripts/verify-runtime-evidence.sh"
+      - "scripts/acceptance/sports-browser.mjs"
+      - "tests/sports-connected-acceptance.test.mjs"
+      - "tests/runtime-evidence-verifier.test.mjs"
+      - ".github/workflows/m2-acceptance-security.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  semgrep:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Scan checked-out source
+        run: docker run --rm -v "$PWD:/src:ro" -w /src semgrep/semgrep:1.151.0 semgrep scan --config p/php --config p/javascript --config p/typescript --error --metrics=off apps/platform/app apps/platform/routes apps/platform/resources/js tests/sports-connected-acceptance.test.mjs
+  gitleaks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Scan repository and classify findings without exposing matched values
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/security
+          docker run --rm -v "$PWD:/repo" -w /repo ghcr.io/gitleaks/gitleaks:v8.24.3 dir /repo --config /repo/.gitleaks.toml --redact --report-format json --report-path /repo/artifacts/security/gitleaks-report.json --exit-code 0
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          import { execFileSync } from "node:child_process";
+          const findings = JSON.parse(fs.readFileSync("artifacts/security/gitleaks-report.json", "utf8"));
+          const changed = new Set(execFileSync("git", ["diff", "--name-only", process.env.BASE_SHA + "...HEAD"], { encoding: "utf8" }).split(/\\r?\\n/).filter(Boolean));
+          const m2Owned = new Set([
+            "apps/platform/tests/Feature/SportsRoleAcceptanceTest.php",
+            "docker/platform/Dockerfile",
+            "scripts/expected-tenant-tables.mjs",
+            "scripts/verify-runtime-evidence.sh",
+            "scripts/acceptance/sports-browser.mjs",
+            "tests/sports-connected-acceptance.test.mjs",
+            "tests/runtime-evidence-verifier.test.mjs",
+            ".github/workflows/m2-acceptance-security.yml"
+          ]);
+          const metadata = findings.map(item => ({
+            file: item.File,
+            rule: item.RuleID,
+            line: item.StartLine,
+            tags: item.Tags ?? [],
+            classification: /^(tests|docs)\\//.test(item.File) ? "synthetic-fixture-or-documentation-review" : "source-review-required"
+          }));
+          fs.writeFileSync("artifacts/security/gitleaks-metadata.json", JSON.stringify(metadata, null, 2) + "\\n");
+          for (const finding of metadata) console.log("[GITLEAKS] " + JSON.stringify(finding));
+          const changedM2 = metadata.filter(item => changed.has(item.file) && m2Owned.has(item.file));
+          console.log("[GITLEAKS] repository_findings=" + metadata.length + " changed_M2_findings=" + changedM2.length);
+          fs.rmSync("artifacts/security/gitleaks-report.json", { force: true });
+          if (changedM2.length) process.exitCode = 1;
+          NODE
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: m2-gitleaks-metadata
+          path: artifacts/security/gitleaks-metadata.json
+          if-no-files-found: ignore
+  sports-node:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - run: node --test tests/sports-connected-acceptance.test.mjs tests/runtime-evidence-verifier.test.mjs
+
+  sports-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Install platform frontend and browser runner
+        run: |
+          npm ci --prefix apps/platform
+          npm install --prefix apps/platform --no-save --package-lock=false playwright@1.56.1
+          apps/platform/node_modules/.bin/playwright install --with-deps chromium
+      - name: Execute Sports browser acceptance against synthetic API responses
+        env:
+          SPORTS_BROWSER_OUTPUT_DIR: artifacts/sports-browser
+        run: node scripts/acceptance/sports-browser.mjs
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: m2-sports-browser-evidence
+          path: artifacts/sports-browser/
+          if-no-files-found: ignore

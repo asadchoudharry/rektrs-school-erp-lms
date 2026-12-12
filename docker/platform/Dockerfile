@@ -46,6 +46,7 @@ RUN composer install \
 
 FROM php-base AS development
 COPY apps/platform ./
+COPY scripts ./scripts
 COPY --from=dependencies /app/vendor ./vendor
 COPY --from=assets /build/public/build ./public/build
 RUN test -f .env || cp .env.example .env
