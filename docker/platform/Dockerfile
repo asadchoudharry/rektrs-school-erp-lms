@@ -46,7 +46,7 @@ RUN composer install \
 
 FROM php-base AS development
 # chatgpt/f1-staff-mfa-final: prepare the bounded test image and aggregate sources.
-RUN printf 'memory_limit=512M\\n' > /usr/local/etc/php/conf.d/zz-test-memory-limit.ini
+RUN echo memory_limit=512M > /usr/local/etc/php/conf.d/zz-test-memory-limit.ini
 COPY apps/platform ./
 COPY scripts/acceptance ./scripts/acceptance
 COPY --from=dependencies /app/vendor ./vendor
