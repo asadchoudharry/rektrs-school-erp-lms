@@ -144,3 +144,19 @@ it('fails closed for an unbound tenant credential and a foreign tenant recipient
     ))->toBeNull();
     Http::assertNothingSent();
 });
+
+it('refuses to send when the tenant credential profile is switched to production mode', function (): void {
+    Http::fake();
+    $context = runtimeTenantContext('p1-production-mode-rejected');
+    p1Profile($context);
+    $delivery = p1Delivery($context);
+    expect(app(ClaimSmsDelivery::class)->execute($delivery->getKey())['status'])->toBe('claimed');
+
+    $gateway = PaymentGatewayProfile::query()->where('provider', 'sendqon')->firstOrFail();
+    $gateway->forceFill(['mode' => 'production'])->save();
+
+    app(SendClaimedSms::class)->execute($delivery->getKey());
+
+    expect($delivery->refresh()->status)->toBe('claimed');
+    Http::assertNothingSent();
+});
