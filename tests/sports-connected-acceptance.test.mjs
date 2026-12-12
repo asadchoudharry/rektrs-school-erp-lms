@@ -45,3 +45,22 @@ test("Sports UI exposes permission-gated mutations and minimum-disclosure select
   const selector = controller.slice(controller.indexOf("public function selection"), controller.indexOf("public function index"));
   assert.doesNotMatch(selector, /email|phone|date_of_birth|household_id|salary|national_id/);
 });
+
+test("runtime tenant manifest includes Sports-owned tables and Schema::table additions", async () => {
+  const manifest = await read("scripts/expected-tenant-tables.mjs");
+  for (const table of ["sports", "teams", "team_memberships", "team_coach_assignments", "sporting_events", "practice_schedules", "sport_achievements", "sport_venues"]) {
+    assert.ok(manifest.includes('"' + table + '"'), table);
+  }
+  assert.match(manifest, /Schema::table/);
+  assert.match(manifest, /tenantTables/);
+});
+
+test("browser acceptance covers roles, conflict handling and mobile viewport", async () => {
+  const browser = await read("scripts/acceptance/sports-browser.mjs");
+  for (const marker of ["ADMIN", "MANAGER", "COACH", "M2 Synthetic Sport", "active dependencies", "390", "Sports Management"]) {
+    assert.ok(browser.includes(marker), marker);
+  }
+  assert.match(browser, /chromium\\.launch/);
+  assert.match(browser, /preskool-preview\\/sports\\.html/);
+  assert.doesNotMatch(browser, /storageState\\(|tracing\\.start|recordVideo/);
+});
