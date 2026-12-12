@@ -1,0 +1,40 @@
+name: P4 Portal AI verification
+
+on:
+  push:
+    branches:
+      - chatgpt/p4-portal-ai
+    paths:
+      - "apps/platform/**"
+      - "packages/api-contracts/**"
+      - "scripts/runtime-acceptance.sh"
+      - "compose.runtime.yaml"
+      - "docker/platform/**"
+      - ".github/workflows/p4-portal-ai-verification.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: p4-portal-ai-verification-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  canonical-platform-gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Check out the pushed P4 branch
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+      - name: Run the canonical Laravel platform acceptance gate
+        run: bash scripts/runtime-acceptance.sh
+
+      - name: Preserve commit-bound gate evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: p4-portal-ai-${{ github.sha }}-${{ github.run_id }}
+          path: artifacts/runtime-acceptance/
+          if-no-files-found: warn
+          retention-days: 30
