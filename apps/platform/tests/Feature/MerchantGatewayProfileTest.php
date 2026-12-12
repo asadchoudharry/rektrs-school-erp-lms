@@ -38,7 +38,6 @@ it('does not list or transition another tenant merchant profile', function (): v
     $this->postJson($url.'/'.$id.'/transitions', ['operation' => 'disable', 'configuration_version' => 1], $b['headers'])->assertNotFound();
 });
 
-
 it('accepts only catalog providers and sandbox mode with selected ISO currency codes', function (): void {
     $scope = runtimeTenantContext('merchant-profile-selection-validation');
     $url = '/api/v1/finance/gateway-profiles';
