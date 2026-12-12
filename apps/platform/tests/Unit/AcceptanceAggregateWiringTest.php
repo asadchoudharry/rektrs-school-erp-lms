@@ -1,7 +1,7 @@
 <?php
 
 test('aggregate acceptance and release regression tests are present and wired to the pilot runner', function (): void {
-    $root = dirname(__DIR__, 4);
+    $root = base_path();
     $runner = file_get_contents($root.'/scripts/acceptance/run.mjs');
     $verifier = file_get_contents($root.'/scripts/acceptance/verify.mjs');
     $adapter = file_get_contents($root.'/scripts/acceptance/adapters.mjs');
@@ -14,7 +14,7 @@ test('aggregate acceptance and release regression tests are present and wired to
 });
 
 test('aggregate verifier reruns persisted domain reconciliation for every signed gate', function (): void {
-    $root = dirname(__DIR__, 4);
+    $root = base_path();
     $verifier = file_get_contents($root.'/scripts/acceptance/verify.mjs');
     $adapter = file_get_contents($root.'/scripts/acceptance/adapters.mjs');
     $reconciliation = file_get_contents($root.'/scripts/acceptance/reconciliation.mjs');
