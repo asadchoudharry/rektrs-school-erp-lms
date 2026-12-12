@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\Intelligence\Actions\ExecuteMultilingualPromotionSuite;
 use App\Domain\Intelligence\Actions\PersistMultilingualPromotionSuite;
 use App\Domain\Intelligence\Contracts\EducationalAiProvider;
 use App\Domain\Intelligence\Models\AiAssistantProfile;
@@ -7,6 +8,7 @@ use App\Domain\Intelligence\Models\AiPromotionSuite;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Http;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 uses(RefreshDatabase::class);
 
@@ -125,9 +127,9 @@ it('rejects a profile from another tenant before any provider call', function ()
     $otherTenant = runtimeTenantContext('multilingual-other-isolation');
     Http::fake();
 
-    expect(fn () => app(\App\Domain\Intelligence\Actions\ExecuteMultilingualPromotionSuite::class)
+    expect(fn () => app(ExecuteMultilingualPromotionSuite::class)
         ->handle($otherTenant['actor'], $profile))
-        ->toThrow(\Symfony\Component\HttpKernel\Exception\NotFoundHttpException::class);
+        ->toThrow(NotFoundHttpException::class);
 
     Http::assertNothingSent();
 });
