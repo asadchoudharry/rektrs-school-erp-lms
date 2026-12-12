@@ -11,6 +11,11 @@ const tenantTables = new Set();
 
 for (const migration of migrations) {
   const source = await readFile(new URL(migration, migrationDirectory), "utf8");
+  const tenantScopedHelpers = new Set(
+    [...source.matchAll(/(?:public|protected|private)\s+function\s+(\w+)\s*\([^)]*\)\s*:\s*void\s*\{([\s\S]*?)\n    \}/g)]
+      .filter(([, , body]) => /(?:foreignUuid|uuid)\('tenant_id'\)/.test(body))
+      .map(([, name]) => name),
+  );
   const createTable = /Schema::create\('([^']+)'[\s\S]*?\n\s*\}\);/g;
   let match;
 
@@ -18,7 +23,9 @@ for (const migration of migrations) {
     // Global intake is migrated to a provisioned_tenant_id reference and
     // has its own request-scoped forced RLS policy, not tenant ownership.
     if (match[1] === "self_service_onboarding_requests") continue;
-    if (/(?:foreignUuid|uuid)\('tenant_id'\)/.test(match[0])) {
+    const usesTenantScopedHelper = [...match[0].matchAll(/\$this->(\w+)\s*\(/g)]
+      .some(([, helper]) => tenantScopedHelpers.has(helper));
+    if (/(?:foreignUuid|uuid)\('tenant_id'\)/.test(match[0]) || usesTenantScopedHelper) {
       tenantTables.add(match[1]);
     }
   }
