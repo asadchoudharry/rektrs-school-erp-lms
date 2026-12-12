@@ -32,6 +32,17 @@ for (const migration of migrations) {
       tenantTables.add(match[1]);
     }
   }
+
+  // Migrations that create tenant tables from explicit RLS table lists use
+  // tenantTables() instead of declaring every table in this migration.
+  const tenantTableList = /function tenantTables\(\): array\s*\{\s*return\s*\[([\s\S]*?)\];/g;
+  while ((match = tenantTableList.exec(source)) !== null) {
+    const listedTable = /'([a-z][a-z0-9_]*)'/g;
+    let listedMatch;
+    while ((listedMatch = listedTable.exec(match[1])) !== null) {
+      tenantTables.add(listedMatch[1]);
+    }
+  }
 }
 
 if (tenantTables.size === 0) {
