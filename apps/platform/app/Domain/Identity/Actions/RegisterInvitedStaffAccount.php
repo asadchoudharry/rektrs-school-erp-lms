@@ -8,6 +8,8 @@ use App\Domain\Identity\Models\TenantInvitation;
 use App\Domain\Identity\Models\TenantMembership;
 use App\Domain\Identity\Models\TenantRole;
 use App\Domain\Identity\Support\IdentityEvidence;
+use App\Domain\Onboarding\Support\SelfServiceMailTransport;
+use App\Mail\StaffInvitationProofMail;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Encryption\DecryptException;
@@ -49,12 +51,12 @@ final class RegisterInvitedStaffAccount
             'expires' => now()->addMinutes(15)->timestamp,
         ], JSON_THROW_ON_ERROR));
 
-        // Never send verification secrets to a logging or test-only transport in production.
-        abort_unless(config('mail.default') === 'smtp', 503, 'Recipient verification delivery is unavailable.');
+        abort_unless(SelfServiceMailTransport::available(), 503, 'Recipient verification delivery is unavailable.');
 
-        Mail::raw('Your staff account verification code: '.$proof, function ($message) use ($email): void {
-            $message->to($email)->subject('School staff account verification');
-        });
+        Mail::to($email)->send(new StaffInvitationProofMail(
+            $proof,
+            now()->addMinutes(15)->toIso8601String(),
+        ));
     }
 
     /**
