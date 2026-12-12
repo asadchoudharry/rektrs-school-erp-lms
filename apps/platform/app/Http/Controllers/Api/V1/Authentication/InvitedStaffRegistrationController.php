@@ -42,7 +42,8 @@ final class InvitedStaffRegistrationController extends Controller
             return response()->json(['data' => [
                 'id' => $result['membership']->getKey(),
                 'status' => $result['membership']->status,
-                'next_action' => 'Sign in using your school account.',
+                'next_action' => $result['membership']->status === 'pending_mfa' ? 'Configure your authenticator before signing in.' : 'Sign in using your school account.',
+                'next_step_url' => $result['membership']->status === 'pending_mfa' ? '/school-staff/mfa' : '/dashboard',
             ]], 201);
         });
     }
@@ -61,7 +62,8 @@ final class InvitedStaffRegistrationController extends Controller
             return response()->json(['data' => [
                 'id' => $result['membership']->getKey(),
                 'status' => $result['membership']->status,
-                'next_action' => 'Sign in using your school account.',
+                'next_action' => $result['membership']->status === 'pending_mfa' ? 'Configure your authenticator before signing in.' : 'Sign in using your school account.',
+                'next_step_url' => $result['membership']->status === 'pending_mfa' ? '/school-staff/mfa' : '/dashboard',
             ]], 201);
         });
     }

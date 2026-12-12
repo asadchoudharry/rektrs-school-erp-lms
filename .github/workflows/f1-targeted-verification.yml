@@ -1,0 +1,42 @@
+name: F1 targeted verification
+
+on:
+  pull_request:
+    branches: [staging]
+    paths:
+      - "app/school-staff/**"
+      - "apps/platform/app/Domain/Identity/Actions/RegisterInvitedStaffAccount.php"
+      - "apps/platform/tests/Feature/InvitedStaffRegistrationTest.php"
+      - ".github/workflows/f1-targeted-verification.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  targeted:
+    if: github.head_ref == 'chatgpt/f1-staff-mfa-final'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Node F1 source regression tests
+        run: |
+          node --version
+          node --test tests/staff-mfa-onboarding.test.mjs
+      - name: Semgrep changed F1 sources
+        run: |
+          docker run --rm -v "$PWD:/src:ro" -w /src semgrep/semgrep:1.150.0 semgrep scan --config p/php --config p/javascript --error --metrics=off app/school-staff apps/platform/app/Domain/Identity/Actions/RegisterInvitedStaffAccount.php apps/platform/app/Http/Controllers/Api/V1/Authentication/InvitedStaffRegistrationController.php apps/platform/app/Mail/StaffInvitationProofMail.php
+      - name: Gitleaks source snapshot
+        if: always()
+        run: |
+          report_dir="$(mktemp -d)"
+          trap 'rm -rf "$report_dir"' EXIT
+          chmod 777 "$report_dir"
+          set +e
+          docker run --rm -v "$PWD:/repo:ro" -v "$report_dir:/report" zricethezav/gitleaks:v8.24.3 dir /repo --config /repo/.gitleaks.toml --redact=100 --no-banner --report-format json --report-path /report/findings.json
+          status=$?
+          set -e
+          if [ -f "$report_dir/findings.json" ]; then
+            jq -r '.[] | [.File, (.StartLine | tostring), .RuleID] | @tsv' "$report_dir/findings.json"
+          fi
+          exit "$status"
