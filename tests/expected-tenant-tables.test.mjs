@@ -8,7 +8,8 @@ const manifest = fileURLToPath(new URL("../scripts/expected-tenant-tables.mjs", 
 test("cafeteria tables using scopeColumns are included in the tenant table manifest", () => {
   const tables = new Set(execFileSync("node", [manifest], { encoding: "utf8" }).trim().split("\n"));
 
-  for (const table of ["cafeteria_menus", "cafeteria_menu_items", "cafeteria_meal_plans"]) {
-    assert.ok(tables.has(table), table + " is missing from the tenant table manifest");
-  }
+  assert.deepEqual(
+    [...tables].filter((table) => table.startsWith("cafeteria_")).sort(),
+    ["cafeteria_meal_plans", "cafeteria_menu_items", "cafeteria_menus"],
+  );
 });
