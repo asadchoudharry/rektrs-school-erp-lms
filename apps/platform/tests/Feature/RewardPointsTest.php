@@ -2,8 +2,6 @@
 
 use App\Contracts\Tenancy\TenantContext;
 use App\Domain\Rewards\Actions\AwardPoints;
-use App\Domain\Sis\Models\Enrollment;
-use App\Domain\Sis\Models\Student;
 use App\Support\Tenancy\PostgresTenantScope;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -13,31 +11,6 @@ use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 uses(RefreshDatabase::class);
-
-function rewardsFixture(string $label): array
-{
-    $f = runtimeTenantContext($label);
-    $session = (string) Str::uuid7();
-    DB::table('academic_sessions')->insert([
-        'id' => $session, 'tenant_id' => $f['tenant_id'], 'institution_id' => $f['institution_id'],
-        'campus_id' => $f['campus_id'], 'code' => '2026', 'name' => 'Synthetic Session',
-        'starts_on' => '2026-08-01', 'ends_on' => '2027-06-30', 'status' => 'active',
-        'created_at' => now(), 'updated_at' => now(),
-    ]);
-    app(TenantContext::class)->initialize($f['tenant_id'], $f['institution_id'], $f['campus_id'], $session);
-    $student = Student::query()->create([
-        'institution_id' => $f['institution_id'], 'student_number' => 'TEST-1',
-        'given_name' => 'Synthetic', 'admitted_on' => '2026-08-01', 'status' => 'active',
-    ]);
-    Enrollment::query()->create([
-        'student_id' => $student->getKey(), 'campus_id' => $f['campus_id'],
-        'academic_session_id' => $session, 'academic_section_id' => $f['section_id'],
-        'started_on' => '2026-08-01', 'status' => 'active',
-    ]);
-
-    return [...$f, 'session' => $session, 'input' => ['student_id' => $student->getKey(), 'points' => 10, 'reason' => 'Synthetic award'],
-        'headers' => [...$f['headers'], 'X-Academic-Session-ID' => $session, 'Idempotency-Key' => 'reward-test-key-0001']];
-}
 
 it('M1-T01 starts with an empty ledger', function (): void {
     runtimeTenantContext('reward-empty');
@@ -123,38 +96,6 @@ it('M1-T23 isolates direct ledger reads under forced RLS', function (): void {
     $flags = DB::selectOne("SELECT relrowsecurity, relforcerowsecurity FROM pg_class WHERE oid = 'reward_point_entries'::regclass");
     expect($flags->relrowsecurity)->toBeTrue()->and($flags->relforcerowsecurity)->toBeTrue();
 });
-
-/** @param array<string, mixed> $f */
-function rewardAssignTeacher(array $f, ?string $sectionId = null, string $status = 'active'): void
-{
-    DB::table('tenant_memberships')->where('user_id', $f['actor']->getKey())->update([
-        'role_key' => 'teacher',
-        'permissions' => json_encode(['rewards.points.award'], JSON_THROW_ON_ERROR),
-    ]);
-    $subjectId = (string) Str::uuid7();
-    DB::table('subjects')->insert([
-        'id' => $subjectId,
-        'tenant_id' => $f['tenant_id'],
-        'institution_id' => $f['institution_id'],
-        'code' => 'REWARD-TEST',
-        'name' => 'Synthetic Reward Subject',
-        'subject_type' => 'theory',
-        'status' => 'active',
-        'created_at' => now(),
-        'updated_at' => now(),
-    ]);
-    DB::table('subject_offerings')->insert([
-        'id' => (string) Str::uuid7(),
-        'tenant_id' => $f['tenant_id'],
-        'academic_session_id' => $f['session'],
-        'academic_section_id' => $sectionId ?? $f['section_id'],
-        'subject_id' => $subjectId,
-        'teacher_user_id' => $f['actor']->getKey(),
-        'status' => $status,
-        'created_at' => now(),
-        'updated_at' => now(),
-    ]);
-}
 
 it('allows a teacher to award points only within an active assigned section', function (): void {
     $f = rewardsFixture('reward-teacher-assigned');

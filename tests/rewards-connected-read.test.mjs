@@ -75,5 +75,16 @@ test("reward student selector preserves scoped transport and contract parity", a
   assert.match(contract, /\/api\/v1\/rewards\/students:\s+get:\s+operationId: listRewardStudents/);
   assert.match(dart, /\/api\/v1\/rewards\/students/);
   assert.match(ui, /clients\.rewards\.listStudents\(studentPage, signal\)/);
+  assert.match(ui, /row\.attributes\.display_name/);
+  assert.doesNotMatch(ui, /student_number|given_name|family_name/);
   assert.doesNotMatch(ui, /clients\.sis\.listStudents/);
+  assert.match(source, /attributes: \{ display_name: string \}/);
+  assert.match(contract, /display_name: \{ type: string, minLength: 1, maxLength: 260 \}/);
+  assert.match(dart, /class RewardStudent/);
+  assert.match(dart, /eligibleStudents\(/);
+  assert.match(dart, /displayName/);
+  const controllerSource = await read("apps/platform/app/Http/Controllers/Api/V1/Rewards/RewardsQueryController.php");
+  assert.match(controllerSource, /'display_name' => trim\(\$row->given_name\.\s*' '\.\$row->family_name\)/);
+  const studentPickerMethod = controllerSource.slice(controllerSource.indexOf("public function students"), controllerSource.indexOf("public function leaderboard"));
+  assert.doesNotMatch(studentPickerMethod, /'student_number' =>| 'given_name' =>| 'family_name' =>/);
 });
