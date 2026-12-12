@@ -1,6 +1,9 @@
 <?php
 
 use App\Contracts\Tenancy\TenantContext;
+use App\Domain\Identity\Actions\AssignTenantRole;
+use App\Domain\Identity\Actions\UpsertTenantRole;
+use App\Domain\Identity\Models\TenantMembership;
 use App\Domain\Rewards\Actions\AwardPoints;
 use App\Domain\Rewards\Models\RewardBadgeDefinition;
 use App\Support\Tenancy\PostgresTenantScope;
@@ -135,11 +138,97 @@ it('lists only eligible reward students and denies selection without award permi
     rewardAssignTeacher($f);
     $url = '/api/v1/rewards/students';
     $this->getJson($url, $f['headers'])->assertOk()->assertJsonCount(1, 'data')
-        ->assertJsonPath('data.0.id', $f['input']['student_id']);
+        ->assertJsonPath('data.0.id', $f['input']['student_id'])
+        ->assertJsonPath('data.0.attributes.display_name', 'Synthetic')
+        ->assertJsonPath('meta.current_page', 1)
+        ->assertJsonPath('meta.per_page', 25)
+        ->assertJsonPath('meta.total', 1)
+        ->assertJsonMissingPath('data.0.attributes.student_number')
+        ->assertJsonMissingPath('data.0.attributes.given_name')
+        ->assertJsonMissingPath('data.0.attributes.family_name');
     app(PostgresTenantScope::class)->activate($f['tenant_id']);
     expect(DB::table('subject_offerings')->where('teacher_user_id', $f['actor']->getKey())->update(['status' => 'inactive']))->toBe(1);
     $this->getJson($url, $f['headers'])->assertOk()->assertJsonCount(0, 'data');
     app(PostgresTenantScope::class)->activate($f['tenant_id']);
     DB::table('tenant_memberships')->where('user_id', $f['actor']->getKey())->update(['permissions' => '[]']);
     $this->getJson($url, $f['headers'])->assertForbidden();
+});
+
+it('provisions reward permissions on teacher roles without granting badge administration', function (): void {
+    $f = rewardsFixture('teacher-reward-role-profile');
+    DB::table('tenant_memberships')->where('user_id', $f['actor']->getKey())->update([
+        'permissions' => json_encode(['identity.roles.manage'], JSON_THROW_ON_ERROR),
+    ]);
+
+    $result = app(UpsertTenantRole::class)->handle($f['actor'], [
+        'role_key' => 'teacher',
+        'name' => 'Teacher',
+        'permissions' => ['rewards.points.award'],
+        'expected_version' => null,
+    ]);
+
+    expect($result['role']->permissions)->toContain('rewards.points.award', 'rewards.points.read', 'rewards.badges.read', 'rewards.leaderboard.read')
+        ->and($result['role']->permissions)->not->toContain('rewards.badges.manage');
+});
+
+it('provisions and assigns the teacher rewards role through the governed identity workflow', function (): void {
+    $f = rewardsFixture('teacher-reward-role-assignment');
+    DB::table('tenant_memberships')->where('user_id', $f['actor']->getKey())->update([
+        'permissions' => json_encode(['identity.roles.manage', 'identity.roles.assign'], JSON_THROW_ON_ERROR),
+    ]);
+
+    $provisioned = app(UpsertTenantRole::class)->handle($f['actor'], [
+        'role_key' => 'teacher',
+        'name' => 'Teacher',
+        'permissions' => ['rewards.points.award', 'rewards.badges.award'],
+        'expected_version' => null,
+    ]);
+
+    expect($provisioned['role']->permissions)
+        ->toContain('rewards.points.award', 'rewards.points.read', 'rewards.badges.award', 'rewards.badges.read', 'rewards.leaderboard.read')
+        ->not->toContain('rewards.badges.manage');
+
+    $membership = TenantMembership::query()->where('user_id', $f['actor']->getKey())->firstOrFail();
+    $assigned = app(AssignTenantRole::class)->handle($f['actor'], $membership, [
+        'assignment_key' => (string) Str::uuid7(),
+        'role_key' => 'teacher',
+        'evidence_checksum' => hash('sha256', 'synthetic teacher role assignment evidence'),
+    ]);
+
+    expect($assigned['replayed'])->toBeFalse()
+        ->and($assigned['membership']->role_key)->toBe('teacher')
+        ->and($assigned['membership']->status)->toBe('active')
+        ->and($assigned['membership']->permissions)
+        ->toContain('rewards.points.award', 'rewards.points.read', 'rewards.badges.award', 'rewards.badges.read', 'rewards.leaderboard.read')
+        ->not->toContain('rewards.badges.manage');
+
+    $subjectId = (string) Str::uuid7();
+    DB::table('subjects')->insert([
+        'id' => $subjectId,
+        'tenant_id' => $f['tenant_id'],
+        'institution_id' => $f['institution_id'],
+        'code' => 'ROLE-REWARD-TEST',
+        'name' => 'Synthetic Role Reward Subject',
+        'subject_type' => 'theory',
+        'status' => 'active',
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+    DB::table('subject_offerings')->insert([
+        'id' => (string) Str::uuid7(),
+        'tenant_id' => $f['tenant_id'],
+        'academic_session_id' => $f['session'],
+        'academic_section_id' => $f['section_id'],
+        'subject_id' => $subjectId,
+        'teacher_user_id' => $f['actor']->getKey(),
+        'status' => 'active',
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+
+    $this->getJson('/api/v1/rewards/students?per_page=10', $f['headers'])
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.id', $f['input']['student_id'])
+        ->assertJsonPath('meta.total', 1);
 });

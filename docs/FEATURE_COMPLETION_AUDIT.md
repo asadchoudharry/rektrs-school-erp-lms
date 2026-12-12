@@ -1,5 +1,18 @@
 # Functional completion audit
 
+## Cycle 451 canonical local profile passed
+
+The canonical Docker-free empty-tenant profile and evidence verifier both exit 0, with real native services, Laravel tests, restore, forced RLS, cleanup and tamper rejection. Unrelated 10+10 diagnostics are executable hash-bound scope exclusions; full-platform acceptance is not implied. See `EMPTY_TENANT_NATIVE_451_REPORT.md`.
+
+## Cycle 420 scoped closeout
+
+Recorded empty-tenant auth and onboarding lint gaps are fixed and tested. Native recovery runs with a regional PostgreSQL server and UTC application connections; 16 Laravel tests, 43 focused Node tests and exact 396-table RLS verification pass. Same unrelated full-source failures remain; Docker is explicitly environment-blocked. See `EMPTY_TENANT_RECOVERY_420_REPORT.md`. No operational module or production acceptance is inferred.
+
+## Cycle 367 local empty-school recovery evidence
+
+The isolated synthetic database recovery slice passed; it does not mark any module production accepted. See `EMPTY_TENANT_RECOVERY_367_REPORT.md` for exact executed tests, source hashes and existing full-gate blockages.
+
+
 Audit date: 4 October 2026.
 
 ## Executive truth

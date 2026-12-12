@@ -117,7 +117,7 @@ export default function SchoolAcademicWorkspace({ session, routeId }: { session:
     try {
       const [structureDocument, timetableDocument] = await Promise.all([
         sis.getAcademicStructure(),
-        canRead(tabPermission.timetable) ? academic.getTimetable({ perPage: 200 }) : Promise.resolve(null),
+        canRead(tabPermission.timetable) ? academic.getTimetable({ perPage: 100 }) : Promise.resolve(null),
       ]);
       setStructure(structureDocument.data.attributes);
       if (timetableDocument) setTimetable(timetableDocument.data.attributes);
@@ -157,7 +157,7 @@ export default function SchoolAcademicWorkspace({ session, routeId }: { session:
     setLoading("timetable", true);
     setError("");
     try {
-      const document = await academic.getTimetable({ perPage: 200 });
+      const document = await academic.getTimetable({ perPage: 100 });
       setTimetable(document.data.attributes);
     } catch (cause) {
       setError(academicError(cause, "Unable to load timetable operations."));

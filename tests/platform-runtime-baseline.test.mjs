@@ -172,7 +172,7 @@ test("one CI command executes migration, quality, queue, rollback and reapply ev
   assert.match(evidenceVerifier, /exact canonical forced-RLS policy/);
   assert.match(evidenceVerifier, /persistent worker receipt/);
   assert.match(evidenceVerifier, /Valkey health result is not PONG/);
-  assert.match(tenantTableManifest, /Schema::create/);
+  assert.match(tenantTableManifest, /tenantTablesIn/);
   assert.match(workerProbeCommand, /RecordRuntimeProbe::dispatch/);
   assert.match(workerProbeCommand, /RuntimeProbeReceipt::query/);
   assert.match(dockerfile, /USER www-data/);

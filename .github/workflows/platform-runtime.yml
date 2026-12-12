@@ -11,9 +11,12 @@ on:
       - "scripts/runtime-acceptance.sh"
       - "scripts/verify-runtime-evidence.sh"
       - "scripts/expected-tenant-tables.mjs"
+      - "scripts/tenant-table-inventory.mjs"
+      - "tests/tenant-table-inventory.test.mjs"
+      - "tests/runtime-evidence-verifier.test.mjs"
       - ".github/workflows/platform-runtime.yml"
   push:
-    branches: [main, staging, chatgpt/p3-operations]
+    branches: [main, staging]
     paths:
       - "apps/platform/**"
       - "docker/**"
@@ -22,6 +25,9 @@ on:
       - "scripts/runtime-acceptance.sh"
       - "scripts/verify-runtime-evidence.sh"
       - "scripts/expected-tenant-tables.mjs"
+      - "scripts/tenant-table-inventory.mjs"
+      - "tests/tenant-table-inventory.test.mjs"
+      - "tests/runtime-evidence-verifier.test.mjs"
       - ".github/workflows/platform-runtime.yml"
   workflow_dispatch:
 
