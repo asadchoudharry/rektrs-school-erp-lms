@@ -457,5 +457,29 @@
       "version": 72,
       "outcome": "Authenticated global platform fresh-school setup and independent activation merged in PR #53, passed exact merged canonical runtime (126 tests, 972 assertions), full source/build (553 tests) and checkpoint-72 live marker/health. Owner accounts, authenticated browser/role and native new-data acceptance remain pending."
     }
-  ]
+  ],
+  "delivery_candidates": {
+    "empty_tenant_recovery_367": {
+      "branch": "chatgpt/empty-tenant-restore-367",
+      "status": "canonical_native_profile_passed_cycle_451",
+      "data_policy": "empty fresh tenants; synthetic test-only; no legacy imports",
+      "report": "docs/EMPTY_TENANT_NATIVE_451_REPORT.md",
+      "evidence": "docs/acceptance/empty-tenant-native-451.json",
+      "verified": {
+        "php_tests": 16,
+        "php_assertions": 219,
+        "node_executed": 620,
+        "node_passed": 610,
+        "source_profile_exclusions": 10,
+        "lint_profile_exclusions": 10,
+        "forced_rls_tables": 396,
+        "restore_ms": 1703,
+        "canonical_gate_exit": 0,
+        "evidence_verifier_exit": 0,
+        "tamper_rejections": 8,
+        "cleanup": true
+      },
+      "remaining": "This local synthetic profile passes canonical native verification. Full-platform unrelated exclusions remain explicit and hash-bound; production/live acceptance is separate."
+    }
+  }
 }

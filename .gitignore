@@ -12,6 +12,7 @@
 
 # testing
 /coverage
+/artifacts/runtime-acceptance-native/
 
 # next.js
 /.next/

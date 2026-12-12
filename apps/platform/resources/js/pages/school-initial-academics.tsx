@@ -187,7 +187,7 @@ export default function SchoolInitialAcademics() {
         <div className="mt-8 space-y-4">
           {[["1", "Claim your owner invitation"],["2", "Configure initial academics"],["3", "Server readiness verification"],["4", "Activate school & secure your sign-in"]].map(([n,desc],i)=><div key={n} className="flex items-center gap-3"><span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${i===1?"bg-blue-700 text-white":"bg-blue-50 text-blue-700"} font-bold`}>{n}</span><span className="text-sm font-semibold">{desc}</span></div>)}
         </div>
-        <p className="mt-8 flex items-start gap-3 rounded-xl border border-blue-100 bg-blue-50 p-5 text-sm leading-6 text-blue-900"><ShieldCheck className="mt-1 shrink-0" size={20}/> This restricted setup cannot access students, fees or other school records. School activation follows the server's readiness and approval rules.</p>
+        <p className="mt-8 flex items-start gap-3 rounded-xl border border-blue-100 bg-blue-50 p-5 text-sm leading-6 text-blue-900"><ShieldCheck className="mt-1 shrink-0" size={20}/> This restricted setup cannot access students, fees or other school records. School activation follows the server&apos;s readiness and approval rules.</p>
       </aside>
       <section className="min-w-0 rounded-3xl border border-slate-200 bg-white p-6 shadow-lg shadow-slate-200/50 sm:p-9">
         {error && <p role="alert" className="mb-5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">{error}</p>}
