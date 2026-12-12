@@ -125,9 +125,9 @@ it('rejects a profile from another tenant before any provider call', function ()
     $otherTenant = runtimeTenantContext('multilingual-other-isolation');
     Http::fake();
 
-    expect(fn () => app(\\App\\Domain\\Intelligence\\Actions\\ExecuteMultilingualPromotionSuite::class)
+    expect(fn () => app(\App\Domain\Intelligence\Actions\ExecuteMultilingualPromotionSuite::class)
         ->handle($otherTenant['actor'], $profile))
-        ->toThrow(\\Symfony\\Component\\HttpKernel\\Exception\\NotFoundHttpException::class);
+        ->toThrow(\Symfony\Component\HttpKernel\Exception\NotFoundHttpException::class);
 
     Http::assertNothingSent();
 });
