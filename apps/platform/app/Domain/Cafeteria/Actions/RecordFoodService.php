@@ -36,7 +36,7 @@ final class RecordFoodService
                     throw ValidationException::withMessages(['event_key' => 'Service replay differs.']);
                 }
 
-return ['event' => $old, 'replayed' => true];
+                    return ['event' => $old, 'replayed' => true];
             }
             $locked = CafeteriaOrder::query()->where('institution_id', $institution)->where('campus_id', $campus)->lockForUpdate()->find($order->getKey());
             if (! $locked || $locked->status !== 'placed') {
