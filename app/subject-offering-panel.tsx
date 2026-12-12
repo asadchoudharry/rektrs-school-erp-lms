@@ -59,7 +59,10 @@ export default function SubjectOfferingPanel({ session, structure, mode, onSaved
       setError(academicError(cause, "Unable to load subject offerings."));
     } finally { setLoading(false); }
   }, [client, mode, readable, sessionId]);
-  useEffect(() => { void reload(); }, [reload]);
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => { void reload(); });
+    return () => window.cancelAnimationFrame(frame);
+  }, [reload]);
   const sections = structure?.programs.flatMap(p => p.classes.flatMap(c => c.sections.filter(s => s.campus_id === session.campusId).map(s => ({ id: s.id, label: c.name + " · " + s.name })))) ?? [];
   async function save(event: FormEvent, kind: "subject" | "offering" | "exam") {
     event.preventDefault();
