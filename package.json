@@ -13,7 +13,8 @@
     "test": "npm run build && node --test tests/*.test.mjs scripts/acceptance/pilot-execution.test.mjs",
     "validate:artifact": "bash scripts/validate-artifact.sh",
     "lint": "bash scripts/sites-env.sh -- eslint . --ignore-pattern dist --ignore-pattern .next --ignore-pattern apps/platform/vendor --ignore-pattern apps/platform/node_modules --ignore-pattern apps/platform/public/build --ignore-pattern apps/platform/storage",
-    "db:generate": "bash scripts/sites-env.sh -- drizzle-kit generate"
+    "db:generate": "bash scripts/sites-env.sh -- drizzle-kit generate",
+    "test:f2:acceptance": "node --test tests/f2-browser-acceptance-contract.test.mjs"
   },
   "dependencies": {
     "drizzle-orm": "0.45.2",
