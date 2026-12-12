@@ -22,6 +22,24 @@ for (const migration of migrations) {
       tenantTables.add(match[1]);
     }
   }
+
+  // Include tenant tables created through shared migration table lists.
+  const tenantTableList = /function\\s+tenantTables\\(\\)\\s*:\\s*array\\s*\\{\\s*return\\s*\\[([\\s\\S]*?)\\];\\s*\\}/g;
+  while ((match = tenantTableList.exec(source)) !== null) {
+    for (const tableName of match[1].matchAll(/['"]([a-z][a-z0-9_]*)['"]/g)) {
+      tenantTables.add(tableName[1]);
+    }
+  }
+
+  // Some migrations create their tables from an inline list and apply
+  // forced row-level security to that same list.
+  const securedTableList = /foreach\\s*\\(\\s*\\[([\\s\\S]*?)\\]\\s+as\\s+\\$[A-Za-z_]\\w*\\s*\\)\\s*\\{([\\s\\S]*?)\\n\\s*\\}/g;
+  while ((match = securedTableList.exec(source)) !== null) {
+    if (!/ALTER TABLE \\$[A-Za-z_]\\w* ENABLE ROW LEVEL SECURITY/.test(match[2])) continue;
+    for (const tableName of match[1].matchAll(/['"]([a-z][a-z0-9_]*)['"]/g)) {
+      tenantTables.add(tableName[1]);
+    }
+  }
 }
 
 if (tenantTables.size === 0) {
