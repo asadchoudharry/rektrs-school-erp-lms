@@ -57,7 +57,7 @@ it('downloads a released student ID PDF through the authenticated HTTP route', f
 
     $response->assertOk()
         ->assertHeader('content-type', 'application/pdf')
-        ->assertHeader('cache-control', 'private, no-store')
+        ->assertHeader('cache-control', 'no-store, private')
         ->assertHeader('x-content-type-options', 'nosniff')
         ->assertContent($pdf);
 });
@@ -84,7 +84,7 @@ it('downloads a released staff ID PDF through the authenticated HTTP route', fun
 
     $response->assertOk()
         ->assertHeader('content-type', 'application/pdf')
-        ->assertHeader('cache-control', 'private, no-store')
+        ->assertHeader('cache-control', 'no-store, private')
         ->assertHeader('x-content-type-options', 'nosniff')
         ->assertContent($pdf);
 });
