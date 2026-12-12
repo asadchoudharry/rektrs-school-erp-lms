@@ -136,8 +136,12 @@ rls_unique_count="$(cut -d'|' -f1 "$evidence_dir/rls-policy-inventory.txt" | LC_
 [[ "$rls_unique_count" == "$rls_line_count" ]] || fail "RLS inventory contains duplicate tenant tables"
 node "$repo_root/scripts/expected-tenant-tables.mjs" > "$expected_tenant_tables"
 cut -d'|' -f1 "$evidence_dir/rls-policy-inventory.txt" | LC_ALL=C sort -u > "$actual_tenant_tables"
-cmp -s "$expected_tenant_tables" "$actual_tenant_tables" \
-    || fail "RLS inventory does not enumerate the exact tenant-table source manifest"
+if ! cmp -s "$expected_tenant_tables" "$actual_tenant_tables"; then
+    printf '%s\\n' 'RLS inventory symmetric difference (source-only / runtime-only):' >&2
+    comm -23 "$expected_tenant_tables" "$actual_tenant_tables" | sed 's/^/source-only: /' >&2
+    comm -13 "$expected_tenant_tables" "$actual_tenant_tables" | sed 's/^/runtime-only: /' >&2
+    fail "RLS inventory does not enumerate the exact tenant-table source manifest"
+fi
 canonical_policy_predicate="((tenant_id)::text=nullif(current_setting('app.tenant_id'::text,true),''::text))"
 awk -F'|' -v predicate="$canonical_policy_predicate" '
     NF != 9 ||
