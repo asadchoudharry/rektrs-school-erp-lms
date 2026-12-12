@@ -45,6 +45,7 @@ RUN composer install \
     --no-scripts
 
 FROM php-base AS development
+COPY scripts/acceptance ./scripts/acceptance
 # The complete Laravel/Pest suite bootstraps the large route graph repeatedly.
 # Keep this test-only memory allowance out of the production image.
 RUN printf '%s\n' 'memory_limit=512M' > /usr/local/etc/php/conf.d/zz-runtime-test-memory.ini && php -r 'exit(ini_get("memory_limit") === "512M" ? 0 : 1);'
