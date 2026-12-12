@@ -25,7 +25,7 @@ final class PlaceCafeteriaOrder {
   $d=validator($input,['student_id'=>['required','uuid'],'menu_id'=>['required','uuid'],'number_sequence_id'=>['required','uuid'],'period_key'=>['required','regex:/^[0-9A-Z_.-]{4,24}$/'],'issued_on'=>['required','date_format:Y-m-d'],'due_on'=>['required','date_format:Y-m-d','after_or_equal:issued_on'],'items'=>['required','array','min:1','max:50'],'items.*.menu_item_id'=>['required','uuid','distinct:strict'],'items.*.quantity'=>['required','integer','min:1','max:1000'],'tenant_id'=>['prohibited'],'institution_id'=>['prohibited'],'campus_id'=>['prohibited'],'family_account_id'=>['prohibited'],'finance_document_id'=>['prohibited'],'total_minor'=>['prohibited'],'currency'=>['prohibited']])->validate();
   usort($d['items'],fn(array $a,array $b):int=>strcmp($a['menu_item_id'],$b['menu_item_id']));
   $hash=hash('sha256',implode('|',['cafeteria.order.place',...array_values($scope),$key]));
-  $fp=hash('sha256',json_encode(['scope'=>$scope,'actor'=>(string)$actor->getKey(),'input'=>$d],JSON_THROW_ON_ERROR));
+        $fp = hash('sha256', json_encode(['scope' => $scope, 'actor' => (string) $actor->getKey(), 'input' => $d], JSON_THROW_ON_ERROR));
   return DB::transaction(function()use($actor,$invoices,$scope,$d,$hash,$fp):array{
    DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?,0))',['cafeteria-order:'.$hash]);
    $old=CafeteriaOrder::query()->where('institution_id',$scope['institution_id'])->where('campus_id',$scope['campus_id'])->where('request_key_hash',$hash)->lockForUpdate()->first();
