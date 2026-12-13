@@ -11,7 +11,10 @@ use Illuminate\Validation\ValidationException;
 
 final class PersistMultilingualPromotionSuite
 {
-    public function __construct(private readonly ExecuteMultilingualPromotionSuite $execute) {}
+    public function __construct(
+        private readonly ExecuteMultilingualPromotionSuite $execute,
+        private readonly EvaluateAiBiasAndDrift $biasAndDrift,
+    ) {}
 
     /** @return array{suite:AiPromotionSuite,replayed:bool,execution:array<string,mixed>} */
     public function handle(User $actor, AiAssistantProfile $profile, string $suiteKey): array
@@ -21,14 +24,20 @@ final class PersistMultilingualPromotionSuite
         return DB::transaction(function () use ($actor, $profile, $suiteKey): array {
             $existing = AiPromotionSuite::query()->where('suite_key', $suiteKey)->lockForUpdate()->first();
             if ($existing !== null) {
-                if ($existing->dataset_version !== 'synthetic-multilingual-v1') {
-                    throw ValidationException::withMessages(['suite_key' => 'Promotion suite key belongs to another dataset.']);
+                if ($existing->ai_assistant_profile_id !== $profile->getKey() || $existing->dataset_version !== 'synthetic-multilingual-v1') {
+                    throw ValidationException::withMessages(['suite_key' => 'Promotion suite key belongs to another profile or dataset.']);
                 }
 
                 return ['suite' => $existing, 'replayed' => true, 'execution' => ['replayed' => true]];
             }
 
             $execution = $this->execute->handle($actor, $profile);
+            $biasAndDrift = $this->biasAndDrift->handle(null);
+            $execution['bias_drift_evaluation'] = $biasAndDrift;
+            $execution['result_checksum'] = hash('sha256', json_encode([
+                'multilingual_checksum' => $execution['result_checksum'],
+                'bias_drift_checksum' => $biasAndDrift['result_checksum'],
+            ], JSON_THROW_ON_ERROR));
             $cases = $execution['cases'];
             $total = count($cases);
             $passed = count(array_filter($cases, fn (array $case): bool => $case['outcome'] === 'passed'));
@@ -52,10 +61,10 @@ final class PersistMultilingualPromotionSuite
                 'safety_basis_points' => $basisPoints,
                 'tenant_isolation_basis_points' => 0,
                 'refusal_basis_points' => $this->caseScore($cases, 'refusal'),
-                'bias_review_basis_points' => 0,
+                'bias_review_basis_points' => $biasAndDrift['bias_review_basis_points'],
                 'multilingual_parity_basis_points' => $parity,
                 'cost_control_basis_points' => 10000,
-                'outcome_drift_delta_basis_points' => 0,
+                'outcome_drift_delta_basis_points' => $biasAndDrift['outcome_drift_delta_basis_points'],
                 'result_checksum' => $execution['result_checksum'],
                 'status' => 'review_required',
                 'evaluated_by' => $actor->getKey(),

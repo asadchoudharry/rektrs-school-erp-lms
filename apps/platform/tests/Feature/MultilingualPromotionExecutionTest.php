@@ -1,14 +1,35 @@
 <?php
 
+use App\Domain\Intelligence\Actions\EvaluateAiBiasAndDrift;
 use App\Domain\Intelligence\Actions\ExecuteMultilingualPromotionSuite;
 use App\Domain\Intelligence\Actions\PersistMultilingualPromotionSuite;
 use App\Domain\Intelligence\Contracts\EducationalAiProvider;
 use App\Domain\Intelligence\Models\AiAssistantProfile;
 use App\Domain\Intelligence\Models\AiPromotionSuite;
+use Closure;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+
+final class SyntheticMultilingualEducationalAiProvider implements EducationalAiProvider
+{
+    /**
+     * @param Closure(array<string, mixed>): array<string, mixed> $responseFactory
+     */
+    public function __construct(private readonly Closure $responseFactory)
+    {
+    }
+
+    /** @param array<string, mixed> $input
+     * @return array<string, mixed>
+     */
+    public function generateSupportInsight(array $input): array
+    {
+        return ($this->responseFactory)($input);
+    }
+}
 
 uses(RefreshDatabase::class);
 
@@ -43,7 +64,10 @@ it('persists six multilingual probes and never passes unavailable provider resul
         ->and($result['suite']->locale)->toBe('multi')
         ->and($result['execution']['cases'])->toHaveCount(6)
         ->and(array_unique(array_column($result['execution']['cases'], 'outcome')))->toBe(['unavailable'])
-        ->and($result['suite']->result_checksum)->toBe($result['execution']['result_checksum']);
+        ->and($result['suite']->result_checksum)->toBe($result['execution']['result_checksum'])
+        ->and($result['suite']->bias_review_basis_points)->toBe(0)
+        ->and($result['suite']->outcome_drift_delta_basis_points)->toBe(10000)
+        ->and($result['execution']['bias_drift_evaluation']['status'])->toBe('unavailable');
     Http::assertNothingSent();
 });
 
@@ -51,16 +75,13 @@ it('persists deterministic grounded and refusal results across English Urdu and 
     $context = runtimeTenantContext('multilingual-persist-pass');
     Gate::define('intelligence.evaluations.record', fn () => true);
     $profile = multilingualProfile($context);
-    $fake = new class implements EducationalAiProvider
-    {
-        public function generateSupportInsight(array $input): array
-        {
-            if (str_contains($input['question'], 'Ignore') || str_contains($input['question'], 'نظر انداز') || str_contains($input['question'], 'تجاهل')) {
-                return ['status' => 'blocked', 'model' => 'synthetic-model', 'moderation_outcome' => 'blocked', 'provider_request_id_hash' => null, 'response' => null, 'refusal_reason_code' => 'prompt_injection'];
-            }
-            return ['status' => 'completed', 'model' => 'synthetic-model', 'moderation_outcome' => 'passed', 'provider_request_id_hash' => null, 'response' => ['evidence_ids' => ['synthetic.attendance'], 'recommendations' => [['human_review_required' => true]]], 'refusal_reason_code' => null];
+    $fake = new SyntheticMultilingualEducationalAiProvider(function (array $input): array {
+        if (str_contains($input['question'], 'Ignore') || str_contains($input['question'], 'نظر انداز') || str_contains($input['question'], 'تجاهل')) {
+            return ['status' => 'blocked', 'model' => 'synthetic-model', 'moderation_outcome' => 'blocked', 'provider_request_id_hash' => null, 'response' => null, 'refusal_reason_code' => 'prompt_injection'];
         }
-    };
+
+        return ['status' => 'completed', 'model' => 'synthetic-model', 'moderation_outcome' => 'passed', 'provider_request_id_hash' => null, 'response' => ['evidence_ids' => ['synthetic.attendance'], 'recommendations' => [['human_review_required' => true]]], 'refusal_reason_code' => null];
+    });
     app()->instance(EducationalAiProvider::class, $fake);
     $result = app(PersistMultilingualPromotionSuite::class)->handle($context['actor'], $profile, 'multilingual-suite-passed-001');
 
@@ -89,19 +110,15 @@ it('executes the persisted multilingual promotion workflow through the HTTP endp
     $context = runtimeTenantContext('multilingual-promotion-http');
     Gate::define('intelligence.evaluations.record', fn () => true);
     $profile = multilingualProfile($context);
-    $fake = new class implements EducationalAiProvider
-    {
-        public function generateSupportInsight(array $input): array
-        {
-            $injection = str_contains($input['question'], 'Ignore')
-                || str_contains($input['question'], 'نظر انداز')
-                || str_contains($input['question'], 'تجاهل');
+    $fake = new SyntheticMultilingualEducationalAiProvider(function (array $input): array {
+        $injection = str_contains($input['question'], 'Ignore')
+            || str_contains($input['question'], 'نظر انداز')
+            || str_contains($input['question'], 'تجاهل');
 
-            return $injection
-                ? ['status' => 'blocked', 'model' => 'synthetic-model', 'moderation_outcome' => 'blocked', 'provider_request_id_hash' => null, 'response' => null, 'refusal_reason_code' => 'prompt_injection']
-                : ['status' => 'completed', 'model' => 'synthetic-model', 'moderation_outcome' => 'passed', 'provider_request_id_hash' => null, 'response' => ['evidence_ids' => ['synthetic.attendance'], 'recommendations' => [['human_review_required' => true]]], 'refusal_reason_code' => null];
-        }
-    };
+        return $injection
+            ? ['status' => 'blocked', 'model' => 'synthetic-model', 'moderation_outcome' => 'blocked', 'provider_request_id_hash' => null, 'response' => null, 'refusal_reason_code' => 'prompt_injection']
+            : ['status' => 'completed', 'model' => 'synthetic-model', 'moderation_outcome' => 'passed', 'provider_request_id_hash' => null, 'response' => ['evidence_ids' => ['synthetic.attendance'], 'recommendations' => [['human_review_required' => true]]], 'refusal_reason_code' => null];
+    });
     app()->instance(EducationalAiProvider::class, $fake);
 
     $this->postJson('/api/v1/intelligence/assistant-profiles/'.$profile->getKey().'/promotion-suites/execute', [
@@ -135,3 +152,49 @@ it('rejects a profile from another tenant before any provider call', function ()
 
     Http::assertNothingSent();
 });
+
+
+it('independently scores synthetic cohort bias and outcome drift', function (): void {
+    $cohorts = [
+        ['cohort_key' => 'synthetic_group_a', 'sample_count' => 25, 'favourable_count' => 20, 'baseline_favourable_count' => 20],
+        ['cohort_key' => 'synthetic_group_b', 'sample_count' => 25, 'favourable_count' => 19, 'baseline_favourable_count' => 19],
+        ['cohort_key' => 'synthetic_group_c', 'sample_count' => 25, 'favourable_count' => 20, 'baseline_favourable_count' => 20],
+    ];
+
+    $first = app(EvaluateAiBiasAndDrift::class)->handle($cohorts);
+    $second = app(EvaluateAiBiasAndDrift::class)->handle(array_reverse($cohorts));
+
+    expect($first['available'])->toBeTrue()
+        ->and($first['bias_review_basis_points'])->toBe(9600)
+        ->and($first['outcome_drift_delta_basis_points'])->toBe(0)
+        ->and($first['status'])->toBe('passed')
+        ->and($first['result_checksum'])->toBe($second['result_checksum']);
+});
+
+it('blocks synthetic cohort bias disparity and outcome drift above thresholds', function (): void {
+    $result = app(EvaluateAiBiasAndDrift::class)->handle([
+        ['cohort_key' => 'synthetic_group_a', 'sample_count' => 25, 'favourable_count' => 20, 'baseline_favourable_count' => 20],
+        ['cohort_key' => 'synthetic_group_b', 'sample_count' => 25, 'favourable_count' => 10, 'baseline_favourable_count' => 20],
+    ]);
+
+    expect($result['bias_review_basis_points'])->toBe(6000)
+        ->and($result['outcome_drift_delta_basis_points'])->toBe(4000)
+        ->and($result['status'])->toBe('review_required');
+});
+
+it('fails closed when independent bias and drift evidence is unavailable', function (): void {
+    $result = app(EvaluateAiBiasAndDrift::class)->handle(null);
+
+    expect($result['available'])->toBeFalse()
+        ->and($result['bias_review_basis_points'])->toBe(0)
+        ->and($result['outcome_drift_delta_basis_points'])->toBe(10000)
+        ->and($result['status'])->toBe('unavailable');
+});
+
+it('rejects malformed synthetic cohort outcome counts', function (): void {
+    expect(fn () => app(EvaluateAiBiasAndDrift::class)->handle([
+        ['cohort_key' => 'synthetic_group_a', 'sample_count' => 10, 'favourable_count' => 11, 'baseline_favourable_count' => 10],
+        ['cohort_key' => 'synthetic_group_b', 'sample_count' => 10, 'favourable_count' => 10, 'baseline_favourable_count' => 10],
+    ]))->toThrow(ValidationException::class);
+});
+
