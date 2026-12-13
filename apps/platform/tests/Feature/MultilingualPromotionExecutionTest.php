@@ -18,7 +18,10 @@ final class SyntheticMultilingualEducationalAiProvider implements EducationalAiP
     /**
      * @param Closure(array<string, mixed>): array<string, mixed> $responseFactory
      */
-    public function __construct(private readonly Closure $responseFactory) {}
+    public function __construct(private readonly Closure $responseFactory)
+    {
+        // The synthetic provider is configured entirely through its promoted closure.
+    }
 
     /** @param array<string, mixed> $input
      * @return array<string, mixed>
