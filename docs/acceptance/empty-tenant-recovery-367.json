@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "status": "PASS",
+  "scope": "local_empty_tenant_database_recovery",
+  "synthetic_only": true,
+  "production_accepted": false,
+  "base_commit": "f02d0944f7c31514ea45b493ac9fab7a3d98d116",
+  "archive_sha256": "c86cabad6fdaa543e182aae637f8a2b49fbb7e4363907c89b1f92f6aa0bc495b",
+  "source_manifest": {
+    "apps/platform/app/Domain/Onboarding/Support/FreshSchoolDatabase.php": "c6d887f34debda42100686316f434373343aa8a8bcbc114f9356ca720f210d04",
+    "apps/platform/tests/Support/empty-tenant-recovery.php": "5f4c6f56aa75cc26f66423a816730b0e451cad33e5a217003115af8e6fd54eda",
+    "apps/platform/tests/Feature/FreshSchoolEmptyScopeTest.php": "9b91dfa0e12fe73036c081d6ffae9ed1260a9bab54217edd61eee2f169c7ef60",
+    "scripts/acceptance/empty-tenant-recovery.mjs": "bc3acf3dd609aae2145c8945dd8b7a12a991d32909f77eb0e008cf82ce68b060",
+    "scripts/expected-tenant-tables.mjs": "676ad031894f15febbe4fcf7e258bf843a23a5daf5c3abdcf10fb6cf2436c459",
+    "scripts/tenant-table-inventory.mjs": "85980404941c99395e7da816446f1d35a806faf625087f5a614624bf93380c72"
+  },
+  "restore_ms": 1810,
+  "limit_ms": 120000,
+  "cluster_removed": true,
+  "cycle": 367,
+  "evidence_sha256": "0a8b1aa40f18381603eca27dfc40abc0e5acf688598a1b248fe7cae5d1822c1b",
+  "php_tests": {
+    "passed": 4,
+    "assertions": 38
+  },
+  "targeted_node_tests": {
+    "passed": 28
+  },
+  "rls": {
+    "tables": 396,
+    "missing": 0
+  },
+  "application_role": {
+    "name": "school_app",
+    "super": false,
+    "bypass": false
+  },
+  "tenants": [
+    {
+      "status": "active",
+      "completed_steps": 7,
+      "empty_counts": {
+        "households": 0,
+        "guardians": 0,
+        "students": 0,
+        "student_guardians": 0,
+        "enrollments": 0,
+        "legacy_record_links": 0,
+        "tenant_import_plans": 0,
+        "tenant_import_batches": 0
+      },
+      "isolation": true,
+      "replay": true,
+      "scope_rejection": true,
+      "legacy_rejection": true,
+      "activation_blocked": true
+    },
+    {
+      "status": "onboarding",
+      "completed_steps": 4,
+      "empty_counts": {
+        "households": 0,
+        "guardians": 0,
+        "students": 0,
+        "student_guardians": 0,
+        "enrollments": 0,
+        "legacy_record_links": 0,
+        "tenant_import_plans": 0,
+        "tenant_import_batches": 0
+      },
+      "isolation": true,
+      "replay": true,
+      "scope_rejection": true,
+      "legacy_rejection": true,
+      "activation_blocked": true
+    }
+  ]
+}

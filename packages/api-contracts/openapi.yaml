@@ -182,11 +182,9 @@ paths:
                         id: { type: string, format: uuid }
                         attributes:
                           type: object
-                          required: [student_number, given_name, family_name]
+                          required: [display_name]
                           properties:
-                            student_number: { type: string }
-                            given_name: { type: string }
-                            family_name: { type: [string, "null"] }
+                            display_name: { type: string, minLength: 1, maxLength: 260 }
                   links: { type: array, items: {} }
                   meta:
                     type: object

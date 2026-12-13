@@ -10,6 +10,16 @@ final class FreshSchoolDatabase
     /** @return array<string, mixed> */
     public static function evidence(string $tenantId): array
     {
+        // Forced RLS returns no rows for a different/unset scope. Those zeroes
+        // are not proof that the requested school is empty.
+        $scope = DB::selectOne("SELECT current_setting('app.tenant_id', true) AS tenant_id");
+        if (($scope->tenant_id ?? null) !== $tenantId
+            || ! DB::table('tenants')->where('id', $tenantId)->exists()) {
+            throw ValidationException::withMessages([
+                'fresh_database' => 'Empty-school evidence requires the exact existing tenant database scope.',
+            ]);
+        }
+
         $counts = [];
         foreach (['households', 'guardians', 'students', 'student_guardians', 'enrollments',
             'legacy_record_links', 'tenant_import_plans', 'tenant_import_batches'] as $table) {
