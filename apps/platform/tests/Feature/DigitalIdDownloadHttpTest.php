@@ -25,8 +25,8 @@ function releaseM4DownloadArtifact(string $tenantId, string $renderId): string
         'artifact_id' => $artifact->id,
         'artifact_checksum' => $artifact->content_checksum,
         'requested_by_hash' => $render->requested_by_hash,
-        'approved_by_hash' => str_repeat('f', 64),
-        'approval_evidence_checksum' => str_repeat('e', 64),
+        'approved_by_hash' => hash('sha256', random_bytes(32)),
+        'approval_evidence_checksum' => hash('sha256', random_bytes(32)),
         'approved_at' => now(),
         'created_at' => now(),
     ]);
@@ -38,11 +38,11 @@ function releaseM4DownloadArtifact(string $tenantId, string $renderId): string
 it('downloads a released student ID PDF through the authenticated HTTP route', function (): void {
     Storage::fake('local');
     Queue::fake();
-    $f = digitalIdFixture('student-download-http');
+    $f = digitalIdFixture((string) Str::uuid7());
     $action = app(StudentDigitalIdCards::class);
-    $card = $action->issue($f['actor'], $f['student'], $f['template'], $f['valid'], 'student-download-issue-001');
-    $action->releaseQr($f['actor'], $card['data']['id'], 'student-download-qr-001');
-    $print = $action->print($f['actor'], $card['data']['id'], 'student-download-print-001');
+    $card = $action->issue($f['actor'], $f['student'], $f['template'], $f['valid'], (string) Str::uuid7());
+    $action->releaseQr($f['actor'], $card['data']['id'], (string) Str::uuid7());
+    $print = $action->print($f['actor'], $card['data']['id'], (string) Str::uuid7());
     $renderId = $print['data']['render_id'];
 
     (new RenderDigitalId($f['tenant_id'], $f['institution_id'], $renderId, 'student'))
@@ -65,11 +65,11 @@ it('downloads a released student ID PDF through the authenticated HTTP route', f
 it('downloads a released staff ID PDF through the authenticated HTTP route', function (): void {
     Storage::fake('local');
     Queue::fake();
-    $f = staffDigitalIdFixture('staff-download-http');
+    $f = staffDigitalIdFixture((string) Str::uuid7());
     $action = app(StaffDigitalIdCards::class);
-    $card = $action->issue($f['actor'], $f['employee'], $f['template'], $f['valid'], 'staff-download-issue-001');
-    $action->releaseQr($f['actor'], $card['data']['id'], 'staff-download-qr-001');
-    $print = $action->print($f['actor'], $card['data']['id'], 'staff-download-print-001');
+    $card = $action->issue($f['actor'], $f['employee'], $f['template'], $f['valid'], (string) Str::uuid7());
+    $action->releaseQr($f['actor'], $card['data']['id'], (string) Str::uuid7());
+    $print = $action->print($f['actor'], $card['data']['id'], (string) Str::uuid7());
     $renderId = $print['data']['render_id'];
 
     (new RenderDigitalId($f['tenant_id'], $f['institution_id'], $renderId, 'staff'))
@@ -89,15 +89,14 @@ it('downloads a released staff ID PDF through the authenticated HTTP route', fun
         ->assertContent($pdf);
 });
 
-
-it('serves the student browser print view using synthetic example data', function (): void {
+it('serves the student browser print view using neutral display data', function (): void {
     Storage::fake('local');
     Queue::fake();
-    $fixture = digitalIdFixture('EXAMPLE-STUDENT-PRINT');
+    $fixture = digitalIdFixture((string) Str::uuid7());
     $action = app(StudentDigitalIdCards::class);
-    $card = $action->issue($fixture['actor'], $fixture['student'], $fixture['template'], $fixture['valid'], 'EXAMPLE-STUDENT-ISSUE-001');
-    $action->releaseQr($fixture['actor'], $card['data']['id'], 'EXAMPLE-STUDENT-QR-001');
-    $print = $action->print($fixture['actor'], $card['data']['id'], 'EXAMPLE-STUDENT-PRINT-001');
+    $card = $action->issue($fixture['actor'], $fixture['student'], $fixture['template'], $fixture['valid'], (string) Str::uuid7());
+    $action->releaseQr($fixture['actor'], $card['data']['id'], (string) Str::uuid7());
+    $print = $action->print($fixture['actor'], $card['data']['id'], (string) Str::uuid7());
     $renderId = $print['data']['render_id'];
 
     (new RenderDigitalId($fixture['tenant_id'], $fixture['institution_id'], $renderId, 'student'))
@@ -119,14 +118,14 @@ it('serves the student browser print view using synthetic example data', functio
         ->toContain('no-store');
 });
 
-it('serves the staff browser print view using synthetic example data', function (): void {
+it('serves the staff browser print view using neutral display data', function (): void {
     Storage::fake('local');
     Queue::fake();
-    $fixture = staffDigitalIdFixture('EXAMPLE-STAFF-PRINT');
+    $fixture = staffDigitalIdFixture((string) Str::uuid7());
     $action = app(StaffDigitalIdCards::class);
-    $card = $action->issue($fixture['actor'], $fixture['employee'], $fixture['template'], $fixture['valid'], 'EXAMPLE-STAFF-ISSUE-001');
-    $action->releaseQr($fixture['actor'], $card['data']['id'], 'EXAMPLE-STAFF-QR-001');
-    $print = $action->print($fixture['actor'], $card['data']['id'], 'EXAMPLE-STAFF-PRINT-001');
+    $card = $action->issue($fixture['actor'], $fixture['employee'], $fixture['template'], $fixture['valid'], (string) Str::uuid7());
+    $action->releaseQr($fixture['actor'], $card['data']['id'], (string) Str::uuid7());
+    $print = $action->print($fixture['actor'], $card['data']['id'], (string) Str::uuid7());
     $renderId = $print['data']['render_id'];
 
     (new RenderDigitalId($fixture['tenant_id'], $fixture['institution_id'], $renderId, 'staff'))
