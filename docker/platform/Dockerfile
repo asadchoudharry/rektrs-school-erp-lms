@@ -45,7 +45,10 @@ RUN composer install \
     --no-scripts
 
 FROM php-base AS development
+RUN printf 'memory_limit=1G\n' > /usr/local/etc/php/conf.d/99-school-test-memory.ini \
+    && php -r 'if (ini_get("memory_limit") !== "1G") { fwrite(STDERR, "PHP test memory limit was not applied\\n"); exit(1); }'
 COPY apps/platform ./
+COPY scripts /scripts
 COPY --from=dependencies /app/vendor ./vendor
 COPY --from=assets /build/public/build ./public/build
 RUN test -f .env || cp .env.example .env

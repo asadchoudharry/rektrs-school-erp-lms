@@ -127,6 +127,29 @@ test("synthetic complete runtime evidence is promotable", async () => {
   assert.match(verification.stdout, /Runtime evidence verified/);
 });
 
+test("tenant table manifest includes helper-scoped and dynamically created tenant tables", () => {
+  const dynamicTenantTables = [
+    "cafeteria_meal_plans",
+    "cafeteria_menu_items",
+    "cafeteria_menus",
+    "question_bank_assemblies",
+    "question_bank_blueprints",
+    "question_bank_item_results",
+    "question_bank_items",
+    "sports",
+    "staff_digital_id_print_batches",
+    "student_digital_id_print_batches",
+    "team_memberships",
+    "teams",
+  ];
+
+  assert.deepEqual(
+    dynamicTenantTables.filter((table) => tenantTables.includes(table)),
+    dynamicTenantTables,
+  );
+  assert.equal(tenantTables.includes("self_service_onboarding_requests"), false);
+});
+
 test("the current failed local artifact is rejected", () => {
   const verification = verify(currentArtifact, head, runId);
   assert.notEqual(verification.status, 0);
