@@ -1324,7 +1324,7 @@ paths:
           content:
             application/pdf:
               schema: { type: string, format: binary }
-        "403": { description: Print permission required }
+        "401": { description: Authentication required }\n        "403": { description: sis.student_id.print and student read permissions required }
         "404": { description: Scoped card or artifact not found }
         "409": { description: Card or artifact no longer eligible for download }
   /api/v1/sis/digital-id-cards/{card}/print:
@@ -1500,7 +1500,7 @@ paths:
           content:
             application/pdf:
               schema: { type: string, format: binary }
-        "403": { description: Print permission required }
+        "401": { description: Authentication required }\n        "403": { description: operations.staff_id.print and staff read permissions required }
         "404": { description: Scoped card or artifact not found }
         "409": { description: Card or artifact no longer eligible for download }
   /api/v1/operations/staff-digital-id-cards/{card}/print:

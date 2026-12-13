@@ -88,3 +88,62 @@ it('downloads a released staff ID PDF through the authenticated HTTP route', fun
         ->assertHeader('x-content-type-options', 'nosniff')
         ->assertContent($pdf);
 });
+
+
+it('serves the student browser print view using synthetic example data', function (): void {
+    Storage::fake('local');
+    Queue::fake();
+    $fixture = digitalIdFixture('EXAMPLE-STUDENT-PRINT');
+    $action = app(StudentDigitalIdCards::class);
+    $card = $action->issue($fixture['actor'], $fixture['student'], $fixture['template'], $fixture['valid'], 'EXAMPLE-STUDENT-ISSUE-001');
+    $action->releaseQr($fixture['actor'], $card['data']['id'], 'EXAMPLE-STUDENT-QR-001');
+    $print = $action->print($fixture['actor'], $card['data']['id'], 'EXAMPLE-STUDENT-PRINT-001');
+    $renderId = $print['data']['render_id'];
+
+    (new RenderDigitalId($fixture['tenant_id'], $fixture['institution_id'], $renderId, 'student'))
+        ->renderWithinScope(app(DigitalIdPdfRenderer::class));
+    releaseM4DownloadArtifact($fixture['tenant_id'], $renderId);
+    activateTestTenantContext($fixture);
+
+    $response = $this->get(route('api.v1.sis.digital-id-cards.print-view', [
+        'card' => $card['data']['id'],
+        'render' => $renderId,
+    ]), $fixture['headers']);
+
+    $response->assertOk()
+        ->assertSee('Download PDF')
+        ->assertSee('id="digital-id-pdf"', false)
+        ->assertSee('src="data:application/pdf;base64,', false);
+    expect(strtolower($response->headers->get('cache-control', '')))
+        ->toContain('private')
+        ->toContain('no-store');
+});
+
+it('serves the staff browser print view using synthetic example data', function (): void {
+    Storage::fake('local');
+    Queue::fake();
+    $fixture = staffDigitalIdFixture('EXAMPLE-STAFF-PRINT');
+    $action = app(StaffDigitalIdCards::class);
+    $card = $action->issue($fixture['actor'], $fixture['employee'], $fixture['template'], $fixture['valid'], 'EXAMPLE-STAFF-ISSUE-001');
+    $action->releaseQr($fixture['actor'], $card['data']['id'], 'EXAMPLE-STAFF-QR-001');
+    $print = $action->print($fixture['actor'], $card['data']['id'], 'EXAMPLE-STAFF-PRINT-001');
+    $renderId = $print['data']['render_id'];
+
+    (new RenderDigitalId($fixture['tenant_id'], $fixture['institution_id'], $renderId, 'staff'))
+        ->renderWithinScope(app(DigitalIdPdfRenderer::class));
+    releaseM4DownloadArtifact($fixture['tenant_id'], $renderId);
+    activateTestTenantContext($fixture);
+
+    $response = $this->get(route('api.v1.operations.staff-digital-id-cards.print-view', [
+        'card' => $card['data']['id'],
+        'render' => $renderId,
+    ]), $fixture['headers']);
+
+    $response->assertOk()
+        ->assertSee('Download PDF')
+        ->assertSee('id="digital-id-pdf"', false)
+        ->assertSee('src="data:application/pdf;base64,', false);
+    expect(strtolower($response->headers->get('cache-control', '')))
+        ->toContain('private')
+        ->toContain('no-store');
+});
