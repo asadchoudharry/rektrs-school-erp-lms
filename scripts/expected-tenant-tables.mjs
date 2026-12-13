@@ -1,6 +1,6 @@
+#!/usr/bin/env node
 // Target branch: chatgpt/dokploy-vps-vercel-cleanup-20261211
 // Tenant table manifest delegates to the tested source inventory parser.
-#!/usr/bin/env node
 
 import { readdir, readFile } from "node:fs/promises";
 import { tenantTablesIn } from "./tenant-table-inventory.mjs";
