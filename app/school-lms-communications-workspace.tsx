@@ -216,6 +216,7 @@ function Communications({ document, capabilities, busyKey, runAction, reload, cl
   const [form, setForm] = useState({ name: "", kind: "announcement", templateKey: "", consentBasis: "contract", timezone: "Asia/Karachi", quietStart: "20:00", quietEnd: "08:00", scheduledFor: "", channels: ["sms"] as string[] });
   const toggle = (channel: string) => setForm((current) => ({ ...current, channels: current.channels.includes(channel) ? current.channels.filter((item) => item !== channel) : [...current.channels, channel] }));
   const refreshAdmin = useCallback(async () => {
+    await Promise.resolve();
     setTemplateState({ loading: true, error: "" });
     const canReadTemplates = capabilities.manage_templates || capabilities.publish_templates;
     const canReadProvider = capabilities.manage_providers && capabilities.manage_finance_gateways;
@@ -234,7 +235,10 @@ function Communications({ document, capabilities, busyKey, runAction, reload, cl
       error: failures.length ? "Some communication settings are unavailable to this role. Authorized sections remain usable." : "",
     });
   }, [capabilities.manage_finance_gateways, capabilities.manage_providers, capabilities.manage_templates, capabilities.publish_templates, client]);
-  useEffect(() => { void refreshAdmin(); }, [refreshAdmin]);
+  useEffect(() => {
+    const timer = window.setTimeout(() => { void refreshAdmin(); }, 0);
+    return () => window.clearTimeout(timer);
+  }, [refreshAdmin]);
   const createTemplate = async (event: FormEvent) => {
     event.preventDefault();
     await runAction("create-sms-template", async () => {

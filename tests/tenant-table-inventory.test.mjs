@@ -41,3 +41,25 @@ test('inventory does not confuse unrelated literals or global tables with looped
   `;
   assert.deepEqual(tenantTablesIn(source), ['tenant_one', 'tenant_two']);
 });
+
+test('inventory follows same-migration Blueprint helpers without promoting unrelated helpers', () => {
+  const source = `
+return new class {
+    private function tenantColumns(Blueprint $table): void {
+        $table->uuid('tenant_id');
+    }
+    private function unrelatedColumns(Blueprint $table): void {
+        $table->string('label');
+    }
+    public function up(): void {
+        Schema::create('helper_owned', function (Blueprint $table): void {
+            $this->tenantColumns($table);
+        });
+        Schema::create('not_tenant_owned', function (Blueprint $table): void {
+            $this->unrelatedColumns($table);
+        });
+    }
+};
+  `;
+  assert.deepEqual(tenantTablesIn(source), ['helper_owned']);
+});

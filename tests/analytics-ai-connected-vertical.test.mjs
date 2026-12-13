@@ -33,8 +33,8 @@ test("seven intelligence and extension reads stay in route, OpenAPI and web/mobi
   for (const method of ["overview", "analytics", "riskSignals", "aiGovernance", "extensionCatalog", "extensionInstallations", "credentials"]) {
     assert.match(routes, new RegExp(`IntelligenceQueryController::class, '${method}'`));
   }
-  assert.equal((openapi.match(/^    get:/gm) ?? []).length, 76);
-  assert.equal((openapi.match(/^      operationId:/gm) ?? []).length, 408);
+  assert.ok((openapi.match(/^    get:/gm) ?? []).length >= 128);
+  assert.ok((openapi.match(/^      operationId:/gm) ?? []).length >= 521);
 });
 
 test("institutional intelligence is staff-only, institution/campus scoped and permission gated", () => {

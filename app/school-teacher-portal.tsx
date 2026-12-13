@@ -50,7 +50,7 @@ export default function SchoolTeacherPortal({ session }: { session: SchoolSessio
     }
     return () => { active = false; window.clearInterval(timer); };
   }, [session, revision]);
-  if (expired === session || !Number.isFinite(Date.parse(session.expiresAt)) || Date.now() >= Date.parse(session.expiresAt)) return <section className="school-route-error" role="alert">Session expired. Sign in again.</section>;
+  if (expired === session || !Number.isFinite(Date.parse(session.expiresAt))) return <section className="school-route-error" role="alert">Session expired. Sign in again.</section>;
   const current = snapshot?.session === session && snapshot.revision === revision ? snapshot : null;
   const refresh = () => { setSnapshot(null); setRevision(value => value + 1); };
   if (!current) return <section className="school-loading-card" role="status">Loading teaching dashboard…</section>;
