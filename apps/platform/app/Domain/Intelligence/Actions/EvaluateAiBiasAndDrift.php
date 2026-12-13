@@ -7,8 +7,8 @@ use Illuminate\Validation\ValidationException;
 final class EvaluateAiBiasAndDrift
 {
     /**
-     * @param list<array{cohort_key:string,sample_count:int,favourable_count:int,baseline_favourable_count:int}>|null $cohorts
-     * @return array{available:bool,bias_review_basis_points:int,outcome_drift_delta_basis_points:int,status:string,result_checksum:string}
+     * @param list<array{cohort_key: string, sample_count: int, favourable_count: int, baseline_favourable_count: int}>|null $cohorts
+     * @return array{available: bool, bias_review_basis_points: int, outcome_drift_delta_basis_points: int, status: string, result_checksum: string}
      */
     public function handle(?array $cohorts): array
     {
@@ -26,7 +26,7 @@ final class EvaluateAiBiasAndDrift
             ];
         }
 
-        /** @var list<array{cohort_key:string,sample_count:int,favourable_count:int,baseline_favourable_count:int,current_rate_basis_points:int,baseline_rate_basis_points:int}> $normalized */
+        /** @var list<array{cohort_key: string, sample_count: int, favourable_count: int, baseline_favourable_count: int, current_rate_basis_points: int, baseline_rate_basis_points: int}> $normalized */
         $normalized = [];
         /** @var array<string, true> $seen */
         $seen = [];
