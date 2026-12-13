@@ -10,10 +10,12 @@ const [panel, workspace, request] = await Promise.all([
 test("exam workspace passes structure for readable class and section labels", () => {
   assert.match(workspace, /ExamsTab session=\{session\} structure=\{structure\}/);
   assert.match(workspace, /structure: Structure \| null/);
-  assert.match(panel, /sections\.find\(section => section\.id === row\.attributes\.academic_section_id\)\?\.label/);
+  assert.match(workspace, /selectedAssessment\.class_name/);
+  assert.match(workspace, /selectedAssessment\.section_name/);
+  assert.match(workspace, /selectedAssessment\.subject_name/);
 });
 test("each selected offering owns its assessment title and mark values", () => {
-  assert.match(panel, /assessmentDrafts: Record<string, \{ title: string; maximumMarks: string; passMarks: string \}>/);
+  assert.match(panel, /useState<Record<string, \{ title: string; maximumMarks: string; passMarks: string \}>>\(\{\}\)/);
   assert.match(panel, /const assessments = selectedOfferings\.map/);
   assert.match(panel, /maximum_marks: draft\.maximumMarks/);
   assert.match(panel, /pass_marks: draft\.passMarks/);

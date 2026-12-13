@@ -1,82 +1,105 @@
 # Deployment foundation
 
-## Current artifact
+## Single supported staging target
 
-The current deployable artifact is an interactive, demo-labelled front-end and
-the audit/documentation foundation. It contains no production school data and
-must not be presented as the rebuilt ERP backend.
+The only supported staging deployment is **GitHub → Dokploy → the project-owned
+VPS**. Vercel is not a supported deployment target and no Vercel deployment
+configuration or workflow is checked into this repository. A Vercel status
+check is external to this application's deployment path.
 
-## Checkpoint 61 staging bundle
+- Source repository: asadchoudharry/rektrs-school-erp-lms
+- Deployment branch: staging
+- Stable source baseline: main
+- Canonical Compose file: compose.dokploy.yaml
+- Dokploy domain target: gateway:8080
+- Public TLS owner: Dokploy/Traefik
+- Internal routing: Caddy gateway → Laravel app or Vinext frontend
 
-`compose.staging.yaml`, `deploy/staging/` and `INSTALL-STAGING.md` provide the
-self-hosted staging path for `staging.rektrs.com`. The bundle runs the Vinext
-review interface and Laravel API behind one automatic-HTTPS gateway, with
-PostgreSQL, Valkey, migrations, queue worker, scheduler, persistent storage,
-first-owner MFA bootstrap, health checks and backups. Secrets are generated on
-the target VPS and are never shipped in the archive.
+The canonical Compose file does not publish host ports or set
+container_name. Dokploy owns ingress and injects its routing labels/network.
+Do not add manual Traefik labels or bind host ports 80/443.
 
-Installing the bundle opens runtime acceptance; it does not itself satisfy
-approved-data, provider/device, security, restore or authenticated-UAT gates.
+## Runtime topology
 
-## GitHub to Dokploy staging path
+compose.dokploy.yaml defines the complete persistent VPS service graph:
 
-`compose.dokploy.yaml`, `docker/gateway/`, the baked PostgreSQL initialization
-image and `INSTALL-DOKPLOY.md` are the canonical deployment path for the private
-GitHub repository. Dokploy follows the `staging` branch, terminates TLS with
-Traefik and routes `staging.rektrs.com` to the internal gateway on port `8080`.
-The Compose file publishes no host port and mounts no repository file at
-runtime, so Git auto-deploys cannot blank a gateway or initialization file.
+- gateway: internal Caddy router, exposed to Dokploy on container port 8080;
+- frontend: Node 24 / Vinext standalone server;
+- app: Laravel 13 / PHP 8.5 FrankenPHP runtime;
+- postgres: PostgreSQL with a dedicated non-superuser school_app role;
+- valkey: persistent Redis-protocol cache/session/queue service;
+- migrate: one-shot schema migration and conditional system-plan seeding;
+- worker: persistent Laravel queue consumer;
+- scheduler: persistent Laravel scheduler.
 
-The `main` branch remains the stable baseline. Changes move through an isolated
-feature branch and source/runtime gates before reaching `staging`; promotion to
-`main` follows staging UAT. Database migrations must remain backward-compatible
-with the previous accepted image until rollback authority is retired.
+PostgreSQL, Valkey and application storage use stable named volumes. The
+PostgreSQL initialization script explicitly sets NOSUPERUSER and NOBYPASSRLS
+for school_app. Laravel connects to PostgreSQL and Valkey over the internal
+Compose network. The migration seeder creates only the optional Starter plan
+when self-service onboarding is enabled; it does not seed school or learner
+records.
+
+## Retired deployment paths
+
+compose.staging.yaml is retained only as historical reference. Every service
+is gated behind the explicit legacy-standalone Compose profile, so a normal
+Compose start cannot bind host ports 80/443 or compete with Dokploy/Traefik.
+The former deploy/staging/install.sh and owner-bootstrap helper fail closed.
+The legacy healthcheck delegates to the Dokploy healthcheck; the legacy backup
+helper requires an explicit opt-in and is not for Dokploy-managed volumes.
+
+Use INSTALL-DOKPLOY.md for the only supported staging setup. Do not deploy
+compose.staging.yaml alongside the Dokploy stack.
+
+## Fresh SaaS data boundary
+
+Every new tenant starts with zero students, households, guardians and
+enrollments. Smart School files are feature/schema references only. Legacy
+students and related records are never imported, and no legacy migration is a
+release prerequisite. Fresh-data acceptance uses newly entered school records
+and synthetic QA fixtures.
 
 ## Staging live evidence
 
-Checkpoint identity is part of the public staging artifact without exposing a
-Git commit, secret, infrastructure identifier or school data.
-`scripts/write-release-marker.mjs` derives
-`public/.well-known/rektrs-release.json` from `docs/project-memory.json`
-before both the root review build and the Dokploy frontend image build.
+The repository source gate in .github/workflows/source-quality.yml validates
+the canonical Dokploy Compose configuration and deployment-script shell syntax.
+The canonical .github/workflows/platform-runtime.yml executes
+scripts/runtime-acceptance.sh and verifies its commit-bound PostgreSQL,
+forced-RLS, Valkey, worker, scheduler and image evidence with
+scripts/verify-runtime-evidence.sh.
 
-On every push to `staging`, `.github/workflows/staging-live-smoke.yml` waits
-for the live marker to match the expected project checkpoint. Only after that
-match does it run the existing Laravel `/up` and frontend smoke checks. The
-workflow stores the expected/live marker, health response, frontend headers,
-result metadata and a SHA-256 manifest for 90 days.
-
-This evidence proves that the expected checkpoint reached the live staging
-origin and that the Laravel health endpoint plus frontend responded. It does
+On a push to staging, .github/workflows/staging-live-smoke.yml waits for the
+source-bound release marker to match the live origin, then runs the Dokploy
+healthcheck for Laravel /up and the frontend. A repository runtime pass does
+not prove live Dokploy deployment; a live smoke pass does not prove
+authenticated owner/role UAT or production readiness. This evidence also does
 not prove approved data, provider/device conformance, authenticated role UAT or
-production readiness. Those remain separate acceptance gates.
+production readiness.
 
-## Target environments
+For live staging acceptance verify:
 
-| Environment | Purpose | Data policy |
-| --- | --- | --- |
-| Local | Developer feedback, contract tests, migration dry runs | Synthetic or approved sanitized fixtures only |
-| Staging | Release candidate, restore and reconciliation drills | Sanitized production-shaped data |
-| Production | Tenant workloads | Encrypted production data with audited access |
+1. Dokploy is tracking the exact approved staging commit.
+2. migrate completed successfully.
+3. gateway, frontend, postgres, valkey, app, worker and scheduler are healthy.
+4. bash deploy/dokploy/healthcheck.sh passes from a trusted network.
+5. The public release marker matches the expected checkpoint/source digest.
 
-## Release sequence
+## Backups, rollback and release
 
-1. Build immutable images and mobile artifacts from a tagged commit.
-2. Verify dependency locks, SBOM, secret scanning and signed artifact provenance.
-3. Run unit, integration, tenancy-isolation, migration and end-to-end gates.
-4. Back up the database and verify the restore point.
-5. Apply backward-compatible database changes.
-6. Deploy application workers, queue consumers and scheduler.
-7. Run smoke tests and reconciliation checks.
-8. Promote gradually; monitor SLOs and rollback signals.
+Configure Dokploy Volume Backups for PostgreSQL and application storage and
+prove restore into an isolated environment before accepting real tenant data.
+Never reset an existing volume as part of deployment cleanup.
 
-Production secrets belong in the deployment platform's secret manager. They must
-never be copied from the supplied legacy archives into source control.
+1. Build immutable images from an approved source commit.
+2. Verify dependencies, source quality and canonical PostgreSQL/Valkey runtime.
+3. Back up persistent data and verify the restore point.
+4. Apply backward-compatible schema migrations.
+5. Deploy app, worker and scheduler images.
+6. Verify the release marker and public health endpoints.
+7. Complete fresh-data, provider/device, security, performance, accessibility
+   and authenticated role UAT before production cutover.
 
-## Rollback
-
-Application rollback uses the previous immutable release. Database changes must
-follow expand/migrate/contract: destructive contraction happens only in a later
-release after rollback is no longer needed. Failed data migration batches stop,
-retain checkpoints and are reversible from verified backups or compensation
-commands.
+Application rollback uses the previous immutable release. Database schema
+changes follow expand/migrate/contract; destructive contraction is a later
+release after rollback authority is retired. Production remains NO-GO until its
+separate acceptance gates pass.
