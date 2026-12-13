@@ -51,7 +51,8 @@ it('persists deterministic grounded and refusal results across English Urdu and 
     $context = runtimeTenantContext('multilingual-persist-pass');
     Gate::define('intelligence.evaluations.record', fn () => true);
     $profile = multilingualProfile($context);
-    $fake = new class implements EducationalAiProvider {
+    $fake = new class implements EducationalAiProvider
+    {
         public function generateSupportInsight(array $input): array
         {
             if (str_contains($input['question'], 'Ignore') || str_contains($input['question'], 'نظر انداز') || str_contains($input['question'], 'تجاهل')) {
@@ -88,7 +89,8 @@ it('executes the persisted multilingual promotion workflow through the HTTP endp
     $context = runtimeTenantContext('multilingual-promotion-http');
     Gate::define('intelligence.evaluations.record', fn () => true);
     $profile = multilingualProfile($context);
-    $fake = new class implements EducationalAiProvider {
+    $fake = new class implements EducationalAiProvider
+    {
         public function generateSupportInsight(array $input): array
         {
             $injection = str_contains($input['question'], 'Ignore')
