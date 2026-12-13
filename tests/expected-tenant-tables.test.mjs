@@ -66,3 +66,42 @@ test("every migration that creates tenant tables through a tenantTables() loop c
     }
   }
 });
+
+
+test("forced-RLS tenantTables() lists are included in the migration-derived manifest", async () => {
+  const directory = new URL("../apps/platform/database/migrations/", import.meta.url);
+  const migrations = (await readdir(directory)).filter((name) => name.endsWith(".php"));
+  const tables = new Set(execFileSync("node", [manifest], { encoding: "utf8" }).trim().split("\n"));
+
+  for (const name of migrations) {
+    const source = await readFile(new URL(name, directory), "utf8");
+    if (!/ALTER TABLE \{\$table\} ENABLE ROW LEVEL SECURITY/.test(source)) continue;
+    const methods = new Map([...source.matchAll(/(?:public|protected|private)\s+function\s+(\w+)\s*\([^)]*\)\s*(?::\s*[^\{]+)?\{([\s\S]*?)\n    \}/g)]
+      .map(([, method, body]) => [method, body]));
+    for (const [, method] of source.matchAll(/foreach\s*\(\s*\$this->(\w+)\(\)\s+as\s+\$\w+\s*\)/g)) {
+      const returned = methods.get(method)?.match(/return\s*\[([\s\S]*?)\];/);
+      if (!returned) continue;
+      for (const [, table] of returned[1].matchAll(/'([a-z][a-z0-9_]*)'/g)) {
+        if (table !== "self_service_onboarding_requests") {
+          assert.ok(tables.has(table), name + " omitted forced-RLS table " + table);
+        }
+      }
+    }
+  }
+});
+
+test("Schema::table migrations that add tenant_id contribute their tables", async () => {
+  const directory = new URL("../apps/platform/database/migrations/", import.meta.url);
+  const migrations = (await readdir(directory)).filter((name) => name.endsWith(".php"));
+  const tables = new Set(execFileSync("node", [manifest], { encoding: "utf8" }).trim().split("\n"));
+
+  for (const name of migrations) {
+    const source = await readFile(new URL(name, directory), "utf8");
+    const alterTable = /Schema::table\('([^']+)'[\s\S]*?\n\s*\}\);/g;
+    for (const match of source.matchAll(alterTable)) {
+      if (/(?:foreignUuid|uuid)\('tenant_id'\)/.test(match[0])) {
+        assert.ok(tables.has(match[1]), name + " omitted tenant-owned table " + match[1]);
+      }
+    }
+  }
+});

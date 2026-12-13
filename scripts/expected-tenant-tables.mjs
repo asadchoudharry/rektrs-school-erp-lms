@@ -32,6 +32,28 @@ for (const migration of migrations) {
     }
   }
 
+  // Include every table explicitly enumerated by migrations that apply
+  // forced RLS in a later loop instead of creating tables dynamically.
+  if (/ALTER TABLE \{\$table\} ENABLE ROW LEVEL SECURITY/.test(source)) {
+    for (const [, method] of source.matchAll(/foreach\s*\(\s*\$this->(\w+)\(\)\s+as\s+\$\w+\s*\)/g)) {
+      const returned = methods.get(method)?.match(/return\s*\[([\s\S]*?)\];/);
+      if (!returned) continue;
+      for (const [, table] of returned[1].matchAll(/'([a-z][a-z0-9_]*)'/g)) {
+        if (table !== "self_service_onboarding_requests") tenantTables.add(table);
+      }
+    }
+  }
+
+  // Include existing tables made tenant-owned by a later Schema::table call.
+  const alterTable = /Schema::table\('([^']+)'[\s\S]*?\n\s*\}\);/g;
+  for (const match of source.matchAll(alterTable)) {
+    const usesTenantScopedHelper = [...match[0].matchAll(/\$this->(\w+)\s*\(/g)]
+      .some(([, helper]) => tenantScopedHelpers.has(helper));
+    if (/(?:foreignUuid|uuid)\('tenant_id'\)/.test(match[0]) || usesTenantScopedHelper) {
+      tenantTables.add(match[1]);
+    }
+  }
+
   // Some migrations create a set of tables by iterating a method that returns
   // their literal names (for example tenantTables()). Resolve that source list.
   const tableLists = new Map();
