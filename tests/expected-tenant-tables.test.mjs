@@ -105,3 +105,22 @@ test("Schema::table migrations that add tenant_id contribute their tables", asyn
     }
   }
 });
+
+
+test("inline Schema::create loops enumerate every tenant-owned question-bank, sports and print-batch table", () => {
+  const tables = new Set(execFileSync("node", [manifest], { encoding: "utf8" }).trim().split("\n"));
+
+  for (const table of [
+    "question_bank_items",
+    "question_bank_blueprints",
+    "question_bank_assemblies",
+    "question_bank_item_results",
+    "sports",
+    "teams",
+    "team_memberships",
+    "student_digital_id_print_batches",
+    "staff_digital_id_print_batches",
+  ]) {
+    assert.ok(tables.has(table), "missing tenant table from inline Schema::create loop: " + table);
+  }
+});
