@@ -1,52 +1,45 @@
 # A1 R-20 Source-Gate Report
 
 **Branch:** `chatgpt/a1-r20-source-gate`  
-**Base inspected:** `473fcf7e0dfd96ac9e0dcf48920e1e65d4b11108`  
+**Verified branch HEAD:** `e6bfa29cf7389ae013fdc4b704aae6c0115fd189`  
 **Status:** BLOCKED — not ready for verification
 
-## Confirmed connected-runner evidence
+## Continuation verification (2026-12-15)
 
-The connected GitHub route was used to inspect PR #84 and its Actions runs. This bypasses the local clone/DNS limitation for remote evidence retrieval.
+- The connected GitHub branch endpoint confirms that the requested branch exists and its exact HEAD is `e6bfa29cf7389ae013fdc4b704aae6c0115fd189`.
+- The supplied tip matches exactly. Its parent is `5385754ac082bfd894468e53fe1cea7b082feac6`.
+- The tip adds the Node regression asserting that inline `Schema::create` loops enumerate the question-bank, sports and digital-ID print-batch tenant tables.
+- The current tree contains `scripts/expected-tenant-tables.mjs`, `tests/expected-tenant-tables.test.mjs`, and `apps/platform/tests/Unit/AcceptanceSourceQualityRegressionTest.php`.
+- Current project engineering rules were inspected in `AGENTS.md`, the engineering skill, tenant-data-safety and delivery-and-truth references, and `docs/project-memory.json`. Fresh SaaS remains mandatory; no legacy Smart School import is permitted. Forced RLS and exact migration-derived tenant-table inventory must remain fail-closed.
+- The repository's authoritative source gate is root lint/build/tests plus the canonical Laravel/PostgreSQL/Valkey runtime acceptance and evidence verifier. Do not replace or weaken these gates.
 
-### Source quality
+## Historical evidence (not current-head evidence)
 
-- Run: [48739422206](https://github.com/asadchoudharry/rektrs-school-erp-lms/actions/runs/48739422206)
-- PR head recorded by GitHub: `473fcf7e0dfd96ac9e0dcf48920e1e65d4b11108` (the workflow run's synthetic merge SHA is `96642ccde9f564dbd9dcc27b15627b03852dc7e5`).
-- `npm ci`: PASS.
-- `npm run lint`: PASS (warnings only).
-- `npm test`: FAIL, 610 tests total, 606 passed, 4 failed.
-- The four failures in that run are:
-  1. `tests/analytics-ai-extensions-slice.test.mjs:134` — OpenAI adapter moderation/Responses strict-schema contract assertion.
-  2. `tests/analytics-ai-extensions-slice.test.mjs:185` — promotion suite injection/poisoning/multilingual/cost/drift assertion.
-  3. `tests/mobile-connected-vertical.test.mjs:50` — Laravel/OpenAPI/TypeScript/Dart response count mismatch (actual 521, expected 408).
-  4. `tests/school-lms-communications-shared-session.test.mjs:72` — consent evidence assertion expects the phrase “raw destinations were never entered”.
-- These are the failures visible in the retrieved GitHub Actions log. They do **not** match the supervisor's labels `a1-document-inventory:32`, `a1-source-manifest:46/:61`, and `acceptance-auditor:27`.
+The earlier report below records a Source Quality run at PR head `473fcf7e0dfd96ac9e0dcf48920e1e65d4b11108` and a Platform Runtime run for that historical PR. Those results are not evidence for current HEAD `e6bfa29cf7389ae013fdc4b704aae6c0115fd189`.
 
-### Platform runtime / PostgreSQL
+Historical Source Quality findings:
+- `npm ci` passed and `npm run lint` passed with warnings.
+- `npm test` failed with four Node tests: two assertions in `analytics-ai-extensions-slice.test.mjs`, the response-count assertion in `mobile-connected-vertical.test.mjs`, and the consent evidence assertion in `school-lms-communications-shared-session.test.mjs`.
+- Historical Platform Runtime ran Docker/PostgreSQL but evidence promotion rejected the RLS inventory because it did not exactly enumerate the migration-derived tenant-table manifest.
+- These historical results must be reproduced on the exact current head before they can be used to characterize current status.
 
-- Run: [48739422201](https://github.com/asadchoudharry/rektrs-school-erp-lms/actions/runs/48739422201)
-- The Docker/PostgreSQL runtime acceptance command completed successfully.
-- The subsequent evidence promotion step failed with: `Runtime evidence rejected: RLS inventory does not enumerate the exact tenant-table source manifest`.
-- The captured RLS inventory reports forced RLS enabled and one canonical `tenant_isolation` policy per enumerated table. However, because the inventory does not match the migration-derived manifest, the evidence is not accepted and RLS acceptance remains **NOT VERIFIED**.
-- PHP style fast workflow passed on the same PR run set. This does not substitute for a green source-quality or platform-runtime result.
+## Exact execution blockage
 
-## Source inventory / mismatch
+1. The container-backed execution service returned `ClientError` for both a basic runtime inspection and the requested repository clone. Therefore no local shell, Node, PHP, Composer, Pint, PHPUnit/Pest, or PostgreSQL commands could be executed in this turn.
+2. The connected GitHub route successfully read repository metadata, branch refs, commits, trees and file contents, but it does not expose a shell/command runner or a workflow-dispatch operation. No current-head workflow run exists in the connected commit-run lookup.
+3. The historical report identifies external harness labels `a1-document-inventory`, `a1-source-manifest`, and `acceptance-auditor`, but the current repository tree contains no paths with those names. Guessing their implementation or weakening the manifest equality check would be unsafe.
+4. A direct test result for the exact current HEAD cannot be truthfully claimed from source inspection alone.
 
-At the inspected branch tree, there are no repository paths named `a1-document-inventory`, `a1-source-manifest`, or `acceptance-auditor`. GitHub code search for those exact identifiers returned no matches. The currently present runtime manifest is `scripts/expected-tenant-tables.mjs`; its exact-set comparison is what the runtime evidence verifier rejects.
+## Required supervisor unblock
 
-The supervisor's three labels therefore cannot safely be mapped to file edits from this repository snapshot without the corresponding source/test paths or their exact assertion output. Do not create guessed replacement files or weaken the RLS manifest equality check.
+Provide an execution-capable repository runner attached to this branch (or dispatch the existing Source Quality and Platform Runtime workflows against exact HEAD `e6bfa29cf7389ae013fdc4b704aae6c0115fd189`) and provide the exact source paths/assertion output for the three external A1 harness labels if they are outside this repository.
 
-## Execution limitation
+Then, on the same exact head:
+- run the full root source gate (dependency install, lint, build, and all Node tests);
+- run Laravel Pint and the complete Laravel/Pest suite;
+- run the canonical Docker/PostgreSQL/Valkey runtime acceptance and evidence verifier;
+- fix any reproduced failures without weakening forced-RLS exact-set validation;
+- rerun every affected gate and the full applicable gate;
+- push the completed code and tests to this branch only.
 
-Local clone attempt: `git clone https://github.com/asadchoudharry/rektrs-school-erp-lms.git` failed because this container cannot resolve `github.com`. Connected GitHub read access works and exposed the historical PR CI logs, but the connected GitHub MCP route is read/write Git data only; it does not expose a command runner or workflow-dispatch action. GitHub Actions workflow configuration supports manual dispatch, but this route cannot invoke it. Therefore no new test run can be started from this session.
-
-## Exact unblock required
-
-1. Supervisor must provide the source paths or exact contents for `a1-document-inventory`, `a1-source-manifest`, and `acceptance-auditor` if these are external harness files; otherwise provide the current expected test output that identifies their repository paths.
-2. Provide a command-execution runner attached to this repository/PR (or dispatch the existing Source quality and Platform runtime workflows on the updated branch head).
-3. Reproduce and fix all four current GitHub Actions Node failures above, plus the separately reported A1 harness failures once their source is located.
-4. Correct the migration-derived tenant-table manifest so it exactly matches the live PostgreSQL inventory; retain strict equality and canonical forced-RLS policy checks.
-5. Execute the full Node suite, Pint, Larastan/PHPStan, Laravel/Pest, PostgreSQL RLS read/write isolation, and evidence verifier on one exact pushed HEAD.
-6. Confirm all required latest-head CI checks green before reporting READY FOR VERIFICATION.
-
-No tests have been executed in this chat runtime. No A1 harness fix, Laravel/Pest rerun, or RLS runtime PASS is claimed.
+No tests were executed in this continuation. No current-head Source Quality, Pint, Laravel/Pest, PostgreSQL RLS, or evidence-verifier PASS is claimed. This report is a truthful blocker record, not a delivery or READY declaration.
