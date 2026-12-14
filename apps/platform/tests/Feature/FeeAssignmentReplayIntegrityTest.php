@@ -7,6 +7,7 @@ use App\Domain\Finance\Models\FamilyAccount;
 use App\Domain\Finance\Models\FeePlan;
 use App\Domain\Finance\Support\FeeAssignmentIdentityLock;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -98,8 +99,6 @@ function feeAssignmentFixture(string $label): array
     ];
 }
 
-/** @return array<string, mixed> */
-
 /** @param array<string, mixed> $runtime */
 function feeAssignmentAdditionalAccount(array $runtime, string $suffix): FamilyAccount
 {
@@ -130,6 +129,58 @@ function feeAssignmentAdditionalAccount(array $runtime, string $suffix): FamilyA
     ]);
 
     return FamilyAccount::query()->findOrFail($accountId);
+}
+
+
+/** @param array<string, mixed> $input */
+function feeAssignmentLegacyFingerprint(
+    User $actor,
+    FeePlan $plan,
+    FamilyAccount $account,
+    array $input,
+): string {
+    $context = app(TenantContext::class);
+    $payload = [
+        'tenant_id' => $context->tenantId(),
+        'institution_id' => $context->institutionId(),
+        'campus_id' => $context->campusId(),
+        'academic_session_id' => $context->academicSessionId(),
+        'actor_id' => (string) $actor->getKey(),
+        'assignment_key_hash' => hash('sha256', trim((string) $input['assignment_key'])),
+        'fee_plan_id' => (string) $plan->getKey(),
+        'fee_plan_version' => (int) $plan->version,
+        'fee_plan_institution_id' => (string) $plan->institution_id,
+        'fee_plan_campus_id' => $plan->campus_id === null ? null : (string) $plan->campus_id,
+        'fee_plan_session_id' => (string) $plan->academic_session_id,
+        'fee_plan_academic_class_id' => $plan->academic_class_id === null ? null : (string) $plan->academic_class_id,
+        'fee_plan_currency' => (string) $plan->currency,
+        'billing_cycle' => (string) $plan->billing_frequency,
+        'family_account_id' => (string) $account->getKey(),
+        'family_account_institution_id' => (string) $account->institution_id,
+        'family_account_household_id' => $account->household_id === null ? null : (string) $account->household_id,
+        'family_account_currency' => (string) $account->currency,
+        'student_id' => isset($input['student_id']) && $input['student_id'] !== ''
+            ? (string) $input['student_id']
+            : null,
+        'assigned_on' => CarbonImmutable::parse((string) $input['assigned_on'])->toDateString(),
+        'starts_on' => CarbonImmutable::parse((string) $input['starts_on'])->toDateString(),
+        'ends_on' => isset($input['ends_on'])
+            ? CarbonImmutable::parse((string) $input['ends_on'])->toDateString()
+            : null,
+        'next_due_on' => isset($input['next_due_on'])
+            ? CarbonImmutable::parse((string) $input['next_due_on'])->toDateString()
+            : null,
+        'policy_reference' => isset($input['policy_reference'])
+            && trim((string) $input['policy_reference']) !== ''
+                ? trim((string) $input['policy_reference'])
+                : null,
+    ];
+    ksort($payload, SORT_STRING);
+
+    return hash(
+        'sha256',
+        json_encode($payload, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
+    );
 }
 
 function feeAssignmentInput(string $key = 'fee-assignment-request-0001'): array
@@ -433,6 +484,14 @@ it('bulk assigns selected family accounts atomically and replays every row exact
     $action = app(BulkAssignFeePlan::class);
 
     $first = $action->handle($runtime['actor'], $runtime['fee_plan'], $input);
+
+    DB::table('fee_plans')
+        ->where('id', $runtime['fee_plan']->getKey())
+        ->update(['status' => 'draft', 'version' => 4]);
+    DB::table('family_accounts')
+        ->whereIn('id', [$runtime['account']->getKey(), $secondAccount->getKey()])
+        ->update(['status' => 'inactive']);
+
     $replayed = $action->handle($runtime['actor'], $runtime['fee_plan'], $input);
 
     expect($first['created_count'])->toBe(2)
@@ -574,3 +633,126 @@ it('serves bulk fee assignments with created and exact-replay HTTP results', fun
     expect(DB::table('fee_assignments')->count())->toBe(2)
         ->and(DB::table('audit_events')->where('action', 'finance.fee_plan.assigned')->count())->toBe(2);
 });
+
+
+it('replays a committed request after its plan and family-account state changes', function (): void {
+    $runtime = feeAssignmentFixture('stable-intent-replay');
+    $input = feeAssignmentInput('fee-assignment-stable-intent-0001');
+    $action = app(AssignFeePlan::class);
+
+    $created = $action->handle($runtime['actor'], $runtime['fee_plan'], $runtime['account'], $input);
+    expect($created['assignment']->evidence['request_fingerprint_version'])->toBe(2);
+
+    DB::table('fee_plans')
+        ->where('id', $runtime['fee_plan']->getKey())
+        ->update(['status' => 'draft', 'version' => 4, 'currency' => 'USD']);
+    DB::table('family_accounts')
+        ->where('id', $runtime['account']->getKey())
+        ->update(['status' => 'inactive', 'currency' => 'USD']);
+
+    $changedPlan = FeePlan::query()->findOrFail($runtime['fee_plan']->getKey());
+    $changedAccount = FamilyAccount::query()->findOrFail($runtime['account']->getKey());
+    $replayed = $action->handle($runtime['actor'], $changedPlan, $changedAccount, $input);
+
+    expect($replayed['replayed'])->toBeTrue()
+        ->and($replayed['assignment']->getKey())->toBe($created['assignment']->getKey())
+        ->and($replayed['assignment']->evidence['fee_plan_version'])->toBe(3)
+        ->and(DB::table('fee_assignments')->count())->toBe(1)
+        ->and(DB::table('audit_events')->where('action', 'finance.fee_plan.assigned')->count())->toBe(1);
+});
+
+it('continues to verify exact replay fingerprints written before fingerprint versioning', function (): void {
+    $runtime = feeAssignmentFixture('legacy-versioned-replay');
+    $input = feeAssignmentInput('fee-assignment-legacy-version-0001');
+    $created = app(AssignFeePlan::class)->handle(
+        $runtime['actor'],
+        $runtime['fee_plan'],
+        $runtime['account'],
+        $input,
+    );
+
+    $evidence = $created['assignment']->evidence;
+    unset($evidence['request_fingerprint_version']);
+    $evidence['request_fingerprint'] = feeAssignmentLegacyFingerprint(
+        $runtime['actor'],
+        $runtime['fee_plan'],
+        $runtime['account'],
+        $input,
+    );
+    DB::table('fee_assignments')
+        ->where('id', $created['assignment']->getKey())
+        ->update(['evidence' => json_encode($evidence, JSON_THROW_ON_ERROR)]);
+
+    $replayed = app(AssignFeePlan::class)->handle(
+        $runtime['actor'],
+        $runtime['fee_plan'],
+        $runtime['account'],
+        $input,
+    );
+
+    expect($replayed['replayed'])->toBeTrue()
+        ->and($replayed['assignment']->getKey())->toBe($created['assignment']->getKey())
+        ->and(DB::table('fee_assignments')->count())->toBe(1)
+        ->and(DB::table('audit_events')->where('action', 'finance.fee_plan.assigned')->count())->toBe(1);
+});
+
+it('keeps the same assignment key isolated between different tenants', function (): void {
+    $key = 'fee-assignment-cross-tenant-0001';
+    $first = feeAssignmentFixture('cross-tenant-first');
+    $firstResult = app(AssignFeePlan::class)->handle(
+        $first['actor'],
+        $first['fee_plan'],
+        $first['account'],
+        feeAssignmentInput($key),
+    );
+
+    $second = feeAssignmentFixture('cross-tenant-second');
+    $secondResult = app(AssignFeePlan::class)->handle(
+        $second['actor'],
+        $second['fee_plan'],
+        $second['account'],
+        feeAssignmentInput($key),
+    );
+
+    expect($first['tenant_id'])->not->toBe($second['tenant_id'])
+        ->and($firstResult['replayed'])->toBeFalse()
+        ->and($secondResult['replayed'])->toBeFalse()
+        ->and($firstResult['assignment']->getKey())->not->toBe($secondResult['assignment']->getKey())
+        ->and(DB::table('fee_assignments')->where('assignment_key', $key)->count())->toBe(1);
+});
+
+
+it('returns per-row replay outcomes when a batch mixes committed and new assignments', function (): void {
+    $runtime = feeAssignmentFixture('bulk-mixed-replay');
+    $secondAccount = feeAssignmentAdditionalAccount($runtime, 'bulk-mixed-second');
+    $firstInput = [
+        ...feeAssignmentInput('fee-assignment-bulk-mixed-first-0001'),
+        'family_account_id' => $runtime['account']->getKey(),
+    ];
+    app(AssignFeePlan::class)->handle(
+        $runtime['actor'],
+        $runtime['fee_plan'],
+        $runtime['account'],
+        $firstInput,
+    );
+
+    $result = app(BulkAssignFeePlan::class)->handle(
+        $runtime['actor'],
+        $runtime['fee_plan'],
+        ['assignments' => [
+            $firstInput,
+            [
+                ...feeAssignmentInput('fee-assignment-bulk-mixed-second-0002'),
+                'family_account_id' => $secondAccount->getKey(),
+            ],
+        ]],
+    );
+
+    expect($result['created_count'])->toBe(1)
+        ->and($result['replayed_count'])->toBe(1)
+        ->and($result['assignments'][0]['replayed'])->toBeTrue()
+        ->and($result['assignments'][1]['replayed'])->toBeFalse()
+        ->and(DB::table('fee_assignments')->count())->toBe(2)
+        ->and(DB::table('audit_events')->where('action', 'finance.fee_plan.assigned')->count())->toBe(2);
+});
+

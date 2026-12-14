@@ -347,3 +347,13 @@ Test status: NOT EXECUTED. container.exec returned ClientError for pwd and php -
 - No staging/main ref was updated; no tenant data was imported or reset; no credential or secret value was recorded.
 
 Static source review for cycle 664: 14/14 explicit read-only source assertions passed. No PHP/Pest execution evidence exists; both Pest suites remain unexecuted.
+
+
+### 2026-12-14 — Supervisor cycle 667: fee-assignment replay hardening, runtime blocked
+
+- Added versioned replay evidence. New fee assignments persist fingerprint version 2, hashing stable request intent rather than mutable fee-plan/family-account state. Exact retries continue to return the original committed assignment after plan/account status, version or currency changes.
+- Existing rows without a version are verified with the previous v1 fingerprint calculation. Rows with no verifiable fingerprint or unknown versions fail closed.
+- Added regression cases for v2 replay after mutable reference changes, v1 compatibility, same assignment key in separate tenants, and a mixed bulk batch containing one replay and one new row. Bulk exact-replay now also tests changed plan/account state.
+- FeeAssignmentReplayIntegrityTest.php contains 16 authored Pest cases. NOT EXECUTED: container.exec returned ClientError before any command output. No Pest pass is claimed. GitHub Actions were not used under the owner no-Actions direction.
+
+Cycle 667 static source review: 17/17 assertions passed. Runtime acceptance remains blocked; all 16 fee-assignment Pest cases remain NOT EXECUTED.

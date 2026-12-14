@@ -75,10 +75,26 @@ final class AssignFeePlan
                 $recordedFingerprint = is_array($evidence)
                     ? ($evidence['request_fingerprint'] ?? null)
                     : null;
+                $fingerprintVersion = is_array($evidence)
+                    ? ($evidence['request_fingerprint_version'] ?? 1)
+                    : null;
+                $expectedFingerprint = match ($fingerprintVersion) {
+                    1 => $this->legacyRequestFingerprint(
+                        actor: $actor,
+                        context: $context,
+                        plan: $plan,
+                        account: $account,
+                        input: $input,
+                        assignmentKeyHash: $assignmentKeyHash,
+                    ),
+                    2 => $requestFingerprint,
+                    default => null,
+                };
 
                 if (
                     ! is_string($recordedFingerprint)
-                    || ! hash_equals($recordedFingerprint, $requestFingerprint)
+                    || ! is_string($expectedFingerprint)
+                    || ! hash_equals($recordedFingerprint, $expectedFingerprint)
                     || (string) $existing->assigned_by !== (string) $actor->getKey()
                 ) {
                     throw ValidationException::withMessages([
@@ -208,6 +224,7 @@ final class AssignFeePlan
                     'fee_plan_version' => (int) $lockedPlan->version,
                     'policy_reference' => $policyReference,
                     'assignment_key_hash' => $assignmentKeyHash,
+                    'request_fingerprint_version' => 2,
                     'request_fingerprint' => $lockedFingerprint,
                 ],
                 'assigned_by' => $actor->getKey(),
@@ -240,7 +257,47 @@ final class AssignFeePlan
     /**
      * @param  array<string, mixed>  $input
      */
+    /**
+     * Hash the caller's stable intent, not mutable plan/account attributes.
+     * A retry with the same key and payload must return the original result
+     * even if the referenced plan or account changed after the first commit.
+     */
     private function requestFingerprint(
+        User $actor,
+        TenantContext $context,
+        FeePlan $plan,
+        FamilyAccount $account,
+        array $input,
+        string $assignmentKeyHash,
+    ): string {
+        return hash('sha256', json_encode($this->canonicalize([
+            'tenant_id' => $context->tenantId(),
+            'institution_id' => $context->institutionId(),
+            'campus_id' => $context->campusId(),
+            'academic_session_id' => $context->academicSessionId(),
+            'actor_id' => (string) $actor->getKey(),
+            'assignment_key_hash' => $assignmentKeyHash,
+            'fee_plan_id' => (string) $plan->getKey(),
+            'family_account_id' => (string) $account->getKey(),
+            'student_id' => isset($input['student_id']) && $input['student_id'] !== ''
+                ? (string) $input['student_id']
+                : null,
+            'assigned_on' => CarbonImmutable::parse((string) $input['assigned_on'])->toDateString(),
+            'starts_on' => CarbonImmutable::parse((string) $input['starts_on'])->toDateString(),
+            'ends_on' => isset($input['ends_on'])
+                ? CarbonImmutable::parse((string) $input['ends_on'])->toDateString()
+                : null,
+            'next_due_on' => isset($input['next_due_on'])
+                ? CarbonImmutable::parse((string) $input['next_due_on'])->toDateString()
+                : null,
+            'policy_reference' => isset($input['policy_reference'])
+                && trim((string) $input['policy_reference']) !== ''
+                    ? trim((string) $input['policy_reference'])
+                    : null,
+        ]), JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+    }
+
+    private function legacyRequestFingerprint(
         User $actor,
         TenantContext $context,
         FeePlan $plan,

@@ -39,6 +39,9 @@ test("fee assignment is published-plan-only, currency-safe and idempotent", asyn
   assert.match(action, /Only a published fee plan may be assigned/);
   assert.match(action, /Fee plan and family account currencies must match/);
   assert.match(action, /where\('assignment_key'/);
+  assert.match(action, /request_fingerprint_version' => 2/);
+  assert.match(action, /legacyRequestFingerprint/);
+  assert.match(action, /Hash the caller's stable intent/);
   assert.match(action, /replayed' => true/);
   assert.match(action, /finance\.fee_plan\.assigned/);
 });

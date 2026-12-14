@@ -446,3 +446,14 @@ SaaS subscription proration source: replaced full-price delta with time-weighted
 Execution blocker: container.exec returned ClientError for pwd, PHP version and /bin/sh probes before any output. The connected GitHub identity remains asadchoudharry; GitHub workflow files contain workflow_dispatch, but the available connector tool catalog exposes no dispatch action. Existing push triggers target only main/staging; a PR into staging would consume Actions and conflicts with the owner's no-Actions-spend direction. No Actions minutes were spent. The branch's existing combined status contains only a failing Vercel check; no workflow run exists for the branch tip. Neither Pest file has executed. Do not claim READY until exact-commit PHP/Pest/PostgreSQL evidence exists.
 
 Static source review for cycle 664 executed 14 read-only assertions and passed 14/14. This is not a Pest or PHP runtime result.
+
+
+### 2026-12-14 — Supervisor cycle 667: fee-assignment replay fingerprint v2
+
+The fee-assignment request fingerprint is now versioned. New assignments persist v2 stable intent evidence based on tenant/institution/campus/session, actor, assignment key hash, fee-plan ID, family-account ID, optional student ID, dates and policy reference. Mutable plan/account attributes (plan version/status/currency and account status/currency/household) are not part of the retry identity. Thus an exact retry returns the already-committed assignment even if those referenced records subsequently change; a new assignment still passes current published-plan, active-account, currency and student-household validation before creation.
+
+Existing assignment rows without a fingerprint version use the previous v1 fingerprint calculation. Legacy rows with no verifiable fingerprint still fail closed; unknown fingerprint versions also fail closed. Audit evidence now records the fingerprint version. Bulk exact replay was extended to cover changed plan/account state, and coverage was added for v1 compatibility, stable v2 replay, same key in different tenants and mixed existing/new bulk outcomes.
+
+The fee-assignment Pest suite now contains 16 cases. Execution blocker remains exact: container.exec returned ClientError: Encountered exception: caas.internal.errors.ClientError before command output on both Bash and /bin/sh probes. No Pest case was executed. GitHub Actions were not used under the owner's earlier no-Actions direction. See docs/SUPERVISOR_CYCLE_667_REPORT.md.
+
+Cycle 667 read-only source review: 17/17 explicit assertions passed. This is not runtime/Pest evidence; all 16 fee-assignment Pest cases remain unexecuted.
