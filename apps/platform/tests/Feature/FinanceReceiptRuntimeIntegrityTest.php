@@ -1,10 +1,19 @@
 <?php
 
+use App\Domain\Finance\Actions\DownloadFinanceReceipt;
 use App\Domain\Finance\Actions\QueueFinanceReceipt;
 use App\Domain\Finance\Models\FamilyAccount;
 use App\Domain\Finance\Models\FinancePayment;
+use App\Domain\Finance\Models\FinanceReceiptJob;
+use App\Domain\Finance\Contracts\FinanceReceiptRenderer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Queue;
+use App\Contracts\Tenancy\TenantContext;
+use App\Support\Tenancy\PostgresTenantScope;
+use App\Jobs\Finance\RenderFinanceReceipt;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 use Illuminate\Validation\ValidationException;
 
 uses(RefreshDatabase::class);
@@ -101,3 +110,73 @@ it('rejects receipt rendering when the locked payment is no longer posted', func
 
     expect(DB::table('finance_receipt_jobs')->count())->toBe(0);
 });
+
+
+it('renders a private PDF artifact with SHA-256 through the registered receipt worker', function (): void {
+    Storage::fake('local');
+    $runtime = runtimeTenantContext('finance-receipt-renderer');
+    $job = createReadyFinanceReceiptForTest($runtime, 'RENDER');
+    $content = Storage::disk('local')->get($job->artifact_path);
+    expect(app(FinanceReceiptRenderer::class))
+        ->toBeInstanceOf(\App\Domain\Finance\Support\PrivateFinanceReceiptRenderer::class)
+        ->and($job->status)->toBe('ready')
+        ->and($job->artifact_disk)->toBe('local')
+        ->and($job->artifact_mime)->toBe('application/pdf')
+        ->and(str_starts_with($content, '%PDF-1.4'))->toBeTrue()
+        ->and(strlen($content))->toBe((int) $job->artifact_size_bytes)
+        ->and(hash('sha256', $content))->toBe($job->artifact_checksum);
+});
+
+it('serves a receipt PDF over the authenticated finance route and records download evidence', function (): void {
+    Storage::fake('local');
+    $runtime = runtimeTenantContext('finance-receipt-http-download');
+    $job = createReadyFinanceReceiptForTest($runtime, 'HTTP');
+    $response = $this->withHeaders($runtime['headers'])->get('/api/v1/finance/receipt-jobs/'.$job->getKey().'/artifact');
+    $response->assertOk()->assertHeader('Content-Type', 'application/pdf')
+        ->assertHeader('Cache-Control', 'private, no-store, max-age=0')
+        ->assertHeader('X-Receipt-SHA256', $job->artifact_checksum);
+    expect(str_starts_with((string) $response->getContent(), '%PDF-1.4'))->toBeTrue()
+        ->and(DB::table('audit_events')->where('action', 'finance.receipt.downloaded')->where('aggregate_id', $job->getKey())->count())->toBe(1);
+});
+
+it('denies receipt retrieval across tenants and after artifact expiry', function (): void {
+    Storage::fake('local');
+    $tenantA = runtimeTenantContext('finance-receipt-tenant-a');
+    $job = createReadyFinanceReceiptForTest($tenantA, 'TENANTA');
+    $tenantB = runtimeTenantContext('finance-receipt-tenant-b');
+    $this->withHeaders($tenantB['headers'])->get('/api/v1/finance/receipt-jobs/'.$job->getKey().'/artifact')->assertNotFound();
+    activateTestTenantContext($tenantA);
+    $job->update(['expires_at' => now()->subMinute()]);
+    expect(fn () => app(DownloadFinanceReceipt::class)->handle($tenantA['actor'], $job->getKey()))->toThrow(HttpException::class);
+});
+
+it('rejects a receipt artifact whose stored bytes no longer match its checksum', function (): void {
+    Storage::fake('local');
+    $runtime = runtimeTenantContext('finance-receipt-tamper');
+    $job = createReadyFinanceReceiptForTest($runtime, 'TAMPER');
+    Storage::disk('local')->put($job->artifact_path, '%PDF-tampered');
+    expect(fn () => app(DownloadFinanceReceipt::class)->handle($runtime['actor'], $job->getKey()))->toThrow(HttpException::class);
+});
+
+function createReadyFinanceReceiptForTest(array $runtime, string $suffix): FinanceReceiptJob
+{
+    Queue::fake();
+    $account = FamilyAccount::query()->create([
+        'institution_id'=>$runtime['institution_id'],'account_number'=>'FAMILY-RECEIPT-'.$suffix,
+        'currency'=>'PKR','status'=>'active','credit_limit_minor'=>0,
+    ]);
+    $payment = FinancePayment::query()->create([
+        'institution_id'=>$runtime['institution_id'],'campus_id'=>$runtime['campus_id'],
+        'family_account_id'=>$account->getKey(),'receipt_number'=>'REC-RENDER-'.$suffix,
+        'provider'=>'manual_cash','provider_reference'=>'manual-receipt-render-'.$suffix,
+        'channel'=>'cash','currency'=>'PKR','amount_minor'=>25000,'unallocated_minor'=>25000,
+        'status'=>'posted','received_at'=>now(),'received_by'=>$runtime['actor']->getKey(),
+    ]);
+    $job = app(QueueFinanceReceipt::class)->handle($runtime['actor'],$payment,[
+        'format'=>'pdf','locale'=>'en','purpose'=>'Family receipt print test',
+    ]);
+    (new RenderFinanceReceipt($runtime['tenant_id'],$runtime['institution_id'],$runtime['campus_id'],$job->getKey()))
+        ->handle(app(TenantContext::class),app(PostgresTenantScope::class),app(FinanceReceiptRenderer::class));
+    activateTestTenantContext($runtime);
+    return $job->refresh();
+}

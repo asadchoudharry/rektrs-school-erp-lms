@@ -463,6 +463,10 @@ export class AdmissionsFinanceApiClient {
     return this.request("POST", `/api/v1/finance/payments/${paymentId}/receipt-jobs`, body);
   }
 
+  getFinanceReceiptArtifact(receiptJobId: UUID): Promise<Blob> {
+    return this.requestBlob("GET", `/api/v1/finance/receipt-jobs/${receiptJobId}/artifact`);
+  }
+
   createFeeReminderCampaign(body: CreateFeeReminderCampaignRequest): Promise<unknown> {
     return this.request("POST", "/api/v1/finance/reminder-campaigns", body);
   }
@@ -538,6 +542,27 @@ export class AdmissionsFinanceApiClient {
       throw new Error(error?.message ?? `Admissions/finance request failed with ${response.status}.`);
     }
     return response.json() as Promise<T>;
+  }
+
+  private async requestBlob(method: "GET", path: string): Promise<Blob> {
+    const response = await this.transport(`${this.baseUrl}${path}`, {
+      method,
+      headers: {
+        Accept: "application/pdf",
+        Authorization: `Bearer ${this.context.accessToken}`,
+        "X-Tenant-ID": this.context.tenantId,
+        "X-Institution-ID": this.context.institutionId,
+        "X-Campus-ID": this.context.campusId,
+        "X-Academic-Session-ID": this.context.academicSessionId,
+      },
+    });
+    if (!response.ok) {
+      const error = await response.json().catch(() => null) as { message?: string } | null;
+      const failure = new Error(error?.message ?? `Receipt artifact request failed with ${response.status}.`) as Error & { status: number };
+      failure.status = response.status;
+      throw failure;
+    }
+    return response.blob();
   }
 
   private withQuery(path: string, values: Record<string, string | number | undefined>): string {

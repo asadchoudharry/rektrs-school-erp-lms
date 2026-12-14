@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1\Finance;
 
 use App\Domain\Finance\Actions\AssignFeePlan;
 use App\Domain\Finance\Actions\CloseFinanceAccountingPeriod;
+use App\Domain\Finance\Actions\DownloadFinanceReceipt;
 use App\Domain\Finance\Actions\QueueFinanceExport;
 use App\Domain\Finance\Actions\QueueFinanceReceipt;
 use App\Domain\Finance\Actions\ScheduleFeeReminderCampaign;
@@ -48,6 +49,24 @@ final class FinanceOperationsController extends Controller
             ['data' => $queue->handle($request->user(), $payment, $request->validated())],
             Response::HTTP_ACCEPTED,
         );
+    }
+
+    public function receiptArtifact(
+        Request $request,
+        string $receipt,
+        DownloadFinanceReceipt $download,
+    ): Response {
+        $artifact = $download->handle($request->user(), $receipt);
+
+        return response($artifact['content'], Response::HTTP_OK, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="'.$artifact['filename'].'"',
+            'Content-Length' => (string) strlen($artifact['content']),
+            'Cache-Control' => 'private, no-store, max-age=0',
+            'Pragma' => 'no-cache',
+            'X-Content-Type-Options' => 'nosniff',
+            'X-Receipt-SHA256' => $artifact['checksum'],
+        ]);
     }
 
     public function createReminder(

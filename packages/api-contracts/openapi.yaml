@@ -3064,6 +3064,36 @@ paths:
           description: Receipt job queued
         "422":
           description: Payment is not posted or purpose is invalid
+  /api/v1/finance/receipt-jobs/{receipt}/artifact:
+    get:
+      operationId: getFinanceReceiptArtifact
+      summary: Download a ready, unexpired finance receipt PDF after tenant and permission checks
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: receipt
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+      responses:
+        "200":
+          description: Private PDF receipt artifact
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        "404":
+          description: Receipt job is not visible in the active tenant and institution
+        "409":
+          description: Receipt is not ready or its stored bytes failed integrity verification
+        "410":
+          description: Receipt artifact has expired
   /api/v1/finance/reminder-campaigns:
     post:
       operationId: createFeeReminderCampaign
