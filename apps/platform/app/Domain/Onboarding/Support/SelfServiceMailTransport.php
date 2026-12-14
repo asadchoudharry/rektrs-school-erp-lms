@@ -11,8 +11,8 @@ final class SelfServiceMailTransport
             return false;
         }
 
-        $transport = config("mail.mailers.{$mailer}.transport");
-        if ($transport !== $mailer) {
+        $configuration = config("mail.mailers.{$mailer}");
+        if (! is_array($configuration) || ($configuration['transport'] ?? null) !== $mailer) {
             return false;
         }
 
@@ -23,21 +23,25 @@ final class SelfServiceMailTransport
         }
 
         return match ($mailer) {
-            'smtp' => self::validSmtp(),
-            'ses' => self::filled(config('services.ses.key')) && self::filled(config('services.ses.secret'))
+            'smtp' => self::validSmtp($configuration),
+            'ses' => self::filled(config('services.ses.key'))
+                && self::filled(config('services.ses.secret'))
                 && self::filled(config('services.ses.region')),
-            'mailgun' => self::filled(config('services.mailgun.domain')) && self::filled(config('services.mailgun.secret')),
+            'mailgun' => self::filled(config('services.mailgun.domain'))
+                && self::filled(config('services.mailgun.secret')),
             'postmark' => self::filled(config('services.postmark.token')),
-            default => self::filled(config('services.resend.key')),
+            'resend' => self::filled(config('services.resend.key')),
+            default => false,
         };
     }
 
-    private static function validSmtp(): bool
+    /** @param array<string, mixed> $configuration */
+    private static function validSmtp(array $configuration): bool
     {
-        $host = config('mail.mailers.smtp.host');
-        $port = config('mail.mailers.smtp.port');
-        $username = config('mail.mailers.smtp.username');
-        $password = config('mail.mailers.smtp.password');
+        $host = $configuration['host'] ?? null;
+        $port = $configuration['port'] ?? null;
+        $username = $configuration['username'] ?? null;
+        $password = $configuration['password'] ?? null;
 
         return self::filled($host)
             && ! in_array(strtolower((string) $host), ['localhost', '127.0.0.1', '::1', 'mailpit', 'mailhog'], true)
