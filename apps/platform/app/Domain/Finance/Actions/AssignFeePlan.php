@@ -95,6 +95,13 @@ final class AssignFeePlan
                     ! is_string($recordedFingerprint)
                     || ! is_string($expectedFingerprint)
                     || ! hash_equals($recordedFingerprint, $expectedFingerprint)
+                    || ! $this->matchesAuditEvidence(
+                        assignment: $existing,
+                        tenantId: $tenantId,
+                        assignmentKeyHash: $assignmentKeyHash,
+                        fingerprintVersion: $fingerprintVersion,
+                        requestFingerprint: $recordedFingerprint,
+                    )
                     || (string) $existing->assigned_by !== (string) $actor->getKey()
                 ) {
                     throw ValidationException::withMessages([
@@ -253,6 +260,45 @@ final class AssignFeePlan
 
             return ['assignment' => $assignment, 'replayed' => false];
         }, attempts: 5);
+    }
+
+    private function matchesAuditEvidence(
+        FeeAssignment $assignment,
+        string $tenantId,
+        string $assignmentKeyHash,
+        mixed $fingerprintVersion,
+        string $requestFingerprint,
+    ): bool {
+        $event = DB::table('audit_events')
+            ->where('tenant_id', $tenantId)
+            ->where('action', 'finance.fee_plan.assigned')
+            ->where('aggregate_type', 'fee_assignment')
+            ->where('aggregate_id', $assignment->getKey())
+            ->orderByDesc('occurred_at')
+            ->first();
+
+        if (! is_string($event?->metadata)) {
+            return false;
+        }
+
+        try {
+            $metadata = json_decode($event->metadata, true, flags: JSON_THROW_ON_ERROR);
+        } catch (\JsonException) {
+            return false;
+        }
+
+        if (! is_array($metadata)) {
+            return false;
+        }
+
+        // Version 1 audit rows predate the explicit version field.
+        $auditVersion = $metadata['request_fingerprint_version'] ?? 1;
+
+        return $auditVersion === $fingerprintVersion
+            && is_string($metadata['assignment_key_hash'] ?? null)
+            && hash_equals($metadata['assignment_key_hash'], $assignmentKeyHash)
+            && is_string($metadata['request_fingerprint'] ?? null)
+            && hash_equals($metadata['request_fingerprint'], $requestFingerprint);
     }
 
     /**

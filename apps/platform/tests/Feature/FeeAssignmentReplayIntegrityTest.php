@@ -683,6 +683,17 @@ it('continues to verify exact replay fingerprints written before fingerprint ver
         ->where('id', $created['assignment']->getKey())
         ->update(['evidence' => json_encode($evidence, JSON_THROW_ON_ERROR)]);
 
+    $auditEvent = DB::table('audit_events')
+        ->where('aggregate_id', $created['assignment']->getKey())
+        ->where('action', 'finance.fee_plan.assigned')
+        ->first();
+    $auditMetadata = json_decode((string) $auditEvent->metadata, true, flags: JSON_THROW_ON_ERROR);
+    unset($auditMetadata['request_fingerprint_version']);
+    $auditMetadata['request_fingerprint'] = $evidence['request_fingerprint'];
+    DB::table('audit_events')
+        ->where('id', $auditEvent->id)
+        ->update(['metadata' => json_encode($auditMetadata, JSON_THROW_ON_ERROR)]);
+
     $replayed = app(AssignFeePlan::class)->handle(
         $runtime['actor'],
         $runtime['fee_plan'],
@@ -897,6 +908,41 @@ it('records the fingerprint version in the immutable assignment audit event', fu
     expect($metadata['request_fingerprint_version'])->toBe(2)
         ->and($metadata['assignment_key_hash'])->toMatch('/^[a-f0-9]{64}$/')
         ->and($metadata['request_fingerprint'])->toMatch('/^[a-f0-9]{64}$/')
+        ->and(DB::table('audit_events')->where('action', 'finance.fee_plan.assigned')->count())->toBe(1);
+});
+
+
+it('fails closed when immutable assignment audit fingerprint evidence does not match', function (): void {
+    $runtime = feeAssignmentFixture('audit-fingerprint-drift');
+    $input = feeAssignmentInput('fee-assignment-audit-fingerprint-drift-0001');
+    $created = app(AssignFeePlan::class)->handle(
+        $runtime['actor'],
+        $runtime['fee_plan'],
+        $runtime['account'],
+        $input,
+    );
+
+    $event = DB::table('audit_events')
+        ->where('aggregate_id', $created['assignment']->getKey())
+        ->where('action', 'finance.fee_plan.assigned')
+        ->first();
+    $metadata = json_decode((string) $event->metadata, true, flags: JSON_THROW_ON_ERROR);
+    $metadata['request_fingerprint'] = hash('sha256', 'tampered-audit-evidence');
+    DB::table('audit_events')
+        ->where('id', $event->id)
+        ->update(['metadata' => json_encode($metadata, JSON_THROW_ON_ERROR)]);
+
+    expect(fn () => app(AssignFeePlan::class)->handle(
+        $runtime['actor'],
+        $runtime['fee_plan'],
+        $runtime['account'],
+        $input,
+    ))->toThrow(
+        ValidationException::class,
+        'Fee assignment replay does not match the original actor or request.',
+    );
+
+    expect(DB::table('fee_assignments')->count())->toBe(1)
         ->and(DB::table('audit_events')->where('action', 'finance.fee_plan.assigned')->count())->toBe(1);
 });
 

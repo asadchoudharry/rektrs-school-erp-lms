@@ -206,13 +206,15 @@ test("fee-assignment replay suite covers versioned intent, fail-closed and bound
   assert.match(action, /1 => \$this->legacyRequestFingerprint/);
   assert.match(action, /2 => \$requestFingerprint/);
   assert.match(action, /default => null/);
+  assert.match(action, /matchesAuditEvidence/);
+  assert.match(tests, /immutable assignment audit fingerprint evidence/);
   assert.match(tests, /unknown fingerprint version/);
   assert.match(tests, /different family account/);
   assert.match(tests, /surrounding whitespace/);
   assert.match(tests, /duplicate canonical assignment keys/);
   assert.match(tests, /above one hundred rows/);
   assert.match(tests, /fingerprint version in the immutable assignment audit event/);
-  assert.equal((tests.match(/\bit\(/g) || []).length, 22);
+  assert.equal((tests.match(/\bit\(/g) || []).length, 23);
   assert.equal((action.match(/request_fingerprint_version' => 2/g) || []).length, 2);
   assert.match(bulk, /count\(\$items\) < 1 \|\| count\(\$items\) > 100/);
 });

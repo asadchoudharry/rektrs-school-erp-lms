@@ -368,3 +368,12 @@ Cycle 667 static source review: 17/17 assertions passed. Runtime acceptance rema
 - All 22 fee-assignment Pest cases and 12 subscription-proration Pest cases remain NOT EXECUTED.
 
 Cycle 668 source review: 23/23 static assertions passed; all 22 fee-assignment Pest cases and 12 proration cases remain NOT EXECUTED. Do not infer runtime readiness.
+
+
+### 2026-12-14 — Supervisor cycle 671: audit-bound fee-assignment replay
+
+- Assignment replay now requires matching immutable audit evidence: tenant, action, aggregate type/id, fingerprint version, assignment-key hash and request fingerprint.
+- Legacy v1 audit events without a version field remain compatible as version 1. Missing/malformed/mismatched evidence fails closed.
+- Added a regression case that alters the recorded audit fingerprint and confirms the assignment key cannot be replayed.
+- Fee-assignment suite: 23 authored Pest cases. Subscription-proration suite: 12 authored Pest cases.
+- Execution NOT RUN: container.exec returned ClientError before output for Bash and direct php -v. GitHub MCP exposes no workflow-dispatch action; Actions remain unused under the owner's standing no-Actions direction. Hostinger Direct search found no general shell runner. No runtime evidence is claimed.

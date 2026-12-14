@@ -466,3 +466,10 @@ Extended FeeAssignmentReplayIntegrityTest.php from 16 to 22 authored cases. Adde
 Execution was retried using container.exec with bash and direct php commands; both returned ClientError before output. Hostinger Direct was searched for a VPS shell/console/command runner, but its available API only exposes VM management and app-specific actions, not arbitrary shell execution. GitHub Actions remain unused under the owner's standing no-Actions direction. All 22 fee-assignment Pest cases and 12 proration Pest cases remain NOT EXECUTED. No runtime evidence is claimed.
 
 Cycle 668 read-only source review: 23/23 assertions passed on the branch candidate. It is not PHP/Pest execution; the 22 fee-assignment cases and 12 proration cases remain NOT EXECUTED.
+
+
+### 2026-12-14 — Supervisor cycle 671: replay must match immutable audit evidence
+
+FeeAssignmentReplayIntegrityTest.php now contains 23 authored cases. The assignment replay path additionally verifies the original immutable audit event: tenant, action, aggregate type/id, fingerprint version, assignment-key hash and request fingerprint must match the assignment evidence. Legacy v1 audit metadata without an explicit version is treated as version 1; missing, malformed, mismatched or unknown evidence fails closed. The legacy compatibility test now models both the old assignment evidence and old audit metadata. Added a tampered-audit-fingerprint regression test.
+
+Execution remains blocked. container.exec returned ClientError before output for Bash, direct php -v and the earlier /bin/sh probe. GitHub MCP does not expose workflow dispatch; Actions remain unused under the owner's standing no-Actions direction. Hostinger Direct provides no general VPS shell/command operation. FeeAssignmentReplayIntegrityTest.php has 23 authored cases and PlatformSubscriptionProrationTest.php has 12; all 35 remain NOT EXECUTED. No Pest pass is claimed.
