@@ -104,6 +104,7 @@ final class CafeteriaOrderController extends Controller
     public function show(Request $request, string $order): JsonResponse
     {
         Gate::forUser($request->user())->authorize('cafeteria.orders.read');
+
         return response()->json(['data' => $this->scoped($order)->load([
             'lines', 'serviceEvents', 'student:id,student_number,given_name,family_name',
         ])]);
@@ -116,6 +117,7 @@ final class CafeteriaOrderController extends Controller
         $actor = $request->user();
         abort_unless($actor instanceof User, 401);
         $result = $place->handle($actor, $request->all(), $key, $invoices);
+
         return response()->json([
             'data' => $result['order'],
             'meta' => ['replayed' => $result['replayed']],
@@ -129,6 +131,7 @@ final class CafeteriaOrderController extends Controller
         $actor = $request->user();
         abort_unless($actor instanceof User, 401);
         $result = $service->serve($actor, $this->scoped($order), $key);
+
         return response()->json([
             'data' => $result['event'],
             'meta' => ['replayed' => $result['replayed']],
@@ -139,6 +142,7 @@ final class CafeteriaOrderController extends Controller
     {
         $context = app(TenantContext::class);
         abort_unless(is_string($context->institutionId()) && is_string($context->campusId()), 422);
+
         return CafeteriaOrder::query()
             ->where('institution_id', $context->institutionId())
             ->where('campus_id', $context->campusId())

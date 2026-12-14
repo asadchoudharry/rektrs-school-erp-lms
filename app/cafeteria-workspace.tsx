@@ -77,7 +77,10 @@ export default function CafeteriaWorkspace({ session }: { session: SchoolSession
     setLoading(false);
   }, [api, readCatalog, manageCatalog, readOrders, createOrders]);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    const timer = window.setTimeout(() => { void load(); }, 0);
+    return () => window.clearTimeout(timer);
+  }, [load]);
 
   const run = async (operation: () => Promise<unknown>, success: string) => {
     setBusy(true); setError(""); setNotice("");

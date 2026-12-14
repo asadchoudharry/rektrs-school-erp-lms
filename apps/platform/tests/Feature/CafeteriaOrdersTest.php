@@ -94,7 +94,7 @@ function cafeteriaOrderFixture(TestCase $test, string $label): array
 }
 
 /** @param array<string, mixed> $fixture
- *  @return array<string, mixed>
+ * @return array<string, mixed>
  */
 function cafeteriaOrderPayload(array $fixture): array
 {

@@ -1,7 +1,5 @@
 <?php
 
-use App\Contracts\Tenancy\TenantContext;
-use App\Support\Tenancy\PostgresTenantScope;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;

@@ -19,7 +19,7 @@ use Illuminate\Validation\ValidationException;
 final class PlaceCafeteriaOrder
 {
     /** @param array<string, mixed> $input
-     *  @return array{order: CafeteriaOrder, replayed: bool}
+     * @return array{order: CafeteriaOrder, replayed: bool}
      */
     public function handle(User $actor, array $input, string $key, PostFamilyInvoice $invoices): array
     {

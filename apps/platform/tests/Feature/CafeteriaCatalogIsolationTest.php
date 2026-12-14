@@ -129,4 +129,3 @@ it('keeps catalog detail and child creation isolated to the active campus', func
         ->assertUnprocessable()
         ->assertJsonValidationErrors('menu_id');
 });
-
