@@ -1286,6 +1286,26 @@ paths:
         "404": { description: Card unavailable }
         "409": { description: Inactive or unreleased card or conflicting replay }
         "422": { description: Invalid selection or expired card }
+  /api/v1/sis/digital-id-cards/{card}/renders/{render}/print:
+    get:
+      operationId: openStudentDigitalIdBrowserPrint
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+        - { name: card, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: render, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Private browser document containing the released digital ID PDF
+          content:
+            text/html:
+              schema: { type: string }
+        "401": { description: Authentication required }
+        "403": { description: sis.student_id.print and student read permissions required }
+        "404": { description: Scoped student card or render not found }
+        "409": { description: Card or artifact no longer eligible for print }
   /api/v1/sis/digital-id-cards/{card}/renders/{render}/download:
     get:
       operationId: downloadStudentDigitalIdPdf
@@ -1302,7 +1322,8 @@ paths:
           content:
             application/pdf:
               schema: { type: string, format: binary }
-        "403": { description: Print permission required }
+        "401": { description: Authentication required }
+        "403": { description: sis.student_id.print and student read permissions required }
         "404": { description: Scoped card or artifact not found }
         "409": { description: Card or artifact no longer eligible for download }
   /api/v1/sis/digital-id-cards/{card}/print:
@@ -1442,6 +1463,26 @@ paths:
         "404": { description: Card unavailable }
         "409": { description: Inactive or unreleased card or conflicting replay }
         "422": { description: Invalid selection or expired card }
+  /api/v1/operations/staff-digital-id-cards/{card}/renders/{render}/print:
+    get:
+      operationId: openStaffDigitalIdBrowserPrint
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+        - $ref: "#/components/parameters/InstitutionId"
+        - $ref: "#/components/parameters/CampusId"
+        - { name: card, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: render, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Private browser document containing the released digital ID PDF
+          content:
+            text/html:
+              schema: { type: string }
+        "401": { description: Authentication required }
+        "403": { description: operations.staff_id.print and staff read permissions required }
+        "404": { description: Scoped staff card or render not found }
+        "409": { description: Card or artifact no longer eligible for print }
   /api/v1/operations/staff-digital-id-cards/{card}/renders/{render}/download:
     get:
       operationId: downloadStaffDigitalIdPdf
@@ -1458,7 +1499,8 @@ paths:
           content:
             application/pdf:
               schema: { type: string, format: binary }
-        "403": { description: Print permission required }
+        "401": { description: Authentication required }
+        "403": { description: operations.staff_id.print and staff read permissions required }
         "404": { description: Scoped card or artifact not found }
         "409": { description: Card or artifact no longer eligible for download }
   /api/v1/operations/staff-digital-id-cards/{card}/print:

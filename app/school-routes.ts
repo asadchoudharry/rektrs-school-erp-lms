@@ -1,6 +1,7 @@
 export type SchoolRouteId =
   | "dashboard"
   | "students"
+  | "digital-id"
   | "rewards"
   | "admissions"
   | "academics"
@@ -41,6 +42,7 @@ export type SchoolRouteDefinition = {
 export const schoolRoutes: SchoolRouteDefinition[] = [
   { id: "dashboard", href: "/dashboard", label: "School Dashboard", shortLabel: "Dashboard", group: "School", description: "Institution command center across students, academics, finance, learning and operations." },
   { id: "students", href: "/students", label: "Students", shortLabel: "Students", group: "School", description: "Live student information, households, guardians and enrollment context." },
+  { id: "digital-id", href: "/digital-id", label: "Digital ID Cards", shortLabel: "Digital IDs", group: "School", description: "Issue, release, verify and print institution-scoped student and staff identity cards." },
   { id: "rewards", href: "/rewards", label: "Rewards & Gamification", shortLabel: "Rewards", group: "School", description: "Authorized point entries and badge definitions." },
   { id: "admissions", href: "/admissions", label: "Admissions", shortLabel: "Admissions", group: "School", description: "Applications, decisions and admission conversion status." },
   { id: "academics", href: "/academics", label: "Academics", shortLabel: "Academics", group: "School", description: "Programs, classes, sections, academic sessions and campus structure." },

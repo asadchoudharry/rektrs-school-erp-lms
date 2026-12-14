@@ -47,6 +47,14 @@ RUN composer install \
 FROM php-base AS development
 RUN printf 'memory_limit=1G\n' > /usr/local/etc/php/conf.d/99-school-test-memory.ini \
     && php -r 'if (ini_get("memory_limit") !== "1G") { fwrite(STDERR, "PHP test memory limit was not applied\\n"); exit(1); }'
+# Rendered Digital ID acceptance tools (PDF rasterise, QR decode, image compare).
+RUN apt-get update && apt-get install -y --no-install-recommends poppler-utils zbar-tools imagemagick librsvg2-bin \
+    && command -v pdftoppm \
+    && command -v rsvg-convert \
+    && command -v identify \
+    && command -v compare \
+    && command -v zbarimg \
+    && rm -rf /var/lib/apt/lists/*
 COPY apps/platform ./
 COPY scripts /scripts
 COPY scripts/acceptance ./scripts/acceptance

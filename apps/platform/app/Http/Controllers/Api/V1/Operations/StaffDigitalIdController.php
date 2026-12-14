@@ -65,6 +65,16 @@ final class StaffDigitalIdController extends Controller
         return response()->json($result, $result['replayed'] ? 200 : 202);
     }
 
+    public function printView(Request $request, string $card, string $render, DownloadDigitalId $download): Response
+    {
+        $pdf = $download->download($request->user(), 'staff', $card, $render);
+
+        return response()->view('digital-id.print', [
+            'kind' => 'staff',
+            'pdfBase64' => base64_encode($pdf),
+        ])->header('Cache-Control', 'private, no-store');
+    }
+
     public function download(Request $request, string $card, string $render, DownloadDigitalId $download): Response
     {
         return response($download->download($request->user(), 'staff', $card, $render), 200, [

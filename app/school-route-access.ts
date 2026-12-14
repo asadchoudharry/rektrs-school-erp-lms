@@ -21,6 +21,7 @@ export const schoolRouteAccess: Record<SchoolRouteId, SchoolRouteAccessPolicy> =
   dashboard: { allOf: ["tenant:access"] },
   rewards: { allOf: ["tenant:access"], anyOf: [permission("rewards.points.read"), permission("rewards.badges.read"), permission("rewards.leaderboard.read"), permission("rewards.points.award"), permission("rewards.badges.manage"), permission("rewards.badges.award")] },
   students: { allOf: [permission("sis.students.read")] },
+  "digital-id": { anyOf: [permission("sis.students.read"), permission("operations.people.read")] },
   admissions: { allOf: [permission("admissions.applications.read")] },
   academics: { allOf: [permission("academics.structure.read")] },
   attendance: { allOf: [permission("attendance.registers.read")] },

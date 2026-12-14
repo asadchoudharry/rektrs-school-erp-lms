@@ -22,8 +22,8 @@ function staffDigitalIdFixture(string $label): array
     $runtime = runtimeTenantContext($label);
     $employee = Employee::query()->create([
         'institution_id' => $runtime['institution_id'],
-        'employee_number' => 'E-001',
-        'display_name' => 'Synthetic Employee',
+        'employee_number' => 'TEST-E-001',
+        'display_name' => 'Test Employee',
         'department_code' => 'ADMIN',
         'designation_code' => 'OFFICER',
         'employment_type' => 'full_time',
@@ -227,8 +227,8 @@ it('scopes QR release idempotency to the card as well as the tenant and request 
     $first = $action->issue($f['actor'], $f['employee'], $f['template'], $f['valid'], 'staff-id-qr-card-one');
     $otherEmployee = Employee::query()->create([
         'institution_id' => $f['institution_id'],
-        'employee_number' => 'E-002',
-        'display_name' => 'Second Employee',
+        'employee_number' => 'TEST-E-002',
+        'display_name' => 'Test Second Employee',
         'department_code' => 'ADMIN',
         'designation_code' => 'OFFICER',
         'employment_type' => 'full_time',
@@ -271,11 +271,11 @@ it('replays staff bulk print with replaced and expired items without queuing new
     $f = staffDigitalIdFixture('staff-bulk-stale-replay');
     $action = app(StaffDigitalIdCards::class);
     $ids = [];
-    foreach (['S-102', 'S-103'] as $number) {
+    foreach (['TEST-S-102', 'TEST-S-103'] as $number) {
         $subject = Employee::query()->create([
             'institution_id' => $f['institution_id'],
             'employee_number' => $number,
-            'display_name' => 'Synthetic Employee',
+            'display_name' => 'Test Employee',
             'department_code' => 'ADMIN',
             'designation_code' => 'OFFICER',
             'employment_type' => 'full_time',
@@ -376,6 +376,18 @@ it('renders a private staff PDF artifact and preserves quarantine on worker repl
         'created_at' => now(),
     ]);
     DB::table('tenant_document_artifacts')->where('id', $artifact->id)->update(['status' => 'released']);
+    $printView = $this->get(route('api.v1.operations.staff-digital-id-cards.print-view', [
+        'card' => $card['data']['id'],
+        'render' => $renderId,
+    ]), $f['headers']);
+    $printView->assertOk()
+        ->assertHeader('content-type', 'text/html; charset=utf-8')
+        ->assertSee('application/pdf')
+        ->assertSee(base64_encode($pdf), false)
+        ->assertDontSee('Print card')
+        ->assertDontSee('contentWindow.print()', false);
+    expect($printView->headers->get('Cache-Control'))->toContain('no-store');
+    activateTestTenantContext($f);
     expect($download->download($f['actor'], 'staff', $card['data']['id'], $renderId))->toBe($pdf);
     $path = 'digital-id/'.$f['tenant_id'].'/'.$renderId.'.pdf';
     Storage::disk('local')->put($path, '%PDF-tampered');

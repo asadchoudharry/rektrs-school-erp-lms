@@ -1,0 +1,62 @@
+@page {
+    size: 340px 500px;
+    margin: 0;
+}
+
+html,
+body {
+    width: 340px;
+    min-width: 340px;
+    height: 500px;
+    min-height: 500px;
+    margin: 0;
+    padding: 0;
+    background: #fff;
+}
+
+.digital-id-print-shell {
+    width: 340px;
+    height: 500px;
+    margin: 0;
+    padding: 0;
+}
+
+.digital-id-print-frame {
+    display: block;
+    width: 340px;
+    height: 500px;
+    border: 0;
+}
+
+.digital-id-print-toolbar {
+    display: flex;
+    gap: 8px;
+    padding: 12px;
+}
+
+@media print {
+    html,
+    body,
+    .digital-id-print-shell {
+        width: 340px !important;
+        min-width: 340px !important;
+        height: 500px !important;
+        min-height: 500px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+    }
+
+    .digital-id-print-toolbar {
+        display: none !important;
+    }
+
+    .digital-id-print-frame {
+        display: block !important;
+        width: 340px !important;
+        height: 500px !important;
+        border: 0 !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+}
