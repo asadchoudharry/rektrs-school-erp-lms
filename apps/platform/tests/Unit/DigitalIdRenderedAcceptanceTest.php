@@ -89,5 +89,5 @@ it('ships the print stylesheet in the production Vite manifest and exposes PDF d
 
     $manifest = json_decode(file_get_contents($manifestPath), true, 512, JSON_THROW_ON_ERROR);
     expect($manifest)->toHaveKey('resources/css/digital-id-print.css')
-        ->and(is_file(public_path('build/'.$manifest['resources/css/digital-id-print.css']['file')))->toBeTrue();
+        ->and(is_file(public_path('build/'.$manifest['resources/css/digital-id-print.css']['file'])))->toBeTrue();
 });
