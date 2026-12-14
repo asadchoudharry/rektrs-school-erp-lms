@@ -15,6 +15,7 @@ export type SchoolRouteId =
   | "transport"
   | "hostel"
   | "inventory"
+  | "cafeteria"
   | "student-care"
   | "reports"
   | "ai"
@@ -55,6 +56,7 @@ export const schoolRoutes: SchoolRouteDefinition[] = [
   { id: "transport", href: "/transport", label: "Transport", shortLabel: "Transport", group: "Operations", description: "Routes, vehicles, rider assignments and maintenance status." },
   { id: "hostel", href: "/hostel", label: "Hostel", shortLabel: "Hostel", group: "Operations", description: "Rooms, allocations, leave requests and welfare queue." },
   { id: "inventory", href: "/inventory", label: "Inventory & Procurement", shortLabel: "Inventory", group: "Operations", description: "Stock, movements, requisitions and asset status." },
+  { id: "cafeteria", href: "/cafeteria", label: "Cafeteria", shortLabel: "Cafeteria", group: "Operations", description: "Campus menus, meal plans, student orders and food-service records." },
   { id: "student-care", href: "/student-care", label: "Student Care", shortLabel: "Student Care", group: "Operations", description: "Family service, wellbeing and campus-safety summaries with privacy boundaries." },
   { id: "reports", href: "/reports", label: "Reports", shortLabel: "Reports", group: "Insights", description: "Academic report jobs and published analytics metrics." },
   { id: "ai", href: "/ai", label: "AI & Intelligence", shortLabel: "AI", group: "Insights", description: "Human-review analytics and governed AI runtime status." },

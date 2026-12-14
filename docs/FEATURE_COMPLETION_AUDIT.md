@@ -322,3 +322,8 @@ Under the previous login path, verified school memberships could request new `te
 **Security corrections:** School-context projection now includes user_id, verified enrollment lookup bypasses the uninitialized TenantContext global model scope but remains protected by explicit tenant/user selectors and forced PostgreSQL RLS, and password-only school discovery no longer resets failed-MFA attempts/locks. The 6-digit field is optional for roles without MFA. Typed school token request keeps the per-login mfa_code. Tests cover enrollment, absent/wrong credentials, replay, discovery and lockout counter retention.
 
 **Truth:** source work only until PHP/PostgreSQL/Valkey test run, migration proof, Dokploy deployed commit and real owner/browser acceptance. GitHub Actions are not used as a merge gate per owner instruction. Zero operational modules accepted; production NO-GO. Old learner/family imports remain disabled.
+
+
+## Cafeteria (M3) — connected source slice
+
+The cafeteria catalog and order/service lifecycle is connected to the authenticated School session. Orders use active campus-session enrolment, tenant-currency items, the active family account and a server-selected institution invoice sequence. Permission gates, the order-options endpoint, OpenAPI and a role-gated School workspace are included. The cafeteria wallet remains owner-blocked and excluded. Runtime Pest/PostgreSQL and browser acceptance must be confirmed by executed checks on the delivery commit.

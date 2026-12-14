@@ -430,6 +430,19 @@ final class AppServiceProvider extends ServiceProvider
             );
         }
         foreach ([
+            'cafeteria.catalog.read',
+            'cafeteria.catalog.manage',
+            'cafeteria.orders.read',
+            'cafeteria.orders.create',
+            'cafeteria.orders.serve',
+        ] as $permission) {
+            Gate::define(
+                $permission,
+                fn (User $user): bool => $user->hasTenantPermission($permission),
+            );
+        }
+
+        foreach ([
             'wellbeing.read',
             'student_care.overview.read',
             'wellbeing.support.read',

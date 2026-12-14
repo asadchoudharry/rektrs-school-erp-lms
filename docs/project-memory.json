@@ -342,6 +342,21 @@
         "apps/platform/tests/Feature/FreshSchoolOwnerClaimTest.php",
         "app/school-session.tsx"
       ]
+    },
+    {
+      "id": "cafeteria",
+      "title": "Cafeteria and food service",
+      "priority": 3,
+      "layers": {
+        "database": "existing tenant scoped forced RLS schema",
+        "write_api": "catalog writes and idempotent family finance backed order/service commands",
+        "read_api": "campus catalog, eligible student and order register endpoints",
+        "connected_ui": "shared authenticated School workspace",
+        "runtime_qa": "NOT RUN in this session; GitHub Actions execution pending",
+        "approved_data": "fresh tenant acceptance pending"
+      },
+      "next": "Execute CafeteriaOrdersTest.php and the repository source/build gate on this exact head. Cafeteria wallet remains explicitly skipped per owner instruction.",
+      "active": true
     }
   ],
   "checkpoint_history": [

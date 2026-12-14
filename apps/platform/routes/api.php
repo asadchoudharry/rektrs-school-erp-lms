@@ -1561,6 +1561,7 @@ Route::prefix('v1/question-bank')
     });
 
 Route::prefix('v1/cafeteria/orders')->middleware(['auth:sanctum','tenant.context','tenant.access'])->group(function (): void {
+    Route::get('options', [CafeteriaOrderController::class, 'options'])->name('api.v1.cafeteria.orders.options');
  Route::get('/',[CafeteriaOrderController::class,'index'])->name('api.v1.cafeteria.orders.index');
  Route::post('/',[CafeteriaOrderController::class,'store'])->name('api.v1.cafeteria.orders.store');
  Route::get('{order}',[CafeteriaOrderController::class,'show'])->whereUuid('order')->name('api.v1.cafeteria.orders.show');

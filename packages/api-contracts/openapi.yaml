@@ -10322,6 +10322,14 @@ paths:
         "404": { description: Catalog record unavailable }
         "422": { description: Institution or campus context unavailable }
 
+  /api/v1/cafeteria/orders/options:
+    get:
+      operationId: getCafeteriaOrderOptions
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Active campus menus, items, enrolled students, academic period and currency }
+        "403": { description: Permission denied }
+        "422": { description: Active academic session or tenant currency unavailable }
   /api/v1/cafeteria/orders:
     get:
       operationId: listCafeteriaOrders
@@ -15625,7 +15633,7 @@ components:
     CafeteriaOrderInput:
       type: object
       additionalProperties: false
-      required: [student_id, menu_id, number_sequence_id, period_key, issued_on, due_on, items]
+      required: [student_id, menu_id, period_key, issued_on, due_on, items]
       properties:
         student_id: { type: string, format: uuid }
         menu_id: { type: string, format: uuid }
