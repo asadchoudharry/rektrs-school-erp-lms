@@ -23,7 +23,8 @@ final class SyntheticMultilingualEducationalAiProvider implements EducationalAiP
         // The synthetic provider is configured entirely through its promoted closure.
     }
 
-    /** @param array<string, mixed> $input
+    /**
+     * @param array<string, mixed> $input
      * @return array<string, mixed>
      */
     public function generateSupportInsight(array $input): array
