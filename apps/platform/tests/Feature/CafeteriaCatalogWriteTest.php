@@ -8,23 +8,7 @@ use Illuminate\Support\Str;
 
 uses(RefreshDatabase::class);
 
-function cafeteriaMenuInput(): array
-{
-    return [
-        'name' => 'Lunch Menu',
-        'request_key' => (string) Str::uuid7(),
-        'status' => 'active',
-    ];
-}
-
-it('M3-A01 starts with an empty cafeteria catalog', function (): void {
-    $runtime = runtimeTenantContext('cafeteria-empty');
-
-    foreach (['menus', 'menu-items', 'meal-plans'] as $resource) {
-        $this->getJson("/api/v1/cafeteria/{$resource}", $runtime['headers'])
-            ->assertOk()->assertJsonCount(0, 'data');
-    }
-});
+require_once __DIR__.'/../Support/CafeteriaTestHelpers.php';
 
 it('M3-A02 creates menus and menu items', function (): void {
     $runtime = runtimeTenantContext('cafeteria-menu');
@@ -62,33 +46,12 @@ it('M3-A04 creates a meal plan', function (): void {
     ], $runtime['headers'])->assertCreated()->assertJsonPath('data.menu_id', $menu);
 });
 
-it('M3-A16 hides records belonging to other tenants', function (): void {
-    $first = runtimeTenantContext('cafeteria-first');
-    $id = $this->postJson('/api/v1/cafeteria/menus', cafeteriaMenuInput(), $first['headers'])
-        ->assertCreated()->json('data.id');
-    $second = runtimeTenantContext('cafeteria-second');
-    $this->getJson("/api/v1/cafeteria/menus/{$id}", $second['headers'])->assertNotFound();
-});
-
 it('M3-A17 rejects supplied tenant ownership', function (): void {
     $runtime = runtimeTenantContext('cafeteria-ownership');
     $this->postJson('/api/v1/cafeteria/menus', [
         ...cafeteriaMenuInput(),
         'tenant_id' => (string) Str::uuid7(),
     ], $runtime['headers'])->assertUnprocessable()->assertJsonValidationErrors('tenant_id');
-});
-
-it('M3-A18 rejects a cross-tenant menu reference', function (): void {
-    $first = runtimeTenantContext('cafeteria-parent-a');
-    $id = $this->postJson('/api/v1/cafeteria/menus', cafeteriaMenuInput(), $first['headers'])
-        ->assertCreated()->json('data.id');
-    $second = runtimeTenantContext('cafeteria-parent-b');
-    $this->postJson('/api/v1/cafeteria/menu-items', [
-        'menu_id' => $id,
-        'name' => 'Invalid reference',
-        'price_minor' => 100,
-        'request_key' => (string) Str::uuid7(),
-    ], $second['headers'])->assertUnprocessable()->assertJsonValidationErrors('menu_id');
 });
 
 it('preserves exact create replay', function (): void {
@@ -102,21 +65,6 @@ it('preserves exact create replay', function (): void {
 
     $this->postJson('/api/v1/cafeteria/menus', [...$input, 'name' => 'Changed request'], $runtime['headers'])
         ->assertUnprocessable();
-});
-
-it('M3-A19 rejects requests without tenant context', function (): void {
-    runtimeTenantContext('cafeteria-no-context');
-    $response = $this->getJson('/api/v1/cafeteria/menus');
-    expect($response->status())->toBeGreaterThanOrEqual(400);
-});
-
-it('M3-A20 denies users without catalog permissions', function (): void {
-    $runtime = runtimeTenantContext('cafeteria-denied');
-    DB::table('tenant_memberships')->where('user_id', $runtime['actor']->getKey())
-        ->update(['permissions' => json_encode([], JSON_THROW_ON_ERROR)]);
-
-    $this->postJson('/api/v1/cafeteria/menus', cafeteriaMenuInput(), $runtime['headers'])
-        ->assertForbidden();
 });
 
 it('rejects inactive menus when creating menu items and meal plans', function (): void {
@@ -179,68 +127,4 @@ it('rejects client supplied campus_id', function (): void {
         ...cafeteriaMenuInput(),
         'campus_id' => (string) Str::uuid7(),
     ], $runtime['headers'])->assertUnprocessable()->assertJsonValidationErrors('campus_id');
-});
-
-it('scopes catalog records to the active campus while PostgreSQL RLS enforces tenant ownership', function (): void {
-    $runtime = runtimeTenantContext('cafeteria-campus-isolation');
-    $menu = $this->postJson('/api/v1/cafeteria/menus', cafeteriaMenuInput(), $runtime['headers'])
-        ->assertCreated()->json('data.id');
-
-    $otherCampus = (string) Str::uuid7();
-    app(PostgresTenantScope::class)->activate($runtime['tenant_id']);
-    DB::table('campuses')->insert([
-        'id' => $otherCampus,
-        'tenant_id' => $runtime['tenant_id'],
-        'institution_id' => $runtime['institution_id'],
-        'name' => 'Other campus',
-        'code' => 'OTHER-'.strtoupper(substr($otherCampus, 0, 6)),
-        'status' => 'active',
-        'timezone' => 'Asia/Karachi',
-        'created_at' => now(),
-        'updated_at' => now(),
-    ]);
-
-    app(PostgresTenantScope::class)->clear();
-    app(TenantContext::class)->initialize(
-        tenantId: $runtime['tenant_id'],
-        institutionId: $runtime['institution_id'],
-        campusId: $otherCampus,
-    );
-
-    $this->withHeaders([...$runtime['headers'], 'X-Campus-ID' => $otherCampus])
-        ->getJson('/api/v1/cafeteria/menus')
-        ->assertOk()->assertJsonCount(0, 'data');
-
-    app(PostgresTenantScope::class)->activate($runtime['tenant_id']);
-    expect(DB::table('cafeteria_menus')->where('id', $menu)->exists())->toBeTrue();
-});
-
-it('allows the same request key in different campuses of one tenant', function (): void {
-    $runtime = runtimeTenantContext('cafeteria-campus-key');
-    $key = (string) Str::uuid7();
-
-    $this->postJson('/api/v1/cafeteria/menus', [
-        'name' => 'Main Campus Menu',
-        'request_key' => $key,
-    ], $runtime['headers'])->assertCreated();
-
-    $otherCampus = (string) Str::uuid7();
-    app(PostgresTenantScope::class)->activate($runtime['tenant_id']);
-    DB::table('campuses')->insert([
-        'id' => $otherCampus,
-        'tenant_id' => $runtime['tenant_id'],
-        'institution_id' => $runtime['institution_id'],
-        'name' => 'Second campus',
-        'code' => 'SECOND-'.strtoupper(substr($otherCampus, 0, 6)),
-        'status' => 'active',
-        'timezone' => 'Asia/Karachi',
-        'created_at' => now(),
-        'updated_at' => now(),
-    ]);
-
-    $this->withHeaders([...$runtime['headers'], 'X-Campus-ID' => $otherCampus])
-        ->postJson('/api/v1/cafeteria/menus', [
-            'name' => 'Second Campus Menu',
-            'request_key' => $key,
-        ])->assertCreated();
 });

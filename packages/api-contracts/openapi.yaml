@@ -10276,6 +10276,52 @@ paths:
         "409": { description: Active dependents or stale version }
         "422": { description: Invalid or conflicting replay }
 
+  /api/v1/cafeteria/{resource}:
+    get:
+      operationId: listCafeteriaCatalog
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: resource, in: path, required: true, schema: { type: string, enum: [menus, menu-items, meal-plans] } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+        - { name: status, in: query, schema: { type: string, enum: [active, inactive] } }
+        - { name: q, in: query, schema: { type: string, maxLength: 180 } }
+      responses:
+        "200": { description: Campus-scoped, filtered catalog page }
+        "403": { description: Permission denied }
+        "422": { description: Institution or campus context unavailable }
+    post:
+      operationId: createCafeteriaCatalogRecord
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: resource, in: path, required: true, schema: { type: string, enum: [menus, menu-items, meal-plans] } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - { $ref: "#/components/schemas/CafeteriaMenuInput" }
+                - { $ref: "#/components/schemas/CafeteriaMenuItemInput" }
+                - { $ref: "#/components/schemas/CafeteriaMealPlanInput" }
+      responses:
+        "201": { description: Catalog record created }
+        "200": { description: Exact create replay }
+        "403": { description: Permission denied }
+        "422": { description: Invalid catalog data or replay }
+  /api/v1/cafeteria/{resource}/{record}:
+    get:
+      operationId: getCafeteriaCatalogRecord
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: resource, in: path, required: true, schema: { type: string, enum: [menus, menu-items, meal-plans] } }
+        - { name: record, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: Campus-scoped catalog record }
+        "403": { description: Permission denied }
+        "404": { description: Catalog record unavailable }
+        "422": { description: Institution or campus context unavailable }
+
   /api/v1/cafeteria/orders:
     get:
       operationId: listCafeteriaOrders
@@ -15543,6 +15589,39 @@ components:
         passed_control_count: { type: integer, const: 19 }
         blocking_item_count: { type: integer, const: 0 }
         verified_at: { type: string, format: date-time }
+    CafeteriaMenuInput:
+      type: object
+      additionalProperties: false
+      required: [name, request_key]
+      properties:
+        name: { type: string, maxLength: 180 }
+        description: { type: [string, "null"], maxLength: 2000 }
+        request_key: { type: string, maxLength: 120 }
+        status: { type: string, enum: [active, inactive], default: active }
+    CafeteriaMenuItemInput:
+      type: object
+      additionalProperties: false
+      required: [name, menu_id, price_minor, request_key]
+      properties:
+        name: { type: string, maxLength: 180 }
+        description: { type: [string, "null"], maxLength: 2000 }
+        menu_id: { type: string, format: uuid }
+        price_minor: { type: integer, minimum: 0, maximum: 999999999999 }
+        request_key: { type: string, maxLength: 120 }
+        status: { type: string, enum: [active, inactive], default: active }
+    CafeteriaMealPlanInput:
+      type: object
+      additionalProperties: false
+      required: [name, menu_id, price_minor, starts_on, ends_on, request_key]
+      properties:
+        name: { type: string, maxLength: 180 }
+        description: { type: [string, "null"], maxLength: 2000 }
+        menu_id: { type: string, format: uuid }
+        price_minor: { type: integer, minimum: 0, maximum: 999999999999 }
+        starts_on: { type: string, format: date }
+        ends_on: { type: string, format: date }
+        request_key: { type: string, maxLength: 120 }
+        status: { type: string, enum: [active, inactive], default: active }
     CafeteriaOrderInput:
       type: object
       additionalProperties: false
