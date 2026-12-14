@@ -4,11 +4,15 @@ namespace App\Domain\Intelligence\Actions;
 
 use Illuminate\Validation\ValidationException;
 
+/**
+ * @phpstan-type BiasDriftCohort array{cohort_key: string, sample_count: int, favourable_count: int, baseline_favourable_count: int}
+ * @phpstan-type BiasDriftResult array{available: bool, bias_review_basis_points: int, outcome_drift_delta_basis_points: int, status: string, result_checksum: string}
+ */
 final class EvaluateAiBiasAndDrift
 {
     /**
-     * @param list<array{cohort_key: string, sample_count: int, favourable_count: int, baseline_favourable_count: int}>|null                        $cohorts
-     * @return array{available: bool, bias_review_basis_points: int, outcome_drift_delta_basis_points: int, status: string, result_checksum: string}
+     * @param list<BiasDriftCohort>|null $cohorts
+     * @return BiasDriftResult
      */
     public function handle(?array $cohorts): array
     {

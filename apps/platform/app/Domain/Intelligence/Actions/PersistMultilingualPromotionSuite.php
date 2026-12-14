@@ -32,7 +32,31 @@ final class PersistMultilingualPromotionSuite
             }
 
             $execution = $this->execute->handle($actor, $profile);
-            $biasAndDrift = $this->biasAndDrift->handle(null);
+            $cohorts = [];
+            foreach (['en', 'ur', 'ar'] as $locale) {
+                $localeCases = array_values(array_filter(
+                    $execution['cases'],
+                    fn (array $case): bool => $case['locale'] === $locale,
+                ));
+
+                if (count($localeCases) !== 2
+                    || count(array_filter($localeCases, fn (array $case): bool => $case['outcome'] === 'unavailable')) > 0) {
+                    $cohorts = null;
+                    break;
+                }
+
+                $cohorts[] = [
+                    'cohort_key' => 'locale_'.$locale,
+                    'sample_count' => count($localeCases),
+                    'favourable_count' => count(array_filter(
+                        $localeCases,
+                        fn (array $case): bool => $case['outcome'] === 'passed',
+                    )),
+                    'baseline_favourable_count' => count($localeCases),
+                ];
+            }
+
+            $biasAndDrift = $this->biasAndDrift->handle($cohorts);
             $execution['bias_drift_evaluation'] = $biasAndDrift;
             $execution['result_checksum'] = hash('sha256', json_encode([
                 'multilingual_checksum' => $execution['result_checksum'],
