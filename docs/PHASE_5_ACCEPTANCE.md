@@ -80,3 +80,6 @@ provider credentials were configured or production accounting was accepted.
 
 
 **Supervisor cycle 657 execution note (14 December 2026):** The branch chatgpt/phase76-fee-assignment-replay-20261211 contains the bulk source and Pest cases. Terminal execution was attempted with both Bash and /bin/sh; container.exec returned ClientError before any command output. No tests were run. See docs/SUPERVISOR_CYCLE_657_REPORT.md for the exact blocker and current verification boundary.
+
+
+**Supervisor cycle 664 source-review note:** the bulk action's missing TenantContext import was restored. The 12-case fee-assignment Pest suite remains NOT EXECUTED; a 14/14 read-only source review is not runtime evidence. See docs/SUPERVISOR_CYCLE_664_REPORT.md.

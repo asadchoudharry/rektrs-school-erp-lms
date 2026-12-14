@@ -3,9 +3,9 @@
 use App\Contracts\Tenancy\TenantContext;
 use App\Domain\Finance\Actions\AssignFeePlan;
 use App\Domain\Finance\Actions\BulkAssignFeePlan;
-use App\Domain\Finance\Support\FeeAssignmentIdentityLock;
 use App\Domain\Finance\Models\FamilyAccount;
 use App\Domain\Finance\Models\FeePlan;
+use App\Domain\Finance\Support\FeeAssignmentIdentityLock;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;

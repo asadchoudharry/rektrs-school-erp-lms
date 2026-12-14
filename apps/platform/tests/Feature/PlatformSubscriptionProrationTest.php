@@ -351,7 +351,7 @@ it('binds an exact subscription request replay to its original requester', funct
     expect(DB::table('subscription_change_requests')->count())->toBe(1);
 });
 
-it('uses the currently published price version for the existing subscription plan', function (): void {
+it('uses the currently effective retired price when a newer published version is future-dated', function (): void {
     $runtime = platformSubscriptionProrationFixture('current-published-price');
     DB::table('plan_versions')
         ->where('id', $runtime['current_version_id'])
@@ -372,7 +372,7 @@ it('uses the currently published price version for the existing subscription pla
         'approved_by_hash' => hash('sha256', 'mid-period-approver'),
         'content_checksum' => hash('sha256', 'mid-period-content'),
         'approval_evidence_checksum' => hash('sha256', 'mid-period-approval'),
-        'effective_at' => '2026-12-06 00:00:00+00:00',
+        'effective_at' => '2026-12-16 00:00:00+00:00',
         'approved_at' => '2026-12-06 00:00:00+00:00',
         'created_at' => now(),
         'updated_at' => now(),
@@ -385,6 +385,6 @@ it('uses the currently published price version for the existing subscription pla
         platformProrationInput($runtime, 'platform-proration-period-start-price-0001'),
     );
 
-    expect((int) $result['change']->proration_delta_minor)->toBe(-6774)
+    expect((int) $result['change']->proration_delta_minor)->toBe(6774)
         ->and($result['change']->proration_period_starts_at)->toContain('2026-12-01');
 });

@@ -105,7 +105,7 @@ test("subscription changes are optimistic, server-priced and actor separated", (
   assert.match(requestChange, /request_intent_checksum/);
   assert.match(requestChange, /proration_period_starts_at/);
   assert.match(requestChange, /requested_by_hash.*BillingEvidence::actorHash/);
-  assert.match(requestChange, /where\('status', 'published'\)/);
+  assert.match(requestChange, /whereIn\('status', \['published', 'retired'\]\)/);
   assert.match(requestChange, /effective_at.*calculatedAt/s);
   assert.match(requestChange, /pg_advisory_xact_lock/);
   assert.match(prorationMigration, /request_intent_checksum/);
@@ -114,7 +114,7 @@ test("subscription changes are optimistic, server-priced and actor separated", (
   assert.match(prorationCalculator, /addYearsNoOverflow/);
   assert.match(prorationCalculator, /remainingSeconds/);
   assert.match(prorationCalculator, /prorateMinorUnits/);
-  assert.match(prorationTests, /uses the currently published price version for the existing subscription plan/);
+  assert.match(prorationTests, /uses the currently effective retired price when a newer published version is future-dated/);
   assert.match(prorationTests, /binds an exact subscription request replay to its original requester/);
   assert.match(prorationTests, /allows only one pending or scheduled change per subscription/);
   assert.match(approveChange, /quoted billing period has ended/);

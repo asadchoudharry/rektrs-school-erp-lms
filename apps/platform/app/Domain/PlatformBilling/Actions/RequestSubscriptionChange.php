@@ -142,11 +142,12 @@ final class RequestSubscriptionChange
             $currentVersion = DB::table('plan_versions')
                 ->where('plan_id', $subscription->plan_id)
                 ->where('billing_cycle', $subscription->cycle)
-                ->where('status', 'published')
+                ->whereIn('status', ['published', 'retired'])
                 ->where(function ($query) use ($calculatedAt): void {
                     $query->whereNull('effective_at')
                         ->orWhere('effective_at', '<=', $calculatedAt);
                 })
+                ->orderByRaw('effective_at DESC NULLS LAST')
                 ->orderByDesc('version')
                 ->lockForUpdate()
                 ->first();

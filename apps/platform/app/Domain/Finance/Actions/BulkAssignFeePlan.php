@@ -2,6 +2,7 @@
 
 namespace App\Domain\Finance\Actions;
 
+use App\Contracts\Tenancy\TenantContext;
 use App\Domain\Finance\Models\FamilyAccount;
 use App\Domain\Finance\Models\FeePlan;
 use App\Domain\Finance\Support\FeeAssignmentIdentityLock;

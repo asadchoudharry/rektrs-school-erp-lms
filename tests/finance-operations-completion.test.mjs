@@ -169,6 +169,8 @@ test("bulk fee assignment is bounded, atomic, replay-safe and contract-aligned",
     text("apps/mobile/lib/api/generated/admissions_finance_api.dart"),
   ]);
 
+  assert.match(action, /use App\\Contracts\\Tenancy\\TenantContext/);
+  assert.match(action, /app\(TenantContext::class\)/);
   assert.match(action, /count\(\$items\) > 100/);
   assert.match(action, /lockHashes\(\$tenantId, \$assignmentHashes\)/);
   assert.match(action, /orderBy\('id'\)/);
