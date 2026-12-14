@@ -457,3 +457,12 @@ Existing assignment rows without a fingerprint version use the previous v1 finge
 The fee-assignment Pest suite now contains 16 cases. Execution blocker remains exact: container.exec returned ClientError: Encountered exception: caas.internal.errors.ClientError before command output on both Bash and /bin/sh probes. No Pest case was executed. GitHub Actions were not used under the owner's earlier no-Actions direction. See docs/SUPERVISOR_CYCLE_667_REPORT.md.
 
 Cycle 667 read-only source review: 17/17 explicit assertions passed. This is not runtime/Pest evidence; all 16 fee-assignment Pest cases remain unexecuted.
+
+
+### 2026-12-14 — Supervisor cycle 668: fee-assignment replay edge coverage
+
+Extended FeeAssignmentReplayIntegrityTest.php from 16 to 22 authored cases. Added unknown fingerprint-version fail-closed behavior, same key with a different family account, whitespace-normalized exact replay, duplicate canonical assignment keys in bulk, rejection of batches above 100 rows, and immutable audit metadata fingerprint-version evidence. The action now writes fingerprint version 2 to both assignment evidence and the audit event metadata; the stable-intent method documentation was consolidated.
+
+Execution was retried using container.exec with bash and direct php commands; both returned ClientError before output. Hostinger Direct was searched for a VPS shell/console/command runner, but its available API only exposes VM management and app-specific actions, not arbitrary shell execution. GitHub Actions remain unused under the owner's standing no-Actions direction. All 22 fee-assignment Pest cases and 12 proration Pest cases remain NOT EXECUTED. No runtime evidence is claimed.
+
+Cycle 668 read-only source review: 23/23 assertions passed on the branch candidate. It is not PHP/Pest execution; the 22 fee-assignment cases and 12 proration cases remain NOT EXECUTED.

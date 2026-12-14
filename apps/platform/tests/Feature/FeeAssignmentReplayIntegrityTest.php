@@ -756,3 +756,147 @@ it('returns per-row replay outcomes when a batch mixes committed and new assignm
         ->and(DB::table('audit_events')->where('action', 'finance.fee_plan.assigned')->count())->toBe(2);
 });
 
+
+it('fails closed when a replay record declares an unknown fingerprint version', function (): void {
+    $runtime = feeAssignmentFixture('unknown-fingerprint-version');
+    $input = feeAssignmentInput('fee-assignment-unknown-version-0001');
+    $created = app(AssignFeePlan::class)->handle(
+        $runtime['actor'],
+        $runtime['fee_plan'],
+        $runtime['account'],
+        $input,
+    );
+
+    $evidence = $created['assignment']->evidence;
+    $evidence['request_fingerprint_version'] = 99;
+    DB::table('fee_assignments')
+        ->where('id', $created['assignment']->getKey())
+        ->update(['evidence' => json_encode($evidence, JSON_THROW_ON_ERROR)]);
+
+    expect(fn () => app(AssignFeePlan::class)->handle(
+        $runtime['actor'],
+        $runtime['fee_plan'],
+        $runtime['account'],
+        $input,
+    ))->toThrow(
+        ValidationException::class,
+        'Fee assignment replay does not match the original actor or request.',
+    );
+
+    expect(DB::table('fee_assignments')->count())->toBe(1)
+        ->and(DB::table('audit_events')->where('action', 'finance.fee_plan.assigned')->count())->toBe(1);
+});
+
+it('does not replay an assignment key for a different family account', function (): void {
+    $runtime = feeAssignmentFixture('different-account-replay');
+    $otherAccount = feeAssignmentAdditionalAccount($runtime, 'different-account-target');
+    $input = feeAssignmentInput('fee-assignment-different-account-0001');
+    $action = app(AssignFeePlan::class);
+
+    $created = $action->handle($runtime['actor'], $runtime['fee_plan'], $runtime['account'], $input);
+
+    expect(fn () => $action->handle($runtime['actor'], $runtime['fee_plan'], $otherAccount, $input))
+        ->toThrow(
+            ValidationException::class,
+            'Fee assignment replay does not match the original actor or request.',
+        );
+
+    expect($created['replayed'])->toBeFalse()
+        ->and(DB::table('fee_assignments')->count())->toBe(1)
+        ->and(DB::table('audit_events')->where('action', 'finance.fee_plan.assigned')->count())->toBe(1);
+});
+
+it('canonicalizes surrounding whitespace in an assignment key for exact replay', function (): void {
+    $runtime = feeAssignmentFixture('trimmed-key-replay');
+    $action = app(AssignFeePlan::class);
+    $withWhitespace = feeAssignmentInput('  fee-assignment-trimmed-key-0001  ');
+    $canonical = feeAssignmentInput('fee-assignment-trimmed-key-0001');
+
+    $created = $action->handle(
+        $runtime['actor'],
+        $runtime['fee_plan'],
+        $runtime['account'],
+        $withWhitespace,
+    );
+    $replayed = $action->handle(
+        $runtime['actor'],
+        $runtime['fee_plan'],
+        $runtime['account'],
+        $canonical,
+    );
+
+    expect($created['assignment']->assignment_key)->toBe('fee-assignment-trimmed-key-0001')
+        ->and($replayed['replayed'])->toBeTrue()
+        ->and($replayed['assignment']->getKey())->toBe($created['assignment']->getKey())
+        ->and(DB::table('fee_assignments')->count())->toBe(1);
+});
+
+it('rejects duplicate canonical assignment keys in a bulk batch before writes', function (): void {
+    $runtime = feeAssignmentFixture('bulk-canonical-key-duplicate');
+    $secondAccount = feeAssignmentAdditionalAccount($runtime, 'bulk-canonical-key-second');
+    $canonicalKey = 'fee-assignment-bulk-canonical-0001';
+
+    expect(fn () => app(BulkAssignFeePlan::class)->handle(
+        $runtime['actor'],
+        $runtime['fee_plan'],
+        ['assignments' => [
+            [
+                ...feeAssignmentInput('  '.$canonicalKey.'  '),
+                'family_account_id' => $runtime['account']->getKey(),
+            ],
+            [
+                ...feeAssignmentInput($canonicalKey),
+                'family_account_id' => $secondAccount->getKey(),
+            ],
+        ]],
+    ))->toThrow(
+        ValidationException::class,
+        'Every row must have a distinct assignment key.',
+    );
+
+    expect(DB::table('fee_assignments')->count())->toBe(0)
+        ->and(DB::table('audit_events')->where('action', 'finance.fee_plan.assigned')->count())->toBe(0);
+});
+
+it('rejects a bulk assignment batch above one hundred rows before locking or writing', function (): void {
+    $runtime = feeAssignmentFixture('bulk-over-limit');
+    $row = [
+        ...feeAssignmentInput('fee-assignment-bulk-over-limit-0001'),
+        'family_account_id' => $runtime['account']->getKey(),
+    ];
+
+    expect(fn () => app(BulkAssignFeePlan::class)->handle(
+        $runtime['actor'],
+        $runtime['fee_plan'],
+        ['assignments' => array_fill(0, 101, $row)],
+    ))->toThrow(
+        ValidationException::class,
+        'Select between 1 and 100 students or family accounts for one fee-assignment batch.',
+    );
+
+    expect(DB::table('fee_assignments')->count())->toBe(0)
+        ->and(DB::table('audit_events')->where('action', 'finance.fee_plan.assigned')->count())->toBe(0);
+});
+
+
+it('records the fingerprint version in the immutable assignment audit event', function (): void {
+    $runtime = feeAssignmentFixture('fingerprint-audit-version');
+    $created = app(AssignFeePlan::class)->handle(
+        $runtime['actor'],
+        $runtime['fee_plan'],
+        $runtime['account'],
+        feeAssignmentInput('fee-assignment-audit-version-0001'),
+    );
+
+    $event = DB::table('audit_events')
+        ->where('aggregate_id', $created['assignment']->getKey())
+        ->where('action', 'finance.fee_plan.assigned')
+        ->first();
+    $metadata = json_decode((string) $event->metadata, true, flags: JSON_THROW_ON_ERROR);
+
+    expect($metadata['request_fingerprint_version'])->toBe(2)
+        ->and($metadata['assignment_key_hash'])->toMatch('/^[a-f0-9]{64}$/')
+        ->and($metadata['request_fingerprint'])->toMatch('/^[a-f0-9]{64}$/')
+        ->and(DB::table('audit_events')->where('action', 'finance.fee_plan.assigned')->count())->toBe(1);
+});
+

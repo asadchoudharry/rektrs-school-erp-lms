@@ -357,3 +357,14 @@ Static source review for cycle 664: 14/14 explicit read-only source assertions p
 - FeeAssignmentReplayIntegrityTest.php contains 16 authored Pest cases. NOT EXECUTED: container.exec returned ClientError before any command output. No Pest pass is claimed. GitHub Actions were not used under the owner no-Actions direction.
 
 Cycle 667 static source review: 17/17 assertions passed. Runtime acceptance remains blocked; all 16 fee-assignment Pest cases remain NOT EXECUTED.
+
+
+### 2026-12-14 — Supervisor cycle 668: replay edge hardening, NOT runtime accepted
+
+- Fee-assignment Pest inventory increased from 16 to 22 cases: unknown fingerprint-version fail-closed, different-account key reuse, whitespace-normalized replay, duplicate canonical bulk keys, over-100-row batch rejection and audit fingerprint-version evidence.
+- New assignment evidence and immutable audit metadata both persist fingerprint version 2.
+- Static source review remains separate from runtime evidence.
+- Execution retry: container.exec failed for Bash and direct php -v with ClientError before output. Hostinger Direct search did not expose a general shell/exec operation. GitHub Actions remain unused under the owner's standing no-Actions direction.
+- All 22 fee-assignment Pest cases and 12 subscription-proration Pest cases remain NOT EXECUTED.
+
+Cycle 668 source review: 23/23 static assertions passed; all 22 fee-assignment Pest cases and 12 proration cases remain NOT EXECUTED. Do not infer runtime readiness.

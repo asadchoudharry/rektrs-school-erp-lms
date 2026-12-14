@@ -245,6 +245,7 @@ final class AssignFeePlan
                 ],
                 'metadata' => [
                     'assignment_key_hash' => $assignmentKeyHash,
+                    'request_fingerprint_version' => 2,
                     'request_fingerprint' => $lockedFingerprint,
                 ],
                 'occurred_at' => now(),
@@ -255,9 +256,7 @@ final class AssignFeePlan
     }
 
     /**
-     * @param  array<string, mixed>  $input
-     */
-    /**
+     * @param array<string, mixed> $input
      * Hash the caller's stable intent, not mutable plan/account attributes.
      * A retry with the same key and payload must return the original result
      * even if the referenced plan or account changed after the first commit.

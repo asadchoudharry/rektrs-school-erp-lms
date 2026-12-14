@@ -189,3 +189,30 @@ test("bulk fee assignment is bounded, atomic, replay-safe and contract-aligned",
   assert.match(typescript, /bulkAssignFeePlan\(/);
   assert.match(dart, /bulkAssignFeePlan\(/);
 });
+
+
+test("fee-assignment replay suite covers versioned intent, fail-closed and bounded bulk edges", async () => {
+  const action = await text(
+    "apps/platform/app/Domain/Finance/Actions/AssignFeePlan.php",
+  );
+  const bulk = await text(
+    "apps/platform/app/Domain/Finance/Actions/BulkAssignFeePlan.php",
+  );
+  const tests = await text(
+    "apps/platform/tests/Feature/FeeAssignmentReplayIntegrityTest.php",
+  );
+
+  assert.match(action, /request_fingerprint_version' => 2/);
+  assert.match(action, /1 => \$this->legacyRequestFingerprint/);
+  assert.match(action, /2 => \$requestFingerprint/);
+  assert.match(action, /default => null/);
+  assert.match(tests, /unknown fingerprint version/);
+  assert.match(tests, /different family account/);
+  assert.match(tests, /surrounding whitespace/);
+  assert.match(tests, /duplicate canonical assignment keys/);
+  assert.match(tests, /above one hundred rows/);
+  assert.match(tests, /fingerprint version in the immutable assignment audit event/);
+  assert.equal((tests.match(/\bit\(/g) || []).length, 22);
+  assert.equal((action.match(/request_fingerprint_version' => 2/g) || []).length, 2);
+  assert.match(bulk, /count\(\$items\) < 1 \|\| count\(\$items\) > 100/);
+});
