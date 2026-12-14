@@ -62,10 +62,8 @@ final class AssignFeePlan
             $tenantId,
         ): array {
             // Serialize the absent-row case before reading or creating the assignment.
-            DB::select(
-                'SELECT pg_advisory_xact_lock(hashtextextended(?, 0))',
-                ["fee-assignment:{$tenantId}:{$assignmentKeyHash}"],
-            );
+            app(\App\Domain\Finance\Support\FeeAssignmentIdentityLock::class)
+                ->lockHashes($tenantId, [$assignmentKeyHash]);
 
             $existing = FeeAssignment::query()
                 ->where('assignment_key', $assignmentKey)

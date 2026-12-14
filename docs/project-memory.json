@@ -165,7 +165,7 @@
         "runtime_qa": "repository_gate_passed_external_acceptance_pending",
         "approved_data": "fresh_data_acceptance_pending"
       },
-      "next": "Fee-plan assignment source candidate on chatgpt/phase76-fee-assignment-replay-20261211: tenant-keyed PostgreSQL advisory serialization, exact actor/payload fingerprint replay, fail-closed legacy receipts, locked institution/campus/session/plan/account scope, active family account/currency and student-to-household validation. Pest coverage added for exact replay, actor/payload drift, legacy receipts, cross-institution/session references, household isolation and HTTP 201/200. Local PHP/Pest execution was blocked by container.exec ClientError; do not claim runtime acceptance. Bulk concurrency and proration, authenticated finance-role browser journeys, approved new-family/fee data and providers remain open.",
+      "next": "Bounded bulk fee-plan assignment source added: one atomic Laravel transaction for up to 100 selected family/student targets, stable sorted tenant assignment-key advisory locks, sorted family-account row locks, exact per-row actor/payload replay, and per-row audit evidence. FeeAssignmentReplayIntegrityTest.php contains 12 cases including rollback, duplicate target, HTTP 201/200 and an independent PostgreSQL advisory-lock session probe. Platform subscription proration source adds monthly/yearly signed integer-minor-unit calculation, published-plan version pricing, stable actor-bound replay, pending-change serialization, period evidence and stale-approval rejection; PlatformSubscriptionProrationTest.php contains 12 cases. Both Pest files are NOT EXECUTED because container.exec returns ClientError for Bash and /bin/sh. GitHub Actions dispatch is not exposed by the connected route; no Actions minutes were spent. Runtime execution, real concurrent bulk HTTP stress, proration invoice/ledger posting, fresh finance data acceptance and authenticated finance-role browser UAT remain pending.",
       "paths": [
         "app/admissions-finance-workspace.tsx",
         "app/admissions-finance-runtime.ts",
@@ -175,7 +175,19 @@
         "tests/admissions-finance-connected-vertical.test.mjs",
         "docs/PHASE_5_ACCEPTANCE.md",
         "apps/platform/app/Domain/Finance/Actions/AssignFeePlan.php",
-        "apps/platform/tests/Feature/FeeAssignmentReplayIntegrityTest.php"
+        "apps/platform/tests/Feature/FeeAssignmentReplayIntegrityTest.php",
+        "apps/platform/app/Domain/Finance/Actions/BulkAssignFeePlan.php",
+        "apps/platform/app/Domain/Finance/Support/FeeAssignmentIdentityLock.php",
+        "apps/platform/app/Http/Requests/BulkAssignFeePlanRequest.php",
+        "apps/platform/app/Http/Controllers/Api/V1/Finance/FinanceOperationsController.php",
+        "apps/platform/routes/api.php",
+        "packages/api-contracts/openapi.yaml",
+        "tests/finance-operations-completion.test.mjs",
+        "apps/platform/app/Domain/PlatformBilling/Actions/RequestSubscriptionChange.php",
+        "apps/platform/app/Domain/PlatformBilling/Support/SubscriptionProrationCalculator.php",
+        "apps/platform/tests/Feature/PlatformSubscriptionProrationTest.php",
+        "docs/PHASE_2_PLATFORM_BILLING_ACCEPTANCE.md",
+        "docs/SUPERVISOR_CYCLE_657_REPORT.md"
       ],
       "active": false
     },

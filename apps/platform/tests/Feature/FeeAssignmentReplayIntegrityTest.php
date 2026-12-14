@@ -2,6 +2,8 @@
 
 use App\Contracts\Tenancy\TenantContext;
 use App\Domain\Finance\Actions\AssignFeePlan;
+use App\Domain\Finance\Actions\BulkAssignFeePlan;
+use App\Domain\Finance\Support\FeeAssignmentIdentityLock;
 use App\Domain\Finance\Models\FamilyAccount;
 use App\Domain\Finance\Models\FeePlan;
 use App\Models\User;
@@ -97,6 +99,39 @@ function feeAssignmentFixture(string $label): array
 }
 
 /** @return array<string, mixed> */
+
+/** @param array<string, mixed> $runtime */
+function feeAssignmentAdditionalAccount(array $runtime, string $suffix): FamilyAccount
+{
+    $householdId = (string) Str::uuid7();
+    DB::table('households')->insert([
+        'id' => $householdId,
+        'tenant_id' => $runtime['tenant_id'],
+        'institution_id' => $runtime['institution_id'],
+        'household_number' => 'HH-'.strtoupper($suffix),
+        'display_name' => 'Fee Assignment Household '.$suffix,
+        'status' => 'active',
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+
+    $accountId = (string) Str::uuid7();
+    DB::table('family_accounts')->insert([
+        'id' => $accountId,
+        'tenant_id' => $runtime['tenant_id'],
+        'institution_id' => $runtime['institution_id'],
+        'household_id' => $householdId,
+        'account_number' => 'FAM-'.strtoupper($suffix),
+        'currency' => 'PKR',
+        'status' => 'active',
+        'credit_limit_minor' => 0,
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+
+    return FamilyAccount::query()->findOrFail($accountId);
+}
+
 function feeAssignmentInput(string $key = 'fee-assignment-request-0001'): array
 {
     return [
@@ -383,4 +418,159 @@ it('requires a published plan and matching active family-account currency', func
 
     expect(DB::table('fee_assignments')->count())->toBe(0)
         ->and(DB::table('audit_events')->where('action', 'finance.fee_plan.assigned')->count())->toBe(0);
+});
+
+
+it('bulk assigns selected family accounts atomically and replays every row exactly', function (): void {
+    $runtime = feeAssignmentFixture('bulk-exact-replay');
+    $secondAccount = feeAssignmentAdditionalAccount($runtime, 'bulk-second');
+    $input = [
+        'assignments' => [
+            [...feeAssignmentInput('fee-assignment-bulk-row-0001'), 'family_account_id' => $runtime['account']->getKey()],
+            [...feeAssignmentInput('fee-assignment-bulk-row-0002'), 'family_account_id' => $secondAccount->getKey()],
+        ],
+    ];
+    $action = app(BulkAssignFeePlan::class);
+
+    $first = $action->handle($runtime['actor'], $runtime['fee_plan'], $input);
+    $replayed = $action->handle($runtime['actor'], $runtime['fee_plan'], $input);
+
+    expect($first['created_count'])->toBe(2)
+        ->and($first['replayed_count'])->toBe(0)
+        ->and($replayed['created_count'])->toBe(0)
+        ->and($replayed['replayed_count'])->toBe(2)
+        ->and(count($first['assignments']))->toBe(2)
+        ->and(collect($replayed['assignments'])->every(fn (array $row): bool => $row['replayed']))->toBeTrue()
+        ->and(DB::table('fee_assignments')->count())->toBe(2)
+        ->and(DB::table('audit_events')->where('action', 'finance.fee_plan.assigned')->count())->toBe(2);
+});
+
+it('rolls back every row when one selected family account fails scoped validation', function (): void {
+    $runtime = feeAssignmentFixture('bulk-atomic-rollback');
+    $otherInstitutionId = (string) Str::uuid7();
+    DB::table('institutions')->insert([
+        'id' => $otherInstitutionId,
+        'tenant_id' => $runtime['tenant_id'],
+        'name' => 'Other Bulk Institution',
+        'status' => 'active',
+        'timezone' => 'Asia/Karachi',
+        'locale' => 'en-PK',
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+    $foreignAccountId = (string) Str::uuid7();
+    DB::table('family_accounts')->insert([
+        'id' => $foreignAccountId,
+        'tenant_id' => $runtime['tenant_id'],
+        'institution_id' => $otherInstitutionId,
+        'household_id' => null,
+        'account_number' => 'FAM-BULK-FOREIGN',
+        'currency' => 'PKR',
+        'status' => 'active',
+        'credit_limit_minor' => 0,
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+    $foreignAccount = FamilyAccount::query()->findOrFail($foreignAccountId);
+
+    expect(fn () => app(BulkAssignFeePlan::class)->handle(
+        $runtime['actor'],
+        $runtime['fee_plan'],
+        ['assignments' => [
+            [...feeAssignmentInput('fee-assignment-bulk-valid-0001'), 'family_account_id' => $runtime['account']->getKey()],
+            [...feeAssignmentInput('fee-assignment-bulk-invalid-0002'), 'family_account_id' => $foreignAccount->getKey()],
+        ]],
+    ))->toThrow(ValidationException::class, 'Family account is unavailable in the active institution.');
+
+    expect(DB::table('fee_assignments')->count())->toBe(0)
+        ->and(DB::table('audit_events')->where('action', 'finance.fee_plan.assigned')->count())->toBe(0);
+});
+
+it('rejects duplicate family/student targets within one bulk assignment before writes', function (): void {
+    $runtime = feeAssignmentFixture('bulk-duplicate-target');
+    $accountId = $runtime['account']->getKey();
+
+    expect(fn () => app(BulkAssignFeePlan::class)->handle(
+        $runtime['actor'],
+        $runtime['fee_plan'],
+        ['assignments' => [
+            [...feeAssignmentInput('fee-assignment-bulk-duplicate-0001'), 'family_account_id' => $accountId],
+            [...feeAssignmentInput('fee-assignment-bulk-duplicate-0002'), 'family_account_id' => $accountId],
+        ]],
+    ))->toThrow(ValidationException::class, 'A family/student target may appear only once in a fee-assignment batch.');
+
+    expect(DB::table('fee_assignments')->count())->toBe(0)
+        ->and(DB::table('audit_events')->where('action', 'finance.fee_plan.assigned')->count())->toBe(0);
+});
+
+it('serializes overlapping assignment identities across independent PostgreSQL sessions', function (): void {
+    $connectionConfig = config('database.connections.pgsql');
+    config([
+        'database.connections.pgsql_fee_lock_a' => $connectionConfig,
+        'database.connections.pgsql_fee_lock_b' => $connectionConfig,
+    ]);
+    DB::purge('pgsql_fee_lock_a');
+    DB::purge('pgsql_fee_lock_b');
+
+    $a = DB::connection('pgsql_fee_lock_a');
+    $b = DB::connection('pgsql_fee_lock_b');
+    $tenantId = (string) Str::uuid7();
+    $key = 'fee-assignment-concurrent-key-0001';
+    $keyHash = hash('sha256', $key);
+    $lockValue = "fee-assignment:{$tenantId}:{$keyHash}";
+
+    try {
+        $a->beginTransaction();
+        $b->beginTransaction();
+        app(FeeAssignmentIdentityLock::class)->lockHashes($tenantId, [$keyHash], $a);
+
+        $blocked = $b->selectOne(
+            'SELECT CASE WHEN pg_try_advisory_xact_lock(hashtextextended(?, 0)) THEN 1 ELSE 0 END AS acquired',
+            [$lockValue],
+        );
+        expect((int) $blocked->acquired)->toBe(0);
+
+        $a->commit();
+        $available = $b->selectOne(
+            'SELECT CASE WHEN pg_try_advisory_xact_lock(hashtextextended(?, 0)) THEN 1 ELSE 0 END AS acquired',
+            [$lockValue],
+        );
+        expect((int) $available->acquired)->toBe(1);
+    } finally {
+        if ($a->transactionLevel() > 0) {
+            $a->rollBack();
+        }
+        if ($b->transactionLevel() > 0) {
+            $b->rollBack();
+        }
+        DB::purge('pgsql_fee_lock_a');
+        DB::purge('pgsql_fee_lock_b');
+    }
+});
+
+it('serves bulk fee assignments with created and exact-replay HTTP results', function (): void {
+    $runtime = feeAssignmentFixture('bulk-http');
+    $secondAccount = feeAssignmentAdditionalAccount($runtime, 'bulk-http-second');
+    $headers = [
+        ...$runtime['headers'],
+        'X-Academic-Session-ID' => $runtime['academic_session_id'],
+    ];
+    $url = '/api/v1/finance/fee-plans/'.$runtime['fee_plan']->getKey().'/bulk-assignments';
+    $payload = ['assignments' => [
+        [...feeAssignmentInput('fee-assignment-bulk-http-0001'), 'family_account_id' => $runtime['account']->getKey()],
+        [...feeAssignmentInput('fee-assignment-bulk-http-0002'), 'family_account_id' => $secondAccount->getKey()],
+    ]];
+
+    $this->withHeaders($headers)->postJson($url, $payload)
+        ->assertCreated()
+        ->assertJsonPath('meta.created_count', 2)
+        ->assertJsonPath('meta.replayed_count', 0);
+
+    $this->withHeaders($headers)->postJson($url, $payload)
+        ->assertOk()
+        ->assertJsonPath('meta.created_count', 0)
+        ->assertJsonPath('meta.replayed_count', 2);
+
+    expect(DB::table('fee_assignments')->count())->toBe(2)
+        ->and(DB::table('audit_events')->where('action', 'finance.fee_plan.assigned')->count())->toBe(2);
 });

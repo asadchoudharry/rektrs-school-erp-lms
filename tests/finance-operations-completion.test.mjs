@@ -155,3 +155,32 @@ test("interactive finance operations and delivery evidence expose honest boundar
   assert.match(phaseStatus, /official provider sandbox fixtures/);
   assert.match(acceptance, /Official raw sandbox fixtures/);
 });
+
+
+test("bulk fee assignment is bounded, atomic, replay-safe and contract-aligned", async () => {
+  const [action, lock, request, controller, routes, openapi, typescript, dart] = await Promise.all([
+    text("apps/platform/app/Domain/Finance/Actions/BulkAssignFeePlan.php"),
+    text("apps/platform/app/Domain/Finance/Support/FeeAssignmentIdentityLock.php"),
+    text("apps/platform/app/Http/Requests/BulkAssignFeePlanRequest.php"),
+    text("apps/platform/app/Http/Controllers/Api/V1/Finance/FinanceOperationsController.php"),
+    text("apps/platform/routes/api.php"),
+    text("packages/api-contracts/openapi.yaml"),
+    text("packages/api-contracts/generated/typescript/admissions-finance-client.ts"),
+    text("apps/mobile/lib/api/generated/admissions_finance_api.dart"),
+  ]);
+
+  assert.match(action, /count\(\$items\) > 100/);
+  assert.match(action, /lockHashes\(\$tenantId, \$assignmentHashes\)/);
+  assert.match(action, /orderBy\('id'\)/);
+  assert.match(action, /DB::transaction/);
+  assert.match(action, /created_count/);
+  assert.match(action, /replayed_count/);
+  assert.match(lock, /sort\(\$hashes, SORT_STRING\)/);
+  assert.match(lock, /pg_advisory_xact_lock/);
+  assert.match(request, /assignments\.\*\.assignment_key/);
+  assert.match(controller, /function bulkAssign/);
+  assert.match(routes, /finance\/fee-plans\/\{plan\}\/bulk-assignments/);
+  assert.match(openapi, /operationId: bulkAssignFeePlan/);
+  assert.match(typescript, /bulkAssignFeePlan\(/);
+  assert.match(dart, /bulkAssignFeePlan\(/);
+});

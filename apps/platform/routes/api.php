@@ -1038,6 +1038,12 @@ Route::prefix('v1')
             ->whereUuid('plan')
             ->name('api.v1.finance.fee-plans.assignments.store');
         Route::post(
+            'finance/fee-plans/{plan}/bulk-assignments',
+            [FinanceOperationsController::class, 'bulkAssign'],
+        )
+            ->whereUuid('plan')
+            ->name('api.v1.finance.fee-plans.bulk-assignments.store');
+        Route::post(
             'finance/payments/{payment}/receipt-jobs',
             [FinanceOperationsController::class, 'receipt'],
         )

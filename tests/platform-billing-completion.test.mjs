@@ -8,6 +8,9 @@ const read = (path) => readFile(new URL(path, projectRoot), "utf8");
 
 const [
   migration,
+  prorationMigration,
+  prorationCalculator,
+  prorationTests,
   stagePlan,
   approvePlan,
   requestChange,
@@ -28,6 +31,9 @@ const [
   fixtureText,
 ] = await Promise.all([
   read("apps/platform/database/migrations/2026_07_29_040000_complete_platform_subscription_billing.php"),
+  read("apps/platform/database/migrations/2026_12_11_040000_add_subscription_proration_period_evidence.php"),
+  read("apps/platform/app/Domain/PlatformBilling/Support/SubscriptionProrationCalculator.php"),
+  read("apps/platform/tests/Feature/PlatformSubscriptionProrationTest.php"),
   read("apps/platform/app/Domain/PlatformBilling/Actions/StagePlanVersion.php"),
   read("apps/platform/app/Domain/PlatformBilling/Actions/ApprovePlanVersion.php"),
   read("apps/platform/app/Domain/PlatformBilling/Actions/RequestSubscriptionChange.php"),
@@ -94,7 +100,25 @@ test("plan versions use minor units, content checksums and maker-checker publish
 test("subscription changes are optimistic, server-priced and actor separated", () => {
   assert.match(requestChange, /expected_subscription_version/);
   assert.match(requestChange, /Subscription version is stale/);
-  assert.match(requestChange, /targetVersion->price_minor.*currentVersion->price_minor/s);
+  assert.match(requestChange, /SubscriptionProrationCalculator/);
+  assert.match(requestChange, /prorationCalculator->calculate/);
+  assert.match(requestChange, /request_intent_checksum/);
+  assert.match(requestChange, /proration_period_starts_at/);
+  assert.match(requestChange, /requested_by_hash.*BillingEvidence::actorHash/);
+  assert.match(requestChange, /where\('status', 'published'\)/);
+  assert.match(requestChange, /effective_at.*calculatedAt/s);
+  assert.match(requestChange, /pg_advisory_xact_lock/);
+  assert.match(prorationMigration, /request_intent_checksum/);
+  assert.match(prorationMigration, /proration_period_ends_at/);
+  assert.match(prorationCalculator, /addMonthsNoOverflow/);
+  assert.match(prorationCalculator, /addYearsNoOverflow/);
+  assert.match(prorationCalculator, /remainingSeconds/);
+  assert.match(prorationCalculator, /prorateMinorUnits/);
+  assert.match(prorationTests, /uses the currently published price version for the existing subscription plan/);
+  assert.match(prorationTests, /binds an exact subscription request replay to its original requester/);
+  assert.match(prorationTests, /allows only one pending or scheduled change per subscription/);
+  assert.match(approveChange, /quoted billing period has ended/);
+  assert.match(requestChange, /A subscription change is already pending approval or scheduled/);
   assert.match(requestChange, /Plan-version currency must match/);
   assert.match(approveChange, /request and approval require different actors/);
   assert.match(approveChange, /pending_plan_id/);

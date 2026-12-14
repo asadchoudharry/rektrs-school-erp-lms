@@ -260,6 +260,9 @@ class AdmissionsFinanceApi {
   Future<JsonMap> assignFeePlan(String planId, JsonMap body) =>
       _request('/api/v1/finance/fee-plans/$planId/assignments', body);
 
+  Future<JsonMap> bulkAssignFeePlan(String planId, JsonMap body) =>
+      _request('/api/v1/finance/fee-plans/$planId/bulk-assignments', body);
+
   Future<JsonMap> queueFinanceReceipt(String paymentId, JsonMap body) =>
       _request('/api/v1/finance/payments/$paymentId/receipt-jobs', body);
 
