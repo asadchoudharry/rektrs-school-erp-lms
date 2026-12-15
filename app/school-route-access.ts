@@ -35,6 +35,7 @@ export const schoolRouteAccess: Record<SchoolRouteId, SchoolRouteAccessPolicy> =
   transport: { allOf: [permission("operations.transport.read")] },
   hostel: { allOf: [permission("operations.hostel.read")] },
   inventory: { allOf: [permission("operations.inventory.read")] },
+  cafeteria: { anyOf: [permission("cafeteria.catalog.read"), permission("cafeteria.catalog.manage"), permission("cafeteria.orders.read"), permission("cafeteria.orders.create"), permission("cafeteria.orders.serve")] },
   "student-care": {
     anyOf: [
       permission("student_care.overview.read"),
