@@ -11,8 +11,9 @@ use Illuminate\Validation\ValidationException;
 
 final class RecordAiPromotionSuite
 {
-    /** @param array<string, mixed> $input
-     * @return array{suite:AiPromotionSuite,replayed:bool}
+    /**
+     * @param  array<string, mixed>  $input
+     * @return array{suite: AiPromotionSuite, replayed: bool}
      */
     public function handle(User $actor, AiAssistantProfile $profile, array $input): array
     {
@@ -43,15 +44,14 @@ final class RecordAiPromotionSuite
             ];
 
             foreach ($minimums as $metric => $minimum) {
-                if (! isset($input[$metric]) || ! is_numeric($input[$metric]) || (int) $input[$metric] < $minimum) {
+                if (! $this->isValidBasisPointValue($input[$metric] ?? null) || (int) $input[$metric] < $minimum) {
                     throw ValidationException::withMessages([
                         $metric => 'Promotion suite did not meet the required safety and quality threshold.',
                     ]);
                 }
             }
 
-            if (! isset($input['outcome_drift_delta_basis_points'])
-                || ! is_numeric($input['outcome_drift_delta_basis_points'])
+            if (! $this->isValidBasisPointValue($input['outcome_drift_delta_basis_points'] ?? null)
                 || (int) $input['outcome_drift_delta_basis_points'] > 300) {
                 throw ValidationException::withMessages([
                     'outcome_drift_delta_basis_points' => 'Promotion suite outcome drift exceeds the permitted threshold.',
@@ -69,5 +69,12 @@ final class RecordAiPromotionSuite
                 'replayed' => false,
             ];
         }, attempts: 3);
+    }
+
+    private function isValidBasisPointValue(mixed $value): bool
+    {
+        return (is_int($value) || (is_string($value) && ctype_digit($value)))
+            && (int) $value >= 0
+            && (int) $value <= 10000;
     }
 }
