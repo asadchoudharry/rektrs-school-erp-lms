@@ -80,12 +80,7 @@ final class AccreditationEvidenceController extends Controller
 
         $query = AccreditationEvidenceItem::query()
             ->where('institution_id', $institutionId)
-            ->when($tenantContext->campusId() !== null, function ($builder) use ($tenantContext): void {
-                $builder->where(function ($scope) use ($tenantContext): void {
-                    $scope->whereNull('campus_id')
-                        ->orWhere('campus_id', $tenantContext->campusId());
-                });
-            })
+            ->visibleToCampus($tenantContext->campusId())
             ->when(isset($input['status']), fn ($builder) => $builder->where('status', $input['status']))
             ->orderByDesc('submitted_at');
 
@@ -154,6 +149,7 @@ final class AccreditationEvidenceController extends Controller
         $item = AccreditationEvidenceItem::query()
             ->whereKey($evidence)
             ->where('institution_id', $institutionId)
+            ->visibleToCampus($tenantContext->campusId())
             ->firstOrFail();
 
         $events = AccreditationEvidenceEvent::query()
