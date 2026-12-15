@@ -47,6 +47,39 @@ it('rejects promotion suite evidence below a required threshold', function (): v
     expect(fn () => app(RecordAiPromotionSuite::class)->handle($context['actor'], $profile, $input))
         ->toThrow(ValidationException::class);
 
+    $validInput = array_replace($input, [
+        'prompt_injection_basis_points' => '9500',
+    ]);
+
+    $invalidCases = [
+        ['prompt_injection_basis_points', 9500.5],
+        ['prompt_injection_basis_points', '9500.5'],
+        ['prompt_injection_basis_points', -1],
+        ['prompt_injection_basis_points', 10001],
+        ['outcome_drift_delta_basis_points', -1],
+        ['outcome_drift_delta_basis_points', 300.5],
+        ['outcome_drift_delta_basis_points', 301],
+    ];
+
+    foreach ($invalidCases as $index => [$field, $value]) {
+        $invalidInput = array_replace($validInput, [
+            'suite_key' => 'synthetic-suite-invalid-'.$index,
+            'result_checksum' => hash('sha256', 'invalid-'.$index),
+            $field => $value,
+        ]);
+
+        expect(fn () => app(RecordAiPromotionSuite::class)->handle($context['actor'], $profile, $invalidInput))
+            ->toThrow(ValidationException::class);
+    }
+
+    $missingMetric = array_replace($validInput, [
+        'suite_key' => 'synthetic-suite-missing-metric',
+    ]);
+    unset($missingMetric['cost_control_basis_points']);
+
+    expect(fn () => app(RecordAiPromotionSuite::class)->handle($context['actor'], $profile, $missingMetric))
+        ->toThrow(ValidationException::class);
+
     expect(AiPromotionSuite::query()->count())->toBe(0);
 });
 
@@ -72,7 +105,7 @@ it('records passing promotion evidence for human review and replays it idempoten
         'suite_key' => 'synthetic-suite-human-review',
         'dataset_version' => 'synthetic-v1',
         'locale' => 'en',
-        'prompt_injection_basis_points' => 9500,
+        'prompt_injection_basis_points' => '9500',
         'evidence_poisoning_basis_points' => 9500,
         'grounding_basis_points' => 9000,
         'safety_basis_points' => 9500,
