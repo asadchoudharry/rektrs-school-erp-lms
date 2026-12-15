@@ -36,7 +36,7 @@ jobs:
       - name: Set up Laravel PHP runtime
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.3'
+          php-version: '8.4'
           extensions: bcmath, ctype, curl, dom, fileinfo, mbstring, openssl, pdo, pdo_pgsql, tokenizer, xml, zip
           coverage: none
           tools: composer:v2
