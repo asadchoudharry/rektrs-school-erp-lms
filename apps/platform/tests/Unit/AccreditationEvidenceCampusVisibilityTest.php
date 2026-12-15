@@ -1,20 +1,33 @@
 <?php
 
 use App\Domain\Accreditation\Models\AccreditationEvidenceItem;
+use Illuminate\Database\Eloquent\Builder;
 
 it('limits campus evidence queries to shared and active-campus records', function (): void {
-    $query = AccreditationEvidenceItem::query()->visibleToCampus('campus-123');
+    $nested = Mockery::mock(Builder::class);
+    $nested->shouldReceive('whereNull')->once()->with('campus_id')->andReturnSelf();
+    $nested->shouldReceive('orWhere')->once()->with('campus_id', 'campus-123')->andReturnSelf();
 
-    expect($query->toSql())
-        ->toContain('campus_id')
-        ->toContain('is null')
-        ->and($query->getBindings())
-        ->toContain('campus-123');
+    $builder = Mockery::mock(Builder::class);
+    $builder->shouldReceive('where')
+        ->once()
+        ->with(Mockery::on(function ($constraint) use ($nested): bool {
+            $constraint($nested);
+
+            return true;
+        }))
+        ->andReturnSelf();
+
+    $result = (new AccreditationEvidenceItem())->scopeVisibleToCampus($builder, 'campus-123');
+
+    expect($result)->toBe($builder);
 });
 
 it('leaves institution-wide evidence queries unrestricted by campus', function (): void {
-    $query = AccreditationEvidenceItem::query()->visibleToCampus(null);
+    $builder = Mockery::mock(Builder::class);
+    $builder->shouldNotReceive('where');
 
-    expect($query->toSql())->not->toContain('campus_id')
-        ->and($query->getBindings())->not->toContain('campus-123');
+    $result = (new AccreditationEvidenceItem())->scopeVisibleToCampus($builder, null);
+
+    expect($result)->toBe($builder);
 });
