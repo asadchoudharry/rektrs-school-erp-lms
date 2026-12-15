@@ -11,6 +11,9 @@ use App\Domain\Accreditation\Models\AccreditationEvidenceItem;
 use App\Domain\Accreditation\Support\AccreditationCatalog;
 use App\Domain\Accreditation\Support\AccreditationEvidenceDocuments;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\ResubmitAccreditationEvidenceRequest;
+use App\Http\Requests\ReviewAccreditationEvidenceRequest;
+use App\Http\Requests\SubmitAccreditationEvidenceRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -98,7 +101,7 @@ final class AccreditationEvidenceController extends Controller
     }
 
     public function store(
-        \App\Http\Requests\SubmitAccreditationEvidenceRequest $request,
+        SubmitAccreditationEvidenceRequest $request,
         SubmitAccreditationEvidence $action,
     ): JsonResponse {
         $result = $action->handle($request->user(), $request->validated());
@@ -110,7 +113,7 @@ final class AccreditationEvidenceController extends Controller
     }
 
     public function review(
-        \App\Http\Requests\ReviewAccreditationEvidenceRequest $request,
+        ReviewAccreditationEvidenceRequest $request,
         string $evidence,
         ReviewAccreditationEvidence $action,
     ): JsonResponse {
@@ -123,7 +126,7 @@ final class AccreditationEvidenceController extends Controller
     }
 
     public function resubmit(
-        \App\Http\Requests\ResubmitAccreditationEvidenceRequest $request,
+        ResubmitAccreditationEvidenceRequest $request,
         string $evidence,
         ResubmitAccreditationEvidence $action,
     ): JsonResponse {

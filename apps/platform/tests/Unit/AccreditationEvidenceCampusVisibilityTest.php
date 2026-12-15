@@ -18,7 +18,7 @@ it('limits campus evidence queries to shared and active-campus records', functio
         }))
         ->andReturnSelf();
 
-    $result = (new AccreditationEvidenceItem())->scopeVisibleToCampus($builder, 'campus-123');
+    $result = (new AccreditationEvidenceItem)->scopeVisibleToCampus($builder, 'campus-123');
 
     expect($result)->toBe($builder);
 });
@@ -27,7 +27,7 @@ it('leaves institution-wide evidence queries unrestricted by campus', function (
     $builder = Mockery::mock(Builder::class);
     $builder->shouldNotReceive('where');
 
-    $result = (new AccreditationEvidenceItem())->scopeVisibleToCampus($builder, null);
+    $result = (new AccreditationEvidenceItem)->scopeVisibleToCampus($builder, null);
 
     expect($result)->toBe($builder);
 });
