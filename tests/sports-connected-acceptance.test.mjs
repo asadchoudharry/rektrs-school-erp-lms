@@ -60,7 +60,7 @@ test("browser acceptance covers roles, conflict handling and mobile viewport", a
   for (const marker of ["ADMIN", "MANAGER", "COACH", "M2 Synthetic Sport", "active dependencies", "390", "Sports Management"]) {
     assert.ok(browser.includes(marker), marker);
   }
-  assert.match(browser, /chromium\\.launch/);
-  assert.match(browser, /preskool-preview\\/sports\\.html/);
-  assert.doesNotMatch(browser, /storageState\\(|tracing\\.start|recordVideo/);
+  assert.ok(browser.includes("chromium.launch"));
+  assert.ok(browser.includes("preskool-preview/sports.html"));
+  assert.ok(!["storageState(", "tracing.start", "recordVideo"].some(marker => browser.includes(marker)));
 });

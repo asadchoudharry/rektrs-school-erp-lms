@@ -37,9 +37,9 @@ for (const migration of migrations) {
 
 
   // Later migrations may add tenant_id to an existing table via Schema::table.
-  const alterTable = /Schema::table\\(\\s*(['"])([a-z][a-z0-9_]*)\\1\\s*,([\\s\\S]*?)\\n\\s*\\}\\);/g;
+  const alterTable = /Schema::table\(\s*(['"])([a-z][a-z0-9_]*)\1\s*,([\s\S]*?)\n\s*\}\);/g;
   while ((match = alterTable.exec(source)) !== null) {
-    if (/(?:foreignUuid|uuid)\\(\\s*(['"])tenant_id\\1\\s*\\)/.test(match[3])) {
+    if (/(?:foreignUuid|uuid)\(\s*(['"])tenant_id\1\s*\)/.test(match[3])) {
       tenantTables.add(match[2]);
     }
   }

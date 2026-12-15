@@ -2,7 +2,6 @@
 import assert from "node:assert/strict";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
-import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -12,10 +11,10 @@ const requireFromPlatform = createRequire(join(appRoot, "package.json"));
 const vitePath = pathToFileURL(requireFromPlatform.resolve("vite")).href;
 const reactPluginPath = pathToFileURL(requireFromPlatform.resolve("@vitejs/plugin-react")).href;
 const tailwindPluginPath = pathToFileURL(requireFromPlatform.resolve("@tailwindcss/vite")).href;
-const playwrightPath = pathToFileURL(requireFromPlatform.resolve("playwright")).href;
-const [{ createServer }, reactModule, tailwindModule, { chromium }] = await Promise.all([
-  import(vitePath), import(reactPluginPath), import(tailwindPluginPath), import(playwrightPath),
+const [{ createServer }, reactModule, tailwindModule] = await Promise.all([
+  import(vitePath), import(reactPluginPath), import(tailwindPluginPath),
 ]);
+const { chromium } = requireFromPlatform("playwright");
 const react = reactModule.default;
 const tailwind = tailwindModule.default;
 const harness = await mkdtemp(join(appRoot, "tests/.sports-browser-"));
