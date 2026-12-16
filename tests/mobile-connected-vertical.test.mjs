@@ -59,6 +59,8 @@ test("seven mobile reads stay aligned across Laravel, OpenAPI, TypeScript and Da
   }
   const operationIds = [...openapi.matchAll(/^      operationId: ([A-Za-z0-9_]+)/gm)].map(([, id]) => id);
   assert.ok(operationIds.length >= operations.length, "OpenAPI must contain the seven declared mobile reads");
+  assert.equal(operationIds.length, 521, "OpenAPI operation inventory must match the Delivery Center count");
+  assert.equal([...openapi.matchAll(/^    get:\s*$/gm)].length, 128, "OpenAPI GET/read inventory must match the Delivery Center count");
   assert.equal(new Set(operationIds).size, operationIds.length, "OpenAPI operationIds must be unique");
 });
 
@@ -122,9 +124,9 @@ test("Flutter has an injectable connected gateway and platform secure session va
 });
 
 test("delivery truth counts mobile as source-connected without claiming device acceptance", () => {
-  assert.match(delivery, /404 operations · 76 reads/);
+  assert.match(delivery, /521 operations · 128 reads/);
   assert.match(delivery, /9 source-connected verticals/);
-  assert.match(audit, /404 Laravel API operations/);
+  assert.match(audit, /OpenAPI contract declares 521 API operations, including 128 GET\/read operations/);
   assert.match(audit, /Flutter mobile[\s\S]*Seven user-owned and role-scoped reads implemented[\s\S]*Partial connected source adapter/);
   assert.match(audit, /zero modules have passed/);
 });
