@@ -11,17 +11,29 @@ const tenantTables = new Set();
 
 for (const migration of migrations) {
   const source = await readFile(new URL(migration, migrationDirectory), "utf8");
+  const tenantScopedHelpers = new Set();
+  const helperPattern = /\b(?:private|protected|public)\s+function\s+([A-Za-z_]\w*)\s*\([^)]*\)[^{]*\{([\s\S]*?)(?=\n\s{4}(?:private|protected|public)\s+function|\n};)/g;
+
+  for (const helper of source.matchAll(helperPattern)) {
+    if (/(?:foreignUuid|uuid)\('tenant_id'\)/.test(helper[2])) {
+      tenantScopedHelpers.add(helper[1]);
+    }
+  }
+
   const createTable = /Schema::create\('([^']+)'[\s\S]*?\n\s*\}\);/g;
   let match;
 
   while ((match = createTable.exec(source)) !== null) {
-    // Global intake is migrated to a provisioned_tenant_id reference and
-    // has its own request-scoped forced RLS policy, not tenant ownership.
+    // This is a global intake record; tenant_id is only assigned after claim.
     if (match[1] === "self_service_onboarding_requests") continue;
-    if (/(?:foreignUuid|uuid)\('tenant_id'\)/.test(match[0])) {
-      tenantTables.add(match[1]);
-    }
+
+    const declaresTenantId = /(?:foreignUuid|uuid)\('tenant_id'\)/.test(match[0]);
+    const delegatesTenantScope = [...match[0].matchAll(/\$this->([A-Za-z_]\w*)\s*\(/g)]
+      .some((call) => tenantScopedHelpers.has(call[1]));
+
+    if (declaresTenantId || delegatesTenantScope) tenantTables.add(match[1]);
   }
+
   // Literal foreach lists can declare several identically scoped tables.
   const loopCreate = /foreach\s*\(\s*\[([^\]]+)\]\s+as\s+(\$\w+)\s*\)\s*\{\s*Schema::create\(\s*(\$\w+)\s*,[\s\S]*?\n\s*\}\);/g;
   for (const loop of source.matchAll(loopCreate)) {
@@ -33,11 +45,10 @@ for (const migration of migrations) {
       if (table[1] !== "self_service_onboarding_requests") tenantTables.add(table[1]);
     }
   }
-
 }
 
 if (tenantTables.size === 0) {
   throw new Error("No tenant-owned tables were discovered in the migration source.");
 }
 
-process.stdout.write(`${[...tenantTables].sort().join("\n")}\n`);
+process.stdout.write([...tenantTables].sort().join("\n") + "\n");

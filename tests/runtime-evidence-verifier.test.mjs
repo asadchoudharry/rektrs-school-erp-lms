@@ -120,6 +120,13 @@ function verify(directory, expectedCommit = commit, expectedRunId = runId) {
   });
 }
 
+test("tenant-scoped helper columns contribute every created table to the RLS manifest", () => {
+  for (const table of ["cafeteria_menus", "cafeteria_menu_items", "cafeteria_meal_plans"]) {
+    assert.ok(tenantTables.includes(table), table + " must be covered by forced RLS inventory");
+  }
+  assert.ok(!tenantTables.includes("self_service_onboarding_requests"));
+});
+
 test("synthetic complete runtime evidence is promotable", async () => {
   const directory = await makeEvidence();
   const verification = verify(directory);
