@@ -193,6 +193,9 @@ test("promotion suites enforce adversarial, safety, isolation, cost and drift th
   }
   assert.match(promotionSuite, /outcome_drift_delta_basis_points/);
   assert.match(promotionSuite, /> 300/);
+  assert.match(promotionSuite, /isValidBasisPointValue/);
+  assert.match(promotionSuite, /ctype_digit/);
+  assert.match(promotionSuite, /\(int\) \$value <= 10000/);
   assert.match(promotionSuite, /'status' => 'review_required'/);
   assert.match(promotionSuite, /Promotion suite was replayed with different evaluation evidence/);
 });
