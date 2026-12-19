@@ -118,10 +118,20 @@ final class StaffDigitalIdCards
     {
         $this->authorizeRead($actor);
 
-        return DB::table('staff_digital_id_cards')->where('tenant_id', $this->context->tenantId())
-            ->where('institution_id', $this->context->institutionId())
-            ->orderByDesc('created_at')->orderBy('id')
-            ->paginate(25, ['id', 'employee_id', 'template_id', 'valid_until', 'status', 'qr_released_at', 'created_at'])->toArray();
+        return DB::table('staff_digital_id_cards')
+            ->leftJoin('employees', function ($join): void {
+                $join->on('employees.id', '=', 'staff_digital_id_cards.employee_id')
+                    ->on('employees.tenant_id', '=', 'staff_digital_id_cards.tenant_id')
+                    ->on('employees.institution_id', '=', 'staff_digital_id_cards.institution_id');
+            })
+            ->where('staff_digital_id_cards.tenant_id', $this->context->tenantId())
+            ->where('staff_digital_id_cards.institution_id', $this->context->institutionId())
+            ->orderByDesc('staff_digital_id_cards.created_at')->orderBy('staff_digital_id_cards.id')
+            ->paginate(25, [
+                'staff_digital_id_cards.id', 'staff_digital_id_cards.employee_id', 'staff_digital_id_cards.template_id',
+                'staff_digital_id_cards.valid_until', 'staff_digital_id_cards.status', 'staff_digital_id_cards.qr_released_at', 'staff_digital_id_cards.created_at',
+                'employees.display_name as subject_name', 'employees.employee_number as subject_number',
+            ])->toArray();
     }
 
     /** @return array{data: array<string, mixed>, replayed: bool} */

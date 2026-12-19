@@ -340,3 +340,6 @@ Under the previous login path, verified school memberships could request new `te
 ## Cafeteria (M3) — connected source slice
 
 The cafeteria catalog and order/service lifecycle is connected to the authenticated School session. Orders use active campus-session enrolment, tenant-currency items, the active family account and a server-selected institution invoice sequence. Permission gates, the order-options endpoint, OpenAPI and a role-gated School workspace are included. The cafeteria wallet remains owner-blocked and excluded. Runtime Pest/PostgreSQL and browser acceptance must be confirmed by executed checks on the delivery commit.
+### M4 Digital ID — connected workspace candidate
+
+Student/staff dedicated route, permission-specific actions, paginated status, subject and approved-template selection, exact in-session print retry and authenticated PDF preview are implemented in the isolated source candidate. Targeted Node checks passed; PHP/runtime/build, mounted browser, physical printing, artwork and new-tenant UAT remain externally gated. This is not operational acceptance.

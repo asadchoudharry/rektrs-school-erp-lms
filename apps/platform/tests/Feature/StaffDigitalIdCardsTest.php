@@ -397,3 +397,23 @@ it('renders a private staff PDF artifact and preserves quarantine on worker repl
     expect(fn () => $download->download($f['actor'], 'staff', $card['data']['id'], $renderId))->toThrow(HttpException::class);
 
 });
+
+it('M4 lists scoped staff identity and release state without disclosing QR credentials', function (): void {
+    $f = staffDigitalIdFixture('digital-id-register');
+    $action = app(StaffDigitalIdCards::class);
+    $issued = $action->issue($f['actor'], $f['employee'], $f['template'], $f['valid'], 'staff-id-register-issue-0001');
+    $cardId = $issued['data']['id'];
+    $row = (array) $action->listing($f['actor'])['data'][0];
+    expect($row['id'])->toBe($cardId)
+        ->and($row['subject_name'])->toBe('Test Employee')
+        ->and($row['subject_number'])->toBe('TEST-E-001')
+        ->and($row['status'])->toBe('active')
+        ->and($row['qr_released_at'])->toBeNull()
+        ->and($row)->not->toHaveKey('qr_payload')
+        ->and($row)->not->toHaveKey('qr_token');
+    $action->releaseQr($f['actor'], $cardId, 'staff-id-register-release-0001');
+    $released = (array) $action->listing($f['actor'])['data'][0];
+    expect($released['qr_released_at'])->not->toBeNull()
+        ->and($released)->not->toHaveKey('qr_payload')
+        ->and($released)->not->toHaveKey('qr_token');
+});

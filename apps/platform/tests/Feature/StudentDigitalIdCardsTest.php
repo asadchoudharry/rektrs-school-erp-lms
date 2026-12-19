@@ -391,3 +391,23 @@ it('renders a private student PDF artifact and preserves quarantine on worker re
     expect(fn () => $download->download($f['actor'], 'student', $card['data']['id'], $renderId))->toThrow(HttpException::class);
 
 });
+
+it('M4 lists scoped student identity and release state without disclosing QR credentials', function (): void {
+    $f = digitalIdFixture('digital-id-register');
+    $action = app(StudentDigitalIdCards::class);
+    $issued = $action->issue($f['actor'], $f['student'], $f['template'], $f['valid'], 'student-id-register-issue-0001');
+    $cardId = $issued['data']['id'];
+    $row = (array) $action->listing($f['actor'])['data'][0];
+    expect($row['id'])->toBe($cardId)
+        ->and($row['subject_name'])->toBe('Test Student')
+        ->and($row['subject_number'])->toBe('TEST-S-001')
+        ->and($row['status'])->toBe('active')
+        ->and($row['qr_released_at'])->toBeNull()
+        ->and($row)->not->toHaveKey('qr_payload')
+        ->and($row)->not->toHaveKey('qr_token');
+    $action->releaseQr($f['actor'], $cardId, 'student-id-register-release-0001');
+    $released = (array) $action->listing($f['actor'])['data'][0];
+    expect($released['qr_released_at'])->not->toBeNull()
+        ->and($released)->not->toHaveKey('qr_payload')
+        ->and($released)->not->toHaveKey('qr_token');
+});

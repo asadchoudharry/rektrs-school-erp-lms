@@ -433,3 +433,6 @@ Review of original draft PR #73 identified two correctness bugs: the password di
 ## 15 December 2026 — M3 Cafeteria source delivery
 
 Connected cafeteria catalog and finance-backed order/service workflows to the shared School session. Order eligibility is restricted to an active student enrollment in the selected campus academic session; invoice sequence is selected server-side from the institution's unique active finance sequence. The cafeteria wallet remains explicitly skipped. Runtime verification is recorded only after executed CI evidence.
+### M4 — Digital ID workspace and print-view candidate
+
+The isolated Digital ID branch adds a dedicated permission-scoped student/staff workspace, card selection and issue/release/verify/print journeys, exact in-session replay, minimum-disclosure status and an authenticated PDF preview. The targeted Node regression is executed locally; full source/build, Laravel/PostgreSQL runtime and genuine browser/physical print acceptance remain pending. PNG/logo is excluded as an owner dependency. No deployment or module acceptance is asserted.
