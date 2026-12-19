@@ -199,24 +199,37 @@ it('rejects an order period different from the selected academic session', funct
         ])->assertUnprocessable()->assertJsonValidationErrors('period_key');
 });
 
-it('fails closed when the institution has multiple active invoice sequences', function (): void {
-    $f = cafeteriaOrderFixture($this, 'cafeteria-order-ambiguous-sequence');
+it('fails closed when the institution has no active invoice sequence and permits a retry after configuration', function (): void {
+    $f = cafeteriaOrderFixture($this, 'cafeteria-order-missing-sequence');
     app(PostgresTenantScope::class)->activate($f['tenant_id']);
-    DB::table('tenant_number_sequences')->insert([
-        'id' => (string) Str::uuid7(), 'tenant_id' => $f['tenant_id'],
-        'sequence_key_hash' => hash('sha256', 'cafeteria-second-sequence'),
-        'sequence_code' => 'FINANCE_INVOICE', 'scope_type' => 'institution',
-        'scope_id' => $f['institution_id'], 'reset_policy' => 'never',
-        'format_pattern' => 'INV-{period}-{number}', 'next_value' => 1,
-        'padding_width' => 5, 'version' => 1, 'status' => 'active',
-        'created_at' => now(), 'updated_at' => now(),
-    ]);
+    DB::table('tenant_number_sequences')
+        ->where('id', $f['sequence_id'])
+        ->update(['status' => 'inactive', 'updated_at' => now()]);
 
-    $this->withHeaders([...$f['headers'], 'Idempotency-Key' => 'cafeteria-ambiguous-sequence-0001'])
-        ->postJson('/api/v1/cafeteria/orders', cafeteriaOrderPayload($f))
+    $headers = [...$f['headers'], 'Idempotency-Key' => 'cafeteria-missing-sequence-0001'];
+    $this->postJson('/api/v1/cafeteria/orders', cafeteriaOrderPayload($f), $headers)
         ->assertUnprocessable()->assertJsonValidationErrors('finance_sequence');
+
     app(PostgresTenantScope::class)->activate($f['tenant_id']);
-    expect(DB::table('finance_documents')->count())->toBe(0);
+    expect(DB::table('cafeteria_orders')->count())->toBe(0)
+        ->and(DB::table('cafeteria_order_lines')->count())->toBe(0)
+        ->and(DB::table('finance_documents')->count())->toBe(0)
+        ->and(DB::table('finance_ledger_entries')->count())->toBe(0)
+        ->and(DB::table('tenant_number_allocations')->where('sequence_id', $f['sequence_id'])->count())->toBe(0);
+
+    DB::table('tenant_number_sequences')
+        ->where('id', $f['sequence_id'])
+        ->update(['status' => 'active', 'updated_at' => now()]);
+
+    $orderId = $this->postJson('/api/v1/cafeteria/orders', cafeteriaOrderPayload($f), $headers)
+        ->assertCreated()->json('data.id');
+    $this->postJson('/api/v1/cafeteria/orders', cafeteriaOrderPayload($f), $headers)
+        ->assertOk()->assertJsonPath('data.id', $orderId)->assertJsonPath('meta.replayed', true);
+
+    app(PostgresTenantScope::class)->activate($f['tenant_id']);
+    expect(DB::table('cafeteria_orders')->count())->toBe(1)
+        ->and(DB::table('finance_documents')->count())->toBe(1)
+        ->and(DB::table('tenant_number_allocations')->where('sequence_id', $f['sequence_id'])->count())->toBe(1);
 });
 
 it('registers cafeteria abilities from tenant membership permissions', function (): void {
