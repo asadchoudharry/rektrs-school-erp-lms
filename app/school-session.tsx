@@ -13,6 +13,7 @@ import { LmsCommunicationsApiClient } from "../packages/api-contracts/generated/
 import { OperationsApiClient } from "../packages/api-contracts/generated/typescript/operations-client";
 import { StudentCareApiClient } from "../packages/api-contracts/generated/typescript/student-care-client";
 import { AnalyticsAiApiClient } from "../packages/api-contracts/generated/typescript/analytics-ai-client";
+import { CafeteriaApiClient } from "../packages/api-contracts/generated/typescript/cafeteria-client";
 import { defaultRuntimeBaseUrl } from "./runtime-origin";
 
 export type SchoolSessionCredentials = {
@@ -47,6 +48,7 @@ export type SchoolSession = {
     operations: OperationsApiClient;
     studentCare: StudentCareApiClient;
     intelligence: AnalyticsAiApiClient;
+    cafeteria: CafeteriaApiClient;
   };
 };
 
@@ -140,6 +142,7 @@ export function SchoolSessionProvider({ children }: { children: React.ReactNode 
           operations: new OperationsApiClient(baseUrl, common),
           studentCare: new StudentCareApiClient(baseUrl, common),
           intelligence: new AnalyticsAiApiClient(baseUrl, common),
+          cafeteria: new CafeteriaApiClient(baseUrl, academicContext),
         },
       };
       setSession(connected);
