@@ -322,3 +322,7 @@ Under the previous login path, verified school memberships could request new `te
 **Security corrections:** School-context projection now includes user_id, verified enrollment lookup bypasses the uninitialized TenantContext global model scope but remains protected by explicit tenant/user selectors and forced PostgreSQL RLS, and password-only school discovery no longer resets failed-MFA attempts/locks. The 6-digit field is optional for roles without MFA. Typed school token request keeps the per-login mfa_code. Tests cover enrollment, absent/wrong credentials, replay, discovery and lockout counter retention.
 
 **Truth:** source work only until PHP/PostgreSQL/Valkey test run, migration proof, Dokploy deployed commit and real owner/browser acceptance. GitHub Actions are not used as a merge gate per owner instruction. Zero operational modules accepted; production NO-GO. Old learner/family imports remain disabled.
+
+### M4 Digital ID — connected workspace candidate
+
+Student/staff dedicated route, permission-specific actions, paginated status, subject and approved-template selection, exact in-session print retry and authenticated PDF preview are implemented in the isolated source candidate. Targeted Node checks passed; PHP/runtime/build, mounted browser, physical printing, artwork and new-tenant UAT remain externally gated. This is not operational acceptance.

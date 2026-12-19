@@ -18,6 +18,7 @@ import SchoolTeacherPortal from "./school-teacher-portal";
 import SchoolStaffPortal from "./school-staff-portal";
 import SchoolRewardsWorkspace from "./school-rewards-workspace";
 import SchoolSisWorkspace from "./school-sis-workspace";
+import SchoolDigitalIdWorkspace from "./school-digital-id-workspace";
 import OperationsWorkspace from "./operations-workspace";
 import StudentCareWorkspace from "./student-care-workspace";
 import AnalyticsAiWorkspace from "./analytics-ai-workspace";
@@ -311,6 +312,7 @@ function ConnectedSchoolRoute({ route, session }: { route: SchoolRouteDefinition
   const allowed = canAccessSchoolRoute(route.id, session.abilities);
   const dedicatedRewards = route.id === "rewards";
   const dedicatedSis = route.id === "students";
+  const dedicatedDigitalId = route.id === "digital-id";
   const dedicatedAcademic = route.id === "academics" || route.id === "attendance" || route.id === "timetable" || route.id === "examinations";
   const dedicatedAdmissionsFinance = route.id === "admissions" || route.id === "finance";
   const dedicatedLearning = route.id === "lms" || route.id === "communications";
@@ -320,7 +322,7 @@ function ConnectedSchoolRoute({ route, session }: { route: SchoolRouteDefinition
   const dedicatedParent = route.id === "parent";
   const dedicatedTeacher = route.id === "teacher";
   const dedicatedStaff = route.id === "staff";
-  const dedicatedWorkspace = dedicatedStaff || dedicatedTeacher || dedicatedRewards || dedicatedParent || dedicatedSis || dedicatedAcademic || dedicatedAdmissionsFinance || dedicatedLearning || dedicatedOperations || dedicatedStudentCare || dedicatedIntelligence;
+  const dedicatedWorkspace = dedicatedDigitalId || dedicatedStaff || dedicatedTeacher || dedicatedRewards || dedicatedParent || dedicatedSis || dedicatedAcademic || dedicatedAdmissionsFinance || dedicatedLearning || dedicatedOperations || dedicatedStudentCare || dedicatedIntelligence;
   const [state, setState] = useState<LoadState>({ loading: true, error: "", data: null });
   const loader = useMemo(() => dedicatedWorkspace ? async () => null : schoolRouteLoader(route.id, session), [dedicatedWorkspace, route.id, session]);
   const load = useCallback(async () => {
@@ -344,6 +346,7 @@ function ConnectedSchoolRoute({ route, session }: { route: SchoolRouteDefinition
   if (dedicatedParent) return <SchoolParentPortal session={session} />;
   if (dedicatedTeacher) return <SchoolTeacherPortal session={session} />;
   if (dedicatedStaff) return <SchoolStaffPortal session={session} />;
+  if (dedicatedDigitalId) return <SchoolDigitalIdWorkspace key={JSON.stringify([session.tenantId, session.institutionId, session.campusId, session.academicSessionId, session.accessToken, session.abilities])} session={session} />;
   if (dedicatedSis) return <SchoolSisWorkspace session={session} />;
   if (dedicatedAcademic) return <SchoolAcademicWorkspace session={session} routeId={route.id} />;
   if (dedicatedAdmissionsFinance) return <SchoolAdmissionsFinanceWorkspace session={session} routeId={route.id} />;
