@@ -3,11 +3,12 @@
 namespace App\Domain\Accreditation\Models;
 
 use App\Domain\Shared\Models\TenantModel;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * @property-read \Carbon\CarbonImmutable $submitted_at
- * @property-read \Carbon\CarbonImmutable|null $reviewed_at
+ * @property-read CarbonImmutable $submitted_at
+ * @property-read CarbonImmutable|null $reviewed_at
  */
 final class AccreditationEvidenceItem extends TenantModel
 {
