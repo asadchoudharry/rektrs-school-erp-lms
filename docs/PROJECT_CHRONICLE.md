@@ -419,3 +419,7 @@ Review of original draft PR #73 identified two correctness bugs: the password di
 ### M4 — Digital ID workspace and print-view candidate
 
 The isolated Digital ID branch adds a dedicated permission-scoped student/staff workspace, card selection and issue/release/verify/print journeys, exact in-session replay, minimum-disclosure status and an authenticated PDF preview. The targeted Node regression is executed locally; full source/build, Laravel/PostgreSQL runtime and genuine browser/physical print acceptance remain pending. PNG/logo is excluded as an owner dependency. No deployment or module acceptance is asserted.
+
+### M4 — mounted workspace and fresh-school evidence candidate (cycle 1016)
+
+Added an isolated real React/Vite workspace browser runner with synthetic HTTP state, and extended canonical self-service day-one Laravel acceptance through native student enrollment, staff activation, governed document maker/checker, QR release/verification, PDF render/release/download, replay and replacement. Student QR release responses now explicitly disable caching. Seven targeted Node tests and fixture compilation passed; browser launch was blocked by missing Chromium (official download HTTP 403), and Laravel runtime is pending due to absent PHP/Docker. Live owner/device evidence and PNG/logo remain external. No operational acceptance or deployment is claimed.

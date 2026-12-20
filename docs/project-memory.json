@@ -103,7 +103,7 @@
         "runtime_qa": "repository_gate_passed_external_acceptance_pending",
         "approved_data": "fresh_data_acceptance_pending"
       },
-      "next": "Production Laravel active-school Day-One UI candidate consumes academic structure and native SIS enrollment, hides technical ID fields and shows real paginated student roster. Genuine school owner browser/day-one UAT and fresh-data/provider/security acceptance pending; module is not accepted. Browser-safe default fetch transport and premium connected school shell candidate prepared on isolated feature branch. It must pass Node browser-style transport regression, full frontend/source checks, canonical PostgreSQL runtime, Dokploy staging and actual owner/role browser verification. Operational module still not accepted. M4 Digital ID connected workspace and authenticated PDF print-view candidate has targeted Node coverage; Laravel/PostgreSQL and mounted browser acceptance remain pending. PNG/logo excluded as owner dependency.",
+      "next": "Production Laravel active-school Day-One UI candidate consumes academic structure and native SIS enrollment, hides technical ID fields and shows real paginated student roster. Genuine school owner browser/day-one UAT and fresh-data/provider/security acceptance pending; module is not accepted. Browser-safe default fetch transport and premium connected school shell candidate prepared on isolated feature branch. It must pass Node browser-style transport regression, full frontend/source checks, canonical PostgreSQL runtime, Dokploy staging and actual owner/role browser verification. Operational module still not accepted. M4 Digital ID connected workspace and authenticated PDF print-view candidate has executable mounted-browser and native fresh-school Laravel acceptance journeys; seven targeted Node tests and fixture compilation passed, but Chromium and PHP/Docker runtime were unavailable. Mounted browser, Laravel/PostgreSQL runtime, owner UAT and physical print remain pending. PNG/logo excluded as owner dependency.",
       "paths": [
         "app/sis-workspace.tsx",
         "app/sis-runtime.ts",
@@ -218,7 +218,7 @@
         "runtime_qa": "repository_gate_passed_external_acceptance_pending",
         "approved_data": "fresh_data_acceptance_pending"
       },
-      "next": "Execute authenticated operations-role browser acceptance on newly created data; complete evidence-heavy forms and bind approved devices, bank/export workers and provider fixtures. M4 Digital ID connected workspace and authenticated PDF print-view candidate has targeted Node coverage; Laravel/PostgreSQL and mounted browser acceptance remain pending. PNG/logo excluded as owner dependency.",
+      "next": "Execute authenticated operations-role browser acceptance on newly created data; complete evidence-heavy forms and bind approved devices, bank/export workers and provider fixtures. M4 Digital ID connected workspace and authenticated PDF print-view candidate has executable mounted-browser and native fresh-school Laravel acceptance journeys; seven targeted Node tests and fixture compilation passed, but Chromium and PHP/Docker runtime were unavailable. Mounted browser, Laravel/PostgreSQL runtime, owner UAT and physical print remain pending. PNG/logo excluded as owner dependency.",
       "paths": [
         "app/operations-workspace.tsx",
         "app/operations-runtime.ts",

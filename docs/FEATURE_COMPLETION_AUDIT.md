@@ -326,3 +326,7 @@ Under the previous login path, verified school memberships could request new `te
 ### M4 Digital ID — connected workspace candidate
 
 Student/staff dedicated route, permission-specific actions, paginated status, subject and approved-template selection, exact in-session print retry and authenticated PDF preview are implemented in the isolated source candidate. Targeted Node checks passed; PHP/runtime/build, mounted browser, physical printing, artwork and new-tenant UAT remain externally gated. This is not operational acceptance.
+
+### M4 Digital ID — executable acceptance candidate (cycle 1016)
+
+Mounted workspace browser harness and native fresh-school Laravel acceptance are authored; targeted Node checks and Vite fixture compilation passed. Chromium launch/download was unavailable and PHP/Docker were absent, so mounted browser and fresh-tenant runtime results are NOT RUN. Governed PDF approval/verification and owner physical-print evidence procedure are included. No operational module acceptance is claimed; PNG/logo remains owner-blocked.
