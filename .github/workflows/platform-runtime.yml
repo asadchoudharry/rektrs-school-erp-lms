@@ -13,7 +13,9 @@ on:
       - "scripts/expected-tenant-tables.mjs"
       - ".github/workflows/platform-runtime.yml"
   push:
-    branches: [main, staging]
+    # The accreditation bounce requires the canonical runtime gate on its exact branch.
+    # The isolated executor lacks Docker/Composer; this narrow trigger does not change deployment branches.
+    branches: [main, staging, 'chatgpt/accreditation-evidence-center-20261211']
     paths:
       - "apps/platform/**"
       - "docker/**"
