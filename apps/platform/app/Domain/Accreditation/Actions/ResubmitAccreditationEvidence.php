@@ -18,6 +18,10 @@ final class ResubmitAccreditationEvidence
         private readonly AccreditationEvidenceDocuments $documents,
     ) {}
 
+    /**
+     * @param  array<string, mixed>  $input
+     * @return array{data: AccreditationEvidenceItem, replayed: bool}
+     */
     public function handle(User $actor, string $evidenceId, array $input): array
     {
         Gate::forUser($actor)->authorize('accreditation.evidence.submit');
@@ -71,7 +75,7 @@ final class ResubmitAccreditationEvidence
                     ]);
                 }
 
-                return ['data' => $item->fresh(), 'replayed' => true];
+                return ['data' => $item->refresh(), 'replayed' => true];
             }
 
             $nextRevision = $item->revision + 1;
@@ -134,7 +138,7 @@ final class ResubmitAccreditationEvidence
                 'occurred_at' => now(),
             ]);
 
-            return ['data' => $item->fresh(), 'replayed' => false];
+            return ['data' => $item->refresh(), 'replayed' => false];
         }, attempts: 3);
     }
 }
