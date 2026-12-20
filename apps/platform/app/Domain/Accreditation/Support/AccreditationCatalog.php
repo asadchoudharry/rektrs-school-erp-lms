@@ -78,6 +78,7 @@ final class AccreditationCatalog
         ],
     ];
 
+    /** @return list<array{code: string, label: string, description: string, standards: list<array{code: string, label: string}>}> */
     public static function frameworks(): array
     {
         $frameworks = [];
@@ -99,11 +100,13 @@ final class AccreditationCatalog
         return $frameworks;
     }
 
+    /** @return list<string> */
     public static function frameworkCodes(): array
     {
         return array_keys(self::FRAMEWORKS);
     }
 
+    /** @return list<string> */
     public static function standardCodes(): array
     {
         $codes = [];
