@@ -46,6 +46,9 @@ RUN composer install \
 
 FROM php-base AS development
 COPY apps/platform ./
+# The aggregate-wiring tests resolve the repository's acceptance sources from /.
+# Keep those exact source inputs in the development image; production stays unchanged.
+COPY scripts/acceptance/run.mjs scripts/acceptance/verify.mjs scripts/acceptance/adapters.mjs scripts/acceptance/aggregate.test.mjs scripts/acceptance/reconciliation.mjs /scripts/acceptance/
 COPY --from=dependencies /app/vendor ./vendor
 COPY --from=assets /build/public/build ./public/build
 RUN test -f .env || cp .env.example .env
