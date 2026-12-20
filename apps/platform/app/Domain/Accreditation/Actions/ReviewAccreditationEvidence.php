@@ -18,6 +18,10 @@ final class ReviewAccreditationEvidence
         private readonly AccreditationEvidenceDocuments $documents,
     ) {}
 
+    /**
+     * @param  array<string, mixed>  $input
+     * @return array{data: AccreditationEvidenceItem, replayed: bool}
+     */
     public function handle(User $actor, string $evidenceId, array $input): array
     {
         Gate::forUser($actor)->authorize('accreditation.evidence.review');
@@ -71,7 +75,7 @@ final class ReviewAccreditationEvidence
                     ]);
                 }
 
-                return ['data' => $item->fresh(), 'replayed' => true];
+                return ['data' => $item->refresh(), 'replayed' => true];
             }
 
             if ($item->status !== 'submitted') {
@@ -122,7 +126,7 @@ final class ReviewAccreditationEvidence
                 'occurred_at' => now(),
             ]);
 
-            return ['data' => $item->fresh(), 'replayed' => false];
+            return ['data' => $item->refresh(), 'replayed' => false];
         }, attempts: 3);
     }
 }
