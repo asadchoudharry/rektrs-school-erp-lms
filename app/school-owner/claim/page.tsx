@@ -18,14 +18,17 @@ export default function FreshSchoolOwnerClaimPage() {
     tenant_id: "", invitation_id: "", invitation_token: "", email: "", name: "", password: "",
   });
   useEffect(() => {
-    const values = new URLSearchParams(window.location.hash.slice(1));
-    const tenant_id = values.get("tenant_id");
-    const invitation_id = values.get("invitation_id");
-    const invitation_token = values.get("invitation_token");
-    if (tenant_id && invitation_id && invitation_token) {
-      setFields(current => ({ ...current, tenant_id, invitation_id, invitation_token }));
-      window.history.replaceState(null, "", window.location.pathname);
-    }
+    const timer = window.setTimeout(() => {
+      const values = new URLSearchParams(window.location.hash.slice(1));
+      const tenant_id = values.get("tenant_id");
+      const invitation_id = values.get("invitation_id");
+      const invitation_token = values.get("invitation_token");
+      if (tenant_id && invitation_id && invitation_token) {
+        setFields(current => ({ ...current, tenant_id, invitation_id, invitation_token }));
+        window.history.replaceState(null, "", window.location.pathname);
+      }
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, []);
   const [busy, setBusy] = useState(false);
   const [confirmed, setConfirmed] = useState(false);

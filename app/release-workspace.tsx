@@ -3,7 +3,7 @@
 import {
   Activity, ArrowRight, BadgeCheck, Cable, CheckCircle2, CircleAlert, ClipboardCheck,
   CloudCog, DatabaseBackup, Gauge, LoaderCircle, LockKeyhole, RefreshCcw, RotateCcw,
-  ShieldAlert, ShieldCheck, UsersRound, X,
+  ShieldAlert, ShieldCheck, UsersRound,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type {

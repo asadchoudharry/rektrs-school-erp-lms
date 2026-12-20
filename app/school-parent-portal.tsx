@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { watchPortalSessionExpiry } from "./portal-session-expiry.mjs";
 import GuardianStudentRecords from "./guardian-student-records";
 import type { SisPortalViewDocument } from "../packages/api-contracts/generated/typescript/sis-client";
 import type { SchoolSession } from "./school-session";
@@ -29,17 +30,13 @@ export default function SchoolParentPortal({ session }: { session: SchoolSession
   useEffect(() => {
     let live = true;
     const deadline = Date.parse(session.expiresAt);
-    const checkExpiry = () => {
-      if (!Number.isFinite(deadline) || Date.now() >= deadline) {
-        setExpired(session);
-        setResult(null);
-        setSelection(null);
-      }
-    };
-    checkExpiry();
-    const timer = window.setInterval(checkExpiry, 1000);
+    const stopExpiry = watchPortalSessionExpiry(deadline, () => {
+      setExpired(session);
+      setResult(null);
+      setSelection(null);
+    });
     if (!Number.isFinite(deadline) || Date.now() >= deadline) {
-      return () => window.clearInterval(timer);
+      return () => stopExpiry();
     }
     async function load() {
       try {
@@ -68,11 +65,11 @@ export default function SchoolParentPortal({ session }: { session: SchoolSession
           openRequests: unchanged && c?.role_scope === "guardian" ? c.family.open_requests : null,
         } });
       } catch {
-        if (live) setResult({ session, revision, kind: "error" });
+        if (live && Date.now() < deadline) setResult({ session, revision, kind: "error" });
       }
     }
     void load();
-    return () => { live = false; window.clearInterval(timer); };
+    return () => { live = false; stopExpiry(); };
   }, [session, revision]);
 
   const refresh = () => {
@@ -82,7 +79,7 @@ export default function SchoolParentPortal({ session }: { session: SchoolSession
   };
   const current = result?.session === session && result.revision === revision ? result : null;
   const deadline = Date.parse(session.expiresAt);
-  if (expired === session || !Number.isFinite(deadline) || Date.now() >= deadline) {
+  if (expired === session || !Number.isFinite(deadline)) {
     return <section className="school-route-error" role="alert"><strong>Session expired</strong><span>Sign out and sign in again to view your family.</span></section>;
   }
   if (!current) return <section className="school-loading-card" role="status">Loading family information…</section>;

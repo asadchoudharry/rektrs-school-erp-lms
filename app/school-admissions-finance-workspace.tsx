@@ -2,7 +2,6 @@
 
 import {
   BadgeCheck,
-  Banknote,
   BellRing,
   BookOpenCheck,
   CheckCircle2,
@@ -12,7 +11,6 @@ import {
   HandCoins,
   Landmark,
   LoaderCircle,
-  ReceiptText,
   RefreshCcw,
   ShieldCheck,
   UserRoundPlus,

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { ConnectedAdmissionsFinanceRuntime } from "./admissions-finance-runtime";
 
 type Profile = { id: string; provider: string; mode: string; status: string; allowed_currencies: string[]; configuration_version: number; verified_at: string | null; system_actor_id: string; credentials_configured: boolean };
@@ -16,7 +16,7 @@ export function MerchantGatewaySettings({ runtime }: { runtime: ConnectedAdmissi
   const [secret, setSecret] = useState("");
   const [workerId, setWorkerId] = useState("");
   const [oneTimeToken, setOneTimeToken] = useState("");
-  async function request(path = "", body?: object) {
+  const request = useCallback(async (path = "", body?: object) => {
     const c = runtime.context;
     const response = await fetch(runtime.baseUrl + "/api/v1/finance/gateway-profiles" + path, {
       method: body ? "POST" : "GET",
@@ -26,7 +26,7 @@ export function MerchantGatewaySettings({ runtime }: { runtime: ConnectedAdmissi
     });
     if (!response.ok) throw new Error("Gateway request failed (" + response.status + "). Refresh before retrying.");
     return response.json();
-  }
+  }, [runtime]);
   async function run(path?: string, body?: object) {
     setBusy(true); setError("");
     try {
@@ -40,7 +40,23 @@ export function MerchantGatewaySettings({ runtime }: { runtime: ConnectedAdmissi
     } catch (e) { setError(e instanceof Error ? e.message : "Gateway request failed."); }
     finally { setBusy(false); }
   }
-  useEffect(() => { void run(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    let active = true;
+    const timer = window.setTimeout(async () => {
+      setBusy(true);
+      setError("");
+      setLoaded(false);
+      try {
+        const result = await request();
+        if (active) { setProfiles(result.data); setLoaded(true); }
+      } catch (cause) {
+        if (active) setError(cause instanceof Error ? cause.message : "Gateway request failed.");
+      } finally {
+        if (active) setBusy(false);
+      }
+    }, 0);
+    return () => { active = false; window.clearTimeout(timer); };
+  }, [request]);
   return <section className="panel fin-stack" aria-busy={busy}>
     <h2>Merchant payment settings</h2>
     <p>Sandbox profiles only. Provider credentials and approved adapters are required before activation.</p>

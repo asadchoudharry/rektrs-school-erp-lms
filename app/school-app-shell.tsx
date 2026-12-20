@@ -387,4 +387,3 @@ function accessStateLabel(value: SchoolTenantContextOption["membership"]["access
   if (value === "mfa_verification_required") return "MFA verification required";
   return "Ready";
 }
-function short(value: string) { return value.length > 12 ? `${value.slice(0, 8)}…` : value; }

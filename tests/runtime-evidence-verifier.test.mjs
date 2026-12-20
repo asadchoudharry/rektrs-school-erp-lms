@@ -5,6 +5,7 @@ import { mkdtemp, readdir, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
+import { discoverMigrationTenantTables } from "../scripts/expected-tenant-tables.mjs";
 
 const root = new URL("../", import.meta.url);
 const verifier = fileURLToPath(new URL("scripts/verify-runtime-evidence.sh", root));
@@ -125,6 +126,49 @@ test("tenant-scoped helper columns contribute every created table to the RLS man
     assert.ok(tenantTables.includes(table), table + " must be covered by forced RLS inventory");
   }
   assert.ok(!tenantTables.includes("self_service_onboarding_requests"));
+});
+
+test("literal loop-created tenant tables contribute to the exact inventory", () => {
+  for (const table of [
+    "sports", "teams", "team_memberships",
+    "question_bank_items", "question_bank_blueprints", "question_bank_assemblies", "question_bank_item_results",
+    "student_digital_id_print_batches", "staff_digital_id_print_batches",
+  ]) {
+    assert.ok(tenantTables.includes(table), table + " must be covered by forced RLS inventory");
+  }
+});
+
+test("nested helper columns scope every literal-loop table without including globals", () => {
+  const migration = `<?php
+return new class {
+    public function up(): void
+    {
+        Schema::create('global_records', function (Blueprint $table): void {
+            $table->uuid('id');
+        });
+        foreach (['scoped_first', 'scoped_second'] as $name) {
+            Schema::create($name, function (Blueprint $table): void {
+                $this->commonColumns($table);
+            });
+        }
+    }
+    private function commonColumns(Blueprint $table): void
+    {
+        $this->scopeColumns($table);
+    }
+    private function scopeColumns(Blueprint $table): void
+    {
+        $table->foreignUuid('tenant_id');
+    }
+};`;
+  assert.deepEqual([...discoverMigrationTenantTables(migration, "fixture.php")].sort(), ["scoped_first", "scoped_second"]);
+});
+
+test("unexpected tables are rejected from the exact runtime inventory", async () => {
+  const directory = await makeEvidence({
+    "rls-policy-inventory.txt": rlsInventory + `unexpected_table|t|t|1|tenant_isolation|PERMISSIVE|ALL|${canonicalPolicy}|${canonicalPolicy}\n`,
+  });
+  assert.notEqual(verify(directory).status, 0);
 });
 
 test("synthetic complete runtime evidence is promotable", async () => {

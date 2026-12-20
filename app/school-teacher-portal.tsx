@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { watchPortalSessionExpiry } from "./portal-session-expiry.mjs";
 import type { AcademicAttendanceViewDocument, AcademicTimetableViewDocument, AcademicOperationsOverviewDocument } from "../packages/api-contracts/generated/typescript/academic-operations-client";
 import type { SchoolSession } from "./school-session";
 import { canAccessSchoolRoute, hasSchoolAbility, schoolPermissionAbility } from "./school-route-access";
@@ -18,14 +19,10 @@ export default function SchoolTeacherPortal({ session }: { session: SchoolSessio
   useEffect(() => {
     let active = true;
     const deadline = Date.parse(session.expiresAt);
-    const checkExpiry = () => {
-      if (!Number.isFinite(deadline) || Date.now() >= deadline) {
-        setExpired(session);
-        setSnapshot(null);
-      }
-    };
-    checkExpiry();
-    const timer = window.setInterval(checkExpiry, 1000);
+    const stopExpiry = watchPortalSessionExpiry(deadline, () => {
+      setExpired(session);
+      setSnapshot(null);
+    });
     const permitted = (name: string) => hasSchoolAbility(session.abilities, schoolPermissionAbility(name));
     const read = <T,>(permission: string, request: () => Promise<T>) => permitted(permission) ? request().catch(() => null) : Promise.resolve(null);
     if (Number.isFinite(deadline) && Date.now() < deadline) {
@@ -48,9 +45,9 @@ export default function SchoolTeacherPortal({ session }: { session: SchoolSessio
         });
       });
     }
-    return () => { active = false; window.clearInterval(timer); };
+    return () => { active = false; stopExpiry(); };
   }, [session, revision]);
-  if (expired === session || !Number.isFinite(Date.parse(session.expiresAt)) || Date.now() >= Date.parse(session.expiresAt)) return <section className="school-route-error" role="alert">Session expired. Sign in again.</section>;
+  if (expired === session || !Number.isFinite(Date.parse(session.expiresAt))) return <section className="school-route-error" role="alert">Session expired. Sign in again.</section>;
   const current = snapshot?.session === session && snapshot.revision === revision ? snapshot : null;
   const refresh = () => { setSnapshot(null); setRevision(value => value + 1); };
   if (!current) return <section className="school-loading-card" role="status">Loading teaching dashboard…</section>;

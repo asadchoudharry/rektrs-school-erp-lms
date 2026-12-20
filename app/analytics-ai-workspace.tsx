@@ -3,7 +3,7 @@
 import {
   Activity, AlertTriangle, ArrowRight, BadgeCheck, BarChart3, BrainCircuit, Cable, CheckCircle2,
   ChevronRight, CircleAlert, DatabaseZap, Fingerprint, Gauge, KeyRound, Languages, LoaderCircle,
-  LockKeyhole, PackageCheck, RefreshCcw, ShieldCheck, Sparkles, Target, UserCheck, Workflow,
+  LockKeyhole, PackageCheck, RefreshCcw, ShieldCheck, Target, UserCheck, Workflow,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type {

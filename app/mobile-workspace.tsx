@@ -38,7 +38,6 @@ import {
   Wifi,
   WifiOff,
   WalletCards,
-  X,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type {

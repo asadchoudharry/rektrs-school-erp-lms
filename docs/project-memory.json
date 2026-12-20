@@ -344,6 +344,17 @@
       ]
     }
   ],
+  "a1_acceptance_candidate": {
+    "branch": "chatgpt/a1-acceptance",
+    "base_commit": "221343f891e4abd0031a98edbea98824ac792d8d",
+    "source_lint": "passed_on_retrieved_lint_sources",
+    "focused_source_regression": "48_passed",
+    "source_migrations": 84,
+    "expected_tenant_tables": 388,
+    "source_inventory_sha256": "63bd2f9e435427da4b44a131c29bde8cb5fe6ae906144b5791d8d63d06d3b1d3",
+    "runtime_and_full_build": "not_accepted",
+    "limitation": "PHP, Composer, Docker and complete checkout unavailable; synthetic RLS verification is not live database evidence."
+  },
   "checkpoint_history": [
     {
       "version": 45,

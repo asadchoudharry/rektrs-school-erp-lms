@@ -215,7 +215,7 @@ function Communications({ document, capabilities, busyKey, runAction, reload, cl
   const [editing, setEditing] = useState<{ id: string; body: string } | null>(null);
   const [form, setForm] = useState({ name: "", kind: "announcement", templateKey: "", consentBasis: "contract", timezone: "Asia/Karachi", quietStart: "20:00", quietEnd: "08:00", scheduledFor: "", channels: ["sms"] as string[] });
   const toggle = (channel: string) => setForm((current) => ({ ...current, channels: current.channels.includes(channel) ? current.channels.filter((item) => item !== channel) : [...current.channels, channel] }));
-  const refreshAdmin = useCallback(async () => {
+  const refreshAdmin = useCallback(async (isCurrent = () => true) => {
     setTemplateState({ loading: true, error: "" });
     const canReadTemplates = capabilities.manage_templates || capabilities.publish_templates;
     const canReadProvider = capabilities.manage_providers && capabilities.manage_finance_gateways;
@@ -223,6 +223,7 @@ function Communications({ document, capabilities, busyKey, runAction, reload, cl
       canReadTemplates ? client.getCommunicationTemplates() : Promise.resolve({ data: [] as CommunicationTemplate[] }),
       canReadProvider ? client.getSendqonSandboxProfile() : Promise.resolve({ data: { profile: null, service_actors: [] as Array<{ id: string; label: string }> } }),
     ]);
+    if (!isCurrent()) return;
     if (templateResult.status === "fulfilled") setTemplates(templateResult.value.data);
     if (profileResult.status === "fulfilled") {
       setProfile(profileResult.value.data.profile);
@@ -234,7 +235,11 @@ function Communications({ document, capabilities, busyKey, runAction, reload, cl
       error: failures.length ? "Some communication settings are unavailable to this role. Authorized sections remain usable." : "",
     });
   }, [capabilities.manage_finance_gateways, capabilities.manage_providers, capabilities.manage_templates, capabilities.publish_templates, client]);
-  useEffect(() => { void refreshAdmin(); }, [refreshAdmin]);
+  useEffect(() => {
+    let active = true;
+    const timer = window.setTimeout(() => { void refreshAdmin(() => active); }, 0);
+    return () => { active = false; window.clearTimeout(timer); };
+  }, [refreshAdmin]);
   const createTemplate = async (event: FormEvent) => {
     event.preventDefault();
     await runAction("create-sms-template", async () => {

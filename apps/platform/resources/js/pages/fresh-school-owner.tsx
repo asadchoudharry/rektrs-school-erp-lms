@@ -30,14 +30,17 @@ export default function FreshSchoolOwner() {
   const liveSession = useRef<LimitedOwnerSession | null>(null);
 
   useEffect(() => {
-    const values = new URLSearchParams(window.location.hash.slice(1));
-    const tenant = values.get("tenant_id");
-    const invitation = values.get("invitation_id");
-    const secret = values.get("invitation_token");
-    if (tenant && invitation && secret) {
-      setTenantId(tenant); setInvitationId(invitation); setInvitationToken(secret);
-      window.history.replaceState(null, "", window.location.pathname);
-    }
+    const timer = window.setTimeout(() => {
+      const values = new URLSearchParams(window.location.hash.slice(1));
+      const tenant = values.get("tenant_id");
+      const invitation = values.get("invitation_id");
+      const secret = values.get("invitation_token");
+      if (tenant && invitation && secret) {
+        setTenantId(tenant); setInvitationId(invitation); setInvitationToken(secret);
+        window.history.replaceState(null, "", window.location.pathname);
+      }
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, []);
 
   useEffect(() => () => {
