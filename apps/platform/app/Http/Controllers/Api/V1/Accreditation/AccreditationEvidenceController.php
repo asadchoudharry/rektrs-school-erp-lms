@@ -53,14 +53,15 @@ final class AccreditationEvidenceController extends Controller
             ]);
         }
 
-        $artifacts = $documents->available($tenantContext->tenantId(), $institutionId)
-            ->map(fn (object $artifact): array => [
+        $artifacts = [];
+        foreach ($documents->available($tenantContext->tenantId(), $institutionId) as $artifact) {
+            $artifacts[] = [
                 'id' => (string) $artifact->id,
                 'media_type' => $artifact->media_type,
                 'rendered_at' => $artifact->rendered_at,
                 'expires_at' => $artifact->expires_at,
-            ])
-            ->values();
+            ];
+        }
 
         return response()->json(['data' => $artifacts]);
     }
@@ -88,9 +89,13 @@ final class AccreditationEvidenceController extends Controller
             ->orderByDesc('submitted_at');
 
         $items = $query->paginate((int) ($input['per_page'] ?? 25));
+        $data = [];
+        foreach ($items as $item) {
+            $data[] = $this->itemDocument($item);
+        }
 
         return response()->json([
-            'data' => $items->getCollection()->map(fn (AccreditationEvidenceItem $item): array => $this->itemDocument($item))->values(),
+            'data' => $data,
             'meta' => [
                 'page' => $items->currentPage(),
                 'per_page' => $items->perPage(),
@@ -155,24 +160,26 @@ final class AccreditationEvidenceController extends Controller
             ->visibleToCampus($tenantContext->campusId())
             ->firstOrFail();
 
-        $events = AccreditationEvidenceEvent::query()
+        $events = [];
+        foreach (AccreditationEvidenceEvent::query()
             ->where('evidence_item_id', $item->getKey())
             ->orderBy('occurred_at')
-            ->get()
-            ->map(fn (AccreditationEvidenceEvent $event): array => [
+            ->get() as $event) {
+            $events[] = [
                 'id' => (string) $event->getKey(),
                 'event_code' => $event->event_code,
                 'from_status' => $event->from_status,
                 'to_status' => $event->to_status,
                 'revision' => $event->revision,
                 'comment' => $event->comment,
-                'occurred_at' => $event->occurred_at?->toIso8601String(),
-            ])
-            ->values();
+                'occurred_at' => $event->occurred_at->toIso8601String(),
+            ];
+        }
 
         return response()->json(['data' => $events]);
     }
 
+    /** @return array<string, mixed> */
     private function itemDocument(AccreditationEvidenceItem $item): array
     {
         return [
@@ -188,7 +195,7 @@ final class AccreditationEvidenceController extends Controller
                 'document_artifact_id' => (string) $item->document_artifact_id,
                 'revision' => $item->revision,
                 'status' => $item->status,
-                'submitted_at' => $item->submitted_at?->toIso8601String(),
+                'submitted_at' => $item->submitted_at->toIso8601String(),
                 'reviewed_at' => $item->reviewed_at?->toIso8601String(),
                 'review_code' => $item->review_code,
                 'review_comment' => $item->review_comment,
