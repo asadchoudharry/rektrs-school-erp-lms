@@ -1,7 +1,7 @@
 <?php
 
-use App\Providers\AdmissionsFinanceWorkspaceRouteServiceProvider;
 use App\Providers\AccreditationEvidenceRouteServiceProvider;
+use App\Providers\AdmissionsFinanceWorkspaceRouteServiceProvider;
 use App\Providers\AppServiceProvider;
 use App\Providers\Filament\PlatformPanelProvider;
 use App\Providers\LmsWorkspaceRouteServiceProvider;
