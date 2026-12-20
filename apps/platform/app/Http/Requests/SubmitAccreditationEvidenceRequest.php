@@ -18,6 +18,7 @@ final class SubmitAccreditationEvidenceRequest extends FormRequest
         return $this->user()?->can('accreditation.evidence.submit') ?? false;
     }
 
+    /** @return array<string, list<mixed>> */
     public function rules(): array
     {
         return [
