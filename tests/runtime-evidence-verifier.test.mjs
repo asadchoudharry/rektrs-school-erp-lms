@@ -219,3 +219,23 @@ test("a missing persistent-worker receipt is rejected", async () => {
   const directory = await makeEvidence({ "worker-probe.txt": "worker-probe|dispatched|pending\n" });
   assert.notEqual(verify(directory).status, 0);
 });
+
+test("a missing helper-created tenant table is rejected despite valid remaining policies", async () => {
+  const directory = await makeEvidence({
+    "rls-policy-inventory.txt": rlsInventory.split("\n")
+      .filter((line) => !line.startsWith("cafeteria_menus|")).join("\n"),
+  });
+  const verification = verify(directory);
+  assert.notEqual(verification.status, 0);
+  assert.match(verification.stderr, /exact tenant-table source manifest/);
+});
+
+test("an unexpected tenant table is rejected even with a valid canonical policy", async () => {
+  const directory = await makeEvidence({
+    "rls-policy-inventory.txt": rlsInventory +
+      `unexpected_tenant_table|t|t|1|tenant_isolation|PERMISSIVE|ALL|${canonicalPolicy}|${canonicalPolicy}\n`,
+  });
+  const verification = verify(directory);
+  assert.notEqual(verification.status, 0);
+  assert.match(verification.stderr, /exact tenant-table source manifest/);
+});
