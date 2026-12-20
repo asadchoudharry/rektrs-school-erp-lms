@@ -3,8 +3,8 @@
 use App\Domain\Finance\Actions\IssueGatewayCredentialToken;
 use App\Domain\Finance\Contracts\MerchantGatewayAdapter;
 use App\Domain\Finance\Models\PaymentGatewayProfile;
-use App\Domain\Finance\Support\MerchantGatewayRegistry;
 use App\Domain\Finance\Support\GatewayCredentialVault;
+use App\Domain\Finance\Support\MerchantGatewayRegistry;
 use App\Domain\Identity\Models\TenantMembership;
 use App\Models\User;
 use App\Support\Tenancy\PostgresTenantScope;

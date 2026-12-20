@@ -12,7 +12,7 @@ use Illuminate\Support\Str;
 
 final class GatewayCredentialVault
 {
-    private function tokenQuery(PaymentGatewayProfile $profile): ?\Illuminate\Database\Eloquent\Builder
+    private function tokenQuery(PaymentGatewayProfile $profile): ?Builder
     {
         $context = app(TenantContext::class);
         $reference = $profile->getAttribute('secret_reference');
