@@ -5,8 +5,11 @@ namespace App\Domain\Accreditation\Support;
 final class AccreditationEvidenceState
 {
     public const SUBMITTED = 'submitted';
+
     public const ACCEPTED = 'accepted';
+
     public const REVISION_REQUIRED = 'revision_required';
+
     public const REJECTED = 'rejected';
 
     public static function canTransition(?string $from, string $to): bool
@@ -23,6 +26,7 @@ final class AccreditationEvidenceState
         };
     }
 
+    /** @return list<string> */
     public static function statuses(): array
     {
         return [
