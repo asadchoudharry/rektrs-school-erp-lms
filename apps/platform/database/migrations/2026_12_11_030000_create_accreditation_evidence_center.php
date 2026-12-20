@@ -70,8 +70,8 @@ return new class extends Migration
                 DB::statement("ALTER TABLE {$table} FORCE ROW LEVEL SECURITY");
                 DB::statement(
                     "CREATE POLICY tenant_isolation ON {$table} ".
-                    "USING (tenant_id::text = current_setting('app.tenant_id', true)) ".
-                    "WITH CHECK (tenant_id::text = current_setting('app.tenant_id', true))",
+                    "USING (tenant_id::text = nullif(current_setting('app.tenant_id', true), '')) ".
+                    "WITH CHECK (tenant_id::text = nullif(current_setting('app.tenant_id', true), ''))",
                 );
             }
         }
