@@ -5,8 +5,16 @@ namespace App\Domain\Accreditation\Models;
 use App\Domain\Shared\Models\TenantModel;
 use Illuminate\Database\Eloquent\Builder;
 
+/**
+ * @property-read \Carbon\CarbonImmutable $submitted_at
+ * @property-read \Carbon\CarbonImmutable|null $reviewed_at
+ */
 final class AccreditationEvidenceItem extends TenantModel
 {
+    /**
+     * @param  Builder<AccreditationEvidenceItem>  $query
+     * @return Builder<AccreditationEvidenceItem>
+     */
     public function scopeVisibleToCampus(Builder $query, ?string $campusId): Builder
     {
         if ($campusId === null) {
