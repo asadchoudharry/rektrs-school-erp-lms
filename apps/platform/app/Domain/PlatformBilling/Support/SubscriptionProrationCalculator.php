@@ -113,7 +113,8 @@ final class SubscriptionProrationCalculator
         }
 
         $negative = $delta < 0;
-        $absolute = abs($delta);
+        // Non-negative plan prices guarantee the delta cannot be PHP_INT_MIN.
+        $absolute = (int) abs($delta);
 
         // Split quotient/remainder before multiplication so even large
         // integer-minor-unit prices cannot overflow an intermediate product.

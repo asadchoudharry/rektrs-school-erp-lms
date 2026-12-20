@@ -14,7 +14,7 @@ use Illuminate\Validation\ValidationException;
 
 final class PublishFeePlan
 {
-    /** @param array<string, mixed> $input */
+    /** @param  array<string, mixed>  $input */
     public function handle(User $actor, array $input): FeePlan
     {
         Gate::forUser($actor)->authorize('finance.fee_plans.publish');
@@ -186,7 +186,7 @@ final class PublishFeePlan
         }, attempts: 3);
     }
 
-    /** @param array<string, mixed> $input */
+    /** @param  array<string, mixed>  $input */
     private function inputFingerprint(array $input): string
     {
         $lines = [];
@@ -278,7 +278,7 @@ final class PublishFeePlan
         return $lines;
     }
 
-    /** @param array<string, mixed> $value */
+    /** @param  array<string, mixed>  $value */
     private function fingerprint(array $value): string
     {
         return hash('sha256', json_encode($this->canonicalize($value), JSON_THROW_ON_ERROR));

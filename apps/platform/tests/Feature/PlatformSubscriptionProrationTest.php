@@ -42,15 +42,15 @@ function platformSubscriptionProrationFixture(
 
     $requester = User::query()->create([
         'name' => 'Platform Finance Requester',
-        'email' => 'platform-proration-requester-'.Str::lower((string) Str::uuid()).'@example.test',
-        'password' => 'not-used-in-test',
+        'email' => 'platform-proration-requester-'.Str::lower((string) Str::uuid()).'@example.com',
+        'password' => 'fixture-password-not-a-secret',
         'platform_role' => 'platform_finance_admin',
         'email_verified_at' => now(),
     ]);
     $approver = User::query()->create([
         'name' => 'Platform Super Approver',
-        'email' => 'platform-proration-approver-'.Str::lower((string) Str::uuid()).'@example.test',
-        'password' => 'not-used-in-test',
+        'email' => 'platform-proration-approver-'.Str::lower((string) Str::uuid()).'@example.com',
+        'password' => 'fixture-password-not-a-secret',
         'platform_role' => 'platform_super_admin',
         'email_verified_at' => now(),
     ]);
@@ -309,7 +309,6 @@ it('rounds a one-minor-unit downgrade symmetrically without floating point', fun
 
     expect($result['delta_minor'])->toBe(-1);
 });
-
 
 it('allows only one pending or scheduled change per subscription', function (): void {
     $runtime = platformSubscriptionProrationFixture('one-pending-change');

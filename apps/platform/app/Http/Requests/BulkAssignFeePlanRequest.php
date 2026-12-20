@@ -11,6 +11,7 @@ final class BulkAssignFeePlanRequest extends FormRequest
         return $this->user()?->can('finance.fee_assignments.manage') ?? false;
     }
 
+    /** @return array<string, list<string>> */
     public function rules(): array
     {
         return [

@@ -99,7 +99,7 @@ function feeAssignmentFixture(string $label): array
     ];
 }
 
-/** @param array<string, mixed> $runtime */
+/** @param  array<string, mixed>  $runtime */
 function feeAssignmentAdditionalAccount(array $runtime, string $suffix): FamilyAccount
 {
     $householdId = (string) Str::uuid7();
@@ -131,8 +131,7 @@ function feeAssignmentAdditionalAccount(array $runtime, string $suffix): FamilyA
     return FamilyAccount::query()->findOrFail($accountId);
 }
 
-
-/** @param array<string, mixed> $input */
+/** @param  array<string, mixed>  $input */
 function feeAssignmentLegacyFingerprint(
     User $actor,
     FeePlan $plan,
@@ -225,8 +224,8 @@ it('rejects assignment-key reuse when the payload or authenticated actor changes
 
     $otherActor = User::query()->create([
         'name' => 'Independent Finance Operator',
-        'email' => 'fee-assignment-operator-'.Str::lower((string) Str::uuid()).'@example.test',
-        'password' => 'not-used-in-test',
+        'email' => 'fee-assignment-operator-'.Str::lower((string) Str::uuid()).'@example.com',
+        'password' => 'fixture-password-not-a-secret',
         'platform_role' => null,
         'email_verified_at' => now(),
     ]);
@@ -423,7 +422,6 @@ it('rejects a student who is not linked to the selected family household', funct
         ->and(DB::table('audit_events')->where('action', 'finance.fee_plan.assigned')->count())->toBe(0);
 });
 
-
 it('serves the fee assignment endpoint with created and exact-replay HTTP statuses', function (): void {
     $runtime = feeAssignmentFixture('http-replay');
     $headers = [
@@ -448,7 +446,6 @@ it('serves the fee assignment endpoint with created and exact-replay HTTP status
         ->and(DB::table('audit_events')->where('action', 'finance.fee_plan.assigned')->count())->toBe(1);
 });
 
-
 it('requires a published plan and matching active family-account currency', function (): void {
     $runtime = feeAssignmentFixture('plan-currency');
     $action = app(AssignFeePlan::class);
@@ -470,7 +467,6 @@ it('requires a published plan and matching active family-account currency', func
     expect(DB::table('fee_assignments')->count())->toBe(0)
         ->and(DB::table('audit_events')->where('action', 'finance.fee_plan.assigned')->count())->toBe(0);
 });
-
 
 it('bulk assigns selected family accounts atomically and replays every row exactly', function (): void {
     $runtime = feeAssignmentFixture('bulk-exact-replay');
@@ -634,7 +630,6 @@ it('serves bulk fee assignments with created and exact-replay HTTP results', fun
         ->and(DB::table('audit_events')->where('action', 'finance.fee_plan.assigned')->count())->toBe(2);
 });
 
-
 it('replays a committed request after its plan and family-account state changes', function (): void {
     $runtime = feeAssignmentFixture('stable-intent-replay');
     $input = feeAssignmentInput('fee-assignment-stable-intent-0001');
@@ -732,7 +727,6 @@ it('keeps the same assignment key isolated between different tenants', function 
         ->and(DB::table('fee_assignments')->where('assignment_key', $key)->count())->toBe(1);
 });
 
-
 it('returns per-row replay outcomes when a batch mixes committed and new assignments', function (): void {
     $runtime = feeAssignmentFixture('bulk-mixed-replay');
     $secondAccount = feeAssignmentAdditionalAccount($runtime, 'bulk-mixed-second');
@@ -766,7 +760,6 @@ it('returns per-row replay outcomes when a batch mixes committed and new assignm
         ->and(DB::table('fee_assignments')->count())->toBe(2)
         ->and(DB::table('audit_events')->where('action', 'finance.fee_plan.assigned')->count())->toBe(2);
 });
-
 
 it('fails closed when a replay record declares an unknown fingerprint version', function (): void {
     $runtime = feeAssignmentFixture('unknown-fingerprint-version');
@@ -889,7 +882,6 @@ it('rejects a bulk assignment batch above one hundred rows before locking or wri
         ->and(DB::table('audit_events')->where('action', 'finance.fee_plan.assigned')->count())->toBe(0);
 });
 
-
 it('records the fingerprint version in the immutable assignment audit event', function (): void {
     $runtime = feeAssignmentFixture('fingerprint-audit-version');
     $created = app(AssignFeePlan::class)->handle(
@@ -910,7 +902,6 @@ it('records the fingerprint version in the immutable assignment audit event', fu
         ->and($metadata['request_fingerprint'])->toMatch('/^[a-f0-9]{64}$/')
         ->and(DB::table('audit_events')->where('action', 'finance.fee_plan.assigned')->count())->toBe(1);
 });
-
 
 it('fails closed when immutable assignment audit fingerprint evidence does not match', function (): void {
     $runtime = feeAssignmentFixture('audit-fingerprint-drift');
@@ -945,4 +936,3 @@ it('fails closed when immutable assignment audit fingerprint evidence does not m
     expect(DB::table('fee_assignments')->count())->toBe(1)
         ->and(DB::table('audit_events')->where('action', 'finance.fee_plan.assigned')->count())->toBe(1);
 });
-

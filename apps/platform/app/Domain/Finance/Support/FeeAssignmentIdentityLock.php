@@ -20,7 +20,7 @@ final class FeeAssignmentIdentityLock
      * Acquire assignment identities in a stable order before any family-account
      * or fee-plan row locks. Bulk and single assignment paths share this order.
      *
-     * @param list<string> $hashes
+     * @param  list<mixed>  $hashes
      */
     public function lockHashes(
         string $tenantId,
@@ -31,12 +31,14 @@ final class FeeAssignmentIdentityLock
             throw new InvalidArgumentException('Tenant identity is required for fee-assignment locking.');
         }
 
-        $hashes = array_values(array_unique($hashes));
+        $validatedHashes = [];
         foreach ($hashes as $hash) {
             if (! is_string($hash) || preg_match('/^[a-f0-9]{64}$/', $hash) !== 1) {
                 throw new InvalidArgumentException('Fee-assignment lock identities must be SHA-256 hashes.');
             }
+            $validatedHashes[] = $hash;
         }
+        $hashes = array_values(array_unique($validatedHashes));
         sort($hashes, SORT_STRING);
 
         $connection ??= DB::connection();

@@ -12,6 +12,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use InvalidArgumentException;
+use stdClass;
 
 final class RequestSubscriptionChange
 {
@@ -21,7 +23,8 @@ final class RequestSubscriptionChange
     ) {}
 
     /**
-     * @return array{change:object,replayed:bool}
+     * @param  array<string, mixed>  $input
+     * @return array{change:stdClass,replayed:bool}
      */
     public function handle(User $actor, string $subscriptionId, array $input): array
     {
@@ -111,7 +114,7 @@ final class RequestSubscriptionChange
                 ->first();
             abort_unless($targetVersion, 404);
 
-            $tenant = DB::table('tenants')->where('id', $tenantId)->first();
+            $tenant = DB::table('tenants')->where('id', $tenantId)->firstOrFail();
             if ($targetVersion->currency !== $tenant->currency) {
                 throw ValidationException::withMessages([
                     'to_plan_version_id' => 'Plan-version currency must match the tenant billing currency.',
@@ -171,7 +174,7 @@ final class RequestSubscriptionChange
                     anchor: $anchor,
                     at: $calculatedAt,
                 );
-            } catch (\InvalidArgumentException $exception) {
+            } catch (InvalidArgumentException $exception) {
                 throw ValidationException::withMessages(['subscription' => $exception->getMessage()]);
             }
 
@@ -258,7 +261,7 @@ final class RequestSubscriptionChange
             ]);
 
             return [
-                'change' => DB::table('subscription_change_requests')->where('id', $id)->first(),
+                'change' => DB::table('subscription_change_requests')->where('id', $id)->firstOrFail(),
                 'replayed' => false,
             ];
         }, attempts: 3);
@@ -277,10 +280,10 @@ final class RequestSubscriptionChange
     }
 
     /**
-     * @param array<string, mixed> $input
+     * @param  array<string, mixed>  $input
      */
     private function matchesLegacyReplay(
-        object $existing,
+        stdClass $existing,
         string $tenantId,
         string $subscriptionId,
         User $actor,

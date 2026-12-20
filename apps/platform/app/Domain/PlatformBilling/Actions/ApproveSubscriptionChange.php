@@ -163,7 +163,7 @@ final class ApproveSubscriptionChange
                 'occurred_at' => now(),
             ]);
 
-            return DB::table('subscription_change_requests')->where('id', $changeId)->first();
+            return DB::table('subscription_change_requests')->where('id', $changeId)->firstOrFail();
         }, attempts: 3);
     }
 }

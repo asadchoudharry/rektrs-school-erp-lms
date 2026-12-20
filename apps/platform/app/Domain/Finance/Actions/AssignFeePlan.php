@@ -7,17 +7,19 @@ use App\Domain\ControlPlane\Models\AuditEvent;
 use App\Domain\Finance\Models\FamilyAccount;
 use App\Domain\Finance\Models\FeeAssignment;
 use App\Domain\Finance\Models\FeePlan;
+use App\Domain\Finance\Support\FeeAssignmentIdentityLock;
 use App\Domain\Sis\Models\Student;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
+use JsonException;
 
 final class AssignFeePlan
 {
     /**
-     * @param  array<string, mixed>  $input
+     * @param  array<array-key, mixed>  $input
      * @return array{assignment:FeeAssignment,replayed:bool}
      */
     public function handle(User $actor, FeePlan $plan, FamilyAccount $account, array $input): array
@@ -62,7 +64,7 @@ final class AssignFeePlan
             $tenantId,
         ): array {
             // Serialize the absent-row case before reading or creating the assignment.
-            app(\App\Domain\Finance\Support\FeeAssignmentIdentityLock::class)
+            app(FeeAssignmentIdentityLock::class)
                 ->lockHashes($tenantId, [$assignmentKeyHash]);
 
             $existing = FeeAssignment::query()
@@ -71,7 +73,7 @@ final class AssignFeePlan
                 ->first();
 
             if ($existing !== null) {
-                $evidence = $existing->evidence;
+                $evidence = $existing->getAttribute('evidence');
                 $recordedFingerprint = is_array($evidence)
                     ? ($evidence['request_fingerprint'] ?? null)
                     : null;
@@ -283,7 +285,7 @@ final class AssignFeePlan
 
         try {
             $metadata = json_decode($event->metadata, true, flags: JSON_THROW_ON_ERROR);
-        } catch (\JsonException) {
+        } catch (JsonException) {
             return false;
         }
 
@@ -302,10 +304,11 @@ final class AssignFeePlan
     }
 
     /**
-     * @param array<string, mixed> $input
      * Hash the caller's stable intent, not mutable plan/account attributes.
      * A retry with the same key and payload must return the original result
      * even if the referenced plan or account changed after the first commit.
+     *
+     * @param  array<array-key, mixed>  $input
      */
     private function requestFingerprint(
         User $actor,
@@ -342,6 +345,7 @@ final class AssignFeePlan
         ]), JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
     }
 
+    /** @param  array<array-key, mixed>  $input */
     private function legacyRequestFingerprint(
         User $actor,
         TenantContext $context,

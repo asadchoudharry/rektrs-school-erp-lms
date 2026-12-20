@@ -4,6 +4,7 @@ namespace App\Domain\Finance\Actions;
 
 use App\Contracts\Tenancy\TenantContext;
 use App\Domain\Finance\Models\FamilyAccount;
+use App\Domain\Finance\Models\FeeAssignment;
 use App\Domain\Finance\Models\FeePlan;
 use App\Domain\Finance\Support\FeeAssignmentIdentityLock;
 use App\Models\User;
@@ -19,8 +20,8 @@ final class BulkAssignFeePlan
     ) {}
 
     /**
-     * @param array<string, mixed> $input
-     * @return array{assignments:list<array{assignment:mixed,replayed:bool}>,created_count:int,replayed_count:int}
+     * @param  array<string, mixed>  $input
+     * @return array{assignments:list<array{assignment:FeeAssignment,replayed:bool}>,created_count:int,replayed_count:int}
      */
     public function handle(User $actor, FeePlan $plan, array $input): array
     {
@@ -36,6 +37,7 @@ final class BulkAssignFeePlan
         $assignmentHashes = [];
         $accountIds = [];
         $seenTargets = [];
+        $validatedItems = [];
         foreach ($items as $index => $item) {
             if (! is_array($item)) {
                 throw ValidationException::withMessages([
@@ -71,6 +73,7 @@ final class BulkAssignFeePlan
             $seenTargets[$target] = true;
             $assignmentHashes[] = hash('sha256', $assignmentKey);
             $accountIds[] = $familyAccountId;
+            $validatedItems[] = $item;
         }
 
         if (count(array_unique($assignmentHashes)) !== count($assignmentHashes)) {
@@ -87,7 +90,7 @@ final class BulkAssignFeePlan
             $accountIds,
             $actor,
             $assignmentHashes,
-            $items,
+            $validatedItems,
             $plan,
             $tenantId,
         ): array {
@@ -124,7 +127,7 @@ final class BulkAssignFeePlan
             $createdCount = 0;
             $replayedCount = 0;
 
-            foreach ($items as $item) {
+            foreach ($validatedItems as $item) {
                 $accountId = (string) $item['family_account_id'];
                 $account = $accounts->get($accountId);
                 if (! $account instanceof FamilyAccount) {
