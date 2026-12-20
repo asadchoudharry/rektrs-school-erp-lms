@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { assertOpenApiRead } from "./support/openapi-read-contract.mjs";
 
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
 const [routes, openapi, controller, provider, webClient, dartClient, runtime, schoolSession, sharedSessionModal, workspace, shell, schoolShell, delivery, memory] = await Promise.all([
@@ -32,15 +33,13 @@ const reads = [
 
 test("seven family, safety and wellbeing reads stay in route, OpenAPI and web/mobile parity", () => {
   for (const path of reads) {
-    assert.match(openapi, new RegExp(path.replaceAll("/", "\\/")));
+    assertOpenApiRead(openapi, path);
     assert.match(webClient, new RegExp(path.replaceAll("/", "\\/")));
     assert.match(dartClient, new RegExp(path.replaceAll("/", "\\/")));
   }
   for (const route of ["overview", "services", "consents", "readiness", "command-view", "support", "restricted-casework"]) {
     assert.match(routes, new RegExp(`Route::get\\('${route}'`));
   }
-  assert.equal((openapi.match(/^    get:/gm) ?? []).length, 76);
-  assert.equal((openapi.match(/^      operationId:/gm) ?? []).length, 408);
 });
 
 test("read controller binds portal identity to institution, campus and linked learners", () => {

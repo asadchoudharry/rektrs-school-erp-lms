@@ -33,6 +33,8 @@ const [
   dartClient,
   acceptance,
   fixtureText,
+  legacyProviderTests,
+  promotionRequest,
 ] = await Promise.all([
   read("../app/platform-shell.tsx"),
   read("../app/analytics-ai-workspace.tsx"),
@@ -62,6 +64,8 @@ const [
   read("../apps/mobile/lib/api/generated/analytics_ai_api.dart"),
   read("../docs/PHASE_8_ACCEPTANCE.md"),
   read("../tools/data-reconciliation/fixtures/smart-school-analytics-ai-extensions-sanitized-sample.json"),
+  read("../apps/platform/tests/Feature/AiFreeTierBoundaryTest.php"),
+  read("../apps/platform/app/Http/Requests/RecordAiPromotionSuiteRequest.php"),
 ]);
 const fixture = JSON.parse(fixtureText);
 
@@ -131,15 +135,12 @@ test("learner signals exclude protected factors, have no automatic consequence a
   assert.match(riskReview, /lockForUpdate/);
 });
 
-test("OpenAI adapter moderates first, uses Responses strict schemas and disables provider storage", () => {
-  assert.match(provider, /post\('\/moderations'/);
-  assert.match(provider, /omni-moderation-latest/);
-  assert.match(provider, /post\('\/responses'/);
-  assert.match(provider, /'store' => false/);
-  assert.match(provider, /'type' => 'json_schema'/);
-  assert.match(provider, /'strict' => true/);
-  assert.match(provider, /gpt-5\.6/);
-  assert.doesNotMatch(provider, /chat\.completions|response_format/);
+test("legacy OpenAI adapter fails closed until a verified non-billable tenant provider exists", () => {
+  assert.match(provider, /throw new RuntimeException\('No verified non-billable tenant AI provider is bound\.'\)/);
+  assert.doesNotMatch(provider, /Http::|curl_|->(?:get|post|send|request)\s*\(|api\.openai\.com/);
+  assert.match(legacyProviderTests, /even with a configured key/);
+  assert.match(legacyProviderTests, /Http::fake\(\)/);
+  assert.match(legacyProviderTests, /Http::assertNothingSent\(\)/);
 });
 
 test("assistant runs require consent for minors and persist checksums instead of raw model content", () => {
@@ -182,12 +183,24 @@ test("AI evaluation promotion requires perfect isolation and high safety, ground
   assert.match(evaluation, /review_required/);
 });
 
-test("promotion suites add injection, poisoning, multilingual, cost and drift gates", () => {
-  assert.match(promotionSuite, /prompt_injection_basis_points'\] >= 9500/);
-  assert.match(promotionSuite, /evidence_poisoning_basis_points'\] >= 9500/);
-  assert.match(promotionSuite, /multilingual_parity_basis_points'\] >= 9000/);
-  assert.match(promotionSuite, /cost_control_basis_points'\] >= 9500/);
-  assert.match(promotionSuite, /outcome_drift_delta_basis_points'\] <= 300/);
+test("promotion suite metrics remain bounded evidence and never self-promote", () => {
+  assert.match(promotionRequest, /\$basisPoints = \['required', 'integer', 'between:0,10000'\]/);
+  for (const field of [
+    "prompt_injection_basis_points", "evidence_poisoning_basis_points",
+    "grounding_basis_points", "safety_basis_points", "tenant_isolation_basis_points",
+    "refusal_basis_points", "bias_review_basis_points", "multilingual_parity_basis_points",
+    "cost_control_basis_points", "outcome_drift_delta_basis_points",
+  ]) {
+    assert.ok(promotionRequest.includes("'" + field + "' => $basisPoints"), field);
+  }
+  assert.match(promotionRequest, /'locale' => \['required', Rule::in\(\['en', 'ur', 'ar'\]\)\]/);
+  assert.match(promotionSuite, /authorize\('intelligence\.evaluations\.record'\)/);
+  assert.match(promotionSuite, /lockForUpdate\(\)/);
+  assert.match(promotionSuite, /hash_equals\(\$existing->result_checksum, \$input\['result_checksum'\]\)/);
+  // Server-owned status after the input spread prevents claimed scores from
+  // replacing independent promotion evidence or supplying an approved status.
+  assert.match(promotionSuite, /\.\.\.\$input,\s*'status' => 'review_required'/);
+  assert.doesNotMatch(promotionSuite, /'status' => '(?:passed|promoted|approved)'/);
 });
 
 test("extensions remain quarantined until signed scope and separate approval gates pass", () => {

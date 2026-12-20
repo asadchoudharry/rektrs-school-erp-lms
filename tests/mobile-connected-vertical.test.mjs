@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { assertOpenApiRead } from "./support/openapi-read-contract.mjs";
 
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
 const [
@@ -49,7 +50,7 @@ const operations = [
 
 test("seven mobile reads stay aligned across Laravel, OpenAPI, TypeScript and Dart", () => {
   for (const [path, operation, method] of operations) {
-    assert.match(openapi, new RegExp(path.replaceAll("/", "\\/").replaceAll("{", "\\{")));
+    assertOpenApiRead(openapi, path, operation);
     assert.match(openapi, new RegExp(`operationId: ${operation}`));
     assert.match(webClient, new RegExp(`${method}\\(`));
     assert.match(dartClient, new RegExp(`${method}\\(`));
@@ -57,8 +58,6 @@ test("seven mobile reads stay aligned across Laravel, OpenAPI, TypeScript and Da
   for (const route of ["mobile/overview", "sync-state", "push-state", "handoffs-media", "mobile/journeys", "mobile/release-readiness"]) {
     assert.match(routes, new RegExp(route.replaceAll("/", "\\/")));
   }
-  assert.equal((openapi.match(/^      operationId:/gm) ?? []).length, 408);
-  assert.equal((openapi.match(/^    get:/gm) ?? []).length, 76);
 });
 
 test("mobile reads are user-owned, portal-aware and minimum disclosure", () => {

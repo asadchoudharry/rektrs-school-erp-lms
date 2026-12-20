@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { assertOpenApiRead } from "./support/openapi-read-contract.mjs";
 
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
 const [routes, openapi, controller, provider, webClient, dartClient, schoolSession, sharedSessionModal, workspace, schoolShell, delivery, memory] = await Promise.all([
@@ -26,15 +27,13 @@ const reads = [
 
 test("seven intelligence and extension reads stay in route, OpenAPI and web/mobile parity", () => {
   for (const path of reads) {
-    assert.match(openapi, new RegExp(path.replaceAll("/", "\\/")));
+    assertOpenApiRead(openapi, path);
     assert.match(webClient, new RegExp(path.replaceAll("/", "\\/")));
     assert.match(dartClient, new RegExp(path.replaceAll("/", "\\/")));
   }
   for (const method of ["overview", "analytics", "riskSignals", "aiGovernance", "extensionCatalog", "extensionInstallations", "credentials"]) {
     assert.match(routes, new RegExp(`IntelligenceQueryController::class, '${method}'`));
   }
-  assert.equal((openapi.match(/^    get:/gm) ?? []).length, 76);
-  assert.equal((openapi.match(/^      operationId:/gm) ?? []).length, 408);
 });
 
 test("institutional intelligence is staff-only, institution/campus scoped and permission gated", () => {

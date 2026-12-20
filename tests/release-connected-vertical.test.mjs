@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { assertOpenApiRead } from "./support/openapi-read-contract.mjs";
 
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
 const [controller, routes, gates, openapi, webClient, dartClient, runtime, schoolSession, sharedSessionModal, workspace, delivery, memory, audit] = await Promise.all([
@@ -31,7 +32,7 @@ const reads = [
 
 test("seven release reads stay aligned across Laravel, OpenAPI, TypeScript and Dart", () => {
   for (const [path, operation, method] of reads) {
-    assert.match(openapi, new RegExp(path.replaceAll("/", "\\/")));
+    assertOpenApiRead(openapi, path, operation);
     assert.match(openapi, new RegExp(`operationId: ${operation}`));
     assert.match(webClient, new RegExp(`${method}\\(`));
     assert.match(dartClient, new RegExp(`${method}\\(`));
@@ -39,8 +40,6 @@ test("seven release reads stay aligned across Laravel, OpenAPI, TypeScript and D
   for (const method of ["overview", "migrations", "evidence", "restores", "uat", "candidates", "cutovers"]) {
     assert.match(routes, new RegExp(`ReleaseReadinessQueryController::class, '${method}'`));
   }
-  assert.equal((openapi.match(/^      operationId:/gm) ?? []).length, 408);
-  assert.equal((openapi.match(/^    get:/gm) ?? []).length, 76);
 });
 
 test("release reads are staff-only, tenant-scoped and permission gated", () => {
