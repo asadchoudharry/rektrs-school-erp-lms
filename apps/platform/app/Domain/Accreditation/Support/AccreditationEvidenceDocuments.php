@@ -10,6 +10,7 @@ use Illuminate\Validation\ValidationException;
 
 final class AccreditationEvidenceDocuments
 {
+    /** @return Collection<int, \stdClass> */
     public function available(string $tenantId, string $institutionId): Collection
     {
         return $this->query($tenantId, $institutionId)
@@ -23,7 +24,7 @@ final class AccreditationEvidenceDocuments
         string $tenantId,
         string $institutionId,
         bool $lockForUpdate = false,
-    ): object {
+    ): \stdClass {
         $query = $this->query($tenantId, $institutionId)
             ->where('artifact.id', $artifactId);
 
