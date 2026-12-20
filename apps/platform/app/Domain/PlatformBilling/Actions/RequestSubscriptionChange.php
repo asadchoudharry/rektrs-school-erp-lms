@@ -81,7 +81,9 @@ final class RequestSubscriptionChange
                 ->where('id', $subscriptionId)
                 ->lockForUpdate()
                 ->first();
-            abort_unless($subscription, 404);
+            if ($subscription === null) {
+                abort(404);
+            }
 
             if (! in_array($subscription->status, ['trialing', 'active', 'past_due'], true)) {
                 throw ValidationException::withMessages([
@@ -112,7 +114,9 @@ final class RequestSubscriptionChange
                 ->where('status', 'published')
                 ->lockForUpdate()
                 ->first();
-            abort_unless($targetVersion, 404);
+            if ($targetVersion === null) {
+                abort(404);
+            }
 
             $tenant = DB::table('tenants')->where('id', $tenantId)->firstOrFail();
             if ($targetVersion->currency !== $tenant->currency) {

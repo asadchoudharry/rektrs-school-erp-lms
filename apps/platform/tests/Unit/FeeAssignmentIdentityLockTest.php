@@ -10,4 +10,7 @@ it('rejects invalid fee assignment identity inputs before database access', func
 
     expect(fn () => $lock->lockHashes('fixture-tenant', [123]))
         ->toThrow(InvalidArgumentException::class);
+
+    expect(fn () => $lock->lockHashes('fixture-tenant', [[]]))
+        ->toThrow(InvalidArgumentException::class);
 });

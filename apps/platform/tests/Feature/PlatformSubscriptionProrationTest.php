@@ -12,6 +12,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 uses(RefreshDatabase::class);
 
@@ -386,4 +387,34 @@ it('uses the currently effective retired price when a newer published version is
 
     expect((int) $result['change']->proration_delta_minor)->toBe(6774)
         ->and($result['change']->proration_period_starts_at)->toContain('2026-12-01');
+});
+
+it('returns not found for missing subscription change references without creating billing records', function (): void {
+    $runtime = platformSubscriptionProrationFixture('missing-reference');
+    setPlatformProrationTime('2026-12-11 00:00:00+00:00');
+
+    $missingId = (string) Str::uuid7();
+    $request = app(RequestSubscriptionChange::class);
+    $input = platformProrationInput($runtime, 'platform-proration-missing-reference-0001');
+
+    expect(fn () => $request->handle(
+        $runtime['requester'],
+        $missingId,
+        $input,
+    ))->toThrow(NotFoundHttpException::class);
+
+    expect(fn () => $request->handle(
+        $runtime['requester'],
+        $runtime['subscription_id'],
+        [...$input, 'to_plan_version_id' => $missingId],
+    ))->toThrow(NotFoundHttpException::class);
+
+    expect(fn () => app(ApproveSubscriptionChange::class)->handle(
+        $runtime['approver'],
+        $missingId,
+        hash('sha256', 'missing-reference-approval-fixture'),
+    ))->toThrow(NotFoundHttpException::class);
+
+    expect(DB::table('subscription_change_requests')->count())->toBe(0)
+        ->and((int) DB::table('subscriptions')->where('id', $runtime['subscription_id'])->value('version'))->toBe(1);
 });

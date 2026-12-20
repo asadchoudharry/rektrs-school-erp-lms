@@ -117,6 +117,11 @@ test("subscription changes are optimistic, server-priced and actor separated", (
   assert.match(prorationTests, /uses the currently effective retired price when a newer published version is future-dated/);
   assert.match(prorationTests, /binds an exact subscription request replay to its original requester/);
   assert.match(prorationTests, /allows only one pending or scheduled change per subscription/);
+  assert.match(prorationTests, /returns not found for missing subscription change references without creating billing records/);
+  assert.match(requestChange, /if \(\$subscription === null\) \{\s*abort\(404\);/);
+  assert.match(requestChange, /if \(\$targetVersion === null\) \{\s*abort\(404\);/);
+  assert.match(approveChange, /if \(\$change === null\) \{\s*abort\(404\);/);
+  assert.match(approveChange, /if \(\$subscription === null\) \{\s*abort\(404\);/);
   assert.match(approveChange, /quoted billing period has ended/);
   assert.match(requestChange, /A subscription change is already pending approval or scheduled/);
   assert.match(requestChange, /Plan-version currency must match/);

@@ -27,7 +27,9 @@ final class ApproveSubscriptionChange
                 ->where('id', $changeId)
                 ->lockForUpdate()
                 ->first();
-            abort_unless($change, 404);
+            if ($change === null) {
+                abort(404);
+            }
 
             $actorHash = BillingEvidence::actorHash($actor);
             if ($change->requested_by_hash === $actorHash) {
@@ -49,7 +51,9 @@ final class ApproveSubscriptionChange
                 ->where('id', $change->subscription_id)
                 ->lockForUpdate()
                 ->first();
-            abort_unless($subscription, 404);
+            if ($subscription === null) {
+                abort(404);
+            }
             if ((int) $subscription->version !== (int) $change->expected_subscription_version) {
                 throw ValidationException::withMessages([
                     'expected_subscription_version' => 'Subscription changed after this request was prepared.',
@@ -57,7 +61,9 @@ final class ApproveSubscriptionChange
             }
 
             $targetVersion = DB::table('plan_versions')->where('id', $change->to_plan_version_id)->first();
-            abort_unless($targetVersion?->status === 'published', 422, 'The target plan version is no longer published.');
+            if ($targetVersion === null || $targetVersion->status !== 'published') {
+                abort(422, 'The target plan version is no longer published.');
+            }
             if (
                 $targetVersion->billing_cycle !== $subscription->cycle
                 || $targetVersion->currency !== $change->currency
