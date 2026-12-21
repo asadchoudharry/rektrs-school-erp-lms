@@ -76,6 +76,8 @@ it('accepts signed non-paid callbacks exactly once and rejects stale or rotated 
     ], $headers)->assertOk()->assertJsonPath('data.configuration_version', 2)
         ->assertJsonMissingPath('data.encrypted_credentials')
         ->assertJsonMissingPath('data.secret_reference');
+    activateTestTenantContext($scope);
+    expect(PaymentGatewayProfile::query()->findOrFail($id)->getRawOriginal('encrypted_credentials'))->toBeNull();
     $issued = $this->postJson($profile.'/service-actors', ['configuration_version' => 2], $headers)->assertCreated();
     $serviceActor = User::query()->findOrFail($issued->json('data.service_actor_id'));
     $token = $issued->json('data.token');

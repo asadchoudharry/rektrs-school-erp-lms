@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1\Finance;
 use App\Contracts\Tenancy\TenantContext;
 use App\Domain\Finance\Actions\ProcessPaymentGatewayEvent;
 use App\Domain\Finance\Models\PaymentGatewayProfile;
+use App\Domain\Finance\Support\GatewayCredentialVault;
 use App\Domain\Finance\Support\MerchantGatewayRegistry;
 use App\Domain\Finance\Support\ProfileBoundGatewayVerifier;
 use App\Domain\Identity\Models\TenantMembership;
@@ -41,7 +42,7 @@ final class MerchantGatewayCallbackController extends Controller
             abort_unless($token->name === 'gateway-profile-'.$merchant->getKey()
                 && $token->can('tenant:'.$context->tenantId())
                 && $token->can('finance.gateway_events.ingest'), 403);
-            abort_unless($merchant->encrypted_credentials !== null, 422);
+            abort_unless(app(GatewayCredentialVault::class)->configured($merchant), 422);
             $verifier = new ProfileBoundGatewayVerifier($registry, $profile, (int) $input['configuration_version']);
             $result = $process->handle($actor, $merchant->provider, $input['payload'], $input['signature'], $verifier);
 
