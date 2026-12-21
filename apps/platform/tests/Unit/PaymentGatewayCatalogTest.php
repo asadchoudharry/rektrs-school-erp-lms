@@ -2,6 +2,9 @@
 
 use App\Domain\Finance\Support\PaymentGatewayAdapterCatalog;
 use Illuminate\Validation\ValidationException;
+use Tests\TestCase;
+
+uses(TestCase::class);
 
 it('rejects an unsupported payment provider', function (): void {
     expect(fn () => (new PaymentGatewayAdapterCatalog)->profile('unsupported-provider'))
