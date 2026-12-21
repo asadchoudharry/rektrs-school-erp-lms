@@ -12,6 +12,7 @@ use Illuminate\Support\Str;
 
 final class GatewayCredentialVault
 {
+    /** @return Builder<PaymentGatewayCredentialToken>|null */
     private function tokenQuery(PaymentGatewayProfile $profile): ?Builder
     {
         $context = app(TenantContext::class);
