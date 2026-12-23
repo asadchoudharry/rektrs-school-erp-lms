@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1\Communication;
 use App\Contracts\Tenancy\TenantContext;
 use App\Domain\Communication\Actions\ManageCommunicationMessageTemplates;
 use App\Domain\Communication\Models\CommunicationMessageTemplate;
+use App\Domain\Finance\Actions\IssueGatewayCredentialToken;
 use App\Domain\Finance\Actions\ProvisionMerchantCredentials;
 use App\Domain\Finance\Models\PaymentGatewayProfile;
 use App\Http\Controllers\Controller;
@@ -141,6 +142,7 @@ final class CommunicationAdminController extends Controller
 
     public function provisionSendqon(
         Request $request,
+        IssueGatewayCredentialToken $issue,
         ProvisionMerchantCredentials $provision,
     ): JsonResponse {
         Gate::authorize('communications.providers.manage');
@@ -154,7 +156,7 @@ final class CommunicationAdminController extends Controller
         $context = app(TenantContext::class);
         $actor = $request->user();
 
-        $profile = DB::transaction(function () use ($context, $actor): PaymentGatewayProfile {
+        $profile = DB::transaction(function () use ($context, $actor, $input, $issue, $provision): PaymentGatewayProfile {
             DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', [
                 'sendqon-sandbox-profile:'.$context->tenantId().':'.$context->institutionId().':'.$context->campusId(),
             ]);
@@ -185,17 +187,26 @@ final class CommunicationAdminController extends Controller
                 ]);
             }
 
-            return $row;
-        }, attempts: 3);
+            // Preserve Sendqon's sandbox replacement behavior while binding a
+            // one-time reference atomically through the payment credential vault.
+            if ($row->status !== 'disabled') {
+                $row->forceFill(['status' => 'disabled', 'verified_at' => null])->save();
+            }
 
-        $profile = $provision->handle(
-            $actor,
-            (string) $profile->getKey(),
-            (int) $profile->configuration_version,
-            $input['merchant_reference'],
-            $input['api_token'],
-            $input['service_actor_id'],
-        );
+            $issued = $issue->handle(
+                (string) $row->getKey(),
+                $input['merchant_reference'],
+                $input['api_token'],
+            );
+
+            return $provision->handle(
+                $actor,
+                (string) $row->getKey(),
+                (int) $row->configuration_version,
+                $issued['token'],
+                $input['service_actor_id'],
+            );
+        }, attempts: 3);
 
         return response()->json([
             'data' => [

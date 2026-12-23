@@ -2,6 +2,7 @@
 
 use App\Domain\Communication\Actions\ManageCommunicationMessageTemplates;
 use App\Domain\Communication\Actions\ScheduleCommunicationCampaign;
+use App\Domain\Finance\Models\PaymentGatewayCredentialToken;
 use App\Domain\Finance\Models\PaymentGatewayProfile;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -55,13 +56,44 @@ it('provisions Sendqon credentials through the governed P2 credential store and 
     $this->putJson('/api/v1/communications/providers/sendqon/sandbox', [
         'api_token' => 'synthetic-sendqon-token-value', 'merchant_reference' => 'synthetic-tenant-workspace',
         'service_actor_id' => $worker->getKey(),
-    ], $scope['headers'])->assertCreated()->assertJsonPath('data.mode', 'sandbox')->assertJsonPath('data.status', 'disabled');
+    ], $scope['headers'])->assertCreated()->assertJsonPath('data.mode', 'sandbox')->assertJsonPath('data.status', 'disabled')
+        ->assertJsonPath('data.has_credentials', true)->assertJsonMissingPath('data.secret_reference');
     activateTestTenantContext($scope);
     $profile = PaymentGatewayProfile::query()->where('provider', 'sendqon')->firstOrFail();
-    $storedCiphertext = DB::table('payment_gateway_profiles')->where('id', $profile->getKey())->value('encrypted_credentials');
+    $firstReference = $profile->secret_reference;
+    $credential = PaymentGatewayCredentialToken::query()->findOrFail($firstReference);
+    $storedCiphertext = DB::table('payment_gateway_credential_tokens')->where('id', $firstReference)->value('encrypted_payload');
     expect($profile->mode)->toBe('sandbox')->and($profile->status)->toBe('disabled')
+        ->and($profile->getAttribute('encrypted_credentials'))->toBeNull()
         ->and($profile->decryptedCredentials())->toBe(['merchant' => 'synthetic-tenant-workspace', 'secret' => 'synthetic-sendqon-token-value'])
+        ->and($credential->status)->toBe('consumed')
         ->and($storedCiphertext)->not->toContain('synthetic-sendqon-token-value');
+
+    // A rejected replacement must leave the current active configuration
+    // and its consumed reference intact, without orphaning an issued token.
+    $profile->forceFill(['status' => 'active', 'verified_at' => now()])->save();
+    $this->putJson('/api/v1/communications/providers/sendqon/sandbox', [
+        'api_token' => 'synthetic-sendqon-token-value', 'merchant_reference' => 'synthetic-tenant-workspace',
+        'service_actor_id' => $worker->getKey(),
+    ], $scope['headers'])->assertUnprocessable();
+    activateTestTenantContext($scope);
+    $profile->refresh();
+    expect($profile->status)->toBe('active')->and($profile->secret_reference)->toBe($firstReference)
+        ->and(PaymentGatewayCredentialToken::query()->where('payment_gateway_profile_id', $profile->getKey())->count())->toBe(1);
+
+    $this->putJson('/api/v1/communications/providers/sendqon/sandbox', [
+        'api_token' => 'synthetic-sendqon-rotated-value', 'merchant_reference' => 'synthetic-tenant-workspace',
+        'service_actor_id' => $worker->getKey(),
+    ], $scope['headers'])->assertCreated()->assertJsonPath('data.status', 'disabled')->assertJsonPath('data.has_credentials', true)
+        ->assertJsonPath('data.configuration_version', 3);
+    activateTestTenantContext($scope);
+    $profile->refresh();
+    expect($profile->secret_reference)->not->toBe($firstReference)
+        ->and($profile->verified_at)->toBeNull()
+        ->and($credential->fresh()->status)->toBe('revoked')
+        ->and($profile->decryptedCredentials())->toBe(['merchant' => 'synthetic-tenant-workspace', 'secret' => 'synthetic-sendqon-rotated-value']);
+    $this->getJson('/api/v1/communications/providers/sendqon/sandbox', $scope['headers'])
+        ->assertOk()->assertJsonPath('data.profile.has_credentials', true)->assertJsonMissingPath('data.profile.secret_reference');
 });
 
 it('does not expose another tenant templates or Sendqon profile', function (): void {

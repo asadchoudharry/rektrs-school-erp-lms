@@ -22,8 +22,10 @@ final class IssueGatewayCredentialToken
         $expiresAt ??= now()->addMinutes(15);
 
         return DB::transaction(function () use ($profileId, $merchantReference, $secret, $expiresAt, $tenantId, $institutionId, $context): array {
-            $profile = PaymentGatewayProfile::query()->whereKey($profileId)->where('institution_id', $institutionId)
-                ->where('campus_id', $context->campusId())->lockForUpdate()->firstOrFail();
+            $profile = PaymentGatewayProfile::query()->whereKey($profileId)->where('tenant_id', $tenantId)->where('institution_id', $institutionId)
+                ->where(function ($query) use ($context): void {
+                    $query->whereNull('campus_id')->orWhere('campus_id', $context->campusId());
+                })->lockForUpdate()->firstOrFail();
             if ($profile->mode !== 'sandbox' || $profile->status !== 'disabled') {
                 throw ValidationException::withMessages(['profile' => 'Only disabled sandbox profiles can receive credentials.']);
             }

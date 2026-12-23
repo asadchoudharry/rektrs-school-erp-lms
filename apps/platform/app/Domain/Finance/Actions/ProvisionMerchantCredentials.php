@@ -60,6 +60,9 @@ final class ProvisionMerchantCredentials
                 throw ValidationException::withMessages(['credential_token' => 'Credential payload is invalid.']);
             }
             $previousCredentials = app(GatewayCredentialVault::class)->resolve($profile);
+            if ($previousCredentials === null && $profile->provider === 'sendqon') {
+                $previousCredentials = $profile->decryptedCredentials();
+            }
             if ($previousCredentials !== null && hash_equals((string) ($previousCredentials['secret'] ?? ''), $payload['secret'])) {
                 throw ValidationException::withMessages(['secret' => 'Replacement credentials must contain a different secret.']);
             }
@@ -72,6 +75,7 @@ final class ProvisionMerchantCredentials
             $profile->forceFill([
                 'merchant_reference_hash' => hash('sha256', $payload['merchant']),
                 'secret_reference' => $credential->getKey(),
+                'encrypted_credentials' => null,
                 'system_actor_id' => $worker->getKey(),
                 'status' => 'disabled',
                 'verified_at' => null,

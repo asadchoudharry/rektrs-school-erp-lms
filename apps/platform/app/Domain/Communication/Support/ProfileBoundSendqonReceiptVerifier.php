@@ -37,7 +37,6 @@ final class ProfileBoundSendqonReceiptVerifier implements SendqonReceiptVerifier
         if ($profile === null || $profile->provider !== SendqonSmsProfile::CODE
             || $profile->mode !== 'sandbox' || $profile->status !== 'active'
             || $profile->verified_at === null
-            || $profile->getAttribute('encrypted_credentials') === null
             || (int) $profile->configuration_version !== $this->version
             || ($profile->campus_id !== null && $profile->campus_id !== $context->campusId())) {
             return false;
