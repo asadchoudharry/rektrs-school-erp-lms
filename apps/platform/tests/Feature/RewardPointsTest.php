@@ -5,6 +5,7 @@ use App\Domain\Rewards\Actions\AwardPoints;
 use App\Support\Tenancy\PostgresTenantScope;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -152,3 +153,80 @@ it('denies a teacher whose subject offering is inactive', function (): void {
         ->toThrow(HttpException::class);
     expect(DB::table('reward_point_entries')->count())->toBe(0);
 });
+
+it('M1-T26 serializes the same reward idempotency identity across independent PostgreSQL connections', function (): void {
+    $f = rewardsFixture('reward-independent-lock');
+    $idempotencyKey = 'reward-independent-connection-0001';
+    $lockIdentity = 'reward-points:'.$f['tenant_id'].':'.hash('sha256', $idempotencyKey);
+    $primary = DB::connection();
+
+    Config::set('database.connections.pgsql_rewards_concurrent', Config::get('database.connections.pgsql'));
+    DB::purge('pgsql_rewards_concurrent');
+    $secondary = DB::connection('pgsql_rewards_concurrent');
+
+    $primary->beginTransaction();
+    try {
+        $primary->select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', [$lockIdentity]);
+        $secondary->statement("SET lock_timeout TO '100ms'");
+
+        expect(fn (): array => $secondary->select(
+            'SELECT pg_advisory_xact_lock(hashtextextended(?, 0))',
+            [$lockIdentity],
+        ))->toThrow(QueryException::class);
+    } finally {
+        $primary->rollBack();
+    }
+
+    try {
+        $secondary->statement("SET lock_timeout TO '1s'");
+        $secondary->transaction(fn (): array => $secondary->select(
+            'SELECT pg_advisory_xact_lock(hashtextextended(?, 0))',
+            [$lockIdentity],
+        ));
+    } finally {
+        DB::purge('pgsql_rewards_concurrent');
+    }
+
+    $first = app(AwardPoints::class)->handle($f['actor'], $f['input'], $idempotencyKey);
+    $retry = app(AwardPoints::class)->handle($f['actor'], $f['input'], $idempotencyKey);
+
+    expect($first['replayed'])->toBeFalse()
+        ->and($retry['replayed'])->toBeTrue()
+        ->and($retry['entry']->getKey())->toBe($first['entry']->getKey())
+        ->and(DB::table('reward_point_entries')->count())->toBe(1)
+        ->and(DB::table('audit_events')->where('action', 'rewards.points.awarded')->count())->toBe(1);
+});
+
+it('M1-T27 rolls back the reward ledger insert when the audit write fails', function (): void {
+    $f = rewardsFixture('reward-audit-failure');
+    DB::unprepared(<<<'SQL'
+        CREATE OR REPLACE FUNCTION reject_reward_audit_for_test() RETURNS trigger
+        LANGUAGE plpgsql AS $$
+        BEGIN
+            IF NEW.action = 'rewards.points.awarded' THEN
+                RAISE EXCEPTION 'Synthetic reward audit failure' USING ERRCODE = '23514';
+            END IF;
+            RETURN NEW;
+        END;
+        $$;
+        CREATE TRIGGER reject_reward_audit_for_test
+        BEFORE INSERT ON audit_events
+        FOR EACH ROW EXECUTE FUNCTION reject_reward_audit_for_test();
+        SQL);
+
+    try {
+        expect(fn () => app(AwardPoints::class)->handle(
+            $f['actor'],
+            $f['input'],
+            'reward-audit-failure-key-0001',
+        ))->toThrow(QueryException::class, 'Synthetic reward audit failure');
+
+        app(PostgresTenantScope::class)->activate($f['tenant_id']);
+        expect(DB::table('reward_point_entries')->count())->toBe(0)
+            ->and(DB::table('audit_events')->where('action', 'rewards.points.awarded')->count())->toBe(0);
+    } finally {
+        DB::unprepared('DROP TRIGGER IF EXISTS reject_reward_audit_for_test ON audit_events');
+        DB::unprepared('DROP FUNCTION IF EXISTS reject_reward_audit_for_test()');
+    }
+});
+
