@@ -1,5 +1,18 @@
 # Functional completion audit
 
+## Cycle 451 canonical local profile passed
+
+The canonical Docker-free empty-tenant profile and evidence verifier both exit 0, with real native services, Laravel tests, restore, forced RLS, cleanup and tamper rejection. Unrelated 10+10 diagnostics are executable hash-bound scope exclusions; full-platform acceptance is not implied. See `EMPTY_TENANT_NATIVE_451_REPORT.md`.
+
+## Cycle 420 scoped closeout
+
+Recorded empty-tenant auth and onboarding lint gaps are fixed and tested. Native recovery runs with a regional PostgreSQL server and UTC application connections; 16 Laravel tests, 43 focused Node tests and exact 396-table RLS verification pass. Same unrelated full-source failures remain; Docker is explicitly environment-blocked. See `EMPTY_TENANT_RECOVERY_420_REPORT.md`. No operational module or production acceptance is inferred.
+
+## Cycle 367 local empty-school recovery evidence
+
+The isolated synthetic database recovery slice passed; it does not mark any module production accepted. See `EMPTY_TENANT_RECOVERY_367_REPORT.md` for exact executed tests, source hashes and existing full-gate blockages.
+
+
 Audit date: 4 October 2026.
 
 ## Executive truth
@@ -323,6 +336,10 @@ Under the previous login path, verified school memberships could request new `te
 
 **Truth:** source work only until PHP/PostgreSQL/Valkey test run, migration proof, Dokploy deployed commit and real owner/browser acceptance. GitHub Actions are not used as a merge gate per owner instruction. Zero operational modules accepted; production NO-GO. Old learner/family imports remain disabled.
 
+
+## Cafeteria (M3) — connected source slice
+
+The cafeteria catalog and order/service lifecycle is connected to the authenticated School session. Orders use active campus-session enrolment, tenant-currency items, the active family account and a server-selected institution invoice sequence. Permission gates, the order-options endpoint, OpenAPI and a role-gated School workspace are included. The cafeteria wallet remains owner-blocked and excluded. Runtime Pest/PostgreSQL and browser acceptance must be confirmed by executed checks on the delivery commit.
 ### M4 Digital ID — connected workspace candidate
 
 Student/staff dedicated route, permission-specific actions, paginated status, subject and approved-template selection, exact in-session print retry and authenticated PDF preview are implemented in the isolated source candidate. Targeted Node checks passed; PHP/runtime/build, mounted browser, physical printing, artwork and new-tenant UAT remain externally gated. This is not operational acceptance.

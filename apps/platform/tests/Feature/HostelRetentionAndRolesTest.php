@@ -178,3 +178,20 @@ it('protects an expired visitor still checked in and fails closed without an app
     activateTestTenantContext($runtime);
     expect(HostelVisitor::query()->whereKey($fixture['visitor']->getKey())->exists())->toBeTrue();
 });
+
+it('fails closed when an active retention policy lacks independent approval evidence', function (): void {
+    $fixture = expiredHostelVisitorFixture('hostel-retention-unapproved');
+    $runtime = $fixture['runtime'];
+    DB::table('tenant_data_retention_policies')->where('tenant_id', $runtime['tenant_id'])->update([
+        'approved_by_hash' => null,
+        'approval_evidence_checksum' => null,
+        'approved_at' => null,
+    ]);
+
+    $this->artisan('hostel:purge-expired-visitors', ['tenant' => $runtime['tenant_id'], '--execute' => true])
+        ->expectsOutputToContain('No effective approved tenant retention policy exists')
+        ->assertFailed();
+
+    activateTestTenantContext($runtime);
+    expect(HostelVisitor::query()->whereKey($fixture['visitor']->getKey())->exists())->toBeTrue();
+});

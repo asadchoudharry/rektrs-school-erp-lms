@@ -45,8 +45,9 @@ RUN composer install \
     --no-scripts
 
 FROM php-base AS development
-# Test-only bounded memory for the full Laravel suite.
-RUN printf 'memory_limit=512M\n' > "$PHP_INI_DIR/conf.d/99-test-memory.ini"
+RUN printf 'memory_limit=1G\n' > /usr/local/etc/php/conf.d/99-school-test-memory.ini \
+    && php -r 'if (ini_get("memory_limit") !== "1G") { fwrite(STDERR, "PHP test memory limit was not applied\\n"); exit(1); }'
+# Rendered Digital ID acceptance tools (PDF rasterise, QR decode, image compare).
 RUN apt-get update && apt-get install -y --no-install-recommends poppler-utils zbar-tools imagemagick librsvg2-bin \
     && command -v pdftoppm \
     && command -v rsvg-convert \
@@ -55,8 +56,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends poppler-utils z
     && command -v zbarimg \
     && rm -rf /var/lib/apt/lists/*
 COPY apps/platform ./
-# Repository-level acceptance assertions resolve dirname(__DIR__, 4) to /.
-COPY scripts/acceptance /scripts/acceptance
+COPY scripts /scripts
+COPY scripts/acceptance ./scripts/acceptance
 COPY --from=dependencies /app/vendor ./vendor
 COPY --from=assets /build/public/build ./public/build
 RUN test -f .env || cp .env.example .env

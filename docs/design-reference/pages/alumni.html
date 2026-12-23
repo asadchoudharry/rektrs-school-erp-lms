@@ -1,0 +1,3936 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0">
+	<meta name="description" content="Preskool - Bootstrap Admin Template">
+	<meta name="keywords" content="admin, estimates, bootstrap, business, html5, responsive, Projects">
+	<meta name="author" content="Dreams technologies - Bootstrap Admin Template">
+	<meta name="robots" content="noindex, nofollow">
+	<title>Alumni Directory - Preskool Admin Template</title>
+
+	<!-- Favicon -->
+	<link rel="shortcut icon" type="image/x-icon" href="assets/img/favicon.png">
+
+	<!-- Theme Script js -->
+	<script src="assets/js/theme-script.js"></script>
+
+	<!-- Bootstrap CSS -->
+	<link rel="stylesheet" href="assets/css/bootstrap.min.css">
+
+	<!-- Feather CSS -->
+	<link rel="stylesheet" href="assets/plugins/icons/feather/feather.css">
+
+	<!-- Tabler Icon CSS -->
+	<link rel="stylesheet" href="assets/plugins/tabler-icons/tabler-icons.css">
+
+	<!-- Daterangepikcer CSS -->
+
+	<!-- Fontawesome CSS -->
+	<link rel="stylesheet" href="assets/plugins/fontawesome/css/fontawesome.min.css">
+	<link rel="stylesheet" href="assets/plugins/fontawesome/css/all.min.css">
+
+
+
+
+	<!-- Main CSS -->
+	<link rel="stylesheet" href="assets/css/flatpickr-theme.css">
+	<link rel="stylesheet" href="assets/plugins/flatpickr/flatpickr.min.css">
+	<link rel="stylesheet" href="assets/css/choices-theme.css">
+	<link rel="stylesheet" href="assets/plugins/choices/choices.min.css">
+	<link rel="stylesheet" href="assets/css/style.css">
+
+	<!-- Premium stat card styles -->
+	<style>
+		.stat-card { border: 0; border-radius: 14px; position: relative; overflow: hidden; transition: transform .25s ease, box-shadow .25s ease; }
+		.stat-card::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; border-radius: 14px 0 0 14px; }
+		.stat-card::after { content: ""; position: absolute; right: -20px; top: -20px; width: 90px; height: 90px; border-radius: 50%; opacity: .06; }
+		.stat-card:hover { transform: translateY(-4px); box-shadow: 0 .75rem 1.5rem rgba(0,0,0,.08); }
+		.stat-card .stat-icon { width: 46px; height: 46px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; font-size: 22px; }
+		.stat-card .stat-value { font-size: 1.5rem; font-weight: 700; line-height: 1.1; }
+		.stat-card.stat-primary::before, .stat-card.stat-primary::after { background: var(--bs-primary); }
+		.stat-card.stat-warning::before, .stat-card.stat-warning::after { background: var(--bs-warning); }
+		.stat-card.stat-success::before, .stat-card.stat-success::after { background: var(--bs-success); }
+		.stat-card.stat-danger::before, .stat-card.stat-danger::after { background: var(--bs-danger); }
+		.stat-card.stat-info::before, .stat-card.stat-info::after { background: var(--bs-info); }
+		.stat-card.stat-secondary::before, .stat-card.stat-secondary::after { background: var(--bs-secondary); }
+	</style>
+
+</head>
+
+<body class="sc-skin-students">
+
+	<!-- Main Wrapper -->
+	<div class="main-wrapper">
+
+		<!-- Header -->
+		<div class="header">
+
+			<!-- Logo -->
+			<div class="header-left active">
+				<a href="index.html" class="logo logo-normal">
+					<img src="assets/img/logo.svg" alt="Logo">
+				</a>
+				<a href="index.html" class="logo-small">
+					<img src="assets/img/logo-small.svg" alt="Logo">
+				</a>
+				<a href="index.html" class="dark-logo">
+					<img src="assets/img/logo-dark.svg" alt="Logo">
+				</a>
+				<a id="toggle_btn" href="javascript:void(0);">
+					<i class="ti ti-menu-deep"></i>
+				</a>
+			</div>
+			<!-- /Logo -->
+
+			<a id="mobile_btn" class="mobile_btn" href="#sidebar">
+				<span class="bar-icon">
+					<span></span>
+					<span></span>
+					<span></span>
+				</span>
+			</a>
+
+			<div class="header-user">
+				<div class="nav user-menu">
+
+					<!-- Search -->
+					<div class="nav-item nav-search-inputs me-auto">
+						<div class="top-nav-search">
+							<a href="javascript:void(0);" class="responsive-search">
+								<i class="fa fa-search"></i>
+							</a>
+							<form action="#" class="dropdown">
+								<div class="searchinputs" id="dropdownMenuClickable">
+									<input type="text" placeholder="Search students, staff, invoices..." aria-label="Search students, staff, invoices...">
+									<div class="search-addon">
+										<span class="mui-search-kbd"><span class="mui-kbd-key">&#8984;</span><span class="mui-kbd-key">K</span></span>
+									</div>
+								</div>
+							</form>
+						</div>
+					</div>
+					<!-- /Search -->
+
+					<div class="d-flex align-items-center">
+						<div class="dropdown me-2 mui-hide-sm d-none d-xxl-inline-flex">
+							<a href="#" class="top-year btn btn-outline-light fw-normal bg-white d-flex align-items-center p-2"
+								data-bs-toggle="dropdown" aria-expanded="false">
+								<i class="ti ti-calendar-due me-1"></i>Academic Year : 2024 / 2025
+							</a>
+							<div class="dropdown-menu dropdown-menu-end ay-menu">
+									<div class="ay-head">
+										<h6>Academic Year</h6>
+										<span class="ay-sub">Switch the active session</span>
+									</div>
+									<div class="ay-list">
+										<a href="javascript:void(0);" class="ay-item active">
+											<span class="ay-ic"><i class="ti ti-calendar-star"></i></span>
+											<span class="ay-txt"><span class="ay-yr">2024 / 2025</span><span class="ay-st">Current session</span></span>
+											<span class="ay-badge">Active</span>
+										</a>
+										<a href="javascript:void(0);" class="ay-item">
+											<span class="ay-ic"><i class="ti ti-calendar"></i></span>
+											<span class="ay-txt"><span class="ay-yr">2023 / 2024</span><span class="ay-st">Archived</span></span>
+											<i class="ti ti-chevron-right ay-arrow"></i>
+										</a>
+										<a href="javascript:void(0);" class="ay-item">
+											<span class="ay-ic"><i class="ti ti-calendar"></i></span>
+											<span class="ay-txt"><span class="ay-yr">2022 / 2023</span><span class="ay-st">Archived</span></span>
+											<i class="ti ti-chevron-right ay-arrow"></i>
+										</a>
+										<a href="javascript:void(0);" class="ay-item">
+											<span class="ay-ic"><i class="ti ti-calendar"></i></span>
+											<span class="ay-txt"><span class="ay-yr">2021 / 2022</span><span class="ay-st">Archived</span></span>
+											<i class="ti ti-chevron-right ay-arrow"></i>
+										</a>
+									</div>
+								</div>
+						</div>
+						<div class="pe-1 ms-1">
+							<div class="dropdown">
+								<a href="#"
+									class="btn btn-outline-light bg-white btn-icon d-flex align-items-center me-1 p-2"
+									data-bs-toggle="dropdown" aria-expanded="false">
+									<span class="lang-trigger-flag"><img src="assets/img/flags/us.png" alt="Language"></span>
+								</a>
+								<div class="dropdown-menu dropdown-menu-end lang-menu">
+										<div class="lang-head">
+											<h6>Language</h6>
+											<span class="lang-sub">Choose your language</span>
+										</div>
+										<div class="lang-list">
+											<a href="javascript:void(0);" class="lang-item active">
+												<span class="lang-flag"><img src="assets/img/flags/us.png" alt="English"></span>
+												<span class="lang-txt"><span class="lang-name">English</span><span class="lang-native">United States</span></span>
+												<i class="ti ti-check lang-check"></i>
+											</a>
+											<a href="javascript:void(0);" class="lang-item">
+												<span class="lang-flag"><img src="assets/img/flags/fr.png" alt="French"></span>
+												<span class="lang-txt"><span class="lang-name">French</span><span class="lang-native">France</span></span>
+												<i class="ti ti-check lang-check"></i>
+											</a>
+											<a href="javascript:void(0);" class="lang-item">
+												<span class="lang-flag"><img src="assets/img/flags/es.png" alt="Spanish"></span>
+												<span class="lang-txt"><span class="lang-name">Spanish</span><span class="lang-native">España</span></span>
+												<i class="ti ti-check lang-check"></i>
+											</a>
+											<a href="javascript:void(0);" class="lang-item">
+												<span class="lang-flag"><img src="assets/img/flags/de.png" alt="German"></span>
+												<span class="lang-txt"><span class="lang-name">German</span><span class="lang-native">Deutschland</span></span>
+												<i class="ti ti-check lang-check"></i>
+											</a>
+										</div>
+									</div>
+							</div>
+						</div>
+						<div class="pe-1">
+							<div class="dropdown">
+								<a href="#" class="btn btn-outline-light bg-white btn-icon me-1"
+									data-bs-toggle="dropdown" aria-expanded="false">
+									<i class="ti ti-square-rounded-plus"></i>
+								</a>
+								<div class="dropdown-menu dropdown-menu-right anew-menu">
+										<div class="anew-head">
+											<div>
+												<h6>Add New</h6>
+												<span class="anew-sub">Quickly create a record</span>
+											</div>
+											<span class="anew-badge"><i class="ti ti-bolt"></i></span>
+										</div>
+										<div class="anew-list">
+											<a href="add-student.html" class="anew-item">
+												<span class="anew-ic anew-blue"><i class="ti ti-school"></i></span>
+												<span class="anew-txt"><span class="anew-t">New Student</span><span class="anew-s">Admit &amp; assign to a class</span></span>
+												<i class="ti ti-chevron-right anew-arrow"></i>
+											</a>
+											<a href="add-teacher.html" class="anew-item">
+												<span class="anew-ic anew-green"><i class="ti ti-users"></i></span>
+												<span class="anew-txt"><span class="anew-t">New Teacher</span><span class="anew-s">Add faculty &amp; subjects</span></span>
+												<i class="ti ti-chevron-right anew-arrow"></i>
+											</a>
+											<a href="add-staff.html" class="anew-item">
+												<span class="anew-ic anew-amber"><i class="ti ti-users-group"></i></span>
+												<span class="anew-txt"><span class="anew-t">New Staff</span><span class="anew-s">Onboard a staff member</span></span>
+												<i class="ti ti-chevron-right anew-arrow"></i>
+											</a>
+											<a href="schedule-exam.html" class="anew-item">
+												<span class="anew-ic anew-purple"><i class="ti ti-file-certificate"></i></span>
+												<span class="anew-txt"><span class="anew-t">Create Exam</span><span class="anew-s">Schedule a new examination</span></span>
+												<i class="ti ti-chevron-right anew-arrow"></i>
+											</a>
+											<a href="collect-fees.html" class="anew-item">
+												<span class="anew-ic anew-cyan"><i class="ti ti-cash"></i></span>
+												<span class="anew-txt"><span class="anew-t">Collect Fee</span><span class="anew-s">Record a fee payment</span></span>
+												<i class="ti ti-chevron-right anew-arrow"></i>
+											</a>
+											<a href="add-invoice.html" class="anew-item">
+												<span class="anew-ic anew-pink"><i class="ti ti-license"></i></span>
+												<span class="anew-txt"><span class="anew-t">New Invoice</span><span class="anew-s">Generate a billing invoice</span></span>
+												<i class="ti ti-chevron-right anew-arrow"></i>
+											</a>
+										</div>
+										<div class="anew-foot">
+											<a href="javascript:void(0);">View all options <i class="ti ti-arrow-right"></i></a>
+										</div>
+									</div>
+							</div>
+						</div>
+						<div class="pe-1">
+							<a href="#" id="dark-mode-toggle"
+								class="dark-mode-toggle activate btn btn-outline-light bg-white btn-icon me-1">
+								<i class="ti ti-moon"></i>
+							</a>
+							<a href="#" id="light-mode-toggle"
+								class="dark-mode-toggle btn btn-outline-light bg-white btn-icon me-1">
+								<i class="ti ti-brightness-up"></i>
+							</a>
+						</div>
+						<div class="pe-1" id="notification_item">
+							<a href="#" class="btn btn-outline-light bg-white btn-icon position-relative me-1"
+								id="notification_popup">
+								<i class="ti ti-bell"></i>
+								<span class="notification-status-dot"></span>
+								<span class="mui-count">3</span>
+							</a>
+							<div class="dropdown-menu dropdown-menu-end notification-dropdown ntf-panel">
+									<div class="ntf-head">
+										<div class="ntf-head-top">
+											<div>
+												<h6>Notifications</h6>
+												<span class="ntf-sub">You have 3 unread messages</span>
+											</div>
+											<a href="javascript:void(0);" class="ntf-readall" title="Mark all as read"><i class="ti ti-checks"></i></a>
+										</div>
+										<div class="ntf-tabs">
+											<button type="button" class="ntf-tab active">All</button>
+											<button type="button" class="ntf-tab">Unread <span>3</span></button>
+											<button type="button" class="ntf-tab">Alerts</button>
+										</div>
+									</div>
+									<div class="noti-content ntf-list">
+										<a href="activities.html" class="ntf-item unread">
+											<span class="ntf-av"><img src="assets/img/profiles/avatar-27.jpg" alt="Profile"><span class="ntf-badge nb-red"><i class="ti ti-alert-triangle"></i></span></span>
+											<div class="ntf-body"><p><b>Shawn</b>'s performance in Math is below the threshold.</p><span class="ntf-time"><i class="ti ti-clock"></i>Just now</span></div>
+											<span class="ntf-dot"></span>
+										</a>
+										<a href="activities.html" class="ntf-item unread">
+											<span class="ntf-av"><img src="assets/img/profiles/avatar-23.jpg" alt="Profile"><span class="ntf-badge nb-blue"><i class="ti ti-calendar-event"></i></span></span>
+											<div class="ntf-body"><p><b>Sylvia</b> requested an appointment at 02:00 PM.</p><span class="ntf-time"><i class="ti ti-clock"></i>10 mins ago</span>
+												<div class="ntf-actions"><span class="btn btn-light btn-sm">Deny</span><span class="btn btn-primary btn-sm">Approve</span></div>
+											</div>
+											<span class="ntf-dot"></span>
+										</a>
+										<a href="activities.html" class="ntf-item unread">
+											<span class="ntf-av"><img src="assets/img/profiles/avatar-25.jpg" alt="Profile"><span class="ntf-badge nb-green"><i class="ti ti-user-plus"></i></span></span>
+											<div class="ntf-body"><p>New student record <b>George</b> was created by <b>Teressa</b>.</p><span class="ntf-time"><i class="ti ti-clock"></i>2 hrs ago</span></div>
+											<span class="ntf-dot"></span>
+										</a>
+										<a href="activities.html" class="ntf-item">
+											<span class="ntf-av"><img src="assets/img/profiles/avatar-01.jpg" alt="Profile"><span class="ntf-badge nb-purple"><i class="ti ti-chalkboard"></i></span></span>
+											<div class="ntf-body"><p>A new teacher record for <b>Elisa</b> was added.</p><span class="ntf-time"><i class="ti ti-clock"></i>09:45 AM</span></div>
+											<span class="ntf-dot"></span>
+										</a>
+									</div>
+									<div class="ntf-foot">
+										<a href="activities.html">View all notifications <i class="ti ti-arrow-right"></i></a>
+									</div>
+								</div>
+						</div>
+						<!-- Messages -->
+						<div class="pe-1">
+							<div class="dropdown">
+								<a href="javascript:void(0);" class="btn btn-outline-light bg-white btn-icon position-relative me-1" data-bs-toggle="dropdown" aria-expanded="false">
+									<i class="ti ti-brand-hipchat"></i>
+									<span class="chat-status-dot"></span>
+									<span class="mui-count">5</span>
+								</a>
+								<div class="dropdown-menu dropdown-menu-end msg-panel">
+										<div class="msg-head">
+											<div class="msg-head-top">
+												<div>
+													<h6>Messages</h6>
+													<span class="msg-sub">5 unread conversations</span>
+												</div>
+												<a href="chat.html" class="msg-compose" title="New message"><i class="ti ti-pencil-plus"></i></a>
+											</div>
+											<div class="msg-search"><i class="ti ti-search"></i><input type="text" placeholder="Search messages..." aria-label="Search messages..."></div>
+										</div>
+										<div class="noti-content msg-list">
+											<a href="chat.html" class="msg-item unread">
+												<span class="msg-av online"><img src="assets/img/profiles/avatar-23.jpg" alt=""></span>
+												<div class="msg-body"><div class="msg-row1"><span class="msg-name">Sylvia</span><span class="msg-time">2m</span></div><p class="msg-prev">Can we reschedule the meeting?</p></div>
+												<span class="msg-unread">2</span>
+											</a>
+											<a href="chat.html" class="msg-item unread">
+												<span class="msg-av"><img src="assets/img/profiles/avatar-25.jpg" alt=""></span>
+												<div class="msg-body"><div class="msg-row1"><span class="msg-name">George</span><span class="msg-time">18m</span></div><p class="msg-prev">Shared the exam results file.</p></div>
+												<span class="msg-unread">1</span>
+											</a>
+											<a href="chat.html" class="msg-item">
+												<span class="msg-av online"><img src="assets/img/profiles/avatar-01.jpg" alt=""></span>
+												<div class="msg-body"><div class="msg-row1"><span class="msg-name">Elisa</span><span class="msg-time">1h</span></div><p class="msg-prev">Thanks for the update!</p></div>
+											</a>
+											<a href="chat.html" class="msg-item">
+												<span class="msg-av"><img src="assets/img/profiles/avatar-05.jpg" alt=""></span>
+												<div class="msg-body"><div class="msg-row1"><span class="msg-name">Marcus</span><span class="msg-time">3h</span></div><p class="msg-prev">The transport route has been updated.</p></div>
+											</a>
+										</div>
+										<div class="msg-foot">
+											<a href="chat.html" class="btn btn-primary w-100">Open Inbox</a>
+										</div>
+									</div>
+							</div>
+						</div>
+						<!-- Apps Launcher -->
+						<div class="pe-1 mui-hide-sm">
+							<div class="dropdown">
+								<a href="javascript:void(0);" class="btn btn-outline-light bg-white btn-icon me-1" data-bs-toggle="dropdown" aria-expanded="false" title="Apps">
+									<i class="ti ti-layout-grid"></i>
+								</a>
+								<div class="dropdown-menu dropdown-menu-end apps-panel">
+										<div class="apps-head">
+											<div>
+												<h6>Apps</h6>
+												<span class="apps-sub">Jump to a workspace app</span>
+											</div>
+											<a href="javascript:void(0);" class="apps-custom" title="Customize"><i class="ti ti-settings"></i></a>
+										</div>
+										<div class="apps-grid">
+											<a href="calendar.html" class="apps-tile"><span class="apps-ic ai-blue"><i class="ti ti-calendar"></i></span><span class="apps-lbl">Calendar</span></a>
+											<a href="email.html" class="apps-tile"><span class="apps-ic ai-green"><i class="ti ti-mail"></i></span><span class="apps-lbl">Email</span></a>
+											<a href="chat.html" class="apps-tile"><span class="apps-ic ai-cyan"><i class="ti ti-message"></i></span><span class="apps-lbl">Chat</span></a>
+											<a href="todo.html" class="apps-tile"><span class="apps-ic ai-amber"><i class="ti ti-checklist"></i></span><span class="apps-lbl">To Do</span></a>
+											<a href="file-manager.html" class="apps-tile"><span class="apps-ic ai-red"><i class="ti ti-folder"></i></span><span class="apps-lbl">Files</span></a>
+											<a href="notes.html" class="apps-tile"><span class="apps-ic ai-indigo"><i class="ti ti-notes"></i></span><span class="apps-lbl">Notes</span></a>
+											<a href="call.html" class="apps-tile"><span class="apps-ic ai-purple"><i class="ti ti-phone"></i></span><span class="apps-lbl">Call</span></a>
+											<a href="invoices.html" class="apps-tile"><span class="apps-ic ai-teal"><i class="ti ti-file-invoice"></i></span><span class="apps-lbl">Invoices</span></a>
+											<a href="tickets.html" class="apps-tile"><span class="apps-ic ai-pink"><i class="ti ti-ticket"></i></span><span class="apps-lbl">Tickets</span></a>
+										</div>
+										<div class="apps-foot">
+											<a href="javascript:void(0);">Browse all apps <i class="ti ti-arrow-right"></i></a>
+										</div>
+									</div>
+							</div>
+						</div>
+						<div class="dropdown ms-1">
+							<a href="javascript:void(0);" class="dropdown-toggle mui-profile-toggle d-flex align-items-center"
+								data-bs-toggle="dropdown">
+								<span class="avatar avatar-md rounded online">
+									<img src="assets/img/profiles/avatar-27.jpg" alt="Img" class="img-fluid">
+								</span>
+							</a>
+							<div class="dropdown-menu mui-profile-drop p-0" style="min-width:288px;">
+								<div class="mui-profile-head">
+									<span class="avatar avatar-md online avatar-rounded">
+										<img src="assets/img/profiles/avatar-27.jpg" alt="img">
+									</span>
+									<div class="mui-profile-id">
+										<h6 class="mb-0">Kevin Larry</h6>
+										<span class="mui-profile-mail">kevin.larry@preskool.com</span>
+									</div>
+									<span class="mui-profile-role">Admin</span>
+								</div>
+								<div class="mui-profile-body">
+									<a class="dropdown-item" href="profile.html"><i class="ti ti-user-circle"></i>My Profile</a>
+									<a class="dropdown-item" href="profile-settings.html"><i class="ti ti-settings"></i>Settings</a>
+									<a class="dropdown-item" href="activities.html"><i class="ti ti-activity"></i>Activity<span class="badge bg-primary rounded-pill ms-auto">3</span></a>
+									<a class="dropdown-item" href="membership-transactions.html"><i class="ti ti-wallet"></i>Billing</a>
+									<a class="dropdown-item" href="roles-permission.html"><i class="ti ti-shield-lock"></i>Privacy &amp; Security</a>
+									<hr class="my-2">
+									<a class="dropdown-item" href="https://preschool.dreamstechnologies.com/documentation/index.html"><i class="ti ti-help-circle"></i>Help Center</a>
+									<a class="dropdown-item text-danger" href="login.html"><i class="ti ti-login"></i>Logout</a>
+								</div>
+							</div>
+						</div>
+					</div>
+
+				</div>
+			</div>
+
+			<!-- Mobile Menu -->
+			<div class="dropdown mobile-user-menu">
+				<a href="javascript:void(0);" class="nav-link dropdown-toggle" data-bs-toggle="dropdown"
+					aria-expanded="false"><i class="fa fa-ellipsis-v"></i></a>
+				<div class="dropdown-menu dropdown-menu-end">
+					<a class="dropdown-item" href="profile.html">My Profile</a>
+					<a class="dropdown-item" href="profile-settings.html">Settings</a>
+					<a class="dropdown-item" href="login.html">Logout</a>
+				</div>
+			</div>
+			<!-- /Mobile Menu -->
+
+		</div>
+		<!-- /Header -->
+
+		<!-- Sidebar -->
+		<div class="sidebar" id="sidebar">
+			<div class="sidebar-inner mui-native-scroll">
+				<div id="sidebar-menu" class="sidebar-menu">
+
+					<!-- School workspace -->
+					<div class="mui-side-brand dropdown">
+						<button type="button" class="mui-brand-card dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Switch school">
+							<span class="mui-brand-logo"><img src="assets/img/icons/global-img.svg" alt="School"></span>
+							<span class="mui-brand-meta d-flex flex-column gap-1">
+								<span class="mui-brand-name">Global International</span>
+								<span class="mui-brand-sub">School Management</span>
+							</span>
+							<i class="ti ti-selector mui-brand-caret"></i>
+						</button>
+						<div class="dropdown-menu mui-brand-menu">
+							<div class="mui-brand-head">Switch School</div>
+							<a href="index.html" class="mui-brand-item active">
+								<span class="mui-bi-logo"><img src="assets/img/icons/global-img.svg" alt=""></span>
+								<span class="mui-bi-meta"><b>Global International</b><small>Primary campus</small></span>
+								<i class="ti ti-check mui-bi-check"></i>
+							</a>
+							<a href="javascript:void(0);" class="mui-brand-item">
+								<span class="mui-bi-logo mui-bi-letter" style="--bl:#0ca678">S</span>
+								<span class="mui-bi-meta"><b>Sunrise Public School</b><small>North branch</small></span>
+							</a>
+							<a href="javascript:void(0);" class="mui-brand-item">
+								<span class="mui-bi-logo mui-bi-letter" style="--bl:#f39c12">R</span>
+								<span class="mui-bi-meta"><b>Riverside Academy</b><small>West branch</small></span>
+							</a>
+							<div class="mui-brand-divider"></div>
+							<a href="javascript:void(0);" class="mui-brand-add">
+								<span class="mui-bi-add"><i class="ti ti-plus"></i></span>Add new school
+							</a>
+						</div>
+					</div>
+
+					<nav aria-label="Main">
+						<ul>
+							<li>
+								<h6 class="submenu-hdr"><span>Main</span></h6>
+								<ul>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-layout-dashboard"></i><span>Dashboard</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="index.html">Admin Dashboard</a></li>
+											<li><a href="teacher-dashboard.html">Teacher Dashboard</a></li>
+											<li><a href="student-dashboard.html">Student Dashboard</a></li>
+											<li><a href="parent-dashboard.html">Parent Dashboard</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-layout-list"></i><span>Application</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="chat.html">Chat</a></li>
+											<li><a href="call.html">Call</a></li>
+											<li><a href="calendar.html">Calendar</a></li>
+											<li><a href="email.html">Email</a></li>
+											<li><a href="todo.html">To Do</a></li>
+											<li><a href="notes.html">Notes</a></li>
+											<li><a href="file-manager.html">File Manager</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-layout-dashboard"></i><span>Layouts</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="layout-default.html"><i class="ti ti-layout-sidebar"></i><span>Default</span></a></li>
+											<li><a href="layout-mini.html"><i class="ti ti-layout-align-left"></i><span>Mini</span></a></li>
+											<li><a href="layout-rtl.html"><i class="ti ti-text-direction-rtl"></i><span>RTL</span></a></li>
+											<li><a href="layout-box.html"><i class="ti ti-layout-distribute-vertical"></i><span>Box</span></a></li>
+											<li><a href="layout-dark.html"><i class="ti ti-moon"></i><span>Dark</span></a></li>
+										</ul>
+									</li>
+								</ul>
+							</li>
+							<li>
+								<h6 class="submenu-hdr"><span>People &amp; Admission</span></h6>
+								<ul>
+									<li class="submenu">
+										<a class="subdrop active" href="javascript:void(0);"><i class="ti ti-school"></i><span>Students</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="students.html">Students</a></li>
+											<li><a href="student-details.html">Student Profile</a></li>
+											<li><a href="admissions.html">Admissions</a></li>
+											<li><a href="student-promotion.html">Student Promotion</a></li>
+											<li><a href="alumni.html" class="active" aria-current="page">Alumni</a></li>
+											<li><a href="student-attendance-history.html">Student Attendance History</a></li>
+											<li><a href="student-documents.html">Student Documents</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-users"></i><span>Teachers</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="teachers.html">Teachers</a></li>
+											<li><a href="add-teacher.html">Add Teacher</a></li>
+											<li><a href="teacher-details.html">Teacher Profile</a></li>
+											<li><a href="routine-teachers.html">Routine</a></li>
+										</ul>
+									</li>
+									<li>
+										<a href="parent-grid.html"><i class="ti ti-users-group"></i><span>Parents</span></a>
+									</li>
+									<li>
+										<a href="guardian-grid.html"><i class="ti ti-user-heart"></i><span>Guardians</span></a>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-user-cog"></i><span>Staff</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="staffs.html">Staff List</a></li>
+											<li><a href="departments.html">Departments</a></li>
+											<li><a href="designation.html">Designation</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-users-minus"></i><span>Users</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="users.html">Users</a></li>
+											<li><a href="roles-permission.html">Roles &amp; Permissions</a></li>
+											<li><a href="delete-account.html"><span>Delete Account Request</span></a></li>
+										</ul>
+									</li>
+								</ul>
+							</li>
+							<li>
+								<h6 class="submenu-hdr"><span>Academic</span></h6>
+								<ul>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-school-bell"></i><span>Classes &amp; Sections</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="classes.html">Classes</a></li>
+											<li><a href="classrooms.html">Classrooms</a></li>
+											<li><a href="class-section.html">Sections</a></li>
+											<li><a href="class-routine.html">Class Routine</a></li>
+											<li><a href="class-schedule.html">Class Schedule</a></li>
+											<li><a href="academic-calendar.html">Academic Calendar</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-book"></i><span>Subjects &amp; Curriculum</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="class-subject.html">Subjects</a></li>
+											<li><a href="curriculum.html">Curriculum</a></li>
+											<li><a href="class-syllabus.html">Syllabus Tracking</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-table"></i><span>Timetable</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="class-time-table.html">Class Timetable</a></li>
+											<li><a href="teacher-time-table.html">Teacher Timetable</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-book-2"></i><span>Learning</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="lesson-planning.html">Lesson Planning</a></li>
+											<li><a href="study-materials.html">Study Materials</a></li>
+											<li><a href="homework.html">Homework</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-certificate"></i>
+											<span>Examination</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="exams.html">Exams</a></li>
+											<li><a href="exam-types.html">Exam Types</a></li>
+											<li><a href="schedule-exam.html">Schedule Exam</a></li>
+											<li><a href="admit-card.html">Admit Card</a></li>
+											<li><a href="marks-entry.html">Marks Entry</a></li>
+											<li><a href="grade-setup.html">Grade Setup</a></li>
+											<li><a href="exam-attendance.html">Exam Attendance</a></li>
+											<li><a href="exam-results.html">Exam Results</a></li>
+											<li><a href="report-cards.html">Report Cards</a></li>
+											<li><a href="performance-analytics.html">Performance Analytics</a></li>
+											<li><a href="subject-performance.html">Subject Performance</a></li>
+											<li><a href="progress-reports.html">Progress Reports</a></li>
+											<li><a href="ranking-system.html">Ranking System</a></li>
+										</ul>
+									</li>
+								</ul>
+							</li>
+
+							<li>
+								<h6 class="submenu-hdr"><span>HRM</span></h6>
+								<ul>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-briefcase"></i>
+											<span>HR &amp; Payroll</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="employee-payroll.html">Employee Payroll</a></li>
+											<li><a href="salary-structure.html">Salary Structure</a></li>
+											<li><a href="payslips.html">Payslips</a></li>
+											<li><a href="leave-policies.html">Leave Policies</a></li>
+											<li><a href="attendance-rules.html">Attendance Rules</a></li>
+										</ul>
+									</li>
+									<li><a href="holidays.html"><i class="ti ti-calendar-event"></i><span>Holidays</span></a></li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-calendar-check"></i>
+											<span>Attendance</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="student-attendance.html">Student Attendance</a></li>
+											<li><a href="teacher-attendance.html">Teacher Attendance</a></li>
+											<li><a href="staff-attendance.html">Staff Attendance</a></li>
+											<li><a href="biometric-rfid.html">Biometric / RFID</a></li>
+											<li><a href="leave-list.html">Leave List</a></li>
+										</ul>
+									</li>
+								</ul>
+							</li>
+							<li>
+								<h6 class="submenu-hdr"><span>Finance &amp; Accounts</span></h6>
+								<ul>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-report-money"></i><span>Fees</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="fees-master.html">Fee Structure</a></li>
+											<li><a href="fees-assign.html">Fees Assign</a></li>
+											<li><a href="collect-fees.html">Fee Collection</a></li>
+											<li><a href="fees-type.html">Fees Type (Fee Categories)</a></li>
+											<li><a href="fees-group.html">Fee Groups</a></li>
+											<li><a href="fine-management.html">Fine Management</a></li>
+											<li><a href="scholarships.html">Scholarships</a></li>
+											<li><a href="due-reports.html">Due Reports</a></li>
+											<li><a href="receipts.html">Receipts</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-file-invoice"></i><span>Billing</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="invoices.html">Invoices</a></li>
+											<li><a href="invoice-details.html">Invoice Details</a></li>
+											<li><a href="bank-transactions.html">Bank Transactions</a></li>
+											<li><a href="online-payments.html">Online Payments</a></li>
+											<li><a href="payment-history.html">Payment History</a></li>
+											<li><a href="refunds.html">Refunds</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-receipt-2"></i><span>Accounts</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="expenses.html">Expenses</a></li>
+											<li><a href="expenses-category.html">Expense Category</a></li>
+											<li><a href="accounts-income.html">Income</a></li>
+											<li><a href="ledger.html">Ledger</a></li>
+											<li><a href="financial-reports.html">Financial Reports</a></li>
+											<li><a href="tax-reports.html">Tax Reports</a></li>
+										</ul>
+									</li>
+								</ul>
+							</li>
+
+							<li>
+								<h6 class="submenu-hdr"><span>Campus Operations</span></h6>
+								<ul>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-books"></i>
+											<span>Library</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="library-books.html">Books</a></li>
+											<li><a href="library-categories.html">Categories</a></li>
+											<li><a href="library-issue-book.html">Issue Books</a></li>
+											<li><a href="library-return.html">Return Books</a></li>
+											<li><a href="library-members.html">Members</a></li>
+											<li><a href="library-reports.html">Reports</a></li>
+											<li><a href="library-reservations.html">Reservations</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-bus"></i>
+											<span>Transport</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="transport-routes.html">Routes</a></li>
+											<li><a href="transport-pickup-points.html">Pickup Points</a></li>
+											<li><a href="transport-vehicles.html">Vehicles</a></li>
+											<li><a href="transport-drivers.html">Drivers</a></li>
+											<li><a href="transport-assign-vehicle.html">Assign Vehicle</a></li>
+											<li><a href="transport-assign-students.html">Assign Students</a></li>
+											<li><a href="transport-gps-tracking.html">GPS Tracking</a></li>
+											<li><a href="transport-route-scheduling.html">Route Scheduling</a></li>
+										</ul>
+									</li>
+
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-run"></i><span>Sports</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="sports.html">Sports</a></li>
+											<li><a href="players.html">Players</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-building-fortress"></i><span>Hostel</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="hostel-list.html">Hostel List</a></li>
+											<li><a href="hostel-rooms.html">Hostel Rooms</a></li>
+											<li><a href="hostel-room-type.html">Room Types</a></li>
+											<li><a href="room-allocation.html">Allocation</a></li>
+											<li><a href="hostel-fees.html">Fees</a></li>
+											<li><a href="wardens.html">Wardens</a></li>
+											<li><a href="hostel-visitor-log.html">Visitor Log</a></li>
+										</ul>
+									</li>
+									<!-- Cafeteria -->
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-chef-hat"></i>
+											<span>Cafeteria</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="cafeteria-menu.html">Menu Management</a></li>
+											<li><a href="meal-plans.html">Meal Plans</a></li>
+											<li><a href="cafeteria-orders.html">Orders</a></li>
+											<li><a href="cafeteria-billing.html">Billing</a></li>
+										</ul>
+									</li>
+
+									<!-- Assets -->
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-package"></i>
+											<span>Assets</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="assets.html">Assets</a></li>
+											<li><a href="asset-allocation.html">Asset Allocation</a></li>
+											<li><a href="asset-maintenance.html">Asset Maintenance</a></li>
+											<li><a href="stock-management.html">Stock Management</a></li>
+										</ul>
+									</li>
+
+									<!-- Security -->
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-shield-lock"></i>
+											<span>Security</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="gate-entry.html">Gate Entry</a></li>
+											<li><a href="exit-pass.html">Exit Pass</a></li>
+											<li><a href="staff-entry.html">Staff Entry</a></li>
+											<li><a href="visitor-verification.html">Visitor Verification</a></li>
+											<li><a href="visitor-log.html">Visitor Log</a></li>
+											<li><a href="gate-pass.html">Gate Pass</a></li>
+											<li><a href="appointment-requests.html">Appointment Requests</a></li>
+										</ul>
+									</li>
+
+									<!-- Medical -->
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-first-aid-kit"></i>
+											<span>Medical</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="sick-room-log.html">Sick Room Log</a></li>
+											<li><a href="medical-visits.html">Medical Visits</a></li>
+											<li><a href="health-alerts.html">Health Alerts</a></li>
+										</ul>
+									</li>
+								</ul>
+
+							</li>
+							<li>
+								<h6 class="submenu-hdr"><span>Communication</span></h6>
+								<ul>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-speakerphone"></i>
+											<span>Broadcast</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="announcements.html">Announcements</a></li>
+											<li><a href="notice-board.html">Notice Board</a></li>
+											<li><a href="broadcast-scheduler.html">Broadcast Scheduler</a></li>
+										</ul>
+									</li>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-message-2"></i>
+											<span>SMS</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="send-sms.html">Send SMS</a></li>
+											<li><a href="bulk-sms.html">Bulk SMS</a></li>
+											<li><a href="sms-templates.html">Templates</a></li>
+											<li><a href="sms-logs.html">Logs</a></li>
+										</ul>
+									</li>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-brand-whatsapp"></i>
+											<span>WhatsApp</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="send-whatsapp.html">Send Message</a></li>
+											<li><a href="bulk-whatsapp.html">Bulk Messaging</a></li>
+											<li><a href="whatsapp-templates.html">Templates</a></li>
+											<li><a href="chat-inbox.html">Chat Inbox</a></li>
+										</ul>
+									</li>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-bell-ringing"></i>
+											<span>Notifications</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="email-notifications.html">Email Notifications</a></li>
+											<li><a href="push-notifications.html">Push Notifications</a></li>
+											<li><a href="parent-communication.html">Parent Communication</a></li>
+										</ul>
+									</li>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-bolt"></i>
+											<span>Automation</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="workflow-rules.html">Workflow Rules</a></li>
+											<li><a href="trigger-actions.html">Trigger Actions</a></li>
+											<li><a href="scheduled-tasks.html">Scheduled Tasks</a></li>
+										</ul>
+									</li>
+								</ul>
+							</li>
+
+							<li>
+								<h6 class="submenu-hdr"><span>Reports</span></h6>
+								<ul>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-chart-infographic"></i>
+											<span>Reports &amp; Analytics</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="attendance-reports.html">Attendance Reports</a></li>
+											<li><a href="academic-reports.html">Academic Reports</a></li>
+											<li><a href="student-performance.html">Student Performance</a></li>
+											<li><a href="class-analytics.html">Class Analytics</a></li>
+											<li><a href="grade-reports.html">Grade Reports</a></li>
+											<li><a href="fee-collection-report.html">Fee Collection</a></li>
+											<li><a href="teacher-performance.html">Teacher Performance</a></li>
+											<li><a href="custom-reports.html">Custom Reports</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-sparkles"></i><span>AI Insights</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="ai-command-center.html">AI Command Center</a></li>
+											<li><a href="ai-attendance-predictor.html">Attendance Predictor</a></li>
+											<li><a href="ai-risk-detection.html">Risk Detection</a></li>
+											<li><a href="ai-student-intelligence.html">Student Intelligence</a></li>
+											<li><a href="ai-report-generator.html">Report Generator</a></li>
+											<li><a href="ai-timetable-optimizer.html">Timetable Optimizer</a></li>
+											<li><a href="ai-homework-evaluation.html">Homework Evaluation</a></li>
+											<li><a href="ai-teacher-productivity.html">Teacher Productivity</a></li>
+											<li><a href="ai-parent-insights.html">Parent Insights</a></li>
+											<li><a href="ai-fee-forecast.html">Fee Forecast</a></li>
+											<li><a href="ai-student-assistant.html">Student Assistant</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-trophy"></i>
+											<span>Achievements</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="student-awards.html">Student Awards</a></li>
+											<li><a href="competitions.html">Competitions</a></li>
+											<li><a href="certificate-records.html">Certificate Records</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-certificate"></i>
+											<span>Certificates</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="generate-certificates.html">Generate Certificates</a></li>
+											<li><a href="student-id-cards.html">Student ID Cards</a></li>
+											<li><a href="bonafide-certificate.html">Bonafide Certificate</a></li>
+											<li><a href="transfer-certificate.html">Transfer Certificate</a></li>
+											<li><a href="id-card-templates.html">ID Card Templates</a></li>
+										</ul>
+									</li>
+								</ul>
+							</li>
+
+
+							<li>
+								<h6 class="submenu-hdr"><span>Administration</span></h6>
+								<ul>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-calendar-event"></i>
+											<span>Events</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="events.html">Events</a></li>
+											<li><a href="activities.html">Activities</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-building-community"></i>
+											<span>Multi School</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="tenant-settings.html">Tenant Settings</a></li>
+											<li><a href="subscription-plans.html">Subscription Plans</a></li>
+											<li><a href="plan-features.html">Plan Features</a></li>
+											<li><a href="usage-limits.html">Usage Limits</a></li>
+											<li><a href="branch-management.html">Branch Management</a></li>
+											<li><a href="franchise-setup.html">Franchise Setup</a></li>
+											<li><a href="central-dashboard.html">Central Dashboard</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-device-mobile"></i>
+											<span>Mobile App</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="app-settings.html">App Settings</a></li>
+											<li><a href="api-keys.html">API Keys</a></li>
+											<li><a href="push-configurations.html">Push Configurations</a></li>
+										</ul>
+									</li>
+								</ul>
+							</li>
+
+
+
+							<li>
+								<h6 class="submenu-hdr"><span>Settings</span></h6>
+								<ul>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-settings"></i>
+											<span>General</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="school-profile.html">School Profile</a></li>
+											<li><a href="academic-year.html">Academic Year</a></li>
+											<li><a href="preferences.html">Preferences</a></li>
+										</ul>
+									</li>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-shield-lock"></i>
+											<span>Account &amp; Security</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="profile-settings.html">Profile</a></li>
+											<li><a href="security-settings.html">Security</a></li>
+											<li><a href="otp-settings.html">OTP</a></li>
+											<li><a href="social-authentication.html">Social Authentication</a></li>
+											<li><a href="session-management.html">Session Management</a></li>
+											<li><a href="login-activity.html">Login Activity</a></li>
+											<li><a href="activity-logs.html">Activity Logs</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-school"></i>
+											<span>Academic</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="school-settings.html">School Settings</a></li>
+											<li><a href="class-settings.html">Class Settings</a></li>
+											<li><a href="subject-settings.html">Subject Settings</a></li>
+											<li><a href="grading-rules.html">Grading Rules</a></li>
+											<li><a href="academic-settings.html">Academic Settings</a></li>
+											<li><a href="religion.html">Religion</a></li>
+											<li><a href="section-settings.html">Section Settings</a></li>
+											<li><a href="timetable-settings.html">Timetable Settings</a></li>
+											<li><a href="exam-settings.html">Exam Settings</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-zoom-money"></i>
+											<span>Financial Settings</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="payment-settings.html">Payment Settings</a></li>
+											<li><a href="payment-gateways.html">Payment Gateways</a></li>
+											<li><a href="tax-rates.html">Tax Rates</a></li>
+											<li><a href="invoice-settings.html">Invoice Settings</a></li>
+											<li><a href="fee-rules.html">Fee Rules</a></li>
+											<li><a href="discount-rules.html">Discount Rules</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-file-symlink"></i><span>Communication</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="email-settings.html">Email Settings</a></li>
+											<li><a href="email-templates.html">Email Templates</a></li>
+											<li><a href="sms-settings.html">SMS Settings</a></li>
+											<li><a href="otp-settings.html">OTP</a></li>
+											<li><a href="gdpr-cookies.html">GDPR Cookies</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-world"></i>
+											<span>Localization</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="language.html">Language</a></li>
+											<li><a href="localization.html">Localization</a></li>
+											<li><a href="prefixes.html">Prefixes</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-plug-connected"></i>
+											<span>Integrations</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="connected-apps.html">Connected Apps</a></li>
+											<li><a href="api-keys.html">API Keys</a></li>
+											<li><a href="webhooks.html">Webhooks</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-palette"></i>
+											<span>Appearance</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="theme-settings.html">Theme Settings</a></li>
+											<li><a href="custom-fields.html">Custom Fields</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-server-cog"></i>
+											<span>System</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="backup-restore.html">Backup &amp; Restore</a></li>
+											<li><a href="storage.html">Storage</a></li>
+											<li><a href="ban-ip.html">Ban IP</a></li>
+											<li><a href="gdpr.html">GDPR</a></li>
+											<li><a href="system-logs.html">Logs</a></li>
+											<li><a href="cache.html">Cache</a></li>
+											<li><a href="maintenance-mode.html">Maintenance Mode</a></li>
+										</ul>
+									</li>
+
+								</ul>
+							</li>
+							<li>
+								<h6 class="submenu-hdr"><span>CMS &amp; Pages</span></h6>
+								<ul>
+
+									<li><a href="pages.html"><i class="ti ti-page-break"></i><span>Pages</span></a></li>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-brand-blogger"></i>
+											<span>Blog</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="blog.html">All Blogs</a></li>
+											<li><a href="blog-categories.html">Categories</a></li>
+											<li><a href="blog-comments.html">Comments</a></li>
+											<li><a href="blog-tags.html">Tags</a></li>
+										</ul>
+									</li>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-map-pin-search"></i>
+											<span>Location</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="countries.html">Countries</a></li>
+											<li><a href="states.html">States</a></li>
+											<li><a href="cities.html">Cities</a></li>
+										</ul>
+									</li>
+
+									<li><a href="testimonials.html"><i class="ti ti-quote"></i><span>Testimonials</span></a></li>
+									<li><a href="faq.html"><i class="ti ti-help-circle"></i><span>FAQ</span></a></li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-lifebuoy"></i>
+											<span>Support</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li>
+												<a href="contact-messages.html">
+													<i class="ti ti-message"></i>
+													<span>Contact Messages</span>
+												</a>
+											</li>
+											<li>
+												<a href="tickets.html">
+													<i class="ti ti-ticket"></i>
+													<span>Tickets</span>
+												</a>
+											</li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-user"></i>
+											<span>Profile</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="profile.html">User Profile</a></li>
+											<li><a href="blank-page.html">Blank Page</a></li>
+										</ul>
+									</li>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-lock-open"></i>
+											<span>Authentication</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li class="submenu submenu-two">
+												<a href="javascript:void(0);">Login<span class="menu-arrow inside-submenu"></span></a>
+												<ul>
+													<li><a href="login.html">Cover</a></li>
+													<li><a href="login-2.html">Illustration</a></li>
+													<li><a href="login-3.html">Basic</a></li>
+												</ul>
+											</li>
+
+											<li class="submenu submenu-two">
+												<a href="javascript:void(0);">Register<span class="menu-arrow inside-submenu"></span></a>
+												<ul>
+													<li><a href="register.html">Cover</a></li>
+													<li><a href="register-2.html">Illustration</a></li>
+													<li><a href="register-3.html">Basic</a></li>
+												</ul>
+											</li>
+
+											<li class="submenu submenu-two">
+												<a href="javascript:void(0);">Forgot Password<span class="menu-arrow inside-submenu"></span></a>
+												<ul>
+													<li><a href="forgot-password.html">Cover</a></li>
+													<li><a href="forgot-password-2.html">Illustration</a></li>
+													<li><a href="forgot-password-3.html">Basic</a></li>
+												</ul>
+											</li>
+
+											<li class="submenu submenu-two">
+												<a href="javascript:void(0);">Reset Password<span class="menu-arrow inside-submenu"></span></a>
+												<ul>
+													<li><a href="reset-password.html">Cover</a></li>
+													<li><a href="reset-password-2.html">Illustration</a></li>
+													<li><a href="reset-password-3.html">Basic</a></li>
+												</ul>
+											</li>
+
+											<li class="submenu submenu-two">
+												<a href="javascript:void(0);">Email Verification<span class="menu-arrow inside-submenu"></span></a>
+												<ul>
+													<li><a href="email-verification.html">Cover</a></li>
+													<li><a href="email-verification-2.html">Illustration</a></li>
+													<li><a href="email-verification-3.html">Basic</a></li>
+												</ul>
+											</li>
+
+											<li class="submenu submenu-two">
+												<a href="javascript:void(0);">2 Step Verification<span class="menu-arrow inside-submenu"></span></a>
+												<ul>
+													<li><a href="two-step-verification.html">Cover</a></li>
+													<li><a href="two-step-verification-2.html">Illustration</a></li>
+													<li><a href="two-step-verification-3.html">Basic</a></li>
+												</ul>
+											</li>
+
+											<li><a href="lock-screen.html">Lock Screen</a></li>
+										</ul>
+									</li>
+
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-error-404"></i>
+											<span>Error Pages</span>
+											<span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="404-error.html">404 Error</a></li>
+											<li><a href="500-error.html">500 Error</a></li>
+											<li><a href="coming-soon.html">Coming Soon</a></li>
+											<li><a href="under-maintenance.html">Under Maintenance</a></li>
+										</ul>
+									</li>
+
+								</ul>
+							</li>
+							<li>
+								<h6 class="submenu-hdr"><span>UI Interface</span></h6>
+								<ul>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-hierarchy-2"></i><span>Base UI</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="ui-alerts.html">Alerts</a></li>
+											<li><a href="ui-accordion.html">Accordion</a></li>
+											<li><a href="ui-avatar.html">Avatar</a></li>
+											<li><a href="ui-badges.html">Badges</a></li>
+											<li><a href="ui-buttons.html">Buttons</a></li>
+											<li><a href="ui-buttons-group.html">Button Group</a></li>
+											<li><a href="ui-breadcrumb.html">Breadcrumb</a></li>
+											<li><a href="ui-cards.html">Card</a></li>
+											<li><a href="ui-carousel.html">Carousel</a></li>
+											<li><a href="ui-collapse.html">Collapse</a></li>
+											<li><a href="ui-dropdowns.html">Dropdowns</a></li>
+											<li><a href="ui-grid.html">Grid</a></li>
+											<li><a href="ui-images.html">Images</a></li>
+											<li><a href="ui-links.html">Links</a></li>
+											<li><a href="ui-list-group.html">List Group</a></li>
+											<li><a href="ui-modals.html">Modals</a></li>
+											<li><a href="ui-offcanvas.html">Offcanvas</a></li>
+											<li><a href="ui-pagination.html">Pagination</a></li>
+											<li><a href="ui-popovers.html">Popovers</a></li>
+											<li><a href="ui-progress.html">Progress</a></li>
+											<li><a href="ui-placeholders.html">Placeholders</a></li>
+											<li><a href="ui-workspace.html">Workspace</a></li>
+											<li><a href="ui-attendance.html">Attendance</a></li>
+											<li><a href="ui-spinner.html">Spinner</a></li>
+											<li><a href="ui-nav-tabs.html">Tabs</a></li>
+											<li><a href="ui-tooltips.html">Tooltips</a></li>
+											<li><a href="ui-typography.html">Typography</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-layout-dashboard"></i><span>Dashboard UI</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="ui-statistics.html">Statistics</a></li>
+											<li><a href="ui-widgets.html">Widgets</a></li>
+											<li><a href="ui-lists.html">Lists</a></li>
+											<li><a href="ui-activity.html">Activity</a></li>
+											<li><a href="ui-analytics.html">Analytics</a></li>
+											<li><a href="ui-insights.html">Insights</a></li>
+											<li><a href="ui-actions.html">Actions</a></li>
+											<li><a href="ui-dashboard-cards.html">Dashboard Cards</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-hierarchy-3"></i><span>Advanced UI</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="ui-clipboard.html">Clipboard</a></li>
+											<li><a href="ui-drag-drop.html">Drag &amp; Drop</a></li>
+											<li><a href="ui-scrollbar.html">Scrollbar</a></li>
+											<li><a href="ui-sweetalerts.html">Sweet Alerts</a></li>
+											<li><a href="ui-lightbox.html">Lightbox</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-chart-line"></i>
+											<span>Charts</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="chart-apex.html">Apex Charts</a></li>
+											<li><a href="chart-c3.html">Chart C3</a></li>
+											<li><a href="chart-js.html">Chart Js</a></li>
+											<li><a href="chart-morris.html">Morris Charts</a></li>
+											<li><a href="chart-flot.html">Flot Charts</a></li>
+											<li><a href="chart-peity.html">Peity Charts</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-icons"></i>
+											<span>Icons</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li><a href="icon-fontawesome.html">Fontawesome Icons</a></li>
+											<li><a href="icon-feather.html">Feather Icons</a></li>
+											<li><a href="icon-ionic.html">Ionic Icons</a></li>
+											<li><a href="icon-material.html">Material Icons</a></li>
+											<li><a href="icon-pe7.html">Pe7 Icons</a></li>
+											<li><a href="icon-simpleline.html">Simpleline Icons</a></li>
+											<li><a href="icon-themify.html">Themify Icons</a></li>
+											<li><a href="icon-weather.html">Weather Icons</a></li>
+											<li><a href="icon-typicon.html">Typicon Icons</a></li>
+											<li><a href="icon-flag.html">Flag Icons</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);">
+											<i class="ti ti-input-search"></i><span>Forms</span><span class="menu-arrow"></span>
+										</a>
+										<ul>
+											<li class="submenu submenu-two">
+												<a href="javascript:void(0);">Form Elements<span class="menu-arrow inside-submenu"></span></a>
+												<ul>
+													<li><a href="form-basic-inputs.html">Basic Inputs</a></li>
+													<li><a href="form-checkbox-radios.html">Checkbox &amp; Radios</a></li>
+													<li><a href="form-input-groups.html">Input Groups</a></li>
+													<li><a href="form-grid-gutters.html">Grid &amp; Gutters</a></li>
+													<li><a href="form-select.html">Form Select</a></li>
+													<li><a href="form-mask.html">Input Masks</a></li>
+													<li><a href="form-fileupload.html">File Uploads</a></li>
+												</ul>
+											</li>
+											<li class="submenu submenu-two">
+												<a href="javascript:void(0);">Layouts<span class="menu-arrow inside-submenu"></span></a>
+												<ul>
+													<li><a href="form-horizontal.html">Horizontal Form</a></li>
+													<li><a href="form-vertical.html">Vertical Form</a></li>
+													<li><a href="form-floating-labels.html">Floating Labels</a></li>
+												</ul>
+											</li>
+											<li><a href="form-validation.html">Form Validation</a></li>
+											<li><a href="form-select2.html">Select2</a></li>
+											<li><a href="form-wizard.html">Form Wizard</a></li>
+										</ul>
+									</li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-table-plus"></i><span>Tables</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="tables-basic.html">Basic Tables </a></li>
+											<li><a href="data-tables.html">Data Table </a></li>
+										</ul>
+									</li>
+								</ul>
+							</li>
+							<li>
+								<h6 class="submenu-hdr"><span>Help</span></h6>
+								<ul>
+									<li><a href="https://preschool.dreamstechnologies.com/documentation/index.html"><i class="ti ti-file-text"></i><span>Documentation</span></a></li>
+									<li><a href="https://preschool.dreamstechnologies.com/documentation/changelog.html"><i class="ti ti-exchange"></i><span>Changelog</span><span class="badge-soft-bordered ms-auto">v2.0</span></a></li>
+									<li class="submenu">
+										<a href="javascript:void(0);"><i class="ti ti-menu-2"></i><span>Multi Level</span><span class="menu-arrow"></span></a>
+										<ul>
+											<li><a href="javascript:void(0);">Multilevel 1</a></li>
+											<li class="submenu submenu-two"><a href="javascript:void(0);">Multilevel 2<span class="menu-arrow inside-submenu"></span></a>
+												<ul>
+													<li><a href="javascript:void(0);">Multilevel 2.1</a></li>
+													<li class="submenu submenu-two submenu-three"><a href="javascript:void(0);">Multilevel 2.2<span class="menu-arrow inside-submenu inside-submenu-two"></span></a>
+														<ul>
+															<li><a href="javascript:void(0);">Multilevel 2.2.1</a></li>
+															<li><a href="javascript:void(0);">Multilevel 2.2.2</a></li>
+														</ul>
+													</li>
+												</ul>
+											</li>
+											<li><a href="javascript:void(0);">Multilevel 3</a></li>
+										</ul>
+									</li>
+								</ul>
+							</li>
+						</ul>
+					</nav>
+				</div>
+			</div>
+
+			<!-- Sidebar Footer — user profile -->
+			<div class="mui-side-footer">
+				<div class="dropdown">
+					<button type="button" class="mui-side-user dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account menu">
+						<img src="assets/img/profiles/avatar-27.jpg" alt="User avatar">
+						<span class="mui-su-meta">
+							<span class="mui-su-name">Kevin Larry</span>
+							<span class="mui-su-role">Administrator</span>
+						</span>
+						<i class="ti ti-selector mui-su-caret"></i>
+					</button>
+					<div class="dropdown-menu dropdown-menu-end p-2" style="min-width:220px;">
+						<a class="dropdown-item rounded-2 d-flex align-items-center" href="profile.html"><i class="ti ti-user-circle me-2"></i>My Profile</a>
+						<a class="dropdown-item rounded-2 d-flex align-items-center" href="profile-settings.html"><i class="ti ti-settings me-2"></i>Settings</a>
+						<hr class="my-2">
+						<a class="dropdown-item rounded-2 d-flex align-items-center text-danger" href="login.html"><i class="ti ti-logout me-2"></i>Logout</a>
+					</div>
+				</div>
+			</div>
+		</div>
+		<!-- /Sidebar -->
+
+		<!-- Page Wrapper -->
+		<div class="page-wrapper">
+			<div class="content content-two">
+
+				<!-- Page Header -->
+				<div class="d-md-flex d-block align-items-center justify-content-between flex-wrap gap-2 mb-3">
+					<div class="my-auto mb-2">
+						<h3 class="page-title mb-1">Alumni Network</h3>
+						<nav>
+							<ol class="breadcrumb mb-0">
+								<li class="breadcrumb-item"><a href="index.html">Dashboard</a></li>
+								<li class="breadcrumb-item">Community</li>
+								<li class="breadcrumb-item active" aria-current="page">Alumni</li>
+							</ol>
+						</nav>
+					</div>
+					<div class="d-flex my-xl-auto right-content align-items-center flex-wrap">
+						<div class="me-2 mb-2">
+							<a href="javascript:void(0);" class="btn btn-outline-light bg-white btn-sm fw-medium d-inline-flex align-items-center" data-bs-toggle="modal" data-bs-target="#alx_invite">
+								<i class="ti ti-user-plus me-2"></i>Invite Alumni
+							</a>
+						</div>
+						<div class="me-2 mb-2">
+							<a href="javascript:void(0);" class="btn btn-outline-light bg-white btn-sm fw-medium d-inline-flex align-items-center" data-bs-toggle="modal" data-bs-target="#alx_chapter">
+								<i class="ti ti-flag-3 me-2"></i>Create Chapter
+							</a>
+						</div>
+						<div class="me-2 mb-2">
+							<a href="javascript:void(0);" class="btn btn-outline-light bg-white btn-sm fw-medium d-inline-flex align-items-center" data-bs-toggle="modal" data-bs-target="#alx_event">
+								<i class="ti ti-calendar-plus me-2"></i>Create Event
+							</a>
+						</div>
+						<div class="mb-2">
+							<a href="javascript:void(0);" class="btn btn-primary btn-sm d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#alx_register">
+								<i class="ti ti-square-rounded-plus me-2"></i>Register Alumni
+							</a>
+						</div>
+					</div>
+				</div>
+				<!-- /Page Header -->
+
+				<!-- Sticky Toolbar -->
+				<div class="toolbar-sticky mb-4">
+					<div class="card mb-0">
+						<div class="data-workspace">
+							<div class="card-header border-bottom">
+								<div class="page-toolbar">
+
+									<!-- Search Alumni -->
+									<div class="search-toolbar">
+										<i class="ti ti-search search-toolbar-icon"></i>
+										<input type="text" id="alxSearch" placeholder="Search alumni by name, company, skill or chapter&#8230;" aria-label="Search alumni">
+										<span class="search-toolbar-kbd">&#8984;K</span>
+									</div>
+
+									<!-- Batch -->
+									<div class="dropdown">
+										<button type="button" class="workspace-button dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+											<i class="ti ti-users-group"></i>Batch
+										</button>
+										<ul class="dropdown-menu">
+											<li class="context-menu-head">Alumni batch</li>
+											<li><a class="dropdown-item active" href="javascript:void(0);"><i class="ti ti-layout-list"></i>All batches</a></li>
+											<li><a class="dropdown-item" href="javascript:void(0);"><i class="ti ti-school"></i>Batch of 2020&#8211;2024</a></li>
+											<li><a class="dropdown-item" href="javascript:void(0);"><i class="ti ti-school"></i>Batch of 2015&#8211;2019</a></li>
+											<li><a class="dropdown-item" href="javascript:void(0);"><i class="ti ti-school"></i>Batch of 2010&#8211;2014</a></li>
+											<li><a class="dropdown-item" href="javascript:void(0);"><i class="ti ti-school"></i>Batch of 2000&#8211;2009</a></li>
+										</ul>
+									</div>
+
+									<!-- Graduation Year -->
+									<div class="dropdown">
+										<button type="button" class="workspace-button dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+											<i class="ti ti-certificate"></i>Year
+										</button>
+										<ul class="dropdown-menu">
+											<li class="context-menu-head">Graduation year</li>
+											<li><a class="dropdown-item active" href="javascript:void(0);"><i class="ti ti-calendar"></i>Any year</a></li>
+											<li><a class="dropdown-item" href="javascript:void(0);"><i class="ti ti-calendar"></i>2024</a></li>
+											<li><a class="dropdown-item" href="javascript:void(0);"><i class="ti ti-calendar"></i>2022</a></li>
+											<li><a class="dropdown-item" href="javascript:void(0);"><i class="ti ti-calendar"></i>2019</a></li>
+											<li><a class="dropdown-item" href="javascript:void(0);"><i class="ti ti-calendar"></i>2016</a></li>
+											<li><a class="dropdown-item" href="javascript:void(0);"><i class="ti ti-calendar"></i>2011</a></li>
+										</ul>
+									</div>
+
+									<!-- Department / Profession / Country / Chapter / Industry -->
+									<div class="dropdown">
+										<button type="button" class="workspace-button dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+											<i class="ti ti-adjustments-horizontal"></i>Filters<span class="result-count">3</span>
+										</button>
+										<div class="dropdown-menu p-3 filter-menu">
+											<div class="row g-3">
+												<div class="col-6">
+													<label class="form-label mb-1" for="department">Department</label>
+													<select class="form-select" id="department">
+														<option value="">All departments</option>
+														<option selected>Computer Science</option>
+														<option>Commerce</option>
+														<option>Biology</option>
+														<option>Mathematics</option>
+														<option>Arts &amp; Humanities</option>
+													</select>
+												</div>
+												<div class="col-6">
+													<label class="form-label mb-1" for="profession">Profession</label>
+													<select class="form-select" id="profession">
+														<option value="">All professions</option>
+														<option selected>Engineering</option>
+														<option>Medicine</option>
+														<option>Finance</option>
+														<option>Design</option>
+														<option>Academia</option>
+														<option>Entrepreneurship</option>
+													</select>
+												</div>
+												<div class="col-6">
+													<label class="form-label mb-1" for="country">Country</label>
+													<select class="form-select" id="country">
+														<option value="">All countries</option>
+														<option selected>India</option>
+														<option>United Arab Emirates</option>
+														<option>Singapore</option>
+														<option>United States</option>
+														<option>United Kingdom</option>
+														<option>Australia</option>
+													</select>
+												</div>
+												<div class="col-6">
+													<label class="form-label mb-1" for="chapter">Chapter</label>
+													<select class="form-select" id="chapter">
+														<option value="">All chapters</option>
+														<option>Chennai Chapter</option>
+														<option>Bangalore Chapter</option>
+														<option>Dubai Chapter</option>
+														<option>Singapore Chapter</option>
+														<option>USA Chapter</option>
+														<option>UK Chapter</option>
+													</select>
+												</div>
+												<div class="col-6">
+													<label class="form-label mb-1" for="industry">Industry</label>
+													<select class="form-select" id="industry">
+														<option value="">All industries</option>
+														<option>Software &amp; IT</option>
+														<option>Healthcare</option>
+														<option>Banking</option>
+														<option>Manufacturing</option>
+														<option>Media</option>
+														<option>Education</option>
+													</select>
+												</div>
+												<div class="col-6">
+													<label class="form-label mb-1" for="open-to">Open to</label>
+													<select class="form-select" id="open-to">
+														<option value="">Any intent</option>
+														<option>Mentoring</option>
+														<option>Recruitment</option>
+														<option>Speaking</option>
+													</select>
+												</div>
+											</div>
+											<div class="d-flex align-items-center justify-content-between gap-2 mt-3 pt-3 border-top">
+												<span class="fs-12 text-muted"><b>248</b> of 4,120 alumni match</span>
+												<div class="d-flex gap-2">
+													<button type="button" class="btn btn-light btn-sm">Reset</button>
+													<button type="button" class="btn btn-primary btn-sm">Apply</button>
+												</div>
+											</div>
+										</div>
+									</div>
+
+									<span class="flex-grow-1"></span>
+
+									<!-- Sort -->
+									<div class="dropdown">
+										<button type="button" class="workspace-button dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+											<i class="ti ti-sort-ascending-2"></i>Sort
+										</button>
+										<ul class="dropdown-menu dropdown-menu-end">
+											<li class="context-menu-head">Sort alumni by</li>
+											<li><button type="button" class="dropdown-item active"><i class="ti ti-activity"></i>Recently active</button></li>
+											<li><button type="button" class="dropdown-item"><i class="ti ti-abc"></i>Name (A&#8211;Z)</button></li>
+											<li><button type="button" class="dropdown-item"><i class="ti ti-calendar"></i>Graduation year</button></li>
+											<li><button type="button" class="dropdown-item"><i class="ti ti-users"></i>Most connected</button></li>
+										</ul>
+									</div>
+
+									<!-- Refresh -->
+									<button type="button" class="workspace-button workspace-button-icon" data-bs-toggle="tooltip" title="Refresh" aria-label="Refresh"><i class="ti ti-refresh"></i></button>
+
+									<!-- Export -->
+									<div class="dropdown">
+										<button type="button" class="workspace-button workspace-button-icon dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Export"><i class="ti ti-file-export"></i></button>
+										<ul class="dropdown-menu dropdown-menu-end">
+											<li class="context-menu-head">Export</li>
+											<li><a class="dropdown-item" href="javascript:void(0);"><i class="ti ti-file-type-pdf"></i>Export as PDF</a></li>
+											<li><a class="dropdown-item" href="javascript:void(0);"><i class="ti ti-file-type-xls"></i>Export as Excel</a></li>
+											<li><a class="dropdown-item" href="javascript:void(0);"><i class="ti ti-file-type-csv"></i>Export as CSV</a></li>
+										</ul>
+									</div>
+								</div>
+
+								<!-- Active facets -->
+								<div class="quick-filters">
+									<span class="text-muted fs-12 fw-semibold me-1">Active:</span>
+									<span class="member-tag is-accent"><i class="ti ti-building-community"></i>Computer Science<i class="ti ti-x"></i></span>
+									<span class="member-tag is-accent"><i class="ti ti-briefcase"></i>Engineering<i class="ti ti-x"></i></span>
+									<span class="member-tag is-accent"><i class="ti ti-map-pin"></i>India<i class="ti ti-x"></i></span>
+									<button type="button" class="btn btn-link btn-sm text-primary">Clear all</button>
+									<span class="ms-auto fs-12 text-muted">Showing <b class="text-dark">6</b> of 248</span>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<!-- /Sticky Toolbar -->
+
+				<!-- Alumni Network -->
+				<div class="section-header">
+					<div>
+						<h4 class="section-title fs-16 fw-medium">Alumni Network</h4>
+						<p class="section-subtitle">Members who have opted in to help the school community</p>
+					</div>
+					<span class="section-rule"></span>
+					<a href="javascript:void(0);" class="btn btn-outline-light bg-white btn-sm fw-medium d-inline-flex align-items-center flex-shrink-0">
+						View all alumni<i class="ti ti-arrow-right ms-1"></i>
+					</a>
+				</div>
+
+				<div class="row g-3 mb-4">
+
+					<!-- Member -->
+					<div class="col-12 col-xxl-4 col-xl-6 d-flex">
+						<div class="tile">
+							<div class="tile-band"><span class="tile-batch">Batch 2011</span></div>
+							<div class="tile-identity">
+								<img src="assets/img/profiles/avatar-01.jpg" class="tile-avatar" alt="Arun Krishnan">
+								<span class="tile-dot" data-bs-toggle="tooltip" title="Active this week"></span>
+								<div>
+									<h5 class="tile-name fs-15"><a href="javascript:void(0);" data-bs-toggle="offcanvas" data-bs-target="#alx_member">Arun Krishnan</a></h5>
+									<p class="tile-role">Principal Engineer &#183; Computer Science</p>
+								</div>
+							</div>
+							<div class="tile-body">
+								<div class="tile-facts">
+									<div><span class="metric-label">Company</span><p>Google</p></div>
+									<div><span class="metric-label">Industry</span><p>Software &amp; IT</p></div>
+									<div><span class="metric-label">Country</span><p>India</p></div>
+								</div>
+								<div class="intents">
+									<span class="intent is-on is-mentor"><i class="ti ti-compass"></i>Mentor</span>
+									<span class="intent is-on is-recruit"><i class="ti ti-briefcase"></i>Recruiting</span>
+									<span class="intent"><i class="ti ti-microphone-2"></i>Speak</span>
+								</div>
+								<div class="d-flex flex-wrap gap-1 mb-3">
+									<span class="member-tag">Distributed Systems</span>
+									<span class="member-tag">Go</span>
+									<span class="member-tag">Kubernetes</span>
+									<span class="member-tag">+4</span>
+								</div>
+								<p class="tile-note"><i class="ti ti-award"></i>Led the 2024 campus hiring drive &#8212; 18 offers made.</p>
+							</div>
+							<div class="tile-footer">
+								<div class="tile-connections">
+									<span class="avatar-stack">
+										<img src="assets/img/profiles/avatar-02.jpg" alt="">
+										<img src="assets/img/profiles/avatar-03.jpg" alt="">
+										<img src="assets/img/profiles/avatar-04.jpg" alt="">
+										<span class="more">+9</span>
+									</span>
+									<span>312 connections</span>
+								</div>
+								<div class="d-inline-flex gap-1">
+									<a href="javascript:void(0);" class="icon-button" data-bs-toggle="tooltip" title="Message"><i class="ti ti-message-2"></i></a>
+									<a href="javascript:void(0);" class="icon-button" data-bs-toggle="tooltip" title="Connect"><i class="ti ti-user-plus"></i></a>
+									<a href="javascript:void(0);" class="btn btn-primary btn-sm" data-bs-toggle="offcanvas" data-bs-target="#alx_member">Open Profile</a>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<!-- Member -->
+					<div class="col-12 col-xxl-4 col-xl-6 d-flex">
+						<div class="tile">
+							<div class="tile-band"><span class="tile-batch">Batch 2016</span></div>
+							<div class="tile-identity">
+								<img src="assets/img/profiles/avatar-05.jpg" class="tile-avatar" alt="Divya Menon">
+								<span class="tile-dot"></span>
+								<div>
+									<h6 class="tile-name"><a href="javascript:void(0);" data-bs-toggle="offcanvas" data-bs-target="#alx_member">Divya Menon</a></h6>
+									<p class="tile-role">Consultant Cardiologist &#183; Biology</p>
+								</div>
+							</div>
+							<div class="tile-body">
+								<div class="tile-facts">
+									<div><span class="metric-label">Company</span><p>Apollo Hospitals</p></div>
+									<div><span class="metric-label">Industry</span><p>Healthcare</p></div>
+									<div><span class="metric-label">Country</span><p>India</p></div>
+								</div>
+								<div class="intents">
+									<span class="intent is-on is-mentor"><i class="ti ti-compass"></i>Mentor</span>
+									<span class="intent"><i class="ti ti-briefcase"></i>Recruit</span>
+									<span class="intent is-on is-speak"><i class="ti ti-microphone-2"></i>Speaker</span>
+								</div>
+								<div class="d-flex flex-wrap gap-1 mb-3">
+									<span class="member-tag">Cardiology</span>
+									<span class="member-tag">Research</span>
+									<span class="member-tag">Public Health</span>
+								</div>
+								<p class="tile-note"><i class="ti ti-award"></i>Keynote speaker at the 2024 Science Day assembly.</p>
+							</div>
+							<div class="tile-footer">
+								<div class="tile-connections">
+									<span class="avatar-stack">
+										<img src="assets/img/profiles/avatar-06.jpg" alt="">
+										<img src="assets/img/profiles/avatar-07.jpg" alt="">
+										<span class="more">+5</span>
+									</span>
+									<span>184 connections</span>
+								</div>
+								<div class="d-inline-flex gap-1">
+									<a href="javascript:void(0);" class="icon-button" data-bs-toggle="tooltip" title="Message"><i class="ti ti-message-2"></i></a>
+									<a href="javascript:void(0);" class="icon-button" data-bs-toggle="tooltip" title="Connect"><i class="ti ti-user-plus"></i></a>
+									<a href="javascript:void(0);" class="btn btn-primary btn-sm" data-bs-toggle="offcanvas" data-bs-target="#alx_member">Open Profile</a>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<!-- Member -->
+					<div class="col-12 col-xxl-4 col-xl-6 d-flex">
+						<div class="tile">
+							<div class="tile-band"><span class="tile-batch">Batch 2008</span></div>
+							<div class="tile-identity">
+								<img src="assets/img/profiles/avatar-08.jpg" class="tile-avatar" alt="Rahul Sharma">
+								<span class="tile-dot"></span>
+								<div>
+									<h6 class="tile-name"><a href="javascript:void(0);" data-bs-toggle="offcanvas" data-bs-target="#alx_member">Rahul Sharma</a></h6>
+									<p class="tile-role">Founder &amp; CEO &#183; Commerce</p>
+								</div>
+							</div>
+							<div class="tile-body">
+								<div class="tile-facts">
+									<div><span class="metric-label">Company</span><p>Nexlab Ventures</p></div>
+									<div><span class="metric-label">Industry</span><p>Fintech</p></div>
+									<div><span class="metric-label">Country</span><p>Singapore</p></div>
+								</div>
+								<div class="intents">
+									<span class="intent is-on is-mentor"><i class="ti ti-compass"></i>Mentor</span>
+									<span class="intent is-on is-recruit"><i class="ti ti-briefcase"></i>Recruiting</span>
+									<span class="intent is-on is-speak"><i class="ti ti-microphone-2"></i>Speaker</span>
+								</div>
+								<div class="d-flex flex-wrap gap-1 mb-3">
+									<span class="member-tag">Fundraising</span>
+									<span class="member-tag">Product</span>
+									<span class="member-tag">Fintech</span>
+									<span class="member-tag">+6</span>
+								</div>
+								<p class="tile-note"><i class="ti ti-award"></i>Funds two full scholarships each academic year.</p>
+							</div>
+							<div class="tile-footer">
+								<div class="tile-connections">
+									<span class="avatar-stack">
+										<img src="assets/img/profiles/avatar-09.jpg" alt="">
+										<img src="assets/img/profiles/avatar-10.jpg" alt="">
+										<img src="assets/img/profiles/avatar-11.jpg" alt="">
+										<span class="more">+22</span>
+									</span>
+									<span>640 connections</span>
+								</div>
+								<div class="d-inline-flex gap-1">
+									<a href="javascript:void(0);" class="icon-button" data-bs-toggle="tooltip" title="Message"><i class="ti ti-message-2"></i></a>
+									<a href="javascript:void(0);" class="icon-button" data-bs-toggle="tooltip" title="Connect"><i class="ti ti-user-plus"></i></a>
+									<a href="javascript:void(0);" class="btn btn-primary btn-sm" data-bs-toggle="offcanvas" data-bs-target="#alx_member">Open Profile</a>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<!-- Member -->
+					<div class="col-12 col-xxl-4 col-xl-6 d-flex">
+						<div class="tile">
+							<div class="tile-band"><span class="tile-batch">Batch 2019</span></div>
+							<div class="tile-identity">
+								<img src="assets/img/profiles/avatar-12.jpg" class="tile-avatar" alt="Sneha Iyer">
+								<span class="tile-dot"></span>
+								<div>
+									<h6 class="tile-name"><a href="javascript:void(0);" data-bs-toggle="offcanvas" data-bs-target="#alx_member">Sneha Iyer</a></h6>
+									<p class="tile-role">Product Designer &#183; Arts &amp; Humanities</p>
+								</div>
+							</div>
+							<div class="tile-body">
+								<div class="tile-facts">
+									<div><span class="metric-label">Company</span><p>Figma</p></div>
+									<div><span class="metric-label">Industry</span><p>Design</p></div>
+									<div><span class="metric-label">Country</span><p>United States</p></div>
+								</div>
+								<div class="intents">
+									<span class="intent is-on is-mentor"><i class="ti ti-compass"></i>Mentor</span>
+									<span class="intent"><i class="ti ti-briefcase"></i>Recruit</span>
+									<span class="intent"><i class="ti ti-microphone-2"></i>Speak</span>
+								</div>
+								<div class="d-flex flex-wrap gap-1 mb-3">
+									<span class="member-tag">Design Systems</span>
+									<span class="member-tag">Prototyping</span>
+									<span class="member-tag">Accessibility</span>
+								</div>
+								<p class="tile-note"><i class="ti ti-award"></i>Mentors 6 students through the design portfolio programme.</p>
+							</div>
+							<div class="tile-footer">
+								<div class="tile-connections">
+									<span class="avatar-stack">
+										<img src="assets/img/profiles/avatar-13.jpg" alt="">
+										<img src="assets/img/profiles/avatar-14.jpg" alt="">
+										<span class="more">+3</span>
+									</span>
+									<span>96 connections</span>
+								</div>
+								<div class="d-inline-flex gap-1">
+									<a href="javascript:void(0);" class="icon-button" data-bs-toggle="tooltip" title="Message"><i class="ti ti-message-2"></i></a>
+									<a href="javascript:void(0);" class="icon-button" data-bs-toggle="tooltip" title="Connect"><i class="ti ti-user-plus"></i></a>
+									<a href="javascript:void(0);" class="btn btn-primary btn-sm" data-bs-toggle="offcanvas" data-bs-target="#alx_member">Open Profile</a>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<!-- Member -->
+					<div class="col-12 col-xxl-4 col-xl-6 d-flex">
+						<div class="tile">
+							<div class="tile-band"><span class="tile-batch">Batch 2013</span></div>
+							<div class="tile-identity">
+								<img src="assets/img/profiles/avatar-15.jpg" class="tile-avatar" alt="Mohammed Faisal">
+								<span class="tile-dot"></span>
+								<div>
+									<h6 class="tile-name"><a href="javascript:void(0);" data-bs-toggle="offcanvas" data-bs-target="#alx_member">Mohammed Faisal</a></h6>
+									<p class="tile-role">Investment Director &#183; Commerce</p>
+								</div>
+							</div>
+							<div class="tile-body">
+								<div class="tile-facts">
+									<div><span class="metric-label">Company</span><p>Emirates NBD</p></div>
+									<div><span class="metric-label">Industry</span><p>Banking</p></div>
+									<div><span class="metric-label">Country</span><p>UAE</p></div>
+								</div>
+								<div class="intents">
+									<span class="intent"><i class="ti ti-compass"></i>Mentor</span>
+									<span class="intent is-on is-recruit"><i class="ti ti-briefcase"></i>Recruiting</span>
+									<span class="intent is-on is-speak"><i class="ti ti-microphone-2"></i>Speaker</span>
+								</div>
+								<div class="d-flex flex-wrap gap-1 mb-3">
+									<span class="member-tag">Corporate Finance</span>
+									<span class="member-tag">Risk</span>
+									<span class="member-tag">M&amp;A</span>
+								</div>
+								<p class="tile-note"><i class="ti ti-award"></i>Coordinator of the Dubai Chapter since 2021.</p>
+							</div>
+							<div class="tile-footer">
+								<div class="tile-connections">
+									<span class="avatar-stack">
+										<img src="assets/img/profiles/avatar-16.jpg" alt="">
+										<img src="assets/img/profiles/avatar-17.jpg" alt="">
+										<span class="more">+14</span>
+									</span>
+									<span>428 connections</span>
+								</div>
+								<div class="d-inline-flex gap-1">
+									<a href="javascript:void(0);" class="icon-button" data-bs-toggle="tooltip" title="Message"><i class="ti ti-message-2"></i></a>
+									<a href="javascript:void(0);" class="icon-button" data-bs-toggle="tooltip" title="Connect"><i class="ti ti-user-plus"></i></a>
+									<a href="javascript:void(0);" class="btn btn-primary btn-sm" data-bs-toggle="offcanvas" data-bs-target="#alx_member">Open Profile</a>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<!-- Member -->
+					<div class="col-12 col-xxl-4 col-xl-6 d-flex">
+						<div class="tile">
+							<div class="tile-band"><span class="tile-batch">Batch 2004</span></div>
+							<div class="tile-identity">
+								<img src="assets/img/profiles/avatar-18.jpg" class="tile-avatar" alt="Priya Raghavan">
+								<span class="tile-dot"></span>
+								<div>
+									<h6 class="tile-name"><a href="javascript:void(0);" data-bs-toggle="offcanvas" data-bs-target="#alx_member">Priya Raghavan</a></h6>
+									<p class="tile-role">Professor of Mathematics &#183; Mathematics</p>
+								</div>
+							</div>
+							<div class="tile-body">
+								<div class="tile-facts">
+									<div><span class="metric-label">Company</span><p>Univ. of Edinburgh</p></div>
+									<div><span class="metric-label">Industry</span><p>Education</p></div>
+									<div><span class="metric-label">Country</span><p>United Kingdom</p></div>
+								</div>
+								<div class="intents">
+									<span class="intent is-on is-mentor"><i class="ti ti-compass"></i>Mentor</span>
+									<span class="intent"><i class="ti ti-briefcase"></i>Recruit</span>
+									<span class="intent is-on is-speak"><i class="ti ti-microphone-2"></i>Speaker</span>
+								</div>
+								<div class="d-flex flex-wrap gap-1 mb-3">
+									<span class="member-tag">Number Theory</span>
+									<span class="member-tag">Olympiad Coaching</span>
+									<span class="member-tag">+2</span>
+								</div>
+								<p class="tile-note"><i class="ti ti-award"></i>Runs the annual Olympiad masterclass for Grades 11 and 12.</p>
+							</div>
+							<div class="tile-footer">
+								<div class="tile-connections">
+									<span class="avatar-stack">
+										<img src="assets/img/profiles/avatar-19.jpg" alt="">
+										<img src="assets/img/profiles/avatar-20.jpg" alt="">
+										<span class="more">+8</span>
+									</span>
+									<span>221 connections</span>
+								</div>
+								<div class="d-inline-flex gap-1">
+									<a href="javascript:void(0);" class="icon-button" data-bs-toggle="tooltip" title="Message"><i class="ti ti-message-2"></i></a>
+									<a href="javascript:void(0);" class="icon-button" data-bs-toggle="tooltip" title="Connect"><i class="ti ti-user-plus"></i></a>
+									<a href="javascript:void(0);" class="btn btn-primary btn-sm" data-bs-toggle="offcanvas" data-bs-target="#alx_member">Open Profile</a>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<!-- /Alumni Network -->
+
+				<!-- Alumni Chapters -->
+				<div class="section-header">
+					<div>
+						<h5 class="section-title">Alumni Chapters</h5>
+						<p class="section-subtitle">Regional and interest groups run by alumni volunteers</p>
+					</div>
+					<span class="section-rule"></span>
+					<a href="javascript:void(0);" class="btn btn-outline-light bg-white btn-sm fw-medium d-inline-flex align-items-center flex-shrink-0" data-bs-toggle="modal" data-bs-target="#alx_chapter">
+						<i class="ti ti-plus me-1"></i>New Chapter
+					</a>
+				</div>
+
+				<div class="row g-3 mb-4">
+
+					<div class="col-12 col-xxl-4 col-lg-6 d-flex">
+						<div class="chapter hue-info">
+							<div class="chapter-header">
+								<span class="crest"><i class="ti ti-building-arch"></i></span>
+								<div>
+									<h6>Chennai Chapter</h6>
+									<p>Tamil Nadu, India &#183; Founded 2016</p>
+								</div>
+								<span class="status-badge is-open ms-auto"><i class="ti ti-circle-filled"></i>Active</span>
+							</div>
+							<div class="meetup">
+								<i class="ti ti-calendar-event"></i>
+								<div class="meetup-text">Quarterly Meetup &amp; Dinner<small>18 Aug 2026 &#183; Taj Coromandel</small></div>
+							</div>
+							<p class="fs-12 text-muted mb-0">Latest: 24 members confirmed for the mentoring drive.</p>
+							<div class="chapter-footer">
+								<div class="coordinator">
+									<img src="assets/img/profiles/avatar-02.jpg" alt="">
+									<div><span>Karthik Vel</span><small>Coordinator</small></div>
+								</div>
+								<div class="text-end">
+									<span class="d-block fw-semibold fs-14">412</span>
+									<small class="text-muted fs-11">Members</small>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<div class="col-12 col-xxl-4 col-lg-6 d-flex">
+						<div class="chapter hue-teal">
+							<div class="chapter-header">
+								<span class="crest"><i class="ti ti-building-skyscraper"></i></span>
+								<div>
+									<h6>Bangalore Chapter</h6>
+									<p>Karnataka, India &#183; Founded 2018</p>
+								</div>
+								<span class="status-badge is-open ms-auto"><i class="ti ti-circle-filled"></i>Active</span>
+							</div>
+							<div class="meetup">
+								<i class="ti ti-calendar-event"></i>
+								<div class="meetup-text">Tech Alumni Mixer<small>02 Sep 2026 &#183; Church Street Social</small></div>
+							</div>
+							<p class="fs-12 text-muted mb-0">Latest: 9 job openings shared by chapter members.</p>
+							<div class="chapter-footer">
+								<div class="coordinator">
+									<img src="assets/img/profiles/avatar-03.jpg" alt="">
+									<div><span>Nithya Prakash</span><small>Coordinator</small></div>
+								</div>
+								<div class="text-end">
+									<span class="d-block fw-semibold fs-14">538</span>
+									<small class="text-muted fs-11">Members</small>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<div class="col-12 col-xxl-4 col-lg-6 d-flex">
+						<div class="chapter hue-warning">
+							<div class="chapter-header">
+								<span class="crest"><i class="ti ti-building-mosque"></i></span>
+								<div>
+									<h6>Dubai Chapter</h6>
+									<p>United Arab Emirates &#183; Founded 2019</p>
+								</div>
+								<span class="status-badge is-open ms-auto"><i class="ti ti-circle-filled"></i>Active</span>
+							</div>
+							<div class="meetup">
+								<i class="ti ti-calendar-event"></i>
+								<div class="meetup-text">Gulf Alumni Networking Dinner<small>21 Sep 2026 &#183; Jumeirah Beach Hotel</small></div>
+							</div>
+							<p class="fs-12 text-muted mb-0">Latest: Raised &#8377;4.2L towards the scholarship fund.</p>
+							<div class="chapter-footer">
+								<div class="coordinator">
+									<img src="assets/img/profiles/avatar-15.jpg" alt="">
+									<div><span>Mohammed Faisal</span><small>Coordinator</small></div>
+								</div>
+								<div class="text-end">
+									<span class="d-block fw-semibold fs-14">186</span>
+									<small class="text-muted fs-11">Members</small>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<div class="col-12 col-xxl-4 col-lg-6 d-flex">
+						<div class="chapter hue-success">
+							<div class="chapter-header">
+								<span class="crest"><i class="ti ti-plant-2"></i></span>
+								<div>
+									<h6>Singapore Chapter</h6>
+									<p>Singapore &#183; Founded 2020</p>
+								</div>
+								<span class="status-badge is-open ms-auto"><i class="ti ti-circle-filled"></i>Active</span>
+							</div>
+							<div class="meetup">
+								<i class="ti ti-calendar-event"></i>
+								<div class="meetup-text">Founders&#8217; Breakfast<small>05 Oct 2026 &#183; Marina Bay Sands</small></div>
+							</div>
+							<p class="fs-12 text-muted mb-0">Latest: 3 internships offered to Grade 12 students.</p>
+							<div class="chapter-footer">
+								<div class="coordinator">
+									<img src="assets/img/profiles/avatar-08.jpg" alt="">
+									<div><span>Rahul Sharma</span><small>Coordinator</small></div>
+								</div>
+								<div class="text-end">
+									<span class="d-block fw-semibold fs-14">124</span>
+									<small class="text-muted fs-11">Members</small>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<div class="col-12 col-xxl-4 col-lg-6 d-flex">
+						<div class="chapter hue-purple">
+							<div class="chapter-header">
+								<span class="crest"><i class="ti ti-flag-3"></i></span>
+								<div>
+									<h6>USA Chapter</h6>
+									<p>North America &#183; Founded 2015</p>
+								</div>
+								<span class="status-badge is-open ms-auto"><i class="ti ti-circle-filled"></i>Active</span>
+							</div>
+							<div class="meetup">
+								<i class="ti ti-calendar-event"></i>
+								<div class="meetup-text">Virtual Career Roundtable<small>12 Oct 2026 &#183; Online</small></div>
+							</div>
+							<p class="fs-12 text-muted mb-0">Latest: New mentor cohort opened for 20 students.</p>
+							<div class="chapter-footer">
+								<div class="coordinator">
+									<img src="assets/img/profiles/avatar-12.jpg" alt="">
+									<div><span>Sneha Iyer</span><small>Coordinator</small></div>
+								</div>
+								<div class="text-end">
+									<span class="d-block fw-semibold fs-14">297</span>
+									<small class="text-muted fs-11">Members</small>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<div class="col-12 col-xxl-4 col-lg-6 d-flex">
+						<div class="chapter hue-danger">
+							<div class="chapter-header">
+								<span class="crest"><i class="ti ti-crown"></i></span>
+								<div>
+									<h6>UK Chapter</h6>
+									<p>United Kingdom &#183; Founded 2017</p>
+								</div>
+								<span class="status-badge is-soon ms-auto"><i class="ti ti-circle-filled"></i>Recruiting</span>
+							</div>
+							<div class="meetup">
+								<i class="ti ti-calendar-event"></i>
+								<div class="meetup-text">London Reunion Walk<small>26 Oct 2026 &#183; South Bank</small></div>
+							</div>
+							<p class="fs-12 text-muted mb-0">Latest: Looking for a co-coordinator for 2026&#8211;27.</p>
+							<div class="chapter-footer">
+								<div class="coordinator">
+									<img src="assets/img/profiles/avatar-18.jpg" alt="">
+									<div><span>Priya Raghavan</span><small>Coordinator</small></div>
+								</div>
+								<div class="text-end">
+									<span class="d-block fw-semibold fs-14">143</span>
+									<small class="text-muted fs-11">Members</small>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<div class="col-12 col-xxl-4 col-lg-6 d-flex">
+						<div class="chapter hue-warning">
+							<div class="chapter-header">
+								<span class="crest"><i class="ti ti-rocket"></i></span>
+								<div>
+									<h6>Entrepreneurs Circle</h6>
+									<p>Interest group &#183; Founded 2021</p>
+								</div>
+								<span class="status-badge is-open ms-auto"><i class="ti ti-circle-filled"></i>Active</span>
+							</div>
+							<div class="meetup">
+								<i class="ti ti-calendar-event"></i>
+								<div class="meetup-text">Pitch Clinic for Student Startups<small>09 Nov 2026 &#183; Online</small></div>
+							</div>
+							<p class="fs-12 text-muted mb-0">Latest: 5 student ventures reviewed last quarter.</p>
+							<div class="chapter-footer">
+								<div class="coordinator">
+									<img src="assets/img/profiles/avatar-09.jpg" alt="">
+									<div><span>Vikram Anand</span><small>Coordinator</small></div>
+								</div>
+								<div class="text-end">
+									<span class="d-block fw-semibold fs-14">88</span>
+									<small class="text-muted fs-11">Members</small>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<div class="col-12 col-xxl-4 col-lg-6 d-flex">
+						<div class="chapter hue-info">
+							<div class="chapter-header">
+								<span class="crest"><i class="ti ti-briefcase"></i></span>
+								<div>
+									<h6>Corporate Leaders</h6>
+									<p>Interest group &#183; Founded 2019</p>
+								</div>
+								<span class="status-badge is-open ms-auto"><i class="ti ti-circle-filled"></i>Active</span>
+							</div>
+							<div class="meetup">
+								<i class="ti ti-calendar-event"></i>
+								<div class="meetup-text">Leadership Fireside<small>23 Nov 2026 &#183; School Auditorium</small></div>
+							</div>
+							<p class="fs-12 text-muted mb-0">Latest: 12 members joined the campus hiring panel.</p>
+							<div class="chapter-footer">
+								<div class="coordinator">
+									<img src="assets/img/profiles/avatar-01.jpg" alt="">
+									<div><span>Arun Krishnan</span><small>Coordinator</small></div>
+								</div>
+								<div class="text-end">
+									<span class="d-block fw-semibold fs-14">156</span>
+									<small class="text-muted fs-11">Members</small>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<div class="col-12 col-xxl-4 col-lg-6 d-flex">
+						<div class="chapter hue-teal">
+							<div class="chapter-header">
+								<span class="crest"><i class="ti ti-chalkboard"></i></span>
+								<div>
+									<h6>Faculty Alumni</h6>
+									<p>Interest group &#183; Founded 2014</p>
+								</div>
+								<span class="status-badge is-open ms-auto"><i class="ti ti-circle-filled"></i>Active</span>
+							</div>
+							<div class="meetup">
+								<i class="ti ti-calendar-event"></i>
+								<div class="meetup-text">Retired Faculty Tea<small>07 Dec 2026 &#183; Staff Common Room</small></div>
+							</div>
+							<p class="fs-12 text-muted mb-0">Latest: Yearbook archive project reached 1998.</p>
+							<div class="chapter-footer">
+								<div class="coordinator">
+									<img src="assets/img/profiles/avatar-20.jpg" alt="">
+									<div><span>Lakshmi Nair</span><small>Coordinator</small></div>
+								</div>
+								<div class="text-end">
+									<span class="d-block fw-semibold fs-14">64</span>
+									<small class="text-muted fs-11">Members</small>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<!-- /Alumni Chapters -->
+
+				<!-- Career & Mentorship -->
+				<div class="section-header">
+					<div>
+						<h5 class="section-title">Career &amp; Mentorship</h5>
+						<p class="section-subtitle">Alumni who give time back to students, grouped by how they help</p>
+					</div>
+					<span class="section-rule"></span>
+					<a href="javascript:void(0);" class="btn btn-outline-light bg-white btn-sm fw-medium d-inline-flex align-items-center flex-shrink-0" data-bs-toggle="modal" data-bs-target="#alx_mentor">
+						<i class="ti ti-compass me-1"></i>Request Mentor
+					</a>
+				</div>
+
+				<div class="row g-3 mb-4">
+
+					<div class="col-12 col-xxl-3 col-lg-6 d-flex">
+						<div class="roster">
+							<div class="roster-header">
+								<span class="roster-icon"><i class="ti ti-compass"></i></span>
+								<div>
+									<h6>Mentors</h6>
+									<p>48 alumni &#183; 1:1 guidance</p>
+								</div>
+							</div>
+							<div class="person">
+								<img src="assets/img/profiles/avatar-01.jpg" alt="">
+								<div class="person-main">
+									<p class="person-name">Arun Krishnan</p>
+									<p class="person-org">Google &#183; Systems</p>
+									<span class="availability is-free">2 slots open</span>
+								</div>
+								<div class="person-meta"><span class="years">13y</span><small>exp</small></div>
+							</div>
+							<div class="person">
+								<img src="assets/img/profiles/avatar-05.jpg" alt="">
+								<div class="person-main">
+									<p class="person-name">Divya Menon</p>
+									<p class="person-org">Apollo &#183; Medicine</p>
+									<span class="availability is-limited">1 slot left</span>
+								</div>
+								<div class="person-meta"><span class="years">9y</span><small>exp</small></div>
+							</div>
+							<div class="person">
+								<img src="assets/img/profiles/avatar-18.jpg" alt="">
+								<div class="person-main">
+									<p class="person-name">Priya Raghavan</p>
+									<p class="person-org">Edinburgh &#183; Maths</p>
+									<span class="availability is-busy">Waitlist</span>
+								</div>
+								<div class="person-meta"><span class="years">18y</span><small>exp</small></div>
+							</div>
+							<div class="roster-footer">
+								<a href="javascript:void(0);" class="btn btn-light btn-sm w-100 fw-medium">View all 48 mentors</a>
+							</div>
+						</div>
+					</div>
+
+					<div class="col-12 col-xxl-3 col-lg-6 d-flex">
+						<div class="roster">
+							<div class="roster-header">
+								<span class="roster-icon"><i class="ti ti-bulb"></i></span>
+								<div>
+									<h6>Industry Experts</h6>
+									<p>26 alumni &#183; Domain deep-dives</p>
+								</div>
+							</div>
+							<div class="person">
+								<img src="assets/img/profiles/avatar-15.jpg" alt="">
+								<div class="person-main">
+									<p class="person-name">Mohammed Faisal</p>
+									<p class="person-org">Emirates NBD &#183; Banking</p>
+									<span class="availability is-free">Available</span>
+								</div>
+								<div class="person-meta"><span class="years">11y</span><small>exp</small></div>
+							</div>
+							<div class="person">
+								<img src="assets/img/profiles/avatar-12.jpg" alt="">
+								<div class="person-main">
+									<p class="person-name">Sneha Iyer</p>
+									<p class="person-org">Figma &#183; Product Design</p>
+									<span class="availability is-limited">Limited</span>
+								</div>
+								<div class="person-meta"><span class="years">6y</span><small>exp</small></div>
+							</div>
+							<div class="person">
+								<img src="assets/img/profiles/avatar-09.jpg" alt="">
+								<div class="person-main">
+									<p class="person-name">Vikram Anand</p>
+									<p class="person-org">Zoho &#183; Cloud</p>
+									<span class="availability is-free">Available</span>
+								</div>
+								<div class="person-meta"><span class="years">10y</span><small>exp</small></div>
+							</div>
+							<div class="roster-footer">
+								<a href="javascript:void(0);" class="btn btn-light btn-sm w-100 fw-medium">View all 26 experts</a>
+							</div>
+						</div>
+					</div>
+
+					<div class="col-12 col-xxl-3 col-lg-6 d-flex">
+						<div class="roster">
+							<div class="roster-header">
+								<span class="roster-icon"><i class="ti ti-briefcase"></i></span>
+								<div>
+									<h6>Recruiters</h6>
+									<p>19 alumni &#183; Hiring for their teams</p>
+								</div>
+							</div>
+							<div class="person">
+								<img src="assets/img/profiles/avatar-03.jpg" alt="">
+								<div class="person-main">
+									<p class="person-name">Nithya Prakash</p>
+									<p class="person-org">Freshworks &#183; Talent</p>
+									<span class="availability is-free">4 roles open</span>
+								</div>
+								<div class="person-meta"><span class="years">8y</span><small>exp</small></div>
+							</div>
+							<div class="person">
+								<img src="assets/img/profiles/avatar-08.jpg" alt="">
+								<div class="person-main">
+									<p class="person-name">Rahul Sharma</p>
+									<p class="person-org">Nexlab &#183; Founding team</p>
+									<span class="availability is-free">3 roles open</span>
+								</div>
+								<div class="person-meta"><span class="years">16y</span><small>exp</small></div>
+							</div>
+							<div class="person">
+								<img src="assets/img/profiles/avatar-11.jpg" alt="">
+								<div class="person-main">
+									<p class="person-name">Aisha Banu</p>
+									<p class="person-org">TCS &#183; Campus Hiring</p>
+									<span class="availability is-limited">Season closing</span>
+								</div>
+								<div class="person-meta"><span class="years">12y</span><small>exp</small></div>
+							</div>
+							<div class="roster-footer">
+								<a href="javascript:void(0);" class="btn btn-light btn-sm w-100 fw-medium">View all 19 recruiters</a>
+							</div>
+						</div>
+					</div>
+
+					<div class="col-12 col-xxl-3 col-lg-6 d-flex">
+						<div class="roster">
+							<div class="roster-header">
+								<span class="roster-icon"><i class="ti ti-rocket"></i></span>
+								<div>
+									<h6>Startup Founders</h6>
+									<p>14 alumni &#183; Building ventures</p>
+								</div>
+							</div>
+							<div class="person">
+								<img src="assets/img/profiles/avatar-08.jpg" alt="">
+								<div class="person-main">
+									<p class="person-name">Rahul Sharma</p>
+									<p class="person-org">Nexlab Ventures</p>
+									<span class="availability is-free">Open to pitches</span>
+								</div>
+								<div class="person-meta"><span class="years">16y</span><small>exp</small></div>
+							</div>
+							<div class="person">
+								<img src="assets/img/profiles/avatar-14.jpg" alt="">
+								<div class="person-main">
+									<p class="person-name">Tanvi Deshmukh</p>
+									<p class="person-org">Loopcart</p>
+									<span class="availability is-limited">By referral</span>
+								</div>
+								<div class="person-meta"><span class="years">7y</span><small>exp</small></div>
+							</div>
+							<div class="person">
+								<img src="assets/img/profiles/avatar-17.jpg" alt="">
+								<div class="person-main">
+									<p class="person-name">Joseph Mathew</p>
+									<p class="person-org">Aeroflux Labs</p>
+									<span class="availability is-busy">Not available</span>
+								</div>
+								<div class="person-meta"><span class="years">9y</span><small>exp</small></div>
+							</div>
+							<div class="roster-footer">
+								<a href="javascript:void(0);" class="btn btn-light btn-sm w-100 fw-medium">View all 14 founders</a>
+							</div>
+						</div>
+					</div>
+
+					<div class="col-12 col-xxl-3 col-lg-6 d-flex">
+						<div class="roster">
+							<div class="roster-header">
+								<span class="roster-icon"><i class="ti ti-target-arrow"></i></span>
+								<div>
+									<h6>Career Coaches</h6>
+									<p>11 alumni &#183; Interview &amp; CV help</p>
+								</div>
+							</div>
+							<div class="person">
+								<img src="assets/img/profiles/avatar-06.jpg" alt="">
+								<div class="person-main">
+									<p class="person-name">Meera Suresh</p>
+									<p class="person-org">Independent &#183; Coaching</p>
+									<span class="availability is-free">Weekly slots</span>
+								</div>
+								<div class="person-meta"><span class="years">14y</span><small>exp</small></div>
+							</div>
+							<div class="person">
+								<img src="assets/img/profiles/avatar-19.jpg" alt="">
+								<div class="person-main">
+									<p class="person-name">Daniel George</p>
+									<p class="person-org">LinkedIn &#183; Careers</p>
+									<span class="availability is-limited">Monthly</span>
+								</div>
+								<div class="person-meta"><span class="years">10y</span><small>exp</small></div>
+							</div>
+							<div class="person">
+								<img src="assets/img/profiles/avatar-07.jpg" alt="">
+								<div class="person-main">
+									<p class="person-name">Fatima Rizvi</p>
+									<p class="person-org">Deloitte &#183; People</p>
+									<span class="availability is-free">Available</span>
+								</div>
+								<div class="person-meta"><span class="years">12y</span><small>exp</small></div>
+							</div>
+							<div class="roster-footer">
+								<a href="javascript:void(0);" class="btn btn-light btn-sm w-100 fw-medium">View all 11 coaches</a>
+							</div>
+						</div>
+					</div>
+
+					<div class="col-12 col-xxl-3 col-lg-6 d-flex">
+						<div class="roster">
+							<div class="roster-header">
+								<span class="roster-icon"><i class="ti ti-id-badge-2"></i></span>
+								<div>
+									<h6>Internship Providers</h6>
+									<p>22 alumni &#183; Summer placements</p>
+								</div>
+							</div>
+							<div class="person">
+								<img src="assets/img/profiles/avatar-10.jpg" alt="">
+								<div class="person-main">
+									<p class="person-name">Sanjay Pillai</p>
+									<p class="person-org">Infosys &#183; Engineering</p>
+									<span class="availability is-free">6 seats</span>
+								</div>
+								<div class="person-meta"><span class="years">15y</span><small>exp</small></div>
+							</div>
+							<div class="person">
+								<img src="assets/img/profiles/avatar-13.jpg" alt="">
+								<div class="person-main">
+									<p class="person-name">Ritika Bose</p>
+									<p class="person-org">Adobe &#183; Design</p>
+									<span class="availability is-limited">2 seats</span>
+								</div>
+								<div class="person-meta"><span class="years">8y</span><small>exp</small></div>
+							</div>
+							<div class="person">
+								<img src="assets/img/profiles/avatar-16.jpg" alt="">
+								<div class="person-main">
+									<p class="person-name">Imran Qureshi</p>
+									<p class="person-org">Siemens &#183; R&amp;D</p>
+									<span class="availability is-free">4 seats</span>
+								</div>
+								<div class="person-meta"><span class="years">13y</span><small>exp</small></div>
+							</div>
+							<div class="roster-footer">
+								<a href="javascript:void(0);" class="btn btn-light btn-sm w-100 fw-medium">View all 22 providers</a>
+							</div>
+						</div>
+					</div>
+
+					<div class="col-12 col-xxl-3 col-lg-6 d-flex">
+						<div class="roster">
+							<div class="roster-header">
+								<span class="roster-icon"><i class="ti ti-building-bank"></i></span>
+								<div>
+									<h6>Campus Hiring</h6>
+									<p>9 organisations &#183; 2026 season</p>
+								</div>
+							</div>
+							<div class="person">
+								<img src="assets/img/profiles/avatar-11.jpg" alt="">
+								<div class="person-main">
+									<p class="person-name">TCS</p>
+									<p class="person-org">Represented by Aisha Banu</p>
+									<span class="availability is-free">Drive on 14 Sep</span>
+								</div>
+								<div class="person-meta"><span class="years">40</span><small>seats</small></div>
+							</div>
+							<div class="person">
+								<img src="assets/img/profiles/avatar-03.jpg" alt="">
+								<div class="person-main">
+									<p class="person-name">Freshworks</p>
+									<p class="person-org">Represented by Nithya Prakash</p>
+									<span class="availability is-limited">Drive on 28 Sep</span>
+								</div>
+								<div class="person-meta"><span class="years">18</span><small>seats</small></div>
+							</div>
+							<div class="person">
+								<img src="assets/img/profiles/avatar-16.jpg" alt="">
+								<div class="person-main">
+									<p class="person-name">Siemens</p>
+									<p class="person-org">Represented by Imran Qureshi</p>
+									<span class="availability is-busy">Dates pending</span>
+								</div>
+								<div class="person-meta"><span class="years">12</span><small>seats</small></div>
+							</div>
+							<div class="roster-footer">
+								<a href="javascript:void(0);" class="btn btn-light btn-sm w-100 fw-medium">View hiring calendar</a>
+							</div>
+						</div>
+					</div>
+
+					<div class="col-12 col-xxl-3 col-lg-6 d-flex">
+						<div class="roster">
+							<div class="roster-header">
+								<span class="roster-icon"><i class="ti ti-microphone-2"></i></span>
+								<div>
+									<h6>Guest Lecturers</h6>
+									<p>17 alumni &#183; Classroom sessions</p>
+								</div>
+							</div>
+							<div class="person">
+								<img src="assets/img/profiles/avatar-18.jpg" alt="">
+								<div class="person-main">
+									<p class="person-name">Priya Raghavan</p>
+									<p class="person-org">Mathematics &#183; Grade 11&#8211;12</p>
+									<span class="availability is-free">Term 2</span>
+								</div>
+								<div class="person-meta"><span class="years">18y</span><small>exp</small></div>
+							</div>
+							<div class="person">
+								<img src="assets/img/profiles/avatar-05.jpg" alt="">
+								<div class="person-main">
+									<p class="person-name">Divya Menon</p>
+									<p class="person-org">Biology &#183; Grade 10&#8211;12</p>
+									<span class="availability is-limited">One session</span>
+								</div>
+								<div class="person-meta"><span class="years">9y</span><small>exp</small></div>
+							</div>
+							<div class="person">
+								<img src="assets/img/profiles/avatar-15.jpg" alt="">
+								<div class="person-main">
+									<p class="person-name">Mohammed Faisal</p>
+									<p class="person-org">Commerce &#183; Grade 12</p>
+									<span class="availability is-free">Remote only</span>
+								</div>
+								<div class="person-meta"><span class="years">11y</span><small>exp</small></div>
+							</div>
+							<div class="roster-footer">
+								<a href="javascript:void(0);" class="btn btn-light btn-sm w-100 fw-medium" data-bs-toggle="modal" data-bs-target="#alx_mentor">Invite a speaker</a>
+							</div>
+						</div>
+					</div>
+				</div>
+				<!-- /Career & Mentorship -->
+
+				<!-- Alumni Opportunities -->
+				<div class="section-header">
+					<div>
+						<h5 class="section-title">Alumni Opportunities</h5>
+						<p class="section-subtitle">Openings posted by alumni for students and fellow alumni</p>
+					</div>
+					<span class="section-rule"></span>
+					<a href="javascript:void(0);" class="btn btn-outline-light bg-white btn-sm fw-medium d-inline-flex align-items-center flex-shrink-0" data-bs-toggle="modal" data-bs-target="#alx_opportunity">
+						<i class="ti ti-plus me-1"></i>Post Opportunity
+					</a>
+				</div>
+
+				<div class="row g-3 mb-4">
+
+					<div class="col-12 col-xxl-3 col-lg-6 d-flex">
+						<div class="post">
+							<span class="post-category"></span>
+							<div class="post-header">
+								<div>
+									<h6>Graduate Software Engineer</h6>
+									<span class="post-org"><img src="assets/img/profiles/avatar-01.jpg" alt="">Google</span>
+								</div>
+								<span class="status-badge is-accent">Job</span>
+							</div>
+							<div class="post-meta">
+								<span><i class="ti ti-map-pin"></i>Bengaluru, India</span>
+								<span><i class="ti ti-clock"></i>Full time</span>
+							</div>
+							<div class="deadline">
+								<span class="deadline-when"><i class="ti ti-calendar-due"></i>Closes 30 Aug 2026</span>
+								<span class="status-badge is-open">14 days left</span>
+							</div>
+						</div>
+					</div>
+
+					<div class="col-12 col-xxl-3 col-lg-6 d-flex">
+						<div class="post">
+							<span class="post-category"></span>
+							<div class="post-header">
+								<div>
+									<h6>Summer Design Internship</h6>
+									<span class="post-org"><img src="assets/img/profiles/avatar-13.jpg" alt="">Adobe</span>
+								</div>
+								<span class="status-badge is-accent">Internship</span>
+							</div>
+							<div class="post-meta">
+								<span><i class="ti ti-map-pin"></i>Remote</span>
+								<span><i class="ti ti-clock"></i>8 weeks</span>
+							</div>
+							<div class="deadline">
+								<span class="deadline-when"><i class="ti ti-calendar-due"></i>Closes 12 Aug 2026</span>
+								<span class="status-badge is-soon">9 days left</span>
+							</div>
+						</div>
+					</div>
+
+					<div class="col-12 col-xxl-3 col-lg-6 d-flex">
+						<div class="post">
+							<span class="post-category"></span>
+							<div class="post-header">
+								<div>
+									<h6>Alumni Merit Scholarship</h6>
+									<span class="post-org"><img src="assets/img/profiles/avatar-08.jpg" alt="">Nexlab Ventures</span>
+								</div>
+								<span class="status-badge is-accent">Scholarship</span>
+							</div>
+							<div class="post-meta">
+								<span><i class="ti ti-map-pin"></i>Open to all campuses</span>
+								<span><i class="ti ti-coin"></i>&#8377;1.5L / year</span>
+							</div>
+							<div class="deadline">
+								<span class="deadline-when"><i class="ti ti-calendar-due"></i>Closes 20 Sep 2026</span>
+								<span class="status-badge is-open">Open</span>
+							</div>
+						</div>
+					</div>
+
+					<div class="col-12 col-xxl-3 col-lg-6 d-flex">
+						<div class="post">
+							<span class="post-category"></span>
+							<div class="post-header">
+								<div>
+									<h6>Mentorship Cohort &#8212; Autumn</h6>
+									<span class="post-org"><img src="assets/img/profiles/avatar-12.jpg" alt="">USA Chapter</span>
+								</div>
+								<span class="status-badge is-accent">Mentorship</span>
+							</div>
+							<div class="post-meta">
+								<span><i class="ti ti-map-pin"></i>Online</span>
+								<span><i class="ti ti-users"></i>20 places</span>
+							</div>
+							<div class="deadline">
+								<span class="deadline-when"><i class="ti ti-calendar-due"></i>Closes 05 Sep 2026</span>
+								<span class="status-badge is-open">Open</span>
+							</div>
+						</div>
+					</div>
+
+					<div class="col-12 col-xxl-3 col-lg-6 d-flex">
+						<div class="post">
+							<span class="post-category"></span>
+							<div class="post-header">
+								<div>
+									<h6>Supplier Partnership Programme</h6>
+									<span class="post-org"><img src="assets/img/profiles/avatar-16.jpg" alt="">Siemens</span>
+								</div>
+								<span class="status-badge is-accent">Collaboration</span>
+							</div>
+							<div class="post-meta">
+								<span><i class="ti ti-map-pin"></i>Chennai, India</span>
+								<span><i class="ti ti-building"></i>B2B</span>
+							</div>
+							<div class="deadline">
+								<span class="deadline-when"><i class="ti ti-calendar-due"></i>Closes 18 Oct 2026</span>
+								<span class="status-badge is-open">Open</span>
+							</div>
+						</div>
+					</div>
+
+					<div class="col-12 col-xxl-3 col-lg-6 d-flex">
+						<div class="post">
+							<span class="post-category"></span>
+							<div class="post-header">
+								<div>
+									<h6>Seed Investment &#8212; EdTech</h6>
+									<span class="post-org"><img src="assets/img/profiles/avatar-14.jpg" alt="">Loopcart</span>
+								</div>
+								<span class="status-badge is-accent">Investment</span>
+							</div>
+							<div class="post-meta">
+								<span><i class="ti ti-map-pin"></i>Singapore</span>
+								<span><i class="ti ti-coin"></i>Up to $50k</span>
+							</div>
+							<div class="deadline">
+								<span class="deadline-when"><i class="ti ti-calendar-due"></i>Closes 02 Aug 2026</span>
+								<span class="status-badge is-closed">Closing</span>
+							</div>
+						</div>
+					</div>
+
+					<div class="col-12 col-xxl-3 col-lg-6 d-flex">
+						<div class="post">
+							<span class="post-category"></span>
+							<div class="post-header">
+								<div>
+									<h6>Weekend Literacy Volunteers</h6>
+									<span class="post-org"><img src="assets/img/profiles/avatar-02.jpg" alt="">Chennai Chapter</span>
+								</div>
+								<span class="status-badge is-accent">Volunteer</span>
+							</div>
+							<div class="post-meta">
+								<span><i class="ti ti-map-pin"></i>Chennai, India</span>
+								<span><i class="ti ti-clock"></i>4 hrs / week</span>
+							</div>
+							<div class="deadline">
+								<span class="deadline-when"><i class="ti ti-calendar-due"></i>Rolling intake</span>
+								<span class="status-badge is-open">Open</span>
+							</div>
+						</div>
+					</div>
+
+					<div class="col-12 col-xxl-3 col-lg-6 d-flex">
+						<div class="post">
+							<span class="post-category"></span>
+							<div class="post-header">
+								<div>
+									<h6>Careers in Medicine &#8212; Campus Talk</h6>
+									<span class="post-org"><img src="assets/img/profiles/avatar-05.jpg" alt="">Apollo Hospitals</span>
+								</div>
+								<span class="status-badge is-accent">Campus Talk</span>
+							</div>
+							<div class="post-meta">
+								<span><i class="ti ti-map-pin"></i>School Auditorium</span>
+								<span><i class="ti ti-users"></i>Grade 11&#8211;12</span>
+							</div>
+							<div class="deadline">
+								<span class="deadline-when"><i class="ti ti-calendar-due"></i>Confirm by 25 Aug 2026</span>
+								<span class="status-badge is-soon">Awaiting</span>
+							</div>
+						</div>
+					</div>
+				</div>
+				<!-- /Alumni Opportunities -->
+
+				<!-- Alumni Events -->
+				<div class="section-header">
+					<div>
+						<h5 class="section-title">Alumni Events</h5>
+						<p class="section-subtitle">Reunions, meetups and sessions across every chapter</p>
+					</div>
+					<span class="section-rule"></span>
+					<a href="javascript:void(0);" class="btn btn-outline-light bg-white btn-sm fw-medium d-inline-flex align-items-center flex-shrink-0" data-bs-toggle="modal" data-bs-target="#alx_event">
+						<i class="ti ti-plus me-1"></i>Create Event
+					</a>
+				</div>
+
+				<div class="row g-3 mb-4">
+
+					<div class="col-12 col-xxl-6 d-flex">
+						<div class="event">
+							<div class="event-date">
+								<span class="event-day">18</span>
+								<span class="event-month">Aug</span>
+								<span class="event-time">6:30 PM</span>
+							</div>
+							<div class="event-body">
+								<h6>Annual Alumni Reunion 2026</h6>
+								<div class="event-where">
+									<span><i class="ti ti-map-pin"></i>Taj Coromandel, Chennai</span>
+									<span><i class="ti ti-user-star"></i>Chennai Chapter</span>
+								</div>
+								<div class="event-seats">
+									<div class="seats-row"><span>Registrations</span><span><b>386</b> / 500</span></div>
+									<div class="progress-meter"><span class="width-78"></span></div>
+								</div>
+								<div class="event-footer">
+									<span class="status-badge is-open"><i class="ti ti-circle-check"></i>RSVP open</span>
+									<div class="d-inline-flex gap-2">
+										<a href="javascript:void(0);" class="btn btn-light btn-sm">Details</a>
+										<a href="javascript:void(0);" class="btn btn-primary btn-sm">RSVP</a>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<div class="col-12 col-xxl-6 d-flex">
+						<div class="event">
+							<div class="event-date">
+								<span class="event-day">06</span>
+								<span class="event-month">Sep</span>
+								<span class="event-time">10:00 AM</span>
+							</div>
+							<div class="event-body">
+								<h6>Silver Jubilee &#8212; Batch of 2001</h6>
+								<div class="event-where">
+									<span><i class="ti ti-map-pin"></i>School Campus</span>
+									<span><i class="ti ti-user-star"></i>Alumni Office</span>
+								</div>
+								<div class="event-seats">
+									<div class="seats-row"><span>Registrations</span><span><b>142</b> / 180</span></div>
+									<div class="progress-meter is-warm"><span class="width-78"></span></div>
+								</div>
+								<div class="event-footer">
+									<span class="status-badge is-soon"><i class="ti ti-clock"></i>Filling fast</span>
+									<div class="d-inline-flex gap-2">
+										<a href="javascript:void(0);" class="btn btn-light btn-sm">Details</a>
+										<a href="javascript:void(0);" class="btn btn-primary btn-sm">RSVP</a>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<div class="col-12 col-xxl-6 d-flex">
+						<div class="event">
+							<div class="event-date">
+								<span class="event-day">27</span>
+								<span class="event-month">Sep</span>
+								<span class="event-time">11:00 AM</span>
+							</div>
+							<div class="event-body">
+								<h6>Golden Jubilee &#8212; Batch of 1976</h6>
+								<div class="event-where">
+									<span><i class="ti ti-map-pin"></i>Heritage Hall</span>
+									<span><i class="ti ti-user-star"></i>Faculty Alumni</span>
+								</div>
+								<div class="event-seats">
+									<div class="seats-row"><span>Registrations</span><span><b>58</b> / 120</span></div>
+									<div class="progress-meter"><span class="width-44"></span></div>
+								</div>
+								<div class="event-footer">
+									<span class="status-badge is-open"><i class="ti ti-circle-check"></i>RSVP open</span>
+									<div class="d-inline-flex gap-2">
+										<a href="javascript:void(0);" class="btn btn-light btn-sm">Details</a>
+										<a href="javascript:void(0);" class="btn btn-primary btn-sm">RSVP</a>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<div class="col-12 col-xxl-6 d-flex">
+						<div class="event">
+							<div class="event-date">
+								<span class="event-day">02</span>
+								<span class="event-month">Oct</span>
+								<span class="event-time">7:00 PM</span>
+							</div>
+							<div class="event-body">
+								<h6>Bangalore Networking Meetup</h6>
+								<div class="event-where">
+									<span><i class="ti ti-map-pin"></i>Church Street Social</span>
+									<span><i class="ti ti-user-star"></i>Bangalore Chapter</span>
+								</div>
+								<div class="event-seats">
+									<div class="seats-row"><span>Registrations</span><span><b>94</b> / 100</span></div>
+									<div class="progress-meter is-full"><span class="width-92"></span></div>
+								</div>
+								<div class="event-footer">
+									<span class="status-badge is-closed"><i class="ti ti-alert-circle"></i>6 seats left</span>
+									<div class="d-inline-flex gap-2">
+										<a href="javascript:void(0);" class="btn btn-light btn-sm">Details</a>
+										<a href="javascript:void(0);" class="btn btn-primary btn-sm">RSVP</a>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<div class="col-12 col-xxl-6 d-flex">
+						<div class="event">
+							<div class="event-date">
+								<span class="event-day">14</span>
+								<span class="event-month">Oct</span>
+								<span class="event-time">9:00 AM</span>
+							</div>
+							<div class="event-body">
+								<h6>Alumni Career Fair 2026</h6>
+								<div class="event-where">
+									<span><i class="ti ti-map-pin"></i>Main Sports Complex</span>
+									<span><i class="ti ti-user-star"></i>Corporate Leaders</span>
+								</div>
+								<div class="event-seats">
+									<div class="seats-row"><span>Registrations</span><span><b>412</b> / 800</span></div>
+									<div class="progress-meter"><span class="width-52"></span></div>
+								</div>
+								<div class="event-footer">
+									<span class="status-badge is-open"><i class="ti ti-circle-check"></i>RSVP open</span>
+									<div class="d-inline-flex gap-2">
+										<a href="javascript:void(0);" class="btn btn-light btn-sm">Details</a>
+										<a href="javascript:void(0);" class="btn btn-primary btn-sm">RSVP</a>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<div class="col-12 col-xxl-6 d-flex">
+						<div class="event">
+							<div class="event-date">
+								<span class="event-day">09</span>
+								<span class="event-month">Nov</span>
+								<span class="event-time">4:00 PM</span>
+							</div>
+							<div class="event-body">
+								<h6>Alumni Startup Summit</h6>
+								<div class="event-where">
+									<span><i class="ti ti-map-pin"></i>Online &#183; Zoom</span>
+									<span><i class="ti ti-user-star"></i>Entrepreneurs Circle</span>
+								</div>
+								<div class="event-seats">
+									<div class="seats-row"><span>Registrations</span><span><b>231</b> / 400</span></div>
+									<div class="progress-meter"><span class="width-58"></span></div>
+								</div>
+								<div class="event-footer">
+									<span class="status-badge is-open"><i class="ti ti-circle-check"></i>RSVP open</span>
+									<div class="d-inline-flex gap-2">
+										<a href="javascript:void(0);" class="btn btn-light btn-sm">Details</a>
+										<a href="javascript:void(0);" class="btn btn-primary btn-sm">RSVP</a>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<div class="col-12 col-xxl-6 d-flex">
+						<div class="event">
+							<div class="event-date">
+								<span class="event-day">23</span>
+								<span class="event-month">Nov</span>
+								<span class="event-time">6:00 PM</span>
+							</div>
+							<div class="event-body">
+								<h6>Webinar: Studying Abroad in 2027</h6>
+								<div class="event-where">
+									<span><i class="ti ti-map-pin"></i>Online &#183; Teams</span>
+									<span><i class="ti ti-user-star"></i>UK Chapter</span>
+								</div>
+								<div class="event-seats">
+									<div class="seats-row"><span>Registrations</span><span><b>168</b> / 600</span></div>
+									<div class="progress-meter"><span class="width-30"></span></div>
+								</div>
+								<div class="event-footer">
+									<span class="status-badge is-open"><i class="ti ti-circle-check"></i>RSVP open</span>
+									<div class="d-inline-flex gap-2">
+										<a href="javascript:void(0);" class="btn btn-light btn-sm">Details</a>
+										<a href="javascript:void(0);" class="btn btn-primary btn-sm">RSVP</a>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<div class="col-12 col-xxl-6 d-flex">
+						<div class="event">
+							<div class="event-date">
+								<span class="event-day">13</span>
+								<span class="event-month">Dec</span>
+								<span class="event-time">8:00 AM</span>
+							</div>
+							<div class="event-body">
+								<h6>Alumni vs Students Sports Meet</h6>
+								<div class="event-where">
+									<span><i class="ti ti-map-pin"></i>School Grounds</span>
+									<span><i class="ti ti-user-star"></i>Sports Committee</span>
+								</div>
+								<div class="event-seats">
+									<div class="seats-row"><span>Registrations</span><span><b>76</b> / 250</span></div>
+									<div class="progress-meter"><span class="width-30"></span></div>
+								</div>
+								<div class="event-footer">
+									<span class="status-badge is-open"><i class="ti ti-circle-check"></i>RSVP open</span>
+									<div class="d-inline-flex gap-2">
+										<a href="javascript:void(0);" class="btn btn-light btn-sm">Details</a>
+										<a href="javascript:void(0);" class="btn btn-primary btn-sm">RSVP</a>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<!-- /Alumni Events -->
+
+				<!-- Alumni Spotlight -->
+				<div class="section-header">
+					<div>
+						<h5 class="section-title">Alumni Spotlight</h5>
+						<p class="section-subtitle">Stories the school is telling this term</p>
+					</div>
+					<span class="section-rule"></span>
+					<a href="javascript:void(0);" class="btn btn-outline-light bg-white btn-sm fw-medium d-inline-flex align-items-center flex-shrink-0" data-bs-toggle="modal" data-bs-target="#alx_story">
+						<i class="ti ti-sparkles me-1"></i>Share a Story
+					</a>
+				</div>
+
+				<div class="row g-3 mb-4">
+
+					<div class="col-12 col-xxl-4 col-lg-6 d-flex">
+						<div class="spotlight">
+							<div class="spotlight-photo">
+								<img src="assets/img/blogs/blog-01.jpg" alt="Arun Krishnan at the campus hiring drive">
+								<span class="status-badge is-featured spotlight-ribbon"><i class="ti ti-star-filled"></i>Featured</span>
+								<span class="spotlight-award"><i class="ti ti-trophy"></i>Distinguished Alumnus 2026</span>
+							</div>
+							<div class="spotlight-body">
+								<h6>From the school computer lab to leading a platform team at Google</h6>
+								<p>Arun credits the school&#8217;s robotics club for his first line of code. Fifteen years on, he runs the campus hiring drive that has placed 34 students since 2022.</p>
+							</div>
+							<div class="spotlight-footer">
+								<div class="spotlight-who">
+									<img src="assets/img/profiles/avatar-01.jpg" alt="">
+									<div><b>Arun Krishnan</b><small>Google &#183; Batch 2011</small></div>
+								</div>
+								<a href="javascript:void(0);" class="icon-button" data-bs-toggle="offcanvas" data-bs-target="#alx_member" aria-label="Read story"><i class="ti ti-arrow-right"></i></a>
+							</div>
+						</div>
+					</div>
+
+					<div class="col-12 col-xxl-4 col-lg-6 d-flex">
+						<div class="spotlight">
+							<div class="spotlight-photo">
+								<img src="assets/img/blogs/blog-02.jpg" alt="Divya Menon in the cardiology unit">
+								<span class="status-badge is-featured spotlight-ribbon"><i class="ti ti-star-filled"></i>Featured</span>
+								<span class="spotlight-award"><i class="ti ti-medal"></i>State Healthcare Excellence Award</span>
+							</div>
+							<div class="spotlight-body">
+								<h6>Building a rural cardiac screening programme across three districts</h6>
+								<p>Divya&#8217;s mobile screening units have examined more than 11,000 patients. She returns each Science Day to talk to Grade 12 about medicine as a public service.</p>
+							</div>
+							<div class="spotlight-footer">
+								<div class="spotlight-who">
+									<img src="assets/img/profiles/avatar-05.jpg" alt="">
+									<div><b>Divya Menon</b><small>Apollo Hospitals &#183; Batch 2016</small></div>
+								</div>
+								<a href="javascript:void(0);" class="icon-button" data-bs-toggle="offcanvas" data-bs-target="#alx_member" aria-label="Read story"><i class="ti ti-arrow-right"></i></a>
+							</div>
+						</div>
+					</div>
+
+					<div class="col-12 col-xxl-4 col-lg-6 d-flex">
+						<div class="spotlight">
+							<div class="spotlight-photo">
+								<img src="assets/img/blogs/blog-03.jpg" alt="Rahul Sharma presenting at a summit">
+								<span class="status-badge is-featured spotlight-ribbon"><i class="ti ti-star-filled"></i>Featured</span>
+								<span class="spotlight-award"><i class="ti ti-award"></i>Young Entrepreneur of the Year</span>
+							</div>
+							<div class="spotlight-body">
+								<h6>Two scholarships a year, funded by the company he started in a hostel room</h6>
+								<p>Nexlab now employs 240 people across three countries. Rahul endows two full scholarships every year and mentors the Entrepreneurs Circle pitch clinic.</p>
+							</div>
+							<div class="spotlight-footer">
+								<div class="spotlight-who">
+									<img src="assets/img/profiles/avatar-08.jpg" alt="">
+									<div><b>Rahul Sharma</b><small>Nexlab Ventures &#183; Batch 2008</small></div>
+								</div>
+								<a href="javascript:void(0);" class="icon-button" data-bs-toggle="offcanvas" data-bs-target="#alx_member" aria-label="Read story"><i class="ti ti-arrow-right"></i></a>
+							</div>
+						</div>
+					</div>
+				</div>
+				<!-- /Alumni Spotlight -->
+
+				<!-- Community Resources -->
+				<div class="section-header">
+					<div>
+						<h5 class="section-title">Community Resources</h5>
+						<p class="section-subtitle">Archives and references maintained for the alumni community</p>
+					</div>
+					<span class="section-rule"></span>
+				</div>
+
+				<div class="row g-3 mb-4">
+					<div class="col-xxl-3 col-lg-4 col-md-6 d-flex">
+						<a href="javascript:void(0);" class="resource">
+							<span class="resource-icon"><i class="ti ti-address-book"></i></span>
+							<div class="resource-main"><h6>Alumni Directory</h6><p>4,120 verified members</p></div>
+							<i class="ti ti-arrow-right resource-go"></i>
+						</a>
+					</div>
+					<div class="col-xxl-3 col-lg-4 col-md-6 d-flex">
+						<a href="javascript:void(0);" class="resource">
+							<span class="resource-icon"><i class="ti ti-photo"></i></span>
+							<div class="resource-main"><h6>Photo Gallery</h6><p>62 albums &#183; 1998 to date</p></div>
+							<i class="ti ti-arrow-right resource-go"></i>
+						</a>
+					</div>
+					<div class="col-xxl-3 col-lg-4 col-md-6 d-flex">
+						<a href="javascript:void(0);" class="resource">
+							<span class="resource-icon"><i class="ti ti-book-2"></i></span>
+							<div class="resource-main"><h6>Yearbook</h6><p>Digitised, 1976 onwards</p></div>
+							<i class="ti ti-arrow-right resource-go"></i>
+						</a>
+					</div>
+					<div class="col-xxl-3 col-lg-4 col-md-6 d-flex">
+						<a href="javascript:void(0);" class="resource">
+							<span class="resource-icon"><i class="ti ti-news"></i></span>
+							<div class="resource-main"><h6>Digital Magazine</h6><p>Quarterly &#183; Issue 42</p></div>
+							<i class="ti ti-arrow-right resource-go"></i>
+						</a>
+					</div>
+					<div class="col-xxl-3 col-lg-4 col-md-6 d-flex">
+						<a href="javascript:void(0);" class="resource">
+							<span class="resource-icon"><i class="ti ti-speakerphone"></i></span>
+							<div class="resource-main"><h6>Community News</h6><p>18 updates this month</p></div>
+							<i class="ti ti-arrow-right resource-go"></i>
+						</a>
+					</div>
+					<div class="col-xxl-3 col-lg-4 col-md-6 d-flex">
+						<a href="javascript:void(0);" class="resource">
+							<span class="resource-icon"><i class="ti ti-briefcase-2"></i></span>
+							<div class="resource-main"><h6>Career Resources</h6><p>CV guides &amp; interview kits</p></div>
+							<i class="ti ti-arrow-right resource-go"></i>
+						</a>
+					</div>
+					<div class="col-xxl-3 col-lg-4 col-md-6 d-flex">
+						<a href="javascript:void(0);" class="resource">
+							<span class="resource-icon"><i class="ti ti-building-store"></i></span>
+							<div class="resource-main"><h6>Business Directory</h6><p>217 alumni-run businesses</p></div>
+							<i class="ti ti-arrow-right resource-go"></i>
+						</a>
+					</div>
+					<div class="col-xxl-3 col-lg-4 col-md-6 d-flex">
+						<a href="javascript:void(0);" class="resource">
+							<span class="resource-icon"><i class="ti ti-library"></i></span>
+							<div class="resource-main"><h6>Mentor Library</h6><p>Recorded sessions &amp; notes</p></div>
+							<i class="ti ti-arrow-right resource-go"></i>
+						</a>
+					</div>
+				</div>
+				<!-- /Community Resources -->
+
+				<!-- Community Actions -->
+				<div class="section-header">
+					<div>
+						<h5 class="section-title">Community Actions</h5>
+						<p class="section-subtitle">Everything the alumni office can start from here</p>
+					</div>
+					<span class="section-rule"></span>
+				</div>
+
+				<div class="row g-3 mb-2">
+					<div class="col-xxl-3 col-lg-4 col-md-6 d-flex">
+						<button type="button" class="action" data-bs-toggle="modal" data-bs-target="#alx_register">
+							<span class="action-icon"><i class="ti ti-user-plus"></i></span>
+							<i class="ti ti-arrow-right action-go"></i>
+							<span class="action-title">Register Alumni</span>
+							<span class="action-desc">Add a former student and verify their batch.</span>
+						</button>
+					</div>
+					<div class="col-xxl-3 col-lg-4 col-md-6 d-flex">
+						<button type="button" class="action" data-bs-toggle="modal" data-bs-target="#alx_opportunity">
+							<span class="action-icon"><i class="ti ti-briefcase"></i></span>
+							<i class="ti ti-arrow-right action-go"></i>
+							<span class="action-title">Post Opportunity</span>
+							<span class="action-desc">Publish a job, internship or scholarship.</span>
+						</button>
+					</div>
+					<div class="col-xxl-3 col-lg-4 col-md-6 d-flex">
+						<button type="button" class="action" data-bs-toggle="modal" data-bs-target="#alx_event">
+							<span class="action-icon"><i class="ti ti-calendar-plus"></i></span>
+							<i class="ti ti-arrow-right action-go"></i>
+							<span class="action-title">Create Event</span>
+							<span class="action-desc">Schedule a reunion, meetup or webinar.</span>
+						</button>
+					</div>
+					<div class="col-xxl-3 col-lg-4 col-md-6 d-flex">
+						<button type="button" class="action" data-bs-toggle="modal" data-bs-target="#alx_invite">
+							<span class="action-icon"><i class="ti ti-mail-star"></i></span>
+							<i class="ti ti-arrow-right action-go"></i>
+							<span class="action-title">Launch Newsletter</span>
+							<span class="action-desc">Send the quarterly digest to a segment.</span>
+						</button>
+					</div>
+					<div class="col-xxl-3 col-lg-4 col-md-6 d-flex">
+						<button type="button" class="action" data-bs-toggle="modal" data-bs-target="#alx_chapter">
+							<span class="action-icon"><i class="ti ti-flag-3"></i></span>
+							<i class="ti ti-arrow-right action-go"></i>
+							<span class="action-title">Create Chapter</span>
+							<span class="action-desc">Open a new regional or interest group.</span>
+						</button>
+					</div>
+					<div class="col-xxl-3 col-lg-4 col-md-6 d-flex">
+						<button type="button" class="action" data-bs-toggle="modal" data-bs-target="#alx_mentor">
+							<span class="action-icon"><i class="ti ti-compass"></i></span>
+							<i class="ti ti-arrow-right action-go"></i>
+							<span class="action-title">Request Mentor</span>
+							<span class="action-desc">Match a student with an alumni mentor.</span>
+						</button>
+					</div>
+					<div class="col-xxl-3 col-lg-4 col-md-6 d-flex">
+						<button type="button" class="action" data-bs-toggle="modal" data-bs-target="#alx_invite">
+							<span class="action-icon"><i class="ti ti-user-search"></i></span>
+							<i class="ti ti-arrow-right action-go"></i>
+							<span class="action-title">Recruit Alumni</span>
+							<span class="action-desc">Invite members onto a hiring panel.</span>
+						</button>
+					</div>
+					<div class="col-xxl-3 col-lg-4 col-md-6 d-flex">
+						<button type="button" class="action" data-bs-toggle="modal" data-bs-target="#alx_mentor">
+							<span class="action-icon"><i class="ti ti-microphone-2"></i></span>
+							<i class="ti ti-arrow-right action-go"></i>
+							<span class="action-title">Invite Speaker</span>
+							<span class="action-desc">Book an alumnus for a classroom session.</span>
+						</button>
+					</div>
+				</div>
+				<!-- /Community Actions -->
+
+			</div>
+		</div>
+		<!-- /Page Wrapper -->
+
+		<!-- Alumni Member Offcanvas -->
+		<div class="offcanvas offcanvas-end detail-panel" tabindex="-1" id="alx_member" aria-labelledby="alx_member_label" role="region">
+			<div class="offcanvas-header border-bottom">
+				<div class="detail-identity">
+					<img src="assets/img/profiles/avatar-01.jpg" alt="Arun Krishnan">
+					<div>
+						<h5 id="alx_member_label">Arun Krishnan</h5>
+						<p>Principal Engineer at Google &#183; Batch of 2011 &#183; Bengaluru, India</p>
+					</div>
+				</div>
+				<div class="d-flex align-items-center gap-2">
+					<a href="javascript:void(0);" class="btn btn-outline-light bg-white btn-sm fw-medium d-none d-md-inline-flex align-items-center"><i class="ti ti-message-2 me-1"></i>Message</a>
+					<a href="javascript:void(0);" class="btn btn-outline-light bg-white btn-sm fw-medium d-none d-md-inline-flex align-items-center" data-bs-toggle="modal" data-bs-target="#alx_edit"><i class="ti ti-edit me-1"></i>Edit</a>
+					<a href="javascript:void(0);" class="btn btn-primary btn-sm d-inline-flex align-items-center"><i class="ti ti-user-plus me-1"></i>Connect</a>
+					<button type="button" class="btn-close custom-btn-close" data-bs-dismiss="offcanvas" aria-label="Close"><i class="ti ti-x"></i></button>
+				</div>
+			</div>
+			<div class="offcanvas-body">
+				<div class="row g-0 gx-4">
+
+					<!-- Left column -->
+					<div class="col-12 col-xl-8">
+
+						<!-- Profile -->
+						<div class="panel">
+							<div class="panel-header">
+								<h6><i class="ti ti-user-circle"></i>Profile</h6>
+								<span class="status-badge is-accent"><i class="ti ti-discount"></i>Verified alumnus</span>
+							</div>
+							<div class="panel-body">
+								<div class="facts mb-3">
+									<div class="fact"><span class="metric-label">Graduation year</span><p>2011</p></div>
+									<div class="fact"><span class="metric-label">Department</span><p>Computer Science</p></div>
+									<div class="fact"><span class="metric-label">Profession</span><p>Engineering</p></div>
+									<div class="fact"><span class="metric-label">Industry</span><p>Software &amp; IT</p></div>
+									<div class="fact"><span class="metric-label">Country</span><p>India</p></div>
+									<div class="fact"><span class="metric-label">Chapter</span><p>Bangalore Chapter</p></div>
+									<div class="fact"><span class="metric-label">Email</span><p>arun.k@example.com</p></div>
+									<div class="fact"><span class="metric-label">Member since</span><p>14 Mar 2012</p></div>
+								</div>
+								<p class="fs-13 text-muted mb-0">Platform engineer with thirteen years building large-scale distributed systems. Returns to campus every August for the hiring drive and keeps two mentoring slots open through the school year.</p>
+							</div>
+						</div>
+
+						<!-- Education -->
+						<div class="panel">
+							<div class="panel-header"><h6><i class="ti ti-school"></i>Education</h6></div>
+							<div class="panel-body is-flush">
+								<div class="journey">
+									<div class="job">
+										<span class="job-logo"><i class="ti ti-building-arch"></i></span>
+										<div>
+											<h6>B.E. Computer Science</h6>
+											<p class="job-org">Anna University, Chennai &#183; First class with distinction</p>
+										</div>
+										<span class="job-span">2011 &#8211; 2015</span>
+									</div>
+									<div class="job">
+										<span class="job-logo"><i class="ti ti-book"></i></span>
+										<div>
+											<h6>Higher Secondary &#8212; Science Stream</h6>
+											<p class="job-org">Preskool &#183; School topper, Computer Science</p>
+										</div>
+										<span class="job-span">2009 &#8211; 2011</span>
+									</div>
+								</div>
+							</div>
+						</div>
+
+						<!-- Professional Journey -->
+						<div class="panel">
+							<div class="panel-header"><h6><i class="ti ti-briefcase"></i>Professional Journey</h6></div>
+							<div class="panel-body is-flush">
+								<div class="journey">
+									<div class="job is-current">
+										<span class="job-logo"><i class="ti ti-brand-google"></i></span>
+										<div>
+											<h6>Principal Engineer</h6>
+											<p class="job-org">Google &#183; Bengaluru, India</p>
+											<span class="status-badge is-open"><i class="ti ti-circle-filled"></i>Current role</span>
+										</div>
+										<span class="job-span">2021 &#8211; Present</span>
+									</div>
+									<div class="job">
+										<span class="job-logo"><i class="ti ti-cloud"></i></span>
+										<div>
+											<h6>Staff Software Engineer</h6>
+											<p class="job-org">Flipkart &#183; Bengaluru, India</p>
+										</div>
+										<span class="job-span">2018 &#8211; 2021</span>
+									</div>
+									<div class="job">
+										<span class="job-logo"><i class="ti ti-code"></i></span>
+										<div>
+											<h6>Software Engineer</h6>
+											<p class="job-org">Zoho &#183; Chennai, India</p>
+										</div>
+										<span class="job-span">2015 &#8211; 2018</span>
+									</div>
+								</div>
+							</div>
+						</div>
+
+						<!-- Achievements -->
+						<div class="panel">
+							<div class="panel-header"><h6><i class="ti ti-trophy"></i>Achievements</h6></div>
+							<div class="panel-body">
+								<div class="award">
+									<i class="ti ti-trophy"></i>
+									<div><b>Distinguished Alumnus 2026</b><small>Awarded by the school for sustained contribution to campus placements.</small></div>
+								</div>
+								<div class="award">
+									<i class="ti ti-certificate"></i>
+									<div><b>Google Tech Impact Award</b><small>For the storage migration that cut regional latency by 40%.</small></div>
+								</div>
+								<div class="award">
+									<i class="ti ti-users-group"></i>
+									<div><b>34 students placed since 2022</b><small>Through the annual alumni-led campus hiring drive.</small></div>
+								</div>
+							</div>
+						</div>
+
+						<!-- Events -->
+						<div class="panel">
+							<div class="panel-header">
+								<h6><i class="ti ti-calendar-event"></i>Events</h6>
+								<span class="fs-12 text-muted">Attended 14 &#183; Speaking at 2</span>
+							</div>
+							<div class="panel-body is-flush">
+								<div class="related-item">
+									<span class="resource-icon"><i class="ti ti-briefcase"></i></span>
+									<div class="related-main"><b>Alumni Career Fair 2026</b><small>14 Oct 2026 &#183; Speaking &#183; Main Sports Complex</small></div>
+									<span class="status-badge is-accent">Speaker</span>
+								</div>
+								<div class="related-item">
+									<span class="resource-icon"><i class="ti ti-glass-full"></i></span>
+									<div class="related-main"><b>Bangalore Networking Meetup</b><small>02 Oct 2026 &#183; Registered &#183; Church Street Social</small></div>
+									<span class="status-badge is-open">Going</span>
+								</div>
+								<div class="related-item">
+									<span class="resource-icon"><i class="ti ti-confetti"></i></span>
+									<div class="related-main"><b>Annual Alumni Reunion 2025</b><small>19 Aug 2025 &#183; Attended &#183; Taj Coromandel</small></div>
+									<span class="status-badge">Past</span>
+								</div>
+							</div>
+						</div>
+
+						<!-- Gallery -->
+						<div class="panel">
+							<div class="panel-header">
+								<h6><i class="ti ti-photo"></i>Gallery</h6>
+								<a href="javascript:void(0);" class="fs-12 link-primary">View album</a>
+							</div>
+							<div class="panel-body">
+								<div class="gallery">
+									<img src="assets/img/events/event-01.jpg" alt="Campus hiring drive 2024">
+									<img src="assets/img/events/event-02.jpg" alt="Reunion dinner">
+									<img src="assets/img/events/event-03.jpg" alt="Mentoring session">
+									<img src="assets/img/events/event-04.jpg" alt="Chapter meetup">
+									<img src="assets/img/events/event-05.jpg" alt="Guest lecture">
+									<img src="assets/img/blogs/blog-04.jpg" alt="Award ceremony">
+								</div>
+							</div>
+						</div>
+
+						<!-- Notes -->
+						<div class="panel">
+							<div class="panel-header">
+								<h6><i class="ti ti-notes"></i>Notes</h6>
+								<span class="status-badge">Internal only</span>
+							</div>
+							<div class="panel-body">
+								<div class="note-item">
+									<p>Confirmed as panel lead for the September hiring drive. Prefers sessions after 4 PM IST.</p>
+									<span class="note-by">Kevin Larry &#183; 12 Jul 2026</span>
+								</div>
+								<div class="note-item">
+									<p>Offered to sponsor the robotics club&#8217;s equipment refresh &#8212; awaiting a quote from the vendor.</p>
+									<span class="note-by">Alumni Office &#183; 28 May 2026</span>
+								</div>
+								<div class="mt-3">
+									<textarea class="form-control" rows="2" placeholder="Add an internal note&#8230;" aria-label="Add an internal note…"></textarea>
+									<div class="d-flex justify-content-end mt-2">
+										<button type="button" class="btn btn-primary btn-sm">Save note</button>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<!-- Right column -->
+					<div class="col-12 col-xl-4">
+
+						<!-- Skills -->
+						<div class="panel">
+							<div class="panel-header"><h6><i class="ti ti-bulb"></i>Skills</h6></div>
+							<div class="panel-body">
+								<div class="d-flex flex-wrap gap-1">
+									<span class="member-tag is-accent">Distributed Systems</span>
+									<span class="member-tag">Go</span>
+									<span class="member-tag">Kubernetes</span>
+									<span class="member-tag">Site Reliability</span>
+									<span class="member-tag">System Design</span>
+									<span class="member-tag">Mentoring</span>
+									<span class="member-tag">Technical Hiring</span>
+								</div>
+							</div>
+						</div>
+
+						<!-- Mentorship -->
+						<div class="panel">
+							<div class="panel-header">
+								<h6><i class="ti ti-compass"></i>Mentorship</h6>
+								<span class="availability is-free">2 slots open</span>
+							</div>
+							<div class="panel-body">
+								<div class="intents mb-3">
+									<span class="intent is-on is-mentor"><i class="ti ti-compass"></i>Mentor</span>
+									<span class="intent is-on is-recruit"><i class="ti ti-briefcase"></i>Recruiting</span>
+									<span class="intent"><i class="ti ti-microphone-2"></i>Speak</span>
+								</div>
+								<div class="facts mb-3">
+									<div class="fact"><span class="metric-label">Format</span><p>1:1 video, monthly</p></div>
+									<div class="fact"><span class="metric-label">Focus</span><p>Engineering careers</p></div>
+									<div class="fact"><span class="metric-label">Mentees to date</span><p>11 students</p></div>
+									<div class="fact"><span class="metric-label">Preferred grades</span><p>Grade 11 &amp; 12</p></div>
+								</div>
+								<button type="button" class="btn btn-primary btn-sm w-100" data-bs-toggle="modal" data-bs-target="#alx_mentor">Request as mentor</button>
+							</div>
+						</div>
+
+						<!-- Community Participation -->
+						<div class="panel">
+							<div class="panel-header"><h6><i class="ti ti-heart-handshake"></i>Community Participation</h6></div>
+							<div class="panel-body">
+								<div class="tally mb-3">
+									<div class="tally-cell"><b>312</b><small>Connections</small></div>
+									<div class="tally-cell"><b>14</b><small>Events</small></div>
+									<div class="tally-cell"><b>11</b><small>Mentees</small></div>
+									<div class="tally-cell"><b>6</b><small>Opportunities</small></div>
+								</div>
+								<div class="facts">
+									<div class="fact"><span class="metric-label">Chapter role</span><p>Corporate Leaders lead</p></div>
+									<div class="fact"><span class="metric-label">Last active</span><p>2 days ago</p></div>
+								</div>
+							</div>
+						</div>
+
+						<!-- Social Links -->
+						<div class="panel">
+							<div class="panel-header"><h6><i class="ti ti-link"></i>Social Links</h6></div>
+							<div class="panel-body">
+								<div class="social">
+									<a href="javascript:void(0);"><i class="ti ti-brand-linkedin"></i>LinkedIn</a>
+									<a href="javascript:void(0);"><i class="ti ti-brand-github"></i>GitHub</a>
+									<a href="javascript:void(0);"><i class="ti ti-brand-x"></i>X</a>
+									<a href="javascript:void(0);"><i class="ti ti-world"></i>Website</a>
+								</div>
+							</div>
+						</div>
+
+						<!-- Related Alumni -->
+						<div class="panel">
+							<div class="panel-header">
+								<h6><i class="ti ti-users"></i>Related Alumni</h6>
+								<span class="fs-12 text-muted">Same batch &amp; field</span>
+							</div>
+							<div class="panel-body is-flush">
+								<div class="related-item">
+									<img src="assets/img/profiles/avatar-09.jpg" alt="">
+									<div class="related-main"><b>Vikram Anand</b><small>Zoho &#183; Batch 2011</small></div>
+									<a href="javascript:void(0);" class="icon-button" aria-label="Open"><i class="ti ti-arrow-right"></i></a>
+								</div>
+								<div class="related-item">
+									<img src="assets/img/profiles/avatar-03.jpg" alt="">
+									<div class="related-main"><b>Nithya Prakash</b><small>Freshworks &#183; Batch 2012</small></div>
+									<a href="javascript:void(0);" class="icon-button" aria-label="Open"><i class="ti ti-arrow-right"></i></a>
+								</div>
+								<div class="related-item">
+									<img src="assets/img/profiles/avatar-10.jpg" alt="">
+									<div class="related-main"><b>Sanjay Pillai</b><small>Infosys &#183; Batch 2010</small></div>
+									<a href="javascript:void(0);" class="icon-button" aria-label="Open"><i class="ti ti-arrow-right"></i></a>
+								</div>
+								<div class="related-item">
+									<img src="assets/img/profiles/avatar-16.jpg" alt="">
+									<div class="related-main"><b>Imran Qureshi</b><small>Siemens &#183; Batch 2011</small></div>
+									<a href="javascript:void(0);" class="icon-button" aria-label="Open"><i class="ti ti-arrow-right"></i></a>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<!-- /Alumni Member Offcanvas -->
+
+		<!-- Register Alumni Modal -->
+		<div class="modal fade" id="alx_register">
+			<div class="modal-dialog modal-dialog-centered modal-lg">
+				<div class="modal-content">
+					<div class="modal-header">
+						<h4 class="modal-title d-flex align-items-center"><span class="modal-icon"><i class="ti ti-user-plus"></i></span>Register Alumni</h4>
+						<button type="button" class="btn-close custom-btn-close" data-bs-dismiss="modal" aria-label="Close"><i class="ti ti-x"></i></button>
+					</div>
+					<form action="alumni.html">
+						<div class="modal-body">
+							<div class="row g-3">
+								<div class="col-md-6"><label class="form-label" for="full-name">Full name</label><input type="text" class="form-control" placeholder="Enter full name" id="full-name"></div>
+								<div class="col-md-6"><label class="form-label" for="email-address">Email address</label><input type="email" class="form-control" placeholder="name@example.com" id="email-address"></div>
+								<div class="col-md-6"><label class="form-label" for="phone">Phone</label><input type="text" class="form-control" placeholder="+91 00000 00000" id="phone"></div>
+								<div class="col-md-6"><label class="form-label" for="graduation-year">Graduation year</label>
+									<select class="form-select" id="graduation-year"><option>2024</option><option>2022</option><option>2019</option><option>2016</option><option>2011</option></select>
+								</div>
+								<div class="col-md-6"><label class="form-label" for="department-2">Department</label>
+									<select class="form-select" id="department-2"><option>Computer Science</option><option>Commerce</option><option>Biology</option><option>Mathematics</option><option>Arts &amp; Humanities</option></select>
+								</div>
+								<div class="col-md-6"><label class="form-label" for="chapter-2">Chapter</label>
+									<select class="form-select" id="chapter-2"><option>Unassigned</option><option>Chennai Chapter</option><option>Bangalore Chapter</option><option>Dubai Chapter</option><option>USA Chapter</option></select>
+								</div>
+								<div class="col-md-6"><label class="form-label" for="current-position">Current position</label><input type="text" class="form-control" placeholder="e.g. Software Engineer" id="current-position"></div>
+								<div class="col-md-6"><label class="form-label" for="company">Company</label><input type="text" class="form-control" placeholder="Enter organisation" id="company"></div>
+								<div class="col-md-6"><label class="form-label" for="industry-2">Industry</label>
+									<select class="form-select" id="industry-2"><option>Software &amp; IT</option><option>Healthcare</option><option>Banking</option><option>Education</option><option>Media</option></select>
+								</div>
+								<div class="col-md-6"><label class="form-label" for="country-2">Country</label>
+									<select class="form-select" id="country-2"><option>India</option><option>United Arab Emirates</option><option>Singapore</option><option>United States</option><option>United Kingdom</option></select>
+								</div>
+								<div class="col-12">
+									<span class="metric-label">Open to</span>
+									<div class="d-flex flex-wrap gap-4 mt-1">
+										<div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="alx_reg_mentor" checked><label class="form-check-label" for="alx_reg_mentor">Mentoring</label></div>
+										<div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="alx_reg_recruit"><label class="form-check-label" for="alx_reg_recruit">Recruitment</label></div>
+										<div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="alx_reg_speak"><label class="form-check-label" for="alx_reg_speak">Speaking</label></div>
+									</div>
+								</div>
+							</div>
+						</div>
+						<div class="modal-footer">
+							<a href="javascript:void(0);" class="btn btn-light me-2" data-bs-dismiss="modal">Cancel</a>
+							<button type="submit" class="btn btn-primary">Register Alumni</button>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+		<!-- /Register Alumni Modal -->
+
+		<!-- Edit Alumni Modal -->
+		<div class="modal fade" id="alx_edit">
+			<div class="modal-dialog modal-dialog-centered modal-lg">
+				<div class="modal-content">
+					<div class="modal-header">
+						<h4 class="modal-title d-flex align-items-center"><span class="modal-icon"><i class="ti ti-edit"></i></span>Edit Alumni</h4>
+						<button type="button" class="btn-close custom-btn-close" data-bs-dismiss="modal" aria-label="Close"><i class="ti ti-x"></i></button>
+					</div>
+					<form action="alumni.html">
+						<div class="modal-body">
+							<div class="d-flex align-items-center gap-3 mb-4">
+								<img src="assets/img/profiles/avatar-01.jpg" class="rounded-2" width="56" height="56" alt="Arun Krishnan">
+								<div>
+									<a href="javascript:void(0);" class="btn btn-outline-light bg-white btn-sm fw-medium"><i class="ti ti-upload me-1"></i>Change photo</a>
+									<p class="fs-12 text-muted mb-0 mt-1">JPG or PNG, up to 2 MB</p>
+								</div>
+							</div>
+							<div class="row g-3">
+								<div class="col-md-6"><label class="form-label" for="full-name-2">Full name</label><input type="text" class="form-control" value="Arun Krishnan" id="full-name-2"></div>
+								<div class="col-md-6"><label class="form-label" for="email-address-2">Email address</label><input type="email" class="form-control" value="arun.k@example.com" id="email-address-2"></div>
+								<div class="col-md-6"><label class="form-label" for="current-position-2">Current position</label><input type="text" class="form-control" value="Principal Engineer" id="current-position-2"></div>
+								<div class="col-md-6"><label class="form-label" for="company-2">Company</label><input type="text" class="form-control" value="Google" id="company-2"></div>
+								<div class="col-md-6"><label class="form-label" for="chapter-3">Chapter</label>
+									<select class="form-select" id="chapter-3"><option selected>Bangalore Chapter</option><option>Chennai Chapter</option><option>USA Chapter</option></select>
+								</div>
+								<div class="col-md-6"><label class="form-label" for="country-3">Country</label>
+									<select class="form-select" id="country-3"><option selected>India</option><option>Singapore</option><option>United States</option></select>
+								</div>
+								<div class="col-12"><label class="form-label" for="skills">Skills</label><input type="text" class="form-control" value="Distributed Systems, Go, Kubernetes, Mentoring" id="skills"></div>
+								<div class="col-12"><label class="form-label" for="bio">Bio</label><textarea class="form-control" rows="3" id="bio">Platform engineer with thirteen years building large-scale distributed systems.</textarea></div>
+							</div>
+						</div>
+						<div class="modal-footer">
+							<a href="javascript:void(0);" class="btn btn-light me-2" data-bs-dismiss="modal">Cancel</a>
+							<button type="submit" class="btn btn-primary">Save Changes</button>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+		<!-- /Edit Alumni Modal -->
+
+		<!-- Create Chapter Modal -->
+		<div class="modal fade" id="alx_chapter">
+			<div class="modal-dialog modal-dialog-centered">
+				<div class="modal-content">
+					<div class="modal-header">
+						<h4 class="modal-title d-flex align-items-center"><span class="modal-icon"><i class="ti ti-flag-3"></i></span>Create Chapter</h4>
+						<button type="button" class="btn-close custom-btn-close" data-bs-dismiss="modal" aria-label="Close"><i class="ti ti-x"></i></button>
+					</div>
+					<form action="alumni.html">
+						<div class="modal-body">
+							<div class="row g-3">
+								<div class="col-12"><label class="form-label" for="chapter-name">Chapter name</label><input type="text" class="form-control" placeholder="e.g. Hyderabad Chapter" id="chapter-name"></div>
+								<div class="col-md-6"><label class="form-label" for="type">Type</label>
+									<select class="form-select" id="type"><option>Regional</option><option>Interest group</option><option>Batch group</option></select>
+								</div>
+								<div class="col-md-6"><label class="form-label" for="location">Location</label><input type="text" class="form-control" placeholder="City, country" id="location"></div>
+								<div class="col-md-6"><label class="form-label" for="coordinator">Coordinator</label>
+									<select class="form-select" id="coordinator"><option>Select alumnus</option><option>Arun Krishnan</option><option>Divya Menon</option><option>Mohammed Faisal</option></select>
+								</div>
+								<div class="col-md-6"><label class="form-label" for="launch-date">Launch date</label><input type="text" class="form-control datetimepicker" placeholder="Select date" id="launch-date"></div>
+								<div class="col-12"><label class="form-label" for="description">Description</label><textarea class="form-control" rows="3" placeholder="What is this chapter for?" id="description"></textarea></div>
+								<div class="col-12">
+									<div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="alx_ch_open" checked><label class="form-check-label" for="alx_ch_open">Open for members to join immediately</label></div>
+								</div>
+							</div>
+						</div>
+						<div class="modal-footer">
+							<a href="javascript:void(0);" class="btn btn-light me-2" data-bs-dismiss="modal">Cancel</a>
+							<button type="submit" class="btn btn-primary">Create Chapter</button>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+		<!-- /Create Chapter Modal -->
+
+		<!-- Create Event Modal -->
+		<div class="modal fade" id="alx_event">
+			<div class="modal-dialog modal-dialog-centered modal-lg">
+				<div class="modal-content">
+					<div class="modal-header">
+						<h4 class="modal-title d-flex align-items-center"><span class="modal-icon"><i class="ti ti-calendar-plus"></i></span>Create Event</h4>
+						<button type="button" class="btn-close custom-btn-close" data-bs-dismiss="modal" aria-label="Close"><i class="ti ti-x"></i></button>
+					</div>
+					<form action="alumni.html">
+						<div class="modal-body">
+							<div class="row g-3">
+								<div class="col-12"><label class="form-label" for="event-title">Event title</label><input type="text" class="form-control" placeholder="e.g. Annual Alumni Reunion 2027" id="event-title"></div>
+								<div class="col-md-6"><label class="form-label" for="event-type">Event type</label>
+									<select class="form-select" id="event-type"><option>Reunion</option><option>Networking Meetup</option><option>Career Fair</option><option>Startup Summit</option><option>Webinar</option><option>Sports Meet</option></select>
+								</div>
+								<div class="col-md-6"><label class="form-label" for="organiser">Organiser</label>
+									<select class="form-select" id="organiser"><option>Alumni Office</option><option>Chennai Chapter</option><option>Bangalore Chapter</option><option>Entrepreneurs Circle</option></select>
+								</div>
+								<div class="col-md-6"><label class="form-label" for="date">Date</label><input type="text" class="form-control datetimepicker" placeholder="Select date" id="date"></div>
+								<div class="col-md-6"><label class="form-label" for="start-time">Start time</label><input type="text" class="form-control" placeholder="6:30 PM" id="start-time"></div>
+								<div class="col-md-8"><label class="form-label" for="venue">Venue</label><input type="text" class="form-control" placeholder="Venue or meeting link" id="venue"></div>
+								<div class="col-md-4"><label class="form-label" for="capacity">Capacity</label><input type="number" class="form-control" placeholder="500" id="capacity"></div>
+								<div class="col-12"><label class="form-label" for="description-2">Description</label><textarea class="form-control" rows="3" placeholder="Tell alumni what to expect" id="description-2"></textarea></div>
+								<div class="col-12">
+									<div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="alx_ev_rsvp" checked><label class="form-check-label" for="alx_ev_rsvp">Open RSVP as soon as the event is published</label></div>
+								</div>
+							</div>
+						</div>
+						<div class="modal-footer">
+							<a href="javascript:void(0);" class="btn btn-light me-2" data-bs-dismiss="modal">Cancel</a>
+							<button type="submit" class="btn btn-primary">Create Event</button>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+		<!-- /Create Event Modal -->
+
+		<!-- Create Opportunity Modal -->
+		<div class="modal fade" id="alx_opportunity">
+			<div class="modal-dialog modal-dialog-centered modal-lg">
+				<div class="modal-content">
+					<div class="modal-header">
+						<h4 class="modal-title d-flex align-items-center"><span class="modal-icon"><i class="ti ti-briefcase"></i></span>Create Opportunity</h4>
+						<button type="button" class="btn-close custom-btn-close" data-bs-dismiss="modal" aria-label="Close"><i class="ti ti-x"></i></button>
+					</div>
+					<form action="alumni.html">
+						<div class="modal-body">
+							<div class="row g-3">
+								<div class="col-12"><label class="form-label" for="title">Title</label><input type="text" class="form-control" placeholder="e.g. Graduate Software Engineer" id="title"></div>
+								<div class="col-md-6"><label class="form-label" for="category">Category</label>
+									<select class="form-select" id="category"><option>Job</option><option>Internship</option><option>Scholarship</option><option>Mentorship</option><option>Business Collaboration</option><option>Investment</option><option>Volunteer Programme</option><option>Campus Talk</option></select>
+								</div>
+								<div class="col-md-6"><label class="form-label" for="organisation">Organisation</label><input type="text" class="form-control" placeholder="Enter organisation" id="organisation"></div>
+								<div class="col-md-6"><label class="form-label" for="location-2">Location</label><input type="text" class="form-control" placeholder="City or Remote" id="location-2"></div>
+								<div class="col-md-6"><label class="form-label" for="application-deadline">Application deadline</label><input type="text" class="form-control datetimepicker" placeholder="Select date" id="application-deadline"></div>
+								<div class="col-md-6"><label class="form-label" for="posted-by">Posted by</label>
+									<select class="form-select" id="posted-by"><option>Arun Krishnan</option><option>Rahul Sharma</option><option>Nithya Prakash</option></select>
+								</div>
+								<div class="col-md-6"><label class="form-label" for="open-to-2">Open to</label>
+									<select class="form-select" id="open-to-2"><option>Students</option><option>Alumni</option><option>Students &amp; alumni</option></select>
+								</div>
+								<div class="col-12"><label class="form-label" for="details">Details</label><textarea class="form-control" rows="4" placeholder="Responsibilities, eligibility and how to apply" id="details"></textarea></div>
+							</div>
+						</div>
+						<div class="modal-footer">
+							<a href="javascript:void(0);" class="btn btn-light me-2" data-bs-dismiss="modal">Cancel</a>
+							<button type="submit" class="btn btn-primary">Publish Opportunity</button>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+		<!-- /Create Opportunity Modal -->
+
+		<!-- Invite Alumni Modal -->
+		<div class="modal fade" id="alx_invite">
+			<div class="modal-dialog modal-dialog-centered">
+				<div class="modal-content">
+					<div class="modal-header">
+						<h4 class="modal-title d-flex align-items-center"><span class="modal-icon"><i class="ti ti-mail-star"></i></span>Invite Alumni</h4>
+						<button type="button" class="btn-close custom-btn-close" data-bs-dismiss="modal" aria-label="Close"><i class="ti ti-x"></i></button>
+					</div>
+					<form action="alumni.html">
+						<div class="modal-body">
+							<div class="mb-3">
+								<label class="form-label" for="email-addresses">Email addresses</label>
+								<textarea class="form-control" rows="3" placeholder="Separate multiple addresses with a comma" id="email-addresses"></textarea>
+							</div>
+							<div class="row g-3">
+								<div class="col-md-6"><label class="form-label" for="invite-to">Invite to</label>
+									<select class="form-select" id="invite-to"><option>Alumni Network</option><option>A chapter</option><option>An event</option><option>Hiring panel</option></select>
+								</div>
+								<div class="col-md-6"><label class="form-label" for="template">Template</label>
+									<select class="form-select" id="template"><option>Standard welcome</option><option>Reunion invitation</option><option>Mentor recruitment</option><option>Newsletter opt-in</option></select>
+								</div>
+								<div class="col-12"><label class="form-label" for="personal-message">Personal message</label><textarea class="form-control" rows="3" placeholder="Add a short note (optional)" id="personal-message"></textarea></div>
+								<div class="col-12">
+									<div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="alx_inv_remind" checked><label class="form-check-label" for="alx_inv_remind">Send a reminder after 7 days if there is no response</label></div>
+								</div>
+							</div>
+						</div>
+						<div class="modal-footer">
+							<a href="javascript:void(0);" class="btn btn-light me-2" data-bs-dismiss="modal">Cancel</a>
+							<button type="submit" class="btn btn-primary">Send Invitations</button>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+		<!-- /Invite Alumni Modal -->
+
+		<!-- Request Mentor Modal -->
+		<div class="modal fade" id="alx_mentor">
+			<div class="modal-dialog modal-dialog-centered">
+				<div class="modal-content">
+					<div class="modal-header">
+						<h4 class="modal-title d-flex align-items-center"><span class="modal-icon"><i class="ti ti-compass"></i></span>Request Mentor</h4>
+						<button type="button" class="btn-close custom-btn-close" data-bs-dismiss="modal" aria-label="Close"><i class="ti ti-x"></i></button>
+					</div>
+					<form action="alumni.html">
+						<div class="modal-body">
+							<div class="row g-3">
+								<div class="col-12"><label class="form-label" for="student">Student</label>
+									<select class="form-select" id="student"><option>Select student</option><option>Janet Daniel &#183; Grade 12 A</option><option>Joann Michael &#183; Grade 11 B</option><option>Kathleen Rice &#183; Grade 12 C</option></select>
+								</div>
+								<div class="col-md-6"><label class="form-label" for="preferred-mentor">Preferred mentor</label>
+									<select class="form-select" id="preferred-mentor"><option>Any available mentor</option><option>Arun Krishnan &#183; Engineering</option><option>Divya Menon &#183; Medicine</option><option>Sneha Iyer &#183; Design</option></select>
+								</div>
+								<div class="col-md-6"><label class="form-label" for="focus-area">Focus area</label>
+									<select class="form-select" id="focus-area"><option>Career guidance</option><option>Higher studies</option><option>Interview preparation</option><option>Entrepreneurship</option></select>
+								</div>
+								<div class="col-md-6"><label class="form-label" for="format">Format</label>
+									<select class="form-select" id="format"><option>1:1 video</option><option>In person</option><option>Email only</option></select>
+								</div>
+								<div class="col-md-6"><label class="form-label" for="duration">Duration</label>
+									<select class="form-select" id="duration"><option>One session</option><option>3 months</option><option>6 months</option><option>Full academic year</option></select>
+								</div>
+								<div class="col-12"><label class="form-label" for="why-this-student">Why this student</label><textarea class="form-control" rows="3" placeholder="Give the mentor some context" id="why-this-student"></textarea></div>
+							</div>
+						</div>
+						<div class="modal-footer">
+							<a href="javascript:void(0);" class="btn btn-light me-2" data-bs-dismiss="modal">Cancel</a>
+							<button type="submit" class="btn btn-primary">Send Request</button>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+		<!-- /Request Mentor Modal -->
+
+		<!-- Share Success Story Modal -->
+		<div class="modal fade" id="alx_story">
+			<div class="modal-dialog modal-dialog-centered modal-lg">
+				<div class="modal-content">
+					<div class="modal-header">
+						<h4 class="modal-title d-flex align-items-center"><span class="modal-icon"><i class="ti ti-sparkles"></i></span>Share Success Story</h4>
+						<button type="button" class="btn-close custom-btn-close" data-bs-dismiss="modal" aria-label="Close"><i class="ti ti-x"></i></button>
+					</div>
+					<form action="alumni.html">
+						<div class="modal-body">
+							<div class="row g-3">
+								<div class="col-12"><label class="form-label" for="headline">Headline</label><input type="text" class="form-control" placeholder="One line that captures the achievement" id="headline"></div>
+								<div class="col-md-6"><label class="form-label" for="alumnus">Alumnus</label>
+									<select class="form-select" id="alumnus"><option>Select alumnus</option><option>Arun Krishnan</option><option>Divya Menon</option><option>Rahul Sharma</option><option>Sneha Iyer</option></select>
+								</div>
+								<div class="col-md-6"><label class="form-label" for="award-or-recognition">Award or recognition</label><input type="text" class="form-control" placeholder="e.g. Distinguished Alumnus 2026" id="award-or-recognition"></div>
+								<div class="col-md-6"><label class="form-label" for="company-3">Company</label><input type="text" class="form-control" placeholder="Enter organisation" id="company-3"></div>
+								<div class="col-md-6"><label class="form-label" for="publish-on">Publish on</label><input type="text" class="form-control datetimepicker" placeholder="Select date" id="publish-on"></div>
+								<div class="col-12"><label class="form-label" for="cover-photo">Cover photo</label><input type="file" class="form-control" id="cover-photo"></div>
+								<div class="col-12"><label class="form-label" for="story">Story</label><textarea class="form-control" rows="4" placeholder="Write the story in two or three short paragraphs" id="story"></textarea></div>
+								<div class="col-12">
+									<div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="alx_st_feature" checked><label class="form-check-label" for="alx_st_feature">Mark as featured in Alumni Spotlight</label></div>
+								</div>
+							</div>
+						</div>
+						<div class="modal-footer">
+							<a href="javascript:void(0);" class="btn btn-light me-2" data-bs-dismiss="modal">Cancel</a>
+							<button type="submit" class="btn btn-primary">Publish Story</button>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+		<!-- /Share Success Story Modal -->
+
+	</div>
+		<!-- Global Search Popup -->
+	<div class="mui-search-modal" id="muiSearchModal" role="dialog" aria-modal="true" aria-label="Search" hidden>
+		<div class="mui-search-backdrop" data-search-close></div>
+		<div class="mui-search-panel">
+			<div class="mui-search-top">
+				<i class="ti ti-search"></i>
+				<input type="text" id="muiSearchInput" placeholder="Search students, staff, classes, invoices..." autocomplete="off" aria-label="Search">
+				<span class="mui-search-esc" data-search-close>ESC</span>
+			</div>
+			<div class="mui-search-body">
+				<div class="mui-search-sec" data-search-recent>
+					<div class="mui-search-sec-hdr">Recent</div>
+					<a href="fees-master.html" class="mui-search-row"><span class="msr-ic"><i class="ti ti-clock"></i></span><span class="msr-txt">Fee collection report</span><i class="ti ti-corner-down-left msr-go"></i></a>
+					<a href="student-attendance.html" class="mui-search-row"><span class="msr-ic"><i class="ti ti-clock"></i></span><span class="msr-txt">Today's attendance</span><i class="ti ti-corner-down-left msr-go"></i></a>
+					<a href="schedule-exam.html" class="mui-search-row"><span class="msr-ic"><i class="ti ti-clock"></i></span><span class="msr-txt">Term-1 exam schedule</span><i class="ti ti-corner-down-left msr-go"></i></a>
+				</div>
+				<div class="mui-search-sec">
+					<div class="mui-search-sec-hdr">Quick links</div>
+					<a href="students.html" class="mui-search-row"><span class="msr-ic ic-blue"><i class="ti ti-users-group"></i></span><span class="msr-txt">Students</span><span class="msr-tag">Page</span></a>
+					<a href="teachers.html" class="mui-search-row"><span class="msr-ic ic-green"><i class="ti ti-chalkboard"></i></span><span class="msr-txt">Teachers</span><span class="msr-tag">Page</span></a>
+					<a href="fees-master.html" class="mui-search-row"><span class="msr-ic ic-amber"><i class="ti ti-report-money"></i></span><span class="msr-txt">Fees</span><span class="msr-tag">Page</span></a>
+					<a href="exams.html" class="mui-search-row"><span class="msr-ic ic-purple"><i class="ti ti-file-certificate"></i></span><span class="msr-txt">Examinations</span><span class="msr-tag">Page</span></a>
+					<a href="library-books.html" class="mui-search-row"><span class="msr-ic ic-teal"><i class="ti ti-books"></i></span><span class="msr-txt">Library</span><span class="msr-tag">Page</span></a>
+				</div>
+				<div class="mui-search-empty" data-search-empty><i class="ti ti-search-off"></i>No results found</div>
+			</div>
+			<div class="mui-search-foot">
+				<span><span class="mui-kbd">&#8593;</span><span class="mui-kbd">&#8595;</span>navigate</span>
+				<span><span class="mui-kbd">&#8629;</span>open</span>
+				<span><span class="mui-kbd">esc</span>close</span>
+			</div>
+		</div>
+	</div>
+
+	<!-- /Main Wrapper -->
+
+	<!-- Bootstrap Core JS -->
+	<script src="assets/js/bootstrap.bundle.min.js"></script>
+
+	<!-- Daterangepikcer JS -->
+
+	<!-- Feather Icon JS -->
+	<script src="assets/js/feather.min.js"></script>
+
+
+
+
+
+	<!-- Custom JS -->
+	<script src="assets/plugins/flatpickr/flatpickr.min.js"></script>
+	<script src="assets/plugins/choices/choices.min.js"></script>
+	<script src="assets/js/script.js"></script>
+
+	<!-- Alumni Page JS -->
+	<h1 class="visually-hidden">Alumni</h1>
+
+</body>
+
+</html>

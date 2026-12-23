@@ -93,4 +93,3 @@ final class StudentDigitalIdController extends Controller
         return $key;
     }
 }
-

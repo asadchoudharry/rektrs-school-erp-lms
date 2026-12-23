@@ -4,11 +4,12 @@ import type { StaffSelfServiceDocument } from "../packages/api-contracts/generat
 import type { SchoolSession } from "./school-session";
 type Data = StaffSelfServiceDocument["data"]["attributes"];
 export default function SchoolStaffPortal({session}:{session:SchoolSession}) {
- const [data,setData]=useState<Data|null>(null); const [error,setError]=useState(false); const [revision,setRevision]=useState(0);
- useEffect(()=>{let active=true;const expires=Date.parse(session.expiresAt);if(!Number.isFinite(expires)||Date.now()>=expires)return;
- session.clients.operations.getStaffSelfService().then(r=>{if(active&&Date.now()<expires&&r.data.type==="staff_self_service")setData(r.data.attributes)}).catch(()=>{if(active)setError(true)});
- return()=>{active=false}},[session,revision]);
- if(!Number.isFinite(Date.parse(session.expiresAt))||Date.now()>=Date.parse(session.expiresAt))return <section className="school-route-error" role="alert">Session expired. Sign in again.</section>;
+ const [data,setData]=useState<Data|null>(null); const [error,setError]=useState(false); const [revision,setRevision]=useState(0); const [expired,setExpired]=useState<SchoolSession|null>(null);
+ useEffect(()=>{let active=true;const expires=Date.parse(session.expiresAt);
+ const expiryTimer=window.setTimeout(()=>{if(active){setExpired(session);setData(null)}},Number.isFinite(expires)?Math.max(0,expires-Date.now()):0);
+ if(Number.isFinite(expires)&&Date.now()<expires){session.clients.operations.getStaffSelfService().then(r=>{if(active&&Date.now()<expires&&r.data.type==="staff_self_service")setData(r.data.attributes)}).catch(()=>{if(active)setError(true)});}
+ return()=>{active=false;window.clearTimeout(expiryTimer)}},[session,revision]);
+ if(expired===session||!Number.isFinite(Date.parse(session.expiresAt)))return <section className="school-route-error" role="alert">Session expired. Sign in again.</section>;
  if(!data&&!error)return <section className="school-loading-card" role="status">Loading your staff information…</section>;
  if(!data)return <section className="school-route-error" role="alert"><strong>Staff profile unavailable</strong><span>No active employee profile is linked to this account.</span><button onClick={()=>{setError(false);setData(null);setRevision(v=>v+1)}}>Retry</button></section>;
  const money=(n:number,c:string)=>new Intl.NumberFormat(undefined,{style:"currency",currency:c}).format(n/100);

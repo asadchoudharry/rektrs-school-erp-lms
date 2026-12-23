@@ -1,10 +1,11 @@
 # School ERP + LMS
 
-Production rebuild workspace for the authorized Smart School 7.2 migration to
-a Laravel 13 modular monolith and a shared Flutter API contract. The
-operational school workspace UI is the root Next.js shell wired to the
-Laravel API; Inertia carries only the platform/onboarding pages (owner
-claim, MFA, school application and review, day-one, initial academics).
+Fresh multi-tenant School ERP + LMS SaaS built on a Laravel 13 modular monolith,
+a React/Vinext school workspace and a shared Flutter API contract. Smart School
+7.2 is feature/schema reference only: new tenants start empty and legacy
+students, households, guardians and enrollments are never imported. Inertia
+carries the platform/onboarding pages (owner claim, MFA, school application and
+review, day-one, initial academics).
 
 ## GitHub and Dokploy delivery
 
@@ -15,23 +16,18 @@ This private repository is the source of truth for the staging runtime:
 - `feature/*` — isolated changes that do not deploy automatically.
 
 Dokploy must use `./compose.dokploy.yaml`, route the domain to service
-`gateway` on container port `8080`, and keep Isolated Deployment enabled. See
-`INSTALL-DOKPLOY.md` for the exact setup, secrets, first-owner bootstrap,
-health-check and backup procedure.
+`gateway` on container port `8080`, and keep Isolated Deployment enabled.
+Vercel is not a deployment target for this repository. See `INSTALL-DOKPLOY.md`
+for setup, secrets, first-owner bootstrap, health-check and backup procedure.
+The former `compose.staging.yaml` path is profile-gated and retired.
 
 ## Current evidence-gated state
 
-Verified 2026-12-03 (Lane 1 foundation check): the `staging` branch tip is
-`e46c5e2250ceac5c55d8e56e819d9f6a8c581d17` (2026-10-13), unchanged since the
-checkpoints 73–75 code landed. The canonical local gate has now executed
-end-to-end (PHP 8.5, PostgreSQL, Redis-protocol store): Pint PASS
-(763 files), Larastan no errors, and **144 tests / 1,276 assertions —
-143 passed, 1 failed** (`FreshSchoolOwnerClaimTest`: a repeated login
-attempt returns 429 where the test expects 422; deterministic in
-isolation). The repo-reported checkpoint-72 figures (126 tests /
-972 assertions) are superseded by this baseline. Production release state
-remains **NO-GO**; the external acceptance gates in
-`docs/PHASE_STATUS.md` are unchanged by a local gate run.
+The machine-readable project status is `docs/project-memory.json`:
+latest verified checkpoint 72 and production **NO-GO**. Its last retained
+Dokploy live-smoke evidence is dated 2026-10-04. Later source changes are not
+assumed deployed or accepted until exact-head repository gates and live
+Dokploy marker/health evidence are verified.
 
 Phase 0 is complete for the authorized sources now supplied:
 
@@ -46,10 +42,10 @@ Phase 0 is complete for the authorized sources now supplied:
 - 12 UI references plus redacted secret, license, integration, report, API and
   feature-parity maps.
 
-The source/schema and Waveor blockers are cleared. A sanitized production
-database, verified legacy runtime, representative outputs and a PHP/Composer/
-PostgreSQL delivery runtime remain required for migration and executable
-acceptance.
+The source/schema and Waveor feature-reference work is complete. Legacy
+database migration is permanently excluded. Fresh-tenant setup, newly entered
+school-data acceptance and a PHP/Composer/PostgreSQL delivery runtime remain
+separate acceptance requirements.
 
 ## Active implementation
 

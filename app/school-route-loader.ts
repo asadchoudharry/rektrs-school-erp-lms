@@ -19,6 +19,8 @@ export function schoolRouteLoader(routeId: SchoolRouteId, session: SchoolSession
   ]);
 
   switch (routeId) {
+    case "cafeteria":
+      return async () => null; // The dedicated workspace owns its scoped API reads.
     case "rewards":
       return async () => null; // Dedicated workspace owns the cancellable reads.
     case "students":

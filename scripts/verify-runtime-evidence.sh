@@ -12,6 +12,9 @@ fail() {
 }
 
 [[ -d "$evidence_dir" ]] || fail "evidence directory is missing"
+if [[ -f "$evidence_dir/native-result.json" ]]; then
+    exec node "$repo_root/scripts/acceptance/verify-native-runtime.mjs" "$evidence_dir" "$expected_commit" "$expected_run_id"
+fi
 [[ "$expected_commit" =~ ^[0-9a-f]{40}$ ]] || fail "expected commit must be a full lowercase SHA-1"
 [[ "$expected_run_id" =~ ^[0-9]+$ ]] || fail "expected workflow run ID must be a non-local numeric ID"
 
@@ -137,9 +140,13 @@ rls_unique_count="$(cut -d'|' -f1 "$evidence_dir/rls-policy-inventory.txt" | LC_
 node "$repo_root/scripts/expected-tenant-tables.mjs" > "$expected_tenant_tables"
 cut -d'|' -f1 "$evidence_dir/rls-policy-inventory.txt" | LC_ALL=C sort -u > "$actual_tenant_tables"
 if ! cmp -s "$expected_tenant_tables" "$actual_tenant_tables"; then
-    missing_tenant_tables="$(comm -23 "$expected_tenant_tables" "$actual_tenant_tables" | paste -sd, -)"
-    unexpected_tenant_tables="$(comm -13 "$expected_tenant_tables" "$actual_tenant_tables" | paste -sd, -)"
-    fail "RLS inventory mismatch; missing=[${missing_tenant_tables:-none}]; unexpected=[${unexpected_tenant_tables:-none}]"
+    printf 'Expected tenant tables missing from RLS inventory:\n' >&2
+    comm -23 "$expected_tenant_tables" "$actual_tenant_tables" >&2
+    printf 'Unexpected tenant tables in RLS inventory:\n' >&2
+    comm -13 "$expected_tenant_tables" "$actual_tenant_tables" >&2
+    printf 'Expected source tenant table count: %s\n' "$(wc -l < "$expected_tenant_tables" | tr -d '[:space:]')" >&2
+    printf 'Actual RLS inventory table count: %s\n' "$(wc -l < "$actual_tenant_tables" | tr -d '[:space:]')" >&2
+    fail "RLS inventory does not enumerate the exact tenant-table source manifest"
 fi
 canonical_policy_predicate="((tenant_id)::text=nullif(current_setting('app.tenant_id'::text,true),''::text))"
 awk -F'|' -v predicate="$canonical_policy_predicate" '

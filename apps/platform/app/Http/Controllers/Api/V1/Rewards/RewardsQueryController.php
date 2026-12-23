@@ -42,7 +42,7 @@ final class RewardsQueryController extends Controller
             ->paginate((int) ($filters['per_page'] ?? 25), ['s.id', 's.student_number', 's.given_name', 's.family_name'], 'page', (int) ($filters['page'] ?? 1));
 
         return response()->json([
-            'data' => $rows->getCollection()->map(fn ($row) => ['id' => $row->id, 'attributes' => ['student_number' => $row->student_number, 'given_name' => $row->given_name, 'family_name' => $row->family_name]]),
+            'data' => $rows->getCollection()->map(fn ($row) => ['id' => $row->id, 'attributes' => ['display_name' => trim($row->given_name.' '.$row->family_name)]]),
             'links' => [],
             'meta' => ['current_page' => $rows->currentPage(), 'last_page' => $rows->lastPage(), 'total' => $rows->total(), 'per_page' => $rows->perPage()],
         ]);

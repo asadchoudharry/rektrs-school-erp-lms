@@ -14,7 +14,7 @@ on:
       - "scripts/expected-tenant-tables.mjs"
       - ".github/workflows/platform-runtime.yml"
   push:
-    branches: [main, staging, chatgpt/m4-digital-id]
+    branches: [main, staging, "chatgpt/**"]
     paths:
       - "apps/platform/**"
       - "packages/api-contracts/**"
