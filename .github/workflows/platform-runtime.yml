@@ -13,7 +13,9 @@ on:
       - "scripts/expected-tenant-tables.mjs"
       - ".github/workflows/platform-runtime.yml"
   push:
-    branches: [main, staging]
+    # Phase76 uses this canonical gate on its own branch because the current
+    # execution host lacks the PHP/Docker runtime and MCP cannot dispatch CI.
+    branches: [main, staging, chatgpt/phase76-fee-assignment-replay-20261211]
     paths:
       - "apps/platform/**"
       - "docker/**"
