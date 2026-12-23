@@ -17,7 +17,7 @@ class TeacherRewardsScreen extends StatefulWidget {
 class _TeacherRewardsScreenState extends State<TeacherRewardsScreen> {
   final reason = TextEditingController();
   final points = TextEditingController(text: '10');
-  List<JsonMap> students = [];
+  List<RewardStudent> students = [];
   List<JsonMap> badges = [];
   int page = 1;
   int lastPage = 1;
@@ -60,14 +60,14 @@ class _TeacherRewardsScreenState extends State<TeacherRewardsScreen> {
       badges = [];
     });
     try {
-      final result = await widget.api.students(page: page);
+      final result = await widget.api.eligibleStudents(page: page);
       final badgeResult = badgeMode
           ? await widget.api.badgeDefinitions(page: badgePage, perPage: 100)
           : null;
       if (!mounted) return;
       setState(() {
-        students = rows(result);
-        lastPage = (result['meta'] as JsonMap)['last_page'] as int;
+        students = result.data;
+        lastPage = result.lastPage;
         if (badgeResult != null) {
           badges = rows(badgeResult);
           badgeLastPage = (badgeResult['meta'] as JsonMap)['last_page'] as int;
@@ -163,8 +163,8 @@ class _TeacherRewardsScreenState extends State<TeacherRewardsScreen> {
           isExpanded: true,
           decoration: const InputDecoration(labelText: 'Student'),
           items: students.map((row) => DropdownMenuItem(
-            value: row['id'] as String,
-            child: Text("${attrs(row)['student_number']} · ${attrs(row)['given_name']} ${attrs(row)['family_name'] ?? ''}", overflow: TextOverflow.ellipsis),
+            value: row.id,
+            child: Text(row.displayName, overflow: TextOverflow.ellipsis),
           )).toList(),
           onChanged: saving ? null : (value) { student = value; changed(); },
         ),

@@ -121,10 +121,20 @@ final class StudentDigitalIdCards
     {
         $this->authorizeRead($actor);
 
-        return DB::table('student_digital_id_cards')->where('tenant_id', $this->context->tenantId())
-            ->where('institution_id', $this->context->institutionId())
-            ->orderByDesc('created_at')->orderBy('id')
-            ->paginate(25, ['id', 'student_id', 'template_id', 'valid_until', 'created_at'])->toArray();
+        return DB::table('student_digital_id_cards')
+            ->leftJoin('students', function ($join): void {
+                $join->on('students.id', '=', 'student_digital_id_cards.student_id')
+                    ->on('students.tenant_id', '=', 'student_digital_id_cards.tenant_id')
+                    ->on('students.institution_id', '=', 'student_digital_id_cards.institution_id');
+            })
+            ->where('student_digital_id_cards.tenant_id', $this->context->tenantId())
+            ->where('student_digital_id_cards.institution_id', $this->context->institutionId())
+            ->orderByDesc('student_digital_id_cards.created_at')->orderBy('student_digital_id_cards.id')
+            ->paginate(25, [
+                'student_digital_id_cards.id', 'student_digital_id_cards.student_id', 'student_digital_id_cards.template_id',
+                'student_digital_id_cards.valid_until', 'student_digital_id_cards.status', 'student_digital_id_cards.qr_released_at', 'student_digital_id_cards.created_at',
+                DB::raw("concat_ws(' ', students.given_name, students.middle_name, students.family_name) as subject_name"), 'students.student_number as subject_number',
+            ])->toArray();
     }
 
     /** @return array{data: array<string, mixed>, replayed: bool} */

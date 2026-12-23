@@ -103,7 +103,7 @@
         "runtime_qa": "repository_gate_passed_external_acceptance_pending",
         "approved_data": "fresh_data_acceptance_pending"
       },
-      "next": "Production Laravel active-school Day-One UI candidate consumes academic structure and native SIS enrollment, hides technical ID fields and shows real paginated student roster. Genuine school owner browser/day-one UAT and fresh-data/provider/security acceptance pending; module is not accepted. Browser-safe default fetch transport and premium connected school shell candidate prepared on isolated feature branch. It must pass Node browser-style transport regression, full frontend/source checks, canonical PostgreSQL runtime, Dokploy staging and actual owner/role browser verification. Operational module still not accepted.",
+      "next": "Production Laravel active-school Day-One UI candidate consumes academic structure and native SIS enrollment, hides technical ID fields and shows real paginated student roster. Genuine school owner browser/day-one UAT and fresh-data/provider/security acceptance pending; module is not accepted. Browser-safe default fetch transport and premium connected school shell candidate prepared on isolated feature branch. It must pass Node browser-style transport regression, full frontend/source checks, canonical PostgreSQL runtime, Dokploy staging and actual owner/role browser verification. Operational module still not accepted. M4 Digital ID connected workspace and authenticated PDF print-view candidate has targeted Node coverage; Laravel/PostgreSQL and mounted browser acceptance remain pending. PNG/logo excluded as owner dependency.",
       "paths": [
         "app/sis-workspace.tsx",
         "app/sis-runtime.ts",
@@ -218,7 +218,7 @@
         "runtime_qa": "repository_gate_passed_external_acceptance_pending",
         "approved_data": "fresh_data_acceptance_pending"
       },
-      "next": "Execute authenticated operations-role browser acceptance on newly created data; complete evidence-heavy forms and bind approved devices, bank/export workers and provider fixtures.",
+      "next": "Execute authenticated operations-role browser acceptance on newly created data; complete evidence-heavy forms and bind approved devices, bank/export workers and provider fixtures. M4 Digital ID connected workspace and authenticated PDF print-view candidate has targeted Node coverage; Laravel/PostgreSQL and mounted browser acceptance remain pending. PNG/logo excluded as owner dependency.",
       "paths": [
         "app/operations-workspace.tsx",
         "app/operations-runtime.ts",
@@ -342,6 +342,44 @@
         "apps/platform/tests/Feature/FreshSchoolOwnerClaimTest.php",
         "app/school-session.tsx"
       ]
+    },
+    {
+      "id": "cafeteria",
+      "title": "Cafeteria and food service",
+      "priority": 3,
+      "layers": {
+        "database": "existing tenant scoped forced RLS schema",
+        "write_api": "catalog writes and idempotent family finance backed order/service commands",
+        "read_api": "campus catalog, eligible student and order register endpoints",
+        "connected_ui": "shared authenticated School workspace",
+        "runtime_qa": "Prior HEAD failed on a duplicate sequence fixture; corrected regression and targeted source checks on branch chatgpt/m3-cafeteria. Laravel/PostgreSQL/Valkey and authenticated role UAT remain pending",
+        "approved_data": "fresh tenant acceptance pending"
+      },
+      "next": "Execute CafeteriaOrdersTest.php and the full repository source/build and canonical runtime gates on the corrected head, then verify authenticated cafeteria-role journeys with newly entered school data. Cafeteria wallet remains explicitly skipped per owner instruction.",
+      "active": true,
+      "paths": [
+        "apps/platform/app/Domain/Cafeteria/Actions/CreateCatalogRecord.php",
+        "apps/platform/app/Domain/Cafeteria/Actions/PlaceCafeteriaOrder.php",
+        "apps/platform/app/Domain/Cafeteria/Actions/RecordFoodService.php",
+        "apps/platform/app/Http/Controllers/Api/V1/Cafeteria/CafeteriaCatalogController.php",
+        "apps/platform/app/Http/Controllers/Api/V1/Cafeteria/CafeteriaOrderController.php",
+        "apps/platform/database/migrations/2026_12_03_180000_create_cafeteria_catalog.php",
+        "apps/platform/database/migrations/2026_12_06_051200_scope_cafeteria_request_keys_to_campus.php",
+        "apps/platform/database/migrations/2026_12_10_200000_create_cafeteria_orders_and_service_ledger.php",
+        "apps/platform/tests/Feature/CafeteriaCatalogIsolationTest.php",
+        "apps/platform/tests/Feature/CafeteriaCatalogReadTest.php",
+        "apps/platform/tests/Feature/CafeteriaCatalogWriteTest.php",
+        "apps/platform/tests/Feature/CafeteriaOrdersTest.php",
+        "apps/platform/tests/Support/CafeteriaTestHelpers.php",
+        "apps/platform/routes/api.php",
+        "packages/api-contracts/openapi.yaml",
+        "packages/api-contracts/generated/typescript/cafeteria-client.ts",
+        "app/cafeteria-workspace.tsx",
+        "app/school-cafeteria-workspace.css",
+        "app/school-route-access.ts",
+        "app/school-session.tsx",
+        "tests/cafeteria-connected-vertical.test.mjs"
+      ]
     }
   ],
   "checkpoint_history": [
@@ -457,5 +495,29 @@
       "version": 72,
       "outcome": "Authenticated global platform fresh-school setup and independent activation merged in PR #53, passed exact merged canonical runtime (126 tests, 972 assertions), full source/build (553 tests) and checkpoint-72 live marker/health. Owner accounts, authenticated browser/role and native new-data acceptance remain pending."
     }
-  ]
+  ],
+  "delivery_candidates": {
+    "empty_tenant_recovery_367": {
+      "branch": "chatgpt/empty-tenant-restore-367",
+      "status": "canonical_native_profile_passed_cycle_451",
+      "data_policy": "empty fresh tenants; synthetic test-only; no legacy imports",
+      "report": "docs/EMPTY_TENANT_NATIVE_451_REPORT.md",
+      "evidence": "docs/acceptance/empty-tenant-native-451.json",
+      "verified": {
+        "php_tests": 16,
+        "php_assertions": 219,
+        "node_executed": 620,
+        "node_passed": 610,
+        "source_profile_exclusions": 10,
+        "lint_profile_exclusions": 10,
+        "forced_rls_tables": 396,
+        "restore_ms": 1703,
+        "canonical_gate_exit": 0,
+        "evidence_verifier_exit": 0,
+        "tamper_rejections": 8,
+        "cleanup": true
+      },
+      "remaining": "This local synthetic profile passes canonical native verification. Full-platform unrelated exclusions remain explicit and hash-bound; production/live acceptance is separate."
+    }
+  }
 }

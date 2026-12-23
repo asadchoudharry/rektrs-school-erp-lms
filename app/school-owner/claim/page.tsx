@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { startTransition, useEffect, useRef, useState, type FormEvent } from "react";
 import { defaultRuntimeBaseUrl } from "../../runtime-origin";
 import styles from "../../platform-admin/platform-admin-console.module.css";
 
@@ -23,7 +23,9 @@ export default function FreshSchoolOwnerClaimPage() {
     const invitation_id = values.get("invitation_id");
     const invitation_token = values.get("invitation_token");
     if (tenant_id && invitation_id && invitation_token) {
-      setFields(current => ({ ...current, tenant_id, invitation_id, invitation_token }));
+      startTransition(() => {
+        setFields(current => ({ ...current, tenant_id, invitation_id, invitation_token }));
+      });
       window.history.replaceState(null, "", window.location.pathname);
     }
   }, []);

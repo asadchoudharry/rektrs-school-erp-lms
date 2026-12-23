@@ -8,7 +8,7 @@ export function MerchantGatewaySettings({ runtime }: { runtime: ConnectedAdmissi
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [provider, setProvider] = useState("jazzcash");
   const [currency, setCurrency] = useState("PKR");
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(true);
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState("");
   const [credentialsProfile, setCredentialsProfile] = useState<string | null>(null);
@@ -40,7 +40,20 @@ export function MerchantGatewaySettings({ runtime }: { runtime: ConnectedAdmissi
     } catch (e) { setError(e instanceof Error ? e.message : "Gateway request failed."); }
     finally { setBusy(false); }
   }
-  useEffect(() => { void run(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    let active = true;
+    void request().then((result) => {
+      if (active) {
+        setProfiles(result.data);
+        setLoaded(true);
+      }
+    }).catch((cause) => {
+      if (active) setError(cause instanceof Error ? cause.message : "Gateway request failed.");
+    }).finally(() => {
+      if (active) setBusy(false);
+    });
+    return () => { active = false; };
+  }, []);
   return <section className="panel fin-stack" aria-busy={busy}>
     <h2>Merchant payment settings</h2>
     <p>Sandbox profiles only. Provider credentials and approved adapters are required before activation.</p>

@@ -5,25 +5,27 @@ on:
     branches: [main, staging]
     paths:
       - "apps/platform/**"
+      - "packages/api-contracts/**"
       - "docker/**"
       - "compose.dokploy.yaml"
       - "compose.runtime.yaml"
       - "scripts/runtime-acceptance.sh"
       - "scripts/verify-runtime-evidence.sh"
       - "scripts/expected-tenant-tables.mjs"
+      - "scripts/tenant-table-inventory.mjs"
       - ".github/workflows/platform-runtime.yml"
   push:
-    # The accreditation bounce requires the canonical runtime gate on its exact branch.
-    # The isolated executor lacks Docker/Composer; this narrow trigger does not change deployment branches.
-    branches: [main, staging, 'chatgpt/accreditation-evidence-center-20261211']
+    branches: [main, staging, "chatgpt/**"]
     paths:
       - "apps/platform/**"
+      - "packages/api-contracts/**"
       - "docker/**"
       - "compose.dokploy.yaml"
       - "compose.runtime.yaml"
       - "scripts/runtime-acceptance.sh"
       - "scripts/verify-runtime-evidence.sh"
       - "scripts/expected-tenant-tables.mjs"
+      - "scripts/tenant-table-inventory.mjs"
       - ".github/workflows/platform-runtime.yml"
   workflow_dispatch:
 
@@ -40,6 +42,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Validate OpenAPI contract YAML syntax
+        run: ruby -e 'require "yaml"; YAML.parse_file("packages/api-contracts/openapi.yaml")'
       - name: Execute the runtime acceptance gate
         shell: bash
         run: |

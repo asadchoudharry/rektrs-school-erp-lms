@@ -22,8 +22,8 @@ function digitalIdFixture(string $label): array
     $runtime = runtimeTenantContext($label);
     $student = Student::query()->create([
         'institution_id' => $runtime['institution_id'],
-        'student_number' => 'S-001',
-        'given_name' => 'Synthetic',
+        'student_number' => 'TEST-S-001',
+        'given_name' => 'Test',
         'family_name' => 'Student',
         'admitted_on' => now()->toDateString(),
         'status' => 'active',
@@ -225,8 +225,8 @@ it('scopes QR release idempotency to the card as well as the tenant and request 
     $first = $action->issue($f['actor'], $f['student'], $f['template'], $f['valid'], 'student-id-qr-card-one');
     $otherStudent = Student::query()->create([
         'institution_id' => $f['institution_id'],
-        'student_number' => 'S-002',
-        'given_name' => 'Second',
+        'student_number' => 'TEST-S-002',
+        'given_name' => 'Test Second',
         'family_name' => 'Student',
         'admitted_on' => now()->toDateString(),
         'status' => 'active',
@@ -267,11 +267,11 @@ it('replays student bulk print with replaced and expired items without queuing n
     $f = digitalIdFixture('student-bulk-stale-replay');
     $action = app(StudentDigitalIdCards::class);
     $ids = [];
-    foreach (['S-102', 'S-103'] as $number) {
+    foreach (['TEST-S-102', 'TEST-S-103'] as $number) {
         $subject = Student::query()->create([
             'institution_id' => $f['institution_id'],
             'student_number' => $number,
-            'given_name' => 'Synthetic',
+            'given_name' => 'Test',
             'family_name' => 'Student',
             'admitted_on' => now()->toDateString(),
             'status' => 'active',
@@ -370,6 +370,18 @@ it('renders a private student PDF artifact and preserves quarantine on worker re
         'created_at' => now(),
     ]);
     DB::table('tenant_document_artifacts')->where('id', $artifact->id)->update(['status' => 'released']);
+    $printView = $this->get(route('api.v1.sis.digital-id-cards.print-view', [
+        'card' => $card['data']['id'],
+        'render' => $renderId,
+    ]), $f['headers']);
+    $printView->assertOk()
+        ->assertHeader('content-type', 'text/html; charset=utf-8')
+        ->assertSee('application/pdf')
+        ->assertSee(base64_encode($pdf), false)
+        ->assertDontSee('Print card')
+        ->assertDontSee('contentWindow.print()', false);
+    expect($printView->headers->get('Cache-Control'))->toContain('no-store');
+    activateTestTenantContext($f);
     expect($download->download($f['actor'], 'student', $card['data']['id'], $renderId))->toBe($pdf);
     $path = 'digital-id/'.$f['tenant_id'].'/'.$renderId.'.pdf';
     Storage::disk('local')->put($path, '%PDF-tampered');
@@ -378,4 +390,24 @@ it('renders a private student PDF artifact and preserves quarantine on worker re
     $action->issue($f['actor'], $f['student'], $f['template'], $f['valid'], 'student-pdf-worker-replace');
     expect(fn () => $download->download($f['actor'], 'student', $card['data']['id'], $renderId))->toThrow(HttpException::class);
 
+});
+
+it('M4 lists scoped student identity and release state without disclosing QR credentials', function (): void {
+    $f = digitalIdFixture('digital-id-register');
+    $action = app(StudentDigitalIdCards::class);
+    $issued = $action->issue($f['actor'], $f['student'], $f['template'], $f['valid'], 'student-id-register-issue-0001');
+    $cardId = $issued['data']['id'];
+    $row = (array) $action->listing($f['actor'])['data'][0];
+    expect($row['id'])->toBe($cardId)
+        ->and($row['subject_name'])->toBe('Test Student')
+        ->and($row['subject_number'])->toBe('TEST-S-001')
+        ->and($row['status'])->toBe('active')
+        ->and($row['qr_released_at'])->toBeNull()
+        ->and($row)->not->toHaveKey('qr_payload')
+        ->and($row)->not->toHaveKey('qr_token');
+    $action->releaseQr($f['actor'], $cardId, 'student-id-register-release-0001');
+    $released = (array) $action->listing($f['actor'])['data'][0];
+    expect($released['qr_released_at'])->not->toBeNull()
+        ->and($released)->not->toHaveKey('qr_payload')
+        ->and($released)->not->toHaveKey('qr_token');
 });

@@ -1,7 +1,7 @@
 "use client";
 
 import { Link } from "@inertiajs/react";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { startTransition, useEffect, useRef, useState, type FormEvent } from "react";
 import {
   beginOwnerMfa, claimSchoolOwner, issueOwnerMfaToken, ownerTotpSecret,
   revokeOwnerMfaToken, verifyOwnerMfa,
@@ -35,7 +35,9 @@ export default function FreshSchoolOwner() {
     const invitation = values.get("invitation_id");
     const secret = values.get("invitation_token");
     if (tenant && invitation && secret) {
-      setTenantId(tenant); setInvitationId(invitation); setInvitationToken(secret);
+      startTransition(() => {
+        setTenantId(tenant); setInvitationId(invitation); setInvitationToken(secret);
+      });
       window.history.replaceState(null, "", window.location.pathname);
     }
   }, []);

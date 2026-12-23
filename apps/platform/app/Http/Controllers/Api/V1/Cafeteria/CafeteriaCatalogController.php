@@ -17,7 +17,7 @@ final class CafeteriaCatalogController extends Controller
 {
     public function index(Request $request, string $resource): JsonResponse
     {
-        Gate::forUser($request->user())->authorize('cafeteria.catalog.read');
+        abort_unless(Gate::forUser($request->user())->any(['cafeteria.catalog.read', 'cafeteria.catalog.manage']), 403);
 
         $input = $request->validate([
             'page' => ['sometimes', 'integer', 'min:1'],
@@ -56,7 +56,7 @@ final class CafeteriaCatalogController extends Controller
 
     public function show(Request $request, string $resource, string $record): JsonResponse
     {
-        Gate::forUser($request->user())->authorize('cafeteria.catalog.read');
+        abort_unless(Gate::forUser($request->user())->any(['cafeteria.catalog.read', 'cafeteria.catalog.manage']), 403);
 
         return response()->json([
             'data' => $this->query($resource)->findOrFail($record),

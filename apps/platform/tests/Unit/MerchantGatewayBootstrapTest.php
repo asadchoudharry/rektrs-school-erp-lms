@@ -4,6 +4,9 @@ use App\Domain\Finance\Models\PaymentGatewayProfile;
 use App\Domain\Finance\Support\MerchantGatewayRegistry;
 use App\Domain\Finance\Support\PaymentGatewayAdapterCatalog;
 use Illuminate\Validation\ValidationException;
+use Tests\TestCase;
+
+uses(TestCase::class);
 
 it('preserves the five payment providers', function (): void {
     expect(array_keys((new PaymentGatewayAdapterCatalog)->profiles()))

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
-import { tenantTablesFromMigration } from "../scripts/expected-tenant-tables.mjs";
+import { tenantTablesIn as tenantTablesFromMigration } from "../scripts/tenant-table-inventory.mjs";
 
 test("direct tenant columns are discovered while global and index-only tables are excluded", () => {
   const source = `
@@ -113,4 +113,33 @@ test("the repository manifest includes helper- and loop-created tables without l
   assert.equal(new Set(tables).size, tables.length);
   assert.deepEqual(tables, [...tables].sort());
   assert.ok(!tables.includes("self_service_onboarding_requests"));
+});
+
+test("double-quoted static names and tenant columns remain supported", () => {
+  const source = `
+    Schema::create("direct_owned", function (Blueprint $table): void {
+        $table->uuid("tenant_id");
+    });
+    foreach (["loop_owned", 'second_owned'] as $name) {
+        Schema::create($name, function (Blueprint $table): void {
+            $this->scope($table);
+        });
+    }
+    private function scope(Blueprint $table): void {
+        $table->foreignUuid("tenant_id");
+    }
+  `;
+  assert.deepEqual(tenantTablesFromMigration(source), ["direct_owned", "loop_owned", "second_owned"]);
+});
+
+test("recursive Blueprint helper chains fail closed", () => {
+  const source = `
+    Schema::create('owned', function (Blueprint $table): void {
+        $this->scope($table);
+    });
+    private function scope(Blueprint $table): void {
+        $this->scope($table);
+    }
+  `;
+  assert.throws(() => tenantTablesFromMigration(source), /recursive Blueprint helper scope/);
 });

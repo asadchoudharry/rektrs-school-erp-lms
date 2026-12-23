@@ -5,7 +5,7 @@ import {
   BedDouble, BookOpenText, BusFront, CalendarDays, ChartColumn, ClipboardCheck, GraduationCap,
   HeartHandshake, LayoutDashboard, LibraryBig, LogOut, Menu, MessageCircleMore,
   Package, Settings2, ShieldCheck, Sparkles, UserRoundPlus, UsersRound, Wallet, X,
-  Star as StarIcon, type LucideIcon,
+  Star as StarIcon, Utensils, type LucideIcon,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { SchoolTenantContextOption } from "../packages/api-contracts/generated/typescript/authentication-client";
@@ -18,9 +18,11 @@ import SchoolTeacherPortal from "./school-teacher-portal";
 import SchoolStaffPortal from "./school-staff-portal";
 import SchoolRewardsWorkspace from "./school-rewards-workspace";
 import SchoolSisWorkspace from "./school-sis-workspace";
+import SchoolDigitalIdWorkspace from "./school-digital-id-workspace";
 import OperationsWorkspace from "./operations-workspace";
 import StudentCareWorkspace from "./student-care-workspace";
 import AnalyticsAiWorkspace from "./analytics-ai-workspace";
+import CafeteriaWorkspace from "./cafeteria-workspace";
 import { canAccessSchoolRoute, visibleSchoolRoutes } from "./school-route-access";
 import { schoolRouteLoader } from "./school-route-loader";
 import {
@@ -60,6 +62,7 @@ const routeIcons: Partial<Record<SchoolRouteId, LucideIcon>> = {
   transport: BusFront,
   hostel: BedDouble,
   inventory: Package,
+  cafeteria: Utensils,
   "student-care": HeartHandshake,
   reports: ChartColumn,
   ai: Sparkles,
@@ -311,16 +314,18 @@ function ConnectedSchoolRoute({ route, session }: { route: SchoolRouteDefinition
   const allowed = canAccessSchoolRoute(route.id, session.abilities);
   const dedicatedRewards = route.id === "rewards";
   const dedicatedSis = route.id === "students";
+  const dedicatedDigitalId = route.id === "digital-id";
   const dedicatedAcademic = route.id === "academics" || route.id === "attendance" || route.id === "timetable" || route.id === "examinations";
   const dedicatedAdmissionsFinance = route.id === "admissions" || route.id === "finance";
   const dedicatedLearning = route.id === "lms" || route.id === "communications";
   const dedicatedOperations = route.id === "hr" || route.id === "library" || route.id === "transport" || route.id === "hostel" || route.id === "inventory";
   const dedicatedStudentCare = route.id === "student-care";
   const dedicatedIntelligence = route.id === "ai";
+  const dedicatedCafeteria = route.id === "cafeteria";
   const dedicatedParent = route.id === "parent";
   const dedicatedTeacher = route.id === "teacher";
   const dedicatedStaff = route.id === "staff";
-  const dedicatedWorkspace = dedicatedStaff || dedicatedTeacher || dedicatedRewards || dedicatedParent || dedicatedSis || dedicatedAcademic || dedicatedAdmissionsFinance || dedicatedLearning || dedicatedOperations || dedicatedStudentCare || dedicatedIntelligence;
+  const dedicatedWorkspace = dedicatedDigitalId || dedicatedStaff || dedicatedTeacher || dedicatedRewards || dedicatedParent || dedicatedSis || dedicatedAcademic || dedicatedAdmissionsFinance || dedicatedLearning || dedicatedOperations || dedicatedStudentCare || dedicatedIntelligence || dedicatedCafeteria;
   const [state, setState] = useState<LoadState>({ loading: true, error: "", data: null });
   const loader = useMemo(() => dedicatedWorkspace ? async () => null : schoolRouteLoader(route.id, session), [dedicatedWorkspace, route.id, session]);
   const load = useCallback(async () => {
@@ -344,6 +349,7 @@ function ConnectedSchoolRoute({ route, session }: { route: SchoolRouteDefinition
   if (dedicatedParent) return <SchoolParentPortal session={session} />;
   if (dedicatedTeacher) return <SchoolTeacherPortal session={session} />;
   if (dedicatedStaff) return <SchoolStaffPortal session={session} />;
+  if (dedicatedDigitalId) return <SchoolDigitalIdWorkspace key={[session.tenantId, session.institutionId, session.campusId, session.academicSessionId, session.abilities.join(",")].join("|")} session={session} />;
   if (dedicatedSis) return <SchoolSisWorkspace session={session} />;
   if (dedicatedAcademic) return <SchoolAcademicWorkspace session={session} routeId={route.id} />;
   if (dedicatedAdmissionsFinance) return <SchoolAdmissionsFinanceWorkspace session={session} routeId={route.id} />;
@@ -351,6 +357,7 @@ function ConnectedSchoolRoute({ route, session }: { route: SchoolRouteDefinition
   if (dedicatedOperations) return <OperationsWorkspace activeModule={route.id} />;
   if (dedicatedStudentCare) return <StudentCareWorkspace activeModule={route.id} />;
   if (dedicatedIntelligence) return <AnalyticsAiWorkspace activeModule={route.id} />;
+  if (dedicatedCafeteria) return <CafeteriaWorkspace session={session} />;
   if (state.loading) return <section className="school-loading-card school-dashboard-loading" role="status" aria-live="polite">
     <strong>Loading live school data…</strong><span>Retrieving authorized {route.label.toLowerCase()} information.</span>
     <div className="school-loading-metrics" aria-hidden="true">{[0, 1, 2, 3].map(i => <div className="school-loading-shimmer" key={i} />)}</div>

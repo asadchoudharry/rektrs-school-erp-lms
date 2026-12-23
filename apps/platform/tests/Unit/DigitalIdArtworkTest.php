@@ -5,9 +5,9 @@ use App\Domain\Documents\DigitalIdPdfRenderer;
 it('renders distinct approved artwork palettes without changing the card QR geometry', function (): void {
     $renderer = new DigitalIdPdfRenderer;
     $qr = 'rektrs-id:v1:'.str_repeat('a', 64);
-    $blue = $renderer->render('Synthetic Student', 'S-001', 'student', '2027-12-08', $qr);
-    $green = $renderer->render('Synthetic Student', 'S-001', 'student', '2027-12-08', $qr, 'preskool-green');
-    $navy = $renderer->render('Synthetic Student', 'S-001', 'student', '2027-12-08', $qr, 'preskool-navy');
+    $blue = $renderer->render('Test Student', 'S-001', 'student', '2027-12-08', $qr);
+    $green = $renderer->render('Test Student', 'S-001', 'student', '2027-12-08', $qr, 'preskool-green');
+    $navy = $renderer->render('Test Student', 'S-001', 'student', '2027-12-08', $qr, 'preskool-navy');
 
     expect($blue)->toContain('0.24 0.48 0.85 rg')
         ->and($green)->toContain('0.10 0.45 0.30 rg')
@@ -23,23 +23,23 @@ it('rejects unknown artwork instead of interpolating arbitrary PDF commands', fu
 
 it('matches the PreSkool card preview hierarchy and 340px preview width in PDF points', function (): void {
     $pdf = (new DigitalIdPdfRenderer)->render(
-        'Janet Daniel',
-        'AD9892434',
+        'Test Student',
+        'TEST-STUDENT-001',
         'student',
         '2027-03-31',
         'rektrs-id:v1:'.str_repeat('a', 64),
         'preskool-blue',
-        'PreSkool International',
-        'Student · Class III-A',
+        'Test School',
+        'Student · Test Class',
     );
 
     expect($pdf)->toContain('/MediaBox [0 0 340 500]')
-        ->and($pdf)->toContain('PreSkool International')
+        ->and($pdf)->toContain('Test School')
         ->and($pdf)->toContain('DIGITAL ID CARD')
-        ->and($pdf)->toContain('Janet Daniel')
+        ->and($pdf)->toContain('Test Student')
         ->and($pdf)->toContain('Student')
         ->and($pdf)->toContain('Adm No')
-        ->and($pdf)->toContain('AD9892434')
+        ->and($pdf)->toContain('TEST-STUDENT-001')
         ->and($pdf)->toContain('Valid Till')
         ->and($pdf)->toContain('Scan to verify')
         ->and($pdf)->toContain('222 42 88 88 re f');

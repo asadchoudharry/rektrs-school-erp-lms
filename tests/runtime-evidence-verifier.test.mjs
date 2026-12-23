@@ -127,6 +127,29 @@ test("synthetic complete runtime evidence is promotable", async () => {
   assert.match(verification.stdout, /Runtime evidence verified/);
 });
 
+test("tenant table manifest includes helper-scoped and dynamically created tenant tables", () => {
+  const dynamicTenantTables = [
+    "cafeteria_meal_plans",
+    "cafeteria_menu_items",
+    "cafeteria_menus",
+    "question_bank_assemblies",
+    "question_bank_blueprints",
+    "question_bank_item_results",
+    "question_bank_items",
+    "sports",
+    "staff_digital_id_print_batches",
+    "student_digital_id_print_batches",
+    "team_memberships",
+    "teams",
+  ];
+
+  assert.deepEqual(
+    dynamicTenantTables.filter((table) => tenantTables.includes(table)),
+    dynamicTenantTables,
+  );
+  assert.equal(tenantTables.includes("self_service_onboarding_requests"), false);
+});
+
 test("the current failed local artifact is rejected", () => {
   const verification = verify(currentArtifact, head, runId);
   assert.notEqual(verification.status, 0);
@@ -218,6 +241,11 @@ test("a mutable database image identity is rejected", async () => {
 test("a missing persistent-worker receipt is rejected", async () => {
   const directory = await makeEvidence({ "worker-probe.txt": "worker-probe|dispatched|pending\n" });
   assert.notEqual(verify(directory).status, 0);
+});
+
+test("source manifest includes both loop-declared Digital ID print batch tables", () => {
+  assert.ok(tenantTables.includes("student_digital_id_print_batches"));
+  assert.ok(tenantTables.includes("staff_digital_id_print_batches"));
 });
 
 test("a missing helper-created tenant table is rejected despite valid remaining policies", async () => {

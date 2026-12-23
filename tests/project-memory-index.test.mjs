@@ -13,7 +13,10 @@ test("project memory stays compact, machine readable and honest", async () => {
   ]);
   assert.equal(registry.truth_model.operational_modules_accepted, 0);
   assert.equal(registry.project.production_posture, "NO-GO");
-  assert.equal(registry.modules.filter((item) => item.active).length, 1);
+  assert.deepEqual(
+    registry.modules.filter((item) => item.active).map((item) => item.id),
+    ["migration_release", "cafeteria"],
+  );
   for (const item of registry.modules) {
     assert.ok(item.id);
     assert.ok(item.next);

@@ -45,10 +45,19 @@ RUN composer install \
     --no-scripts
 
 FROM php-base AS development
+RUN printf 'memory_limit=1G\n' > /usr/local/etc/php/conf.d/99-school-test-memory.ini \
+    && php -r 'if (ini_get("memory_limit") !== "1G") { fwrite(STDERR, "PHP test memory limit was not applied\\n"); exit(1); }'
+# Rendered Digital ID acceptance tools (PDF rasterise, QR decode, image compare).
+RUN apt-get update && apt-get install -y --no-install-recommends poppler-utils zbar-tools imagemagick librsvg2-bin \
+    && command -v pdftoppm \
+    && command -v rsvg-convert \
+    && command -v identify \
+    && command -v compare \
+    && command -v zbarimg \
+    && rm -rf /var/lib/apt/lists/*
 COPY apps/platform ./
-# The aggregate-wiring tests resolve the repository's acceptance sources from /.
-# Keep those exact source inputs in the development image; production stays unchanged.
-COPY scripts/acceptance/run.mjs scripts/acceptance/verify.mjs scripts/acceptance/adapters.mjs scripts/acceptance/aggregate.test.mjs scripts/acceptance/reconciliation.mjs /scripts/acceptance/
+COPY scripts /scripts
+COPY scripts/acceptance ./scripts/acceptance
 COPY --from=dependencies /app/vendor ./vendor
 COPY --from=assets /build/public/build ./public/build
 RUN test -f .env || cp .env.example .env

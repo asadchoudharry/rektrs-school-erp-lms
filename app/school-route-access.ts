@@ -21,6 +21,7 @@ export const schoolRouteAccess: Record<SchoolRouteId, SchoolRouteAccessPolicy> =
   dashboard: { allOf: ["tenant:access"] },
   rewards: { allOf: ["tenant:access"], anyOf: [permission("rewards.points.read"), permission("rewards.badges.read"), permission("rewards.leaderboard.read"), permission("rewards.points.award"), permission("rewards.badges.manage"), permission("rewards.badges.award")] },
   students: { allOf: [permission("sis.students.read")] },
+  "digital-id": { allOf: ["tenant:access"], anyOf: [permission("sis.students.read"), permission("operations.people.read")] },
   admissions: { allOf: [permission("admissions.applications.read")] },
   academics: { allOf: [permission("academics.structure.read")] },
   attendance: { allOf: [permission("attendance.registers.read")] },
@@ -34,6 +35,7 @@ export const schoolRouteAccess: Record<SchoolRouteId, SchoolRouteAccessPolicy> =
   transport: { allOf: [permission("operations.transport.read")] },
   hostel: { allOf: [permission("operations.hostel.read")] },
   inventory: { allOf: [permission("operations.inventory.read")] },
+  cafeteria: { anyOf: [permission("cafeteria.catalog.read"), permission("cafeteria.catalog.manage"), permission("cafeteria.orders.read"), permission("cafeteria.orders.create"), permission("cafeteria.orders.serve")] },
   "student-care": {
     anyOf: [
       permission("student_care.overview.read"),

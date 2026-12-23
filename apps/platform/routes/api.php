@@ -25,6 +25,7 @@ use App\Http\Controllers\Api\V1\Authentication\FreshOwnerAcademicSetupController
 use App\Http\Controllers\Api\V1\Authentication\FreshSchoolOwnerClaimController;
 use App\Http\Controllers\Api\V1\Authentication\InvitedStaffRegistrationController;
 use App\Http\Controllers\Api\V1\Cafeteria\CafeteriaCatalogController;
+use App\Http\Controllers\Api\V1\Cafeteria\CafeteriaOrderController;
 use App\Http\Controllers\Api\V1\CampusSafety\CampusSafetyCenterController;
 use App\Http\Controllers\Api\V1\Career\CareerAlumniCenterController;
 use App\Http\Controllers\Api\V1\Communication\CommunicationAdminController;
@@ -823,6 +824,7 @@ Route::prefix('v1')
         Route::post('sis/digital-id-cards', [StudentDigitalIdController::class, 'store'])->name('api.v1.sis.digital-id-cards.store');
         Route::post('sis/digital-id-cards/qr-verify', [StudentDigitalIdController::class, 'verifyQr'])->name('api.v1.sis.digital-id-cards.qr-verify');
         Route::post('sis/digital-id-cards/bulk-print', [StudentDigitalIdController::class, 'bulkPrint'])->name('api.v1.sis.digital-id-cards.bulk-print');
+        Route::get('sis/digital-id-cards/{card}/renders/{render}/print', [StudentDigitalIdController::class, 'printView'])->whereUuid(['card', 'render'])->name('api.v1.sis.digital-id-cards.print-view');
         Route::get('sis/digital-id-cards/{card}/renders/{render}/download', [StudentDigitalIdController::class, 'download'])->whereUuid(['card', 'render'])->name('api.v1.sis.digital-id-cards.download');
         Route::post('sis/digital-id-cards/{card}/print', [StudentDigitalIdController::class, 'print'])->whereUuid('card')->name('api.v1.sis.digital-id-cards.print');
         Route::post('sis/digital-id-cards/{card}/qr-release', [StudentDigitalIdController::class, 'releaseQr'])
@@ -1267,6 +1269,7 @@ Route::prefix('v1')
         Route::post('operations/staff-digital-id-cards', [StaffDigitalIdController::class, 'store'])->name('api.v1.operations.staff-digital-id-cards.store');
         Route::post('operations/staff-digital-id-cards/qr-verify', [StaffDigitalIdController::class, 'verifyQr'])->name('api.v1.operations.staff-digital-id-cards.qr-verify');
         Route::post('operations/staff-digital-id-cards/bulk-print', [StaffDigitalIdController::class, 'bulkPrint'])->name('api.v1.operations.staff-digital-id-cards.bulk-print');
+        Route::get('operations/staff-digital-id-cards/{card}/renders/{render}/print', [StaffDigitalIdController::class, 'printView'])->whereUuid(['card', 'render'])->name('api.v1.operations.staff-digital-id-cards.print-view');
         Route::get('operations/staff-digital-id-cards/{card}/renders/{render}/download', [StaffDigitalIdController::class, 'download'])->whereUuid(['card', 'render'])->name('api.v1.operations.staff-digital-id-cards.download');
         Route::post('operations/staff-digital-id-cards/{card}/print', [StaffDigitalIdController::class, 'print'])->whereUuid('card')->name('api.v1.operations.staff-digital-id-cards.print');
         Route::post('operations/staff-digital-id-cards/{card}/qr-release', [StaffDigitalIdController::class, 'releaseQr'])->whereUuid('card')->name('api.v1.operations.staff-digital-id-cards.qr-release');
@@ -1557,4 +1560,19 @@ Route::prefix('v1/question-bank')
             ->whereIn('register', ['items', 'blueprints', 'assemblies', 'item-results']);
         Route::post('items/{item}/transitions', [QuestionBankController::class, 'transition'])->whereUuid('item');
         Route::get('assemblies/{assembly}/analysis', [QuestionBankController::class, 'analysis'])->whereUuid('assembly');
+    });
+
+Route::prefix('v1/cafeteria/orders')
+    ->middleware(['auth:sanctum', 'tenant.context', 'tenant.access'])
+    ->group(function (): void {
+        Route::get('options', [CafeteriaOrderController::class, 'options'])
+            ->name('api.v1.cafeteria.orders.options');
+        Route::get('/', [CafeteriaOrderController::class, 'index'])
+            ->name('api.v1.cafeteria.orders.index');
+        Route::post('/', [CafeteriaOrderController::class, 'store'])
+            ->name('api.v1.cafeteria.orders.store');
+        Route::get('{order}', [CafeteriaOrderController::class, 'show'])
+            ->whereUuid('order')->name('api.v1.cafeteria.orders.show');
+        Route::post('{order}/serve', [CafeteriaOrderController::class, 'serve'])
+            ->whereUuid('order')->name('api.v1.cafeteria.orders.serve');
     });
