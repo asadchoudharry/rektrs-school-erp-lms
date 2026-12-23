@@ -1,6 +1,6 @@
 import { Link } from "@inertiajs/react";
 import { ArrowLeft, ArrowRight, CheckCircle2, ClipboardCopy, Clock3, LockKeyhole, School, Search, ShieldCheck } from "lucide-react";
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 
 type Application = {
   school_name: string;
@@ -45,7 +45,69 @@ async function errorText(response: Response) {
   return "The service could not confirm this request. Please keep your details and try again.";
 }
 
+type PublicPlan = { code: string; name: string; description: string | null };
+
+function SelfServiceSignup({ plans }: { plans: PublicPlan[] }) {
+  const [form, setForm] = useState({ school_name: "", campus_name: "Main Campus", owner_email: "", plan_code: plans[0]?.code ?? "", privacy_accepted: false });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [receipt, setReceipt] = useState("");
+  const key = useRef<string | null>(null);
+  const pending = useRef(false);
+  const [uncertain, setUncertain] = useState(false);
+  function change(patch: Partial<typeof form>) { key.current = null; setForm(old => ({ ...old, ...patch })); setError(""); }
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending.current || receipt || !form.privacy_accepted) return;
+    pending.current = true; setBusy(true); setError("");
+    key.current ??= createKey();
+    try {
+      const response = await fetch("/api/v1/public/self-service-signup", {
+        method: "POST", cache: "no-store",
+        headers: { accept: "application/json", "content-type": "application/json", "Idempotency-Key": key.current },
+        body: JSON.stringify(form),
+      });
+      if (!response.ok) {
+        if (response.status >= 500) setUncertain(true);
+        setError(await errorText(response)); return;
+      }
+      const doc = await response.json() as { data?: { id?: string; status?: string } };
+      if (response.status !== 202 || doc.data?.status !== "accepted" || !doc.data.id) throw new Error("Unconfirmed receipt");
+      setReceipt(doc.data.id);
+    } catch { setUncertain(true); setError("Outcome uncertain. Retry unchanged details to avoid duplicate schools."); }
+    finally { pending.current = false; setBusy(false); }
+  }
+  return <section className="mx-auto max-w-xl rounded-3xl border border-slate-200 bg-white p-6 shadow-xl sm:p-9">
+    <h1 className="text-3xl font-bold text-[#172b53]">Start your school</h1>
+    {error && <p role="alert" className="mt-4 text-rose-800">{error}</p>}
+    {receipt ? <div role="status" className="mt-5"><h2 className="text-xl font-semibold">Request accepted</h2><p>Check your email for the private owner claim link. Your school is not active yet.</p><p className="break-all text-sm">Reference: {receipt}</p></div> :
+    <form onSubmit={submit} className="mt-6 space-y-5">
+      <label className={labelClass}>School name<input className={inputClass} required minLength={3} maxLength={180} disabled={busy || uncertain} value={form.school_name} onChange={e=>change({school_name:e.target.value})}/></label>
+      <label className={labelClass}>Campus name<input className={inputClass} required minLength={2} maxLength={180} disabled={busy || uncertain} value={form.campus_name} onChange={e=>change({campus_name:e.target.value})}/></label>
+      <label className={labelClass}>Owner email<input className={inputClass} required type="email" maxLength={254} disabled={busy || uncertain} value={form.owner_email} onChange={e=>change({owner_email:e.target.value})}/></label>
+      <label className={labelClass}>Plan<select className={inputClass} required disabled={busy || uncertain} value={form.plan_code} onChange={e=>change({plan_code:e.target.value})}>{plans.map(p=><option key={p.code} value={p.code}>{p.name}</option>)}</select></label>
+      <p className="text-sm text-slate-600">{plans.find(p=>p.code===form.plan_code)?.description}</p>
+      <label className="flex gap-2 text-sm"><input type="checkbox" required checked={form.privacy_accepted} disabled={busy || uncertain} onChange={e=>change({privacy_accepted:e.target.checked})}/> I consent to processing my school and owner details for onboarding.</label>
+      <button disabled={busy || !form.privacy_accepted || !form.plan_code} className="rounded-xl bg-[#165cc7] px-5 py-3 font-semibold text-white disabled:opacity-50">{busy?"Submitting…":"Start school setup"}</button>
+    </form>}
+    <Link href="/" className="mt-5 inline-block text-sm text-blue-700">Back to overview</Link>
+  </section>;
+}
+
 export default function SchoolApplication() {
+  const [catalog, setCatalog] = useState<PublicPlan[] | null>(null);
+  const [catalogState, setCatalogState] = useState<"loading" | "manual" | "ready" | "error">("loading");
+  useEffect(() => {
+    const controller = new AbortController();
+    void fetch("/api/v1/public/plans", { cache: "no-store", signal: controller.signal, headers: { accept: "application/json" } }).then(async response => {
+      if (response.status === 404) { setCatalogState("manual"); return; }
+      if (!response.ok) throw new Error("Unavailable");
+      const doc = await response.json() as { data?: PublicPlan[] };
+      if (!Array.isArray(doc.data)) throw new Error("Invalid catalog");
+      setCatalog(doc.data); setCatalogState("ready");
+    }).catch(() => { if (!controller.signal.aborted) setCatalogState("error"); });
+    return () => controller.abort();
+  }, []);
   const [tab, setTab] = useState<"apply" | "track">("apply");
   const [form, setForm] = useState<Application>(empty);
   const [consent, setConsent] = useState(false);
@@ -130,6 +192,8 @@ export default function SchoolApplication() {
       setError("Copy failed. Save the reference and tracking key manually in a secure place.");
     }
   }
+
+  if (catalogState !== "manual") return <main className="min-h-screen bg-[#f5f8fc] p-6 text-slate-900">{catalogState === "ready" && catalog?.length ? <SelfServiceSignup plans={catalog}/> : <p role="status">{catalogState === "loading" ? "Loading available plans…" : catalogState === "error" ? "Plans are unavailable. Refresh to retry." : "No self-service plans are available."}</p>}</main>;
 
   return <main className="min-h-screen bg-[#f5f8fc] text-slate-900">
     <header className="border-b border-slate-200 bg-white">

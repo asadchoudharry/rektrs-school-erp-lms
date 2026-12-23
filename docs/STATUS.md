@@ -1,6 +1,21 @@
 # Project status
 
-Last updated: 8 August 2026.
+Last updated: 3 December 2026.
+
+**Update 2026-12-03 (Lane 1 foundation check).** The checkpoints 73–75 code
+is landed on the `staging` branch (tip
+`e46c5e2250ceac5c55d8e56e819d9f6a8c581d17`, 2026-10-13; verified
+2026-12-03). The statement further below that committed features "cannot
+execute in this sandbox" is superseded for the Laravel test gate: the
+canonical local gate executed end-to-end on 2026-12-03 (PHP 8.5.13,
+PostgreSQL 16, Redis-protocol store standing in for Valkey, local
+`school_test` database) — Pint PASS (763 files), Larastan no errors,
+**144 tests / 1,276 assertions: 143 passed, 1 failed**
+(`FreshSchoolOwnerClaimTest` — expected 422, received 429 on a repeated
+login attempt; reproduces in isolation; recorded as a finding, not yet
+fixed). The Docker-runner `scripts/runtime-acceptance.sh` evidence and all
+seven external acceptance-gate groups remain open; production state
+remains **NO-GO**.
 
 Production release state: **NO-GO**. Seven external acceptance-gate groups
 remain open: integrated runtime, approved production data, providers/devices,

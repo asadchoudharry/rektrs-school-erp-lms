@@ -1,8 +1,11 @@
 # School ERP + LMS
 
-Production rebuild workspace for the authorized Smart School 7.2 migration to
-a Laravel 13 modular monolith with React/Inertia portals and a shared Flutter
-API contract.
+Fresh multi-tenant School ERP + LMS SaaS built on a Laravel 13 modular monolith,
+a React/Vinext school workspace and a shared Flutter API contract. Smart School
+7.2 is feature/schema reference only: new tenants start empty and legacy
+students, households, guardians and enrollments are never imported. Inertia
+carries the platform/onboarding pages (owner claim, MFA, school application and
+review, day-one, initial academics).
 
 ## GitHub and Dokploy delivery
 
@@ -13,11 +16,18 @@ This private repository is the source of truth for the staging runtime:
 - `feature/*` — isolated changes that do not deploy automatically.
 
 Dokploy must use `./compose.dokploy.yaml`, route the domain to service
-`gateway` on container port `8080`, and keep Isolated Deployment enabled. See
-`INSTALL-DOKPLOY.md` for the exact setup, secrets, first-owner bootstrap,
-health-check and backup procedure.
+`gateway` on container port `8080`, and keep Isolated Deployment enabled.
+Vercel is not a deployment target for this repository. See `INSTALL-DOKPLOY.md`
+for setup, secrets, first-owner bootstrap, health-check and backup procedure.
+The former `compose.staging.yaml` path is profile-gated and retired.
 
 ## Current evidence-gated state
+
+The machine-readable project status is `docs/project-memory.json`:
+latest verified checkpoint 72 and production **NO-GO**. Its last retained
+Dokploy live-smoke evidence is dated 2026-10-04. Later source changes are not
+assumed deployed or accepted until exact-head repository gates and live
+Dokploy marker/health evidence are verified.
 
 Phase 0 is complete for the authorized sources now supplied:
 
@@ -32,10 +42,10 @@ Phase 0 is complete for the authorized sources now supplied:
 - 12 UI references plus redacted secret, license, integration, report, API and
   feature-parity maps.
 
-The source/schema and Waveor blockers are cleared. A sanitized production
-database, verified legacy runtime, representative outputs and a PHP/Composer/
-PostgreSQL delivery runtime remain required for migration and executable
-acceptance.
+The source/schema and Waveor feature-reference work is complete. Legacy
+database migration is permanently excluded. Fresh-tenant setup, newly entered
+school-data acceptance and a PHP/Composer/PostgreSQL delivery runtime remain
+separate acceptance requirements.
 
 ## Active implementation
 

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./preskool-theme.css";
 import "./school-routes.css";
+import "./school-rewards-workspace.css";
 import "./school-context.css";
 import "./school-enterprise.css";
 import "./school-sis-workspace.css";

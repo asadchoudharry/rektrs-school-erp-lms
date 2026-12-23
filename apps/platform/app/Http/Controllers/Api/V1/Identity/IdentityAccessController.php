@@ -7,9 +7,11 @@ use App\Domain\Identity\Actions\ApproveTenantSupportSession;
 use App\Domain\Identity\Actions\AssignTenantRole;
 use App\Domain\Identity\Actions\BeginMfaEnrollment;
 use App\Domain\Identity\Actions\CreateTenantInvitation;
+use App\Domain\Identity\Actions\ProvisionOperationsRoleProfiles;
 use App\Domain\Identity\Actions\RecoverMfaAccess;
 use App\Domain\Identity\Actions\RegisterTenantDomain;
 use App\Domain\Identity\Actions\RequestTenantSupportSession;
+use App\Domain\Identity\Actions\ReviewOperationsRoleProfiles;
 use App\Domain\Identity\Actions\RevokeTenantSupportSession;
 use App\Domain\Identity\Actions\UpsertTenantRole;
 use App\Domain\Identity\Actions\VerifyMfaEnrollment;
@@ -116,6 +118,16 @@ final class IdentityAccessController extends Controller
         ]));
 
         return response()->json(['data' => $result['role']], $result['created'] ? Response::HTTP_CREATED : Response::HTTP_OK);
+    }
+
+    public function reviewOperationsRoles(Request $request, ReviewOperationsRoleProfiles $review): JsonResponse
+    {
+        return response()->json(['data' => $review->handle($request->user())]);
+    }
+
+    public function provisionOperationsRoles(Request $request, ProvisionOperationsRoleProfiles $provision): JsonResponse
+    {
+        return response()->json(['data' => $provision->handle($request->user())]);
     }
 
     public function assignRole(

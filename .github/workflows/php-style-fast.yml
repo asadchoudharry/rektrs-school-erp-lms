@@ -1,6 +1,13 @@
 name: PHP style fast
 
 on:
+  push:
+    branches: ["chatgpt/**"]
+    paths:
+      - "apps/platform/app/**/*.php"
+      - "apps/platform/tests/**/*.php"
+      - "apps/platform/pint.json"
+      - ".github/workflows/php-style-fast.yml"
   pull_request:
     branches: [staging]
     paths:
@@ -12,6 +19,10 @@ on:
 
 permissions:
   contents: read
+
+concurrency:
+  group: php-style-fast-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   php-style:

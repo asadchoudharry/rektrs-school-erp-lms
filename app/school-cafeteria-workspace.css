@@ -1,0 +1,14 @@
+.cafeteria-workspace{display:grid;gap:20px;color:var(--ink,#1f2937)}
+.cafeteria-hero{display:flex;align-items:center;gap:14px;padding:20px;background:#f7f9ff;border:1px solid #e4eaf4;border-radius:15px}
+.cafeteria-hero>span{display:grid;place-items:center;width:46px;height:46px;background:#e7edff;border-radius:13px;color:#3d5ee1}
+.cafeteria-hero h2{margin:3px 0;font-size:22px}.cafeteria-hero p{margin:0;color:#697586;font-size:13px}.cafeteria-hero small{font-size:10px;letter-spacing:.1em;color:#64748b}.cafeteria-hero button{margin-left:auto}
+.cafeteria-workspace button{border:0;border-radius:8px;background:#3d5ee1;color:white;padding:9px 13px;font-size:12px;font-weight:600;cursor:pointer}.cafeteria-workspace button:disabled{opacity:.5;cursor:not-allowed}
+.cafeteria-alert{display:flex;gap:8px;padding:12px;border-radius:9px;font-size:13px}.cafeteria-alert.error{background:#fff0f0;color:#9c2525}.cafeteria-alert.success{background:#ecf9f0;color:#216b40}
+.cafeteria-loading{padding:32px;color:#64748b}.cafeteria-section{display:grid;gap:14px;padding:19px;background:white;border:1px solid #e6eaf0;border-radius:13px}.cafeteria-section h3{margin:0;font-size:17px}
+.cafeteria-forms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.cafeteria-forms form{display:grid;gap:10px;padding:14px;background:#f8faff;border:1px solid #e6edf8;border-radius:10px}.cafeteria-forms h4{margin:0;font-size:13px}
+.cafeteria-workspace label{display:grid;gap:5px;font-size:11px;color:#536174;font-weight:600}.cafeteria-workspace input,.cafeteria-workspace select{width:100%;height:37px;padding:7px 9px;border:1px solid #d8e0eb;border-radius:7px;background:white;font-size:12px}
+.cafeteria-dates{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cafeteria-menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}.cafeteria-menu-grid article{display:grid;gap:6px;padding:13px;border:1px solid #e6eaf0;border-radius:10px}.cafeteria-menu-grid small{color:#64748b}
+.cafeteria-table{overflow:auto;border:1px solid #e6eaf0;border-radius:9px}.cafeteria-table table{width:100%;border-collapse:collapse;min-width:620px;font-size:12px}.cafeteria-table th,.cafeteria-table td{padding:10px 12px;text-align:left;border-bottom:1px solid #edf0f4}.cafeteria-table th{background:#f7f9fc;color:#64748b;font-size:10px;text-transform:uppercase}
+.cafeteria-order-form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:end}.cafeteria-order-form button{height:37px}.cafeteria-empty{display:flex;gap:10px;align-items:center;padding:20px;color:#64748b}
+@media(max-width:900px){.cafeteria-forms{grid-template-columns:1fr 1fr}.cafeteria-order-form{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.cafeteria-forms,.cafeteria-order-form{grid-template-columns:1fr}.cafeteria-hero{align-items:flex-start}.cafeteria-hero button{padding:8px}}

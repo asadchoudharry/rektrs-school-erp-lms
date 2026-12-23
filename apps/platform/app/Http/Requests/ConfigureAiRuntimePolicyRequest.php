@@ -17,7 +17,7 @@ final class ConfigureAiRuntimePolicyRequest extends FormRequest
             'policy_key' => ['required', 'string', 'min:16', 'max:180'],
             'request_limit' => ['required', 'integer', 'between:1,100000'],
             'token_limit' => ['required', 'integer', 'between:1000,1000000000'],
-            'cost_limit_microunits' => ['required', 'integer', 'between:1,1000000000000'],
+            'cost_limit_microunits' => ['required', 'integer', 'in:0'],
             'max_context_records' => ['required', 'integer', 'between:1,100'],
             'failure_threshold' => ['required', 'integer', 'between:1,20'],
             'cooldown_seconds' => ['required', 'integer', 'between:30,86400'],

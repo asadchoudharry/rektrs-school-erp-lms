@@ -1,6 +1,18 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
+# The same canonical entry point owns both isolated execution backends. Native
+# evidence has an explicit local-only contract; it never masquerades as images.
+runtime_backend="${RUNTIME_BACKEND:-auto}"
+case "$runtime_backend" in
+    auto) command -v docker >/dev/null 2>&1 && runtime_backend=docker || runtime_backend=native ;;
+    docker|native) ;;
+    *) printf 'Unsupported runtime backend: %s\n' "$runtime_backend" >&2; exit 64 ;;
+esac
+if [[ "$runtime_backend" == native ]]; then
+    exec node "$(dirname "${BASH_SOURCE[0]}")/acceptance/native-runtime.mjs"
+fi
+
 evidence_dir="${RUNTIME_EVIDENCE_DIR:-artifacts/runtime-acceptance}"
 started_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 commit_sha="${GITHUB_SHA:-$(git rev-parse HEAD 2>/dev/null || true)}"

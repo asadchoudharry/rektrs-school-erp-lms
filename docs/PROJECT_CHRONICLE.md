@@ -1,5 +1,18 @@
 ## 13 October 2026 — Checkpoint 75 candidate: single-admin fresh SaaS activation
 
+## 11 December 2026 — cycle 451 canonical native verification
+
+Canonical runtime entry and verifier now support a real Docker-free local backend. PostgreSQL/Valkey, live Laravel HTTP, persistent queue receipt, scheduler execution, rollback/reapply and empty-school restore pass. All source/lint run with code-enforced exact 10+10 exclusions and negative drift tests. See `EMPTY_TENANT_NATIVE_451_REPORT.md`; no production acceptance is inferred.
+
+## 11 December 2026 — cycle 420 empty-school recovery closeout
+
+Reverified exact 1b5ba97e in a clean checkout. Explicit UTC database connections fix the two recorded bearer-auth failures on regional restore servers. Expanded Laravel suite passes 16 tests / 219 assertions; 43 focused Node tests pass. Three onboarding lint errors fixed without design changes. Synthetic recovery passes in 1,904 ms across all 396 forced-RLS tables; learners/families/imports remain empty. Docker absence is reproduced by both a safe capability probe and the canonical gate (exit 127). Unrelated baseline failures are hash-triaged in `EMPTY_TENANT_RECOVERY_420_REPORT.md`; production posture unchanged.
+
+## 11 December 2026 — supervisor cycle 367
+
+Empty-school evidence now fails closed on wrong/unset tenant scope. A local synthetic PostgreSQL dump/restore verifies one activated empty school and one pending empty school, exact records/receipts/replay and all 396 forced-RLS tenant tables. Four Laravel tests (38 assertions), 21 targeted Node tests, Pint and Larastan passed. Production posture remains unchanged; baseline source/lint/auth failures and container/live recovery gates are recorded in `EMPTY_TENANT_RECOVERY_367_REPORT.md`.
+
+
 - The live pilot school has seven verified onboarding steps and a pending activation request; the current maker/checker fresh-school rule prevents a sole platform owner from approving their own request. User clarified a single Platform Super Admin owns approval.
 - Fresh schools (`data_setup_mode=fresh_start`) now permit a single MFA-verified Platform Super Admin to explicitly confirm a pending request, even if that operator initiated it. Exact readiness, run locks, tenant forced RLS, unique request replay, non-superadmin denial, and audit evidence remain enforced.
 - Approval evidence is derived on the server from the bound request/readiness/operator instead of manually entered SHA-256. The connected Platform Admin approval action uses an explicit confirmation checkbox.
@@ -415,3 +428,11 @@ The new school owner and administrator must supply an actual verified, non-revok
 Review of original draft PR #73 identified two correctness bugs: the password discovery membership projection omitted `user_id` needed to check verified enrollment, and public token endpoints called the TenantModel global scope without a TenantContext. The revised candidate explicitly selects `user_id` and uses `MfaEnrollment::withoutGlobalScopes()` with exact tenant/user predicates inside the activated PostgreSQL RLS scope. A further bug let password-only context discovery reset MFA failure counts; this is removed. School owner/admin authenticator code is required, but the six-digit input is optional for roles without MFA. Root Next/Vinext and Laravel Day-One screens both send the factor. PHP positive/negative tests and a source regression are extended.
 
 **Delivery policy:** the project owner requested direct GitHub merge without GitHub Actions. Merge to `staging` is source promotion only, not runtime acceptance. Independent required evidence remains exact migration completion, authenticated school-owner browser sign-in, MFA replay and lockout on PostgreSQL, fresh enrollment/guardian scope, restore, security/accessibility and Dokploy origin. Accepted checkpoint remains 72, production NO-GO, old Smart School data import disabled. No database reset.
+
+
+## 15 December 2026 — M3 Cafeteria source delivery
+
+Connected cafeteria catalog and finance-backed order/service workflows to the shared School session. Order eligibility is restricted to an active student enrollment in the selected campus academic session; invoice sequence is selected server-side from the institution's unique active finance sequence. The cafeteria wallet remains explicitly skipped. Runtime verification is recorded only after executed CI evidence.
+### M4 — Digital ID workspace and print-view candidate
+
+The isolated Digital ID branch adds a dedicated permission-scoped student/staff workspace, card selection and issue/release/verify/print journeys, exact in-session replay, minimum-disclosure status and an authenticated PDF preview. The targeted Node regression is executed locally; full source/build, Laravel/PostgreSQL runtime and genuine browser/physical print acceptance remain pending. PNG/logo is excluded as an owner dependency. No deployment or module acceptance is asserted.

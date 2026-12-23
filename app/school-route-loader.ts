@@ -9,7 +9,7 @@ export function schoolRouteLoader(routeId: SchoolRouteId, session: SchoolSession
   const whenAllowed = <T>(isAllowed: boolean, load: () => Promise<T>): Promise<T | null> => isAllowed ? load() : Promise.resolve(null);
 
   const commandCenter = () => Promise.all([
-    whenAllowed(allowed("sis.students.read"), () => sis.listStudents({ perPage: 1 })),
+    whenAllowed(allowed("sis.students.read"), () => sis.listStudents({ perPage: 10 })),
     whenAllowed(allowed("academic_operations.overview.read"), () => academic.getOverview()),
     whenAllowed(allowed("admissions.applications.read"), () => admissionsFinance.getAdmissionsOverview()),
     whenAllowed(allowed("finance.family_accounts.read") || portal, () => admissionsFinance.getFinanceOverview()),
@@ -19,8 +19,14 @@ export function schoolRouteLoader(routeId: SchoolRouteId, session: SchoolSession
   ]);
 
   switch (routeId) {
+    case "cafeteria":
+      return async () => null; // The dedicated workspace owns its scoped API reads.
+    case "rewards":
+      return async () => null; // Dedicated workspace owns the cancellable reads.
     case "students":
       return () => whenAllowed(allowed("sis.students.read"), () => sis.listStudents({ perPage: 100 }));
+    case "digital-id":
+      return async () => null; // Dedicated workspace owns permission-scoped card and subject reads.
     case "academics":
       return () => whenAllowed(allowed("academics.structure.read"), () => sis.getAcademicStructure());
     case "admissions":
@@ -110,6 +116,8 @@ export function schoolRouteLoader(routeId: SchoolRouteId, session: SchoolSession
         whenAllowed(portal, () => admissionsFinance.getFinanceOverview()),
         whenAllowed(portal, () => studentCare.getOverview()),
       ]);
+    case "staff":
+      return () => session.clients.operations.getStaffSelfService();
     case "teacher":
       return () => Promise.all([
         whenAllowed(allowed("academic_operations.overview.read"), () => academic.getOverview()),

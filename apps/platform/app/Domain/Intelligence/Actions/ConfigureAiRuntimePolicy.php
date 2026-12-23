@@ -18,6 +18,10 @@ final class ConfigureAiRuntimePolicy
     {
         Gate::forUser($actor)->authorize('intelligence.runtime_policies.manage');
 
+        if ((int) $input['cost_limit_microunits'] !== 0) {
+            throw ValidationException::withMessages(['cost_limit_microunits' => 'Only zero monetary budgets are permitted.']);
+        }
+
         return DB::transaction(function () use ($actor, $profile, $input): array {
             if ($profile->status !== 'approved') {
                 throw ValidationException::withMessages(['profile' => 'Only an approved assistant profile may receive an active runtime policy.']);

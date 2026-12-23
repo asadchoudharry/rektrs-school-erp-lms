@@ -4,6 +4,7 @@ namespace App\Domain\AcademicOperations\Actions;
 
 use App\Contracts\Tenancy\TenantContext;
 use App\Domain\AcademicOperations\Models\TimetableEntry;
+use App\Domain\AcademicOperations\Support\ExamAssessmentScope;
 use App\Domain\ControlPlane\Models\AuditEvent;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -100,8 +101,21 @@ final class CreateTimetableEntry
                 "timetable-schedule:{$context->tenantId()}:{$campusId}:{$input['weekday']}",
             );
 
+            $assessmentScope = app(ExamAssessmentScope::class);
+            if ($assessmentScope->sections()->where('academic_sections.id', $input['academic_section_id'])->lockForUpdate()->first() === null) {
+                throw ValidationException::withMessages(['academic_section_id' => 'Select a section in the timetable scope.']);
+            }
+
+            if (! empty($input['subject_offering_id']) && $assessmentScope->offerings()
+                ->where('subject_offerings.id', $input['subject_offering_id'])
+                ->where('subject_offerings.academic_section_id', $input['academic_section_id'])
+                ->lockForUpdate()->first() === null) {
+                throw ValidationException::withMessages(['subject_offering_id' => 'Select an offering in the timetable session and section.']);
+            }
+
             $overlapping = TimetableEntry::query()
                 ->where('campus_id', $campusId)
+                ->where('academic_session_id', $academicSessionId)
                 ->where('weekday', $input['weekday'])
                 ->where('status', '!=', 'cancelled')
                 ->where('starts_at', '<', $input['ends_at'])

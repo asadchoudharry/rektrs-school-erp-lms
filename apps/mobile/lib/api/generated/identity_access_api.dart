@@ -104,3 +104,81 @@ final class IdentityAccessApi {
     return (jsonDecode(responseBody) as Map).cast<String, Object?>();
   }
 }
+
+
+/// Public invitation claim transport. No existing access token is required.
+final class StaffInvitationRegistrationApi {
+  const StaffInvitationRegistrationApi({
+    required this.baseUri,
+    required this.client,
+  });
+
+  final Uri baseUri;
+  final HttpClient client;
+
+  Future<Map<String, Object?>> requestEmailProof({
+    required String tenantId,
+    required String invitationId,
+    required String invitationToken,
+    required String email,
+  }) => _request('/api/v1/auth/staff-invitations/proof', {
+    'tenant_id': tenantId,
+    'invitation_id': invitationId,
+    'invitation_token': invitationToken,
+    'email': email,
+  });
+
+  Future<Map<String, Object?>> register({
+    required String tenantId,
+    required String invitationId,
+    required String invitationToken,
+    required String email,
+    required String name,
+    required String password,
+    required String emailProof,
+  }) => _request('/api/v1/auth/staff-invitations/register', {
+    'tenant_id': tenantId,
+    'invitation_id': invitationId,
+    'invitation_token': invitationToken,
+    'email': email,
+    'name': name,
+    'password': password,
+    'email_proof': emailProof,
+  });
+
+  Future<Map<String, Object?>> acceptExisting({
+    required String tenantId,
+    required String invitationId,
+    required String invitationToken,
+    required String email,
+    required String password,
+    required String emailProof,
+  }) => _request('/api/v1/auth/staff-invitations/accept-existing', {
+    'tenant_id': tenantId,
+    'invitation_id': invitationId,
+    'invitation_token': invitationToken,
+    'email': email,
+    'password': password,
+    'email_proof': emailProof,
+  });
+
+  Future<Map<String, Object?>> _request(
+    String path,
+    Map<String, Object?> body,
+  ) async {
+    final request = await client.postUrl(baseUri.resolve(path));
+    request.followRedirects = false;
+    request.headers
+      ..set(HttpHeaders.contentTypeHeader, 'application/json')
+      ..set(HttpHeaders.acceptHeader, 'application/json');
+    request.write(jsonEncode(body));
+    final response = await request.close();
+    final responseBody = await response.transform(utf8.decoder).join();
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw HttpException(
+        'Staff invitation registration failed with ${response.statusCode}',
+      );
+    }
+    return (jsonDecode(responseBody) as Map).cast<String, Object?>();
+  }
+}

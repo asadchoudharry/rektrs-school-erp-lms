@@ -2,8 +2,10 @@ name: Platform runtime
 
 on:
   pull_request:
+    branches: [main, staging]
     paths:
       - "apps/platform/**"
+      - "packages/api-contracts/**"
       - "docker/**"
       - "compose.dokploy.yaml"
       - "compose.runtime.yaml"
@@ -12,9 +14,10 @@ on:
       - "scripts/expected-tenant-tables.mjs"
       - ".github/workflows/platform-runtime.yml"
   push:
-    branches: [main, staging, chatgpt/p2-payments]
+    branches: [main, staging, "chatgpt/**"]
     paths:
       - "apps/platform/**"
+      - "packages/api-contracts/**"
       - "docker/**"
       - "compose.dokploy.yaml"
       - "compose.runtime.yaml"
@@ -37,6 +40,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Validate OpenAPI contract YAML syntax
+        run: ruby -e 'require "yaml"; YAML.parse_file("packages/api-contracts/openapi.yaml")'
       - name: Execute the runtime acceptance gate
         shell: bash
         run: |

@@ -1,0 +1,2 @@
+# P3.2 hostel visitor register
+Backend candidate: active resident allocation selection, scope-checked registration, encrypted personal fields, restricted list/detail, audited lifecycle and exact replay, canonical forced RLS. No finance changes or seed data. Expired entries excluded from read surfaces; physical retention purge and role provisioning review remain acceptance dependencies. Vendor hostel-visitor-log.html and gate-pass.html return GitHub contents 404 on staging; no invented UI. Four Pest tests authored; supervisor gate required.

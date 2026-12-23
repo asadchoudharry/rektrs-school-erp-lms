@@ -5,6 +5,7 @@ import {
   AuthenticationClient,
   type SchoolTenantContextOption,
 } from "../packages/api-contracts/generated/typescript/authentication-client";
+import { RewardsApiClient } from "../packages/api-contracts/generated/typescript/rewards-client";
 import { SisApiClient } from "../packages/api-contracts/generated/typescript/sis-client";
 import { AcademicOperationsApiClient } from "../packages/api-contracts/generated/typescript/academic-operations-client";
 import { AdmissionsFinanceApiClient } from "../packages/api-contracts/generated/typescript/admissions-finance-client";
@@ -12,6 +13,7 @@ import { LmsCommunicationsApiClient } from "../packages/api-contracts/generated/
 import { OperationsApiClient } from "../packages/api-contracts/generated/typescript/operations-client";
 import { StudentCareApiClient } from "../packages/api-contracts/generated/typescript/student-care-client";
 import { AnalyticsAiApiClient } from "../packages/api-contracts/generated/typescript/analytics-ai-client";
+import { CafeteriaApiClient } from "../packages/api-contracts/generated/typescript/cafeteria-client";
 import { defaultRuntimeBaseUrl } from "./runtime-origin";
 
 export type SchoolSessionCredentials = {
@@ -38,6 +40,7 @@ export type SchoolSession = {
   campusId: string;
   academicSessionId: string;
   clients: {
+    rewards: RewardsApiClient;
     sis: SisApiClient;
     academic: AcademicOperationsApiClient;
     admissionsFinance: AdmissionsFinanceApiClient;
@@ -45,6 +48,7 @@ export type SchoolSession = {
     operations: OperationsApiClient;
     studentCare: StudentCareApiClient;
     intelligence: AnalyticsAiApiClient;
+    cafeteria: CafeteriaApiClient;
   };
 };
 
@@ -130,6 +134,7 @@ export function SchoolSessionProvider({ children }: { children: React.ReactNode 
         campusId: common.campusId,
         academicSessionId: selection.academicSessionId.trim(),
         clients: {
+          rewards: new RewardsApiClient(baseUrl, academicContext),
           sis: new SisApiClient(baseUrl, academicContext),
           academic: new AcademicOperationsApiClient(baseUrl, academicContext),
           admissionsFinance: new AdmissionsFinanceApiClient(baseUrl, academicContext),
@@ -137,6 +142,7 @@ export function SchoolSessionProvider({ children }: { children: React.ReactNode 
           operations: new OperationsApiClient(baseUrl, common),
           studentCare: new StudentCareApiClient(baseUrl, common),
           intelligence: new AnalyticsAiApiClient(baseUrl, common),
+          cafeteria: new CafeteriaApiClient(baseUrl, academicContext),
         },
       };
       setSession(connected);

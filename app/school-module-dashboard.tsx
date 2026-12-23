@@ -39,6 +39,7 @@ function renderRoute(routeId: SchoolRouteId, data: unknown, session: SchoolSessi
     case "dashboard":
     case "admin":
     case "principal": return <CommandCenter routeId={routeId} data={data} session={session} />;
+    case "rewards": return null; // Dedicated connected workspace owns this route.
     case "students": return <StudentsDashboard data={data} />;
     case "academics": return <AcademicsDashboard data={data} />;
     case "admissions": return <AdmissionsDashboard data={data} />;

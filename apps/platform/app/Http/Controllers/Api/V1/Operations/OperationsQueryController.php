@@ -116,7 +116,7 @@ final class OperationsQueryController extends Controller
             $items->where(fn (Builder $builder) => $builder->whereLike('title', $term)->orWhereLike('accession_number', $term)->orWhereLike('barcode', $term));
         }
         $total = (clone $items)->count();
-        $itemRows = $items->select(['id', 'accession_number', 'barcode', 'title', 'isbn', 'shelf_code', 'status', 'replacement_cost_minor'])
+        $itemRows = $items->select(['id', 'accession_number', 'barcode', 'title', 'isbn', 'shelf_code', 'status', 'replacement_cost_minor', 'library_category_id'])
             ->orderBy('title')->offset(($page - 1) * $perPage)->limit($perPage)->get();
         $loans = $this->libraryLoans($scope)->select(['loans.id', 'loans.library_item_id', 'items.title', 'items.accession_number',
             'loans.borrower_type', 'loans.borrower_id', 'loans.issued_at', 'loans.due_at', 'loans.returned_at', 'loans.status', 'loans.fine_minor'])

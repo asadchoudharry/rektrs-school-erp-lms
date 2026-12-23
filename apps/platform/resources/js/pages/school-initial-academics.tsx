@@ -47,6 +47,7 @@ export default function SchoolInitialAcademics() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [uncertain, setUncertain] = useState(false);
+  const [activated, setActivated] = useState(false);
   const inflight = useRef(false);
   const validSchool = /^[a-f0-9-]{36}$/i.test(tenantId);
 
@@ -149,12 +150,13 @@ export default function SchoolInitialAcademics() {
         if (result.status >= 500) setUncertain(true);
         setError(await responseError(result)); return;
       }
-      const body = (await result.json()) as { data?: { step_key: string; status: string } };
+      const body = (await result.json()) as { data?: { step_key: string; status: string; tenant_status?: string } };
       if (body.data?.step_key !== "academic_setup" || body.data.status !== "completed") {
         setUncertain(true);
         setError("Academic setup may have saved, but its receipt was not confirmed. Refresh setup status.");
         return;
       }
+      if (body.data.tenant_status === "active") { setActivated(true); return; }
       try { await loadStatus(token); }
       catch { setUncertain(true); setError("Academic setup was saved, but status refresh failed. Refresh status to verify it."); }
     });
@@ -183,13 +185,13 @@ export default function SchoolInitialAcademics() {
         <h1 className="mt-3 text-4xl font-bold leading-tight tracking-tight">Set up your school, your way.</h1>
         <p className="mt-5 leading-8 text-slate-600">Choose the academic year, program, classes and sections for your new school. No database identifiers or platform operator login required.</p>
         <div className="mt-8 space-y-4">
-          {[["1", "Claim your owner invitation"],["2", "Configure initial academics"],["3", "Independent launch review"],["4", "Activate school & secure your sign-in"]].map(([n,desc],i)=><div key={n} className="flex items-center gap-3"><span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${i===1?"bg-blue-700 text-white":"bg-blue-50 text-blue-700"} font-bold`}>{n}</span><span className="text-sm font-semibold">{desc}</span></div>)}
+          {[["1", "Claim your owner invitation"],["2", "Configure initial academics"],["3", "Server readiness verification"],["4", "Activate school & secure your sign-in"]].map(([n,desc],i)=><div key={n} className="flex items-center gap-3"><span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${i===1?"bg-blue-700 text-white":"bg-blue-50 text-blue-700"} font-bold`}>{n}</span><span className="text-sm font-semibold">{desc}</span></div>)}
         </div>
-        <p className="mt-8 flex items-start gap-3 rounded-xl border border-blue-100 bg-blue-50 p-5 text-sm leading-6 text-blue-900"><ShieldCheck className="mt-1 shrink-0" size={20}/> This restricted setup cannot access students, fees or other school records. Setup does not approve or activate your school.</p>
+        <p className="mt-8 flex items-start gap-3 rounded-xl border border-blue-100 bg-blue-50 p-5 text-sm leading-6 text-blue-900"><ShieldCheck className="mt-1 shrink-0" size={20}/> This restricted setup cannot access students, fees or other school records. School activation follows the server&apos;s readiness and approval rules.</p>
       </aside>
       <section className="min-w-0 rounded-3xl border border-slate-200 bg-white p-6 shadow-lg shadow-slate-200/50 sm:p-9">
         {error && <p role="alert" className="mb-5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">{error}</p>}
-        {!validSchool ? <div><h2 className="text-xl font-bold">Owner invitation required</h2><p className="mt-3 text-sm leading-6 text-slate-600">Use the Set up my school link shown after claiming your invitation. That link provides your authorized school context automatically.</p><Link href="/school-owner/onboarding" className="mt-5 inline-flex items-center gap-2 rounded-xl bg-blue-700 px-5 py-3 font-semibold text-white">Open owner onboarding <ArrowRight size={17}/></Link></div> :
+        {activated ? <div role="status"><h2 className="text-2xl font-bold">Your school is active</h2><p className="mt-3 text-slate-600">Complete owner MFA before accessing school data.</p><Link href="/school-owner/onboarding" className="mt-5 inline-flex rounded-xl bg-blue-700 px-5 py-3 font-semibold text-white">Continue to owner MFA</Link></div> : !validSchool ? <div><h2 className="text-xl font-bold">Owner invitation required</h2><p className="mt-3 text-sm leading-6 text-slate-600">Use the Set up my school link shown after claiming your invitation. That link provides your authorized school context automatically.</p><Link href="/school-owner/onboarding" className="mt-5 inline-flex items-center gap-2 rounded-xl bg-blue-700 px-5 py-3 font-semibold text-white">Open owner onboarding <ArrowRight size={17}/></Link></div> :
         !token ? <form onSubmit={signIn} className="space-y-5">
           <h2 className="flex items-center gap-2 text-2xl font-bold"><LockKeyhole size={23} className="text-blue-700"/> Verify school owner</h2>
           <p className="text-sm leading-6 text-slate-600">Sign in with the owner account you claimed through the invitation. A 10-minute setup-only session will be issued.</p>
@@ -206,7 +208,7 @@ export default function SchoolInitialAcademics() {
             <div><dt className="text-slate-500">Classes</dt><dd className="font-semibold">{status.academic_configuration?.class_count}</dd></div>
             <div><dt className="text-slate-500">Sections</dt><dd className="font-semibold">{status.academic_configuration?.section_count}</dd></div>
           </dl>
-          <p className="mt-5 text-sm text-amber-800">The platform team must independently verify readiness and approve school activation. You cannot activate the school from this page.</p>
+
         </div> : <div>
           <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-2xl font-bold">Initial academic structure</h2><p className="mt-1 text-sm text-slate-500">Saved once for onboarding; changes afterward require governed school updates.</p></div><button type="button" disabled={busy} onClick={()=>token && void run(()=>loadStatus(token))} className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold">Refresh status</button></div>
           <form onSubmit={submit} className="mt-7 space-y-7">

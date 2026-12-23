@@ -3,8 +3,14 @@ name: Source quality
 on:
   pull_request:
     branches: [main, staging]
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
   push:
     branches: [main, staging]
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
   workflow_dispatch:
 
 permissions:
@@ -36,7 +42,9 @@ jobs:
       POSTGRES_ADMIN_PASSWORD: ci-admin-not-a-secret
       SCHOOL_DB_PASSWORD: ci-app-not-a-secret
       STAGING_DOMAIN: staging.rektrs.com
+      ACME_EMAIL: ci@example.test
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - run: docker compose -f compose.dokploy.yaml config --quiet
+      - run: docker compose -f compose.staging.yaml config --quiet
       - run: bash -n deploy/dokploy/generate-secrets.sh deploy/dokploy/healthcheck.sh

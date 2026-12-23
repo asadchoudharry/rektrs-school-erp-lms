@@ -3,6 +3,7 @@
 namespace App\Domain\Integrations;
 
 use App\Contracts\Tenancy\TenantContext;
+use App\Domain\Communication\Providers\SendqonSmsProfile;
 use App\Models\User;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -12,12 +13,6 @@ use Illuminate\Validation\ValidationException;
 
 final class GovernedIntegrationOperations
 {
-    private const SENDQON_PROVIDER = 'sendqon';
-
-    private const SENDQON_CAPABILITY = 'sms.send';
-
-    private const SENDQON_ORIGIN = 'https://sendqon.rektrs.com';
-
     public function __construct(private readonly TenantContext $tenantContext) {}
 
     public function catalog(User $actor, array $filters): object
@@ -43,10 +38,10 @@ final class GovernedIntegrationOperations
     {
         Gate::forUser($actor)->authorize('platform.integrations.manage');
 
-        if ($input['provider_code'] === self::SENDQON_PROVIDER
+        if ($input['provider_code'] === SendqonSmsProfile::CODE
             && ($input['category'] !== 'communications'
-                || ! in_array(self::SENDQON_CAPABILITY, $input['capability_codes'], true)
-                || ! hash_equals(hash('sha256', self::SENDQON_ORIGIN), $input['endpoint_origin_hash']))) {
+                || ! in_array(SendqonSmsProfile::CAPABILITY, $input['capability_codes'], true)
+                || ! hash_equals(hash('sha256', SendqonSmsProfile::ORIGIN), $input['endpoint_origin_hash']))) {
             throw ValidationException::withMessages([
                 'provider_code' => 'Sendqon requires the communications category, SMS capability and approved origin.',
             ]);

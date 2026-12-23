@@ -39,7 +39,14 @@ x-platform-environment: &platform-environment
   REDIS_QUEUE: default
   REDIS_QUEUE_RETRY_AFTER: "120"
   FILESYSTEM_DISK: local
-  MAIL_MAILER: log
+  SELF_SERVICE_ONBOARDING: ${SELF_SERVICE_ONBOARDING:-false}
+  ONBOARDING_CLAIM_ORIGIN: https://${STAGING_DOMAIN:-staging.rektrs.com}
+  MAIL_MAILER: ${MAIL_MAILER:-log}
+  MAIL_HOST: ${MAIL_HOST:-127.0.0.1}
+  MAIL_PORT: ${MAIL_PORT:-2525}
+  MAIL_USERNAME: ${MAIL_USERNAME:-}
+  MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+  MAIL_SCHEME: ${MAIL_SCHEME:-smtp}
   MAIL_FROM_ADDRESS: notifications@${STAGING_DOMAIN:-staging.rektrs.com}
   MAIL_FROM_NAME: School ERP and LMS
   OPENAI_API_KEY: ${OPENAI_API_KEY:-}
@@ -129,7 +136,7 @@ services:
   migrate:
     build: *platform-build
     environment: *platform-environment
-    command: ["php", "artisan", "migrate", "--force"]
+    command: ["sh", "-ec", "php artisan migrate --force && php artisan db:seed --force"]
     depends_on:
       postgres:
         condition: service_healthy

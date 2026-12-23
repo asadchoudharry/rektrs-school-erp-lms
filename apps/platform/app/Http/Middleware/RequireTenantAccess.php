@@ -28,6 +28,7 @@ final class RequireTenantAccess
 
             $requiredScope = $request->isMethodSafe() ? 'tenant.read' : 'tenant.write';
             $session = TenantSupportSession::query()
+                ->where('tenant_id', app(TenantContext::class)->tenantId())
                 ->where('session_token_hash', hash('sha256', $plainToken))
                 ->where('status', 'active')
                 ->where('starts_at', '<=', now())
@@ -52,6 +53,7 @@ final class RequireTenantAccess
         );
 
         $membership = TenantMembership::query()
+            ->where('tenant_id', app(TenantContext::class)->tenantId())
             ->where('user_id', $user->getKey())
             ->where('status', 'active')
             ->first();

@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
+if [[ "${ALLOW_LEGACY_STAGING_BACKUP:-}" != "1" ]]; then
+  echo "Legacy standalone backup is disabled by default. For Dokploy, configure Dokploy Volume Backups for PostgreSQL and application storage. Set ALLOW_LEGACY_STAGING_BACKUP=1 only when deliberately backing up an archived standalone Compose stack." >&2
+  exit 64
+fi
+
 project_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$project_root"
 
@@ -16,7 +21,7 @@ backup_dir="$backup_parent/$timestamp"
 mkdir -p "$backup_dir"
 chmod 700 "$backup_parent" "$backup_dir"
 
-compose=(docker compose --env-file "$env_file" -f compose.staging.yaml)
+compose=(docker compose --profile legacy-standalone --env-file "$env_file" -f compose.staging.yaml)
 "${compose[@]}" exec -T postgres sh -lc \
   'PGPASSWORD="$SCHOOL_DB_PASSWORD" pg_dump --username school_app --dbname school --format=custom --no-owner --no-privileges' \
   > "$backup_dir/school.dump"

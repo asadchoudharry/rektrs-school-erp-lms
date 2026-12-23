@@ -1,0 +1,3 @@
+# M2 Sports — venue catalog and schedule selection
+
+Backend slice for the venue dropdown visible in docs/design-reference/pages/sports.html. Administrators create institution-scoped venue records; events and practice schedules may reference a selected venue UUID. Existing schedules and older create payloads remain valid without a venue. Composite foreign keys prevent cross-institution/tenant references. Venue creation reuses Sports permission, idempotency and audit controls. List filters and OpenAPI include venue selection. No seeded venues, no legacy import, no inferred venue capacity or exclusive booking policy; overlapping team practices retain the existing rule. Connected UI, generated clients, recurrence and full FC-4 parity remain unverified. Runtime gate pending.

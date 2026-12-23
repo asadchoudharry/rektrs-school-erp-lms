@@ -4,6 +4,14 @@
 export type UUID = string;
 export type ISODateTime = string;
 
+export type StaffSelfServiceDocument = { data: { type: "staff_self_service"; id: UUID; attributes: {
+ profile: { id: UUID; employee_number: string; display_name: string; department_code: string; designation_code: string; employment_type: string; status: string; joined_on: string };
+ attendance: Array<{ id: UUID; attendance_on: string; status: string; late_minutes: number; worked_minutes: number | null }>;
+ leave_requests: Array<{ id: UUID; leave_type: string; starts_on: string; ends_on: string; requested_minutes: number; balance_snapshot_minutes: number; status: string; decided_at: string | null }>;
+ benefits: Array<{ id: UUID; benefit_code: string; starts_on: string; ends_on: string | null; employer_minor: number; employee_minor: number; currency: string; status: string }>;
+ payslips: Array<{ id: UUID; period_key: string; currency: string; gross_minor: number; deduction_minor: number; net_minor: number; approved_at: string }>;
+} } };
+
 export type OperationsContext = {
   accessToken: string;
   tenantId: UUID;
@@ -244,6 +252,10 @@ export class OperationsApiClient {
     private readonly context: OperationsContext,
     private readonly transport: HttpTransport = (input, init) => globalThis.fetch(input, init),
   ) {}
+
+  getStaffSelfService(): Promise<StaffSelfServiceDocument> {
+    return this.request("GET", "/api/v1/operations/me") as Promise<StaffSelfServiceDocument>;
+  }
 
   getOverview(): Promise<OperationsOverviewDocument> {
     return this.request("GET", "/api/v1/operations/overview") as Promise<OperationsOverviewDocument>;

@@ -177,9 +177,14 @@ final class AcademicOperationsQueryController extends Controller
             ->where('registers.academic_session_id', $scope['academic_session_id']);
         $correctionQuery = $this->teacherAttendanceScope($correctionQuery, $scope, 'registers');
 
-        $staffRegister = DB::table('staff_attendance_registers')
+        $staffRegisterQuery = DB::table('staff_attendance_registers')
             ->where('institution_id', $scope['institution_id'])->where('campus_id', $scope['campus_id'])
-            ->whereDate('attendance_on', $date)->orderByDesc('submitted_at')->first();
+            ->whereDate('attendance_on', $date);
+        if ($scope['teacher_scoped']) {
+            $staffRegisterQuery->whereIn('id', DB::table('staff_attendance_entries')
+                ->select('staff_attendance_register_id')->where('tenant_membership_id', $scope['membership_id']));
+        }
+        $staffRegister = $staffRegisterQuery->orderByDesc('submitted_at')->orderByDesc('id')->first();
         $staffEntries = collect();
         if ($staffRegister !== null) {
             $staffEntriesQuery = DB::table('staff_attendance_entries as entries')
@@ -219,10 +224,15 @@ final class AcademicOperationsQueryController extends Controller
                     ])->orderByRaw("CASE WHEN corrections.status = 'pending' THEN 0 ELSE 1 END")
                         ->orderByDesc('corrections.created_at')->limit(100)->get()
                         ->map(fn ($row): array => [...((array) $row), 'name' => $this->personName($row)])->values(),
-                    'staff_register' => $staffRegister === null ? null : [
+                    'staff_register' => $staffRegister === null || ($scope['teacher_scoped'] && $staffEntries->isEmpty()) ? null : [
                         'id' => $staffRegister->id,
                         'status' => $staffRegister->status,
-                        'counts' => [
+                        'counts' => $scope['teacher_scoped'] ? [
+                            'present' => $staffEntries->whereIn('status', ['present', 'remote'])->count(),
+                            'absent' => $staffEntries->where('status', 'absent')->count(),
+                            'late' => $staffEntries->where('status', 'late')->count(),
+                            'leave' => $staffEntries->whereIn('status', ['leave', 'excused'])->count(),
+                        ] : [
                             'present' => (int) $staffRegister->present_count,
                             'absent' => (int) $staffRegister->absent_count,
                             'late' => (int) $staffRegister->late_count,
@@ -256,6 +266,7 @@ final class AcademicOperationsQueryController extends Controller
             ->leftJoin('subjects', 'subjects.id', '=', 'offerings.subject_id')
             ->leftJoin('tenant_memberships as memberships', 'memberships.id', '=', 'entries.teacher_membership_id')
             ->leftJoin('users as teachers', 'teachers.id', '=', 'memberships.user_id')
+            ->where('entries.tenant_id', $scope['tenant_id'])
             ->where('entries.institution_id', $scope['institution_id'])
             ->where('entries.campus_id', $scope['campus_id'])
             ->where('entries.academic_session_id', $scope['academic_session_id']);
@@ -278,12 +289,14 @@ final class AcademicOperationsQueryController extends Controller
             ->offset(($page - 1) * $perPage)->limit($perPage)->get();
         $entryIds = $entries->pluck('id');
         $conflicts = $entryIds->isEmpty() ? collect() : DB::table('timetable_conflicts')
+            ->where('tenant_id', $scope['tenant_id'])
             ->whereIn('timetable_entry_id', $entryIds)
             ->select(['id', 'timetable_entry_id', 'conflicting_entry_id', 'conflict_type', 'severity', 'status', 'details'])
             ->orderByRaw("CASE WHEN status = 'open' THEN 0 ELSE 1 END")->orderByDesc('created_at')->get();
         $substitutions = $entryIds->isEmpty() ? collect() : DB::table('timetable_substitutions as substitutions')
             ->leftJoin('tenant_memberships as replacements', 'replacements.id', '=', 'substitutions.replacement_teacher_membership_id')
             ->leftJoin('users as replacement_users', 'replacement_users.id', '=', 'replacements.user_id')
+            ->where('substitutions.tenant_id', $scope['tenant_id'])
             ->whereIn('substitutions.timetable_entry_id', $entryIds)
             ->select([
                 'substitutions.id', 'substitutions.timetable_entry_id', 'substitutions.occurs_on',
@@ -297,6 +310,7 @@ final class AcademicOperationsQueryController extends Controller
             ->join('subjects', 'subjects.id', '=', 'offerings.subject_id')
             ->join('academic_sections as sections', 'sections.id', '=', 'offerings.academic_section_id')
             ->join('academic_classes as classes', 'classes.id', '=', 'sections.academic_class_id')
+            ->where('offerings.tenant_id', $scope['tenant_id'])
             ->where('offerings.academic_session_id', $scope['academic_session_id'])
             ->where('sections.campus_id', $scope['campus_id'])->where('offerings.status', 'active');
         if ($scope['teacher_scoped']) {
@@ -338,6 +352,7 @@ final class AcademicOperationsQueryController extends Controller
         $page = (int) ($validated['page'] ?? 1);
         $perPage = (int) ($validated['per_page'] ?? 25);
         $query = DB::table('exams as exams')
+            ->where('exams.tenant_id', $scope['tenant_id'])
             ->where('exams.institution_id', $scope['institution_id'])
             ->where('exams.campus_id', $scope['campus_id'])
             ->where('exams.academic_session_id', $scope['academic_session_id']);
@@ -359,6 +374,7 @@ final class AcademicOperationsQueryController extends Controller
             ->join('subject_offerings as offerings', 'offerings.id', '=', 'assessments.subject_offering_id')
             ->join('subjects', 'subjects.id', '=', 'offerings.subject_id')
             ->leftJoin('assessment_results as results', 'results.exam_assessment_id', '=', 'assessments.id')
+            ->where('assessments.tenant_id', $scope['tenant_id'])
             ->whereIn('assessments.exam_id', $examIds);
         if ($scope['teacher_scoped']) {
             $assessmentQuery->where('offerings.teacher_user_id', $request->user()->getKey());
@@ -384,7 +400,8 @@ final class AcademicOperationsQueryController extends Controller
                 ->leftJoin('assessment_results as results', function ($join) use ($selectedAssessmentId): void {
                     $join->on('results.enrollment_id', '=', 'enrollments.id')
                         ->where('results.exam_assessment_id', $selectedAssessmentId);
-                })->where('enrollments.academic_session_id', $scope['academic_session_id'])
+                })->where('enrollments.tenant_id', $scope['tenant_id'])
+                ->where('enrollments.academic_session_id', $scope['academic_session_id'])
                 ->where('enrollments.academic_section_id', $selected->academic_section_id)
                 ->where('enrollments.status', 'active')->whereNull('enrollments.ended_on')
                 ->select([
@@ -400,6 +417,7 @@ final class AcademicOperationsQueryController extends Controller
                 ])->values();
         }
         $publications = $examIds->isEmpty() ? collect() : DB::table('result_publications')
+            ->where('tenant_id', $scope['tenant_id'])
             ->whereIn('exam_id', $examIds)
             ->select([
                 'id', 'exam_id', 'audience', 'status', 'scheduled_for', 'published_at',

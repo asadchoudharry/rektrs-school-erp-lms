@@ -4,8 +4,10 @@ namespace App\Domain\Onboarding\Actions;
 
 use App\Contracts\Tenancy\TenantContext;
 use App\Domain\ControlPlane\Models\AuditEvent;
+use App\Domain\Onboarding\Support\FreshSchoolLaunchReadiness;
 use App\Domain\Onboarding\Support\OnboardingEvidence;
 use App\Domain\Onboarding\Support\OnboardingReadiness;
+use App\Domain\Onboarding\Support\SystemActor;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -51,10 +53,19 @@ final class ApproveTenantActivation
             }
             OnboardingReadiness::assertReady($run);
 
+            $automated = false;
             if ($isFreshSchool) {
                 $canSingleApprove = $actor->platform_role === 'platform_super_admin'
                     && $actor->platform_mfa_verified_at !== null && $approvalConfirmed;
-                if (! $canSingleApprove) {
+                $automated = SystemActor::allows($actor, 'platform.onboarding.approve')
+                    && DB::table('self_service_onboarding_requests')->where('provisioned_tenant_id', $tenantId)->exists();
+                if ($automated) {
+                    $current = OnboardingEvidence::checksum(FreshSchoolLaunchReadiness::snapshot($run));
+                    if (! hash_equals((string) $request->readiness_checksum, $current)) {
+                        throw ValidationException::withMessages(['approval' => 'Readiness changed.']);
+                    }
+                }
+                if (! $canSingleApprove && ! $automated) {
                     throw ValidationException::withMessages([
                         'approval' => 'An MFA-verified Platform Super Admin must explicitly confirm this activation.',
                     ]);
@@ -62,12 +73,12 @@ final class ApproveTenantActivation
                 // Bind single-admin consent to the current, locked readiness
                 // request instead of accepting a human-entered arbitrary hash.
                 $evidenceChecksum = OnboardingEvidence::checksum([
-                    'mode' => 'fresh_saas_single_admin',
+                    'mode' => $automated ? 'self_service_server_preflight' : 'fresh_saas_single_admin',
                     'tenant_id' => $tenantId,
                     'request_id' => (string) $request->id,
                     'readiness_checksum' => (string) $request->readiness_checksum,
                     'reviewer_hash' => $actorHash,
-                    'confirmed' => true,
+                    'confirmed' => ! $automated,
                 ]);
             } else {
                 $hasLegacyEvidence = is_string($evidenceChecksum)
@@ -105,9 +116,9 @@ final class ApproveTenantActivation
                 'aggregate_id' => $tenantId,
                 'after' => ['status' => 'active', 'approval_evidence_checksum' => $evidenceChecksum],
                 'metadata' => [
-                    'approval_mode' => $isFreshSchool ? 'fresh_saas_single_admin' : 'legacy_independent_review',
+                    'approval_mode' => $isFreshSchool ? ($automated ? 'self_service_server_preflight' : 'fresh_saas_single_admin') : 'legacy_independent_review',
                     'requester_is_reviewer' => $request->requested_by_hash === $actorHash,
-                    'explicit_review_confirmed' => $isFreshSchool,
+                    'explicit_review_confirmed' => $isFreshSchool && ! $automated,
                 ],
                 'occurred_at' => now(),
             ]);

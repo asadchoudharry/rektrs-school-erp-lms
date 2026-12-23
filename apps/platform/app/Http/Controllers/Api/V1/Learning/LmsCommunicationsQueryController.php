@@ -438,6 +438,8 @@ final class LmsCommunicationsQueryController extends Controller
             'grade_submission' => 'lms.gradebook.manage', 'submit_quiz' => 'lms.quiz_attempts.create',
             'schedule_live_class' => 'live_classes.sessions.manage', 'record_live_attendance' => 'live_classes.attendance.ingest',
             'create_campaign' => 'communications.campaigns.create', 'approve_campaign' => 'communications.campaigns.approve',
+            'manage_templates' => 'communications.templates.manage', 'publish_templates' => 'communications.templates.publish',
+            'manage_providers' => 'communications.providers.manage', 'manage_finance_gateways' => 'finance.gateways.manage',
         ])->mapWithKeys(fn (string $ability, string $key): array => [$key => Gate::forUser($request->user())->allows($ability)])->all();
     }
 

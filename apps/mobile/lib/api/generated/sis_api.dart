@@ -356,6 +356,12 @@ class SisApi {
         headers: _headers(),
       );
 
+  Future<JsonMap> getGuardianStudentRecords(String studentId, {int page = 1}) =>
+      transport.get(
+        '/api/v1/sis/portal/students/${Uri.encodeComponent(studentId)}/records?page=$page',
+        headers: _headers(),
+      );
+
   Future<JsonMap> linkSisPortalIdentity({
     required String userId,
     required String roleType,
