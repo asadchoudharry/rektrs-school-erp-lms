@@ -16,7 +16,7 @@ final class CommunicationDeliveryReceiptQueryController extends Controller
         $context = app(TenantContext::class);
         $actor = $request->user();
 
-        abort_unless($actor && $actor->status === 'active' && ! $actor->isPlatformIdentity(), 403);
+        abort_unless($actor->status === 'active' && ! $actor->isPlatformIdentity(), 403);
 
         $token = $actor->currentAccessToken();
         abort_unless(
@@ -76,8 +76,9 @@ final class CommunicationDeliveryReceiptQueryController extends Controller
 
         $page = $query->paginate((int) ($input['per_page'] ?? 25));
 
-        return response()->json([
-            'data' => collect($page->items())->map(fn (object $row): array => [
+        $data = [];
+        foreach ($page->items() as $row) {
+            $data[] = [
                 'id' => (string) $row->id,
                 'delivery_id' => (string) $row->communication_delivery_id,
                 'campaign_id' => (string) $row->campaign_id,
@@ -88,7 +89,11 @@ final class CommunicationDeliveryReceiptQueryController extends Controller
                 'failure_code' => $row->failure_code,
                 'received_at' => $row->received_at,
                 'processed_at' => $row->processed_at,
-            ])->values(),
+            ];
+        }
+
+        return response()->json([
+            'data' => $data,
             'meta' => [
                 'page' => $page->currentPage(),
                 'per_page' => $page->perPage(),
