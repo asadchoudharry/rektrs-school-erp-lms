@@ -13,7 +13,8 @@ on:
       - "scripts/expected-tenant-tables.mjs"
       - ".github/workflows/platform-runtime.yml"
   push:
-    branches: [main, staging]
+    # Receipt requires the same commit-bound runtime gate; no deployment runs here.
+    branches: [main, staging, chatgpt/finance-receipt-print-workflow]
     paths:
       - "apps/platform/**"
       - "docker/**"
