@@ -12,6 +12,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Laravel\Sanctum\PersonalAccessToken;
 
 final class SendqonDeliveryCallbackController extends Controller
 {
@@ -39,7 +40,7 @@ final class SendqonDeliveryCallbackController extends Controller
             $permissions = $membership->getAttribute('permissions');
             abort_unless(is_array($permissions) && array_values($permissions) === ['communications.delivery_events.ingest'], 403);
             $token = $actor->currentAccessToken();
-            abort_unless($token->name === 'sendqon-delivery-'.$credentialProfile->getKey()
+            abort_unless($token instanceof PersonalAccessToken && $token->name === 'sendqon-delivery-'.$credentialProfile->getKey()
                 && $token->can('tenant:'.$context->tenantId())
                 && $token->can('communications.delivery_events.ingest'), 403);
             abort_unless($credentialProfile->encrypted_credentials !== null, 422);
