@@ -11,7 +11,6 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
-use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 uses(RefreshDatabase::class);
@@ -301,20 +300,31 @@ it('P1-R07 returns the bounded receipt history projection with pagination and st
         $setup['secret'],
     ))->assertOk()->json('data.id');
 
-    app('auth')->forgetGuards();
-    Sanctum::actingAs($setup['actor'], ['tenant:'.$setup['tenant_id'], 'tenant:access']);
+    // Rehydrate the administrator so database defaults are loaded, and exercise
+    // the same persisted Sanctum authentication path as a real history request.
+    $admin = $setup['actor']->refresh();
+    expect($admin->status)->toBe('active');
+    $adminToken = $admin->createToken(
+        'receipt-history-test',
+        ['tenant:'.$setup['tenant_id'], 'tenant:access'],
+        now()->addHour(),
+    )->plainTextToken;
+    $headers = [...$setup['headers'], 'Authorization' => 'Bearer '.$adminToken];
+
     $url = '/api/v1/communications/delivery-receipts?'.http_build_query([
         'delivery_id' => $delivery->getKey(),
         'per_page' => 1,
     ]);
-    $this->getJson($url, $setup['headers'])
+    app('auth')->forgetGuards();
+    $this->getJson($url, $headers)
         ->assertOk()
         ->assertJsonCount(1, 'data')
         ->assertJsonPath('meta.total', 2)
         ->assertJsonPath('meta.per_page', 1)
         ->assertJsonPath('meta.last_page', 2);
 
-    $this->getJson($url.'&status=delivered', $setup['headers'])
+    app('auth')->forgetGuards();
+    $this->getJson($url.'&status=delivered', $headers)
         ->assertOk()
         ->assertJsonCount(1, 'data')
         ->assertJsonPath('data.0.id', $receiptId)
@@ -329,6 +339,11 @@ it('P1-R07 returns the bounded receipt history projection with pagination and st
         ->assertJsonMissingPath('data.0.provider_message_id_hash')
         ->assertJsonPath('meta.total', 1);
 
-    $this->getJson('/api/v1/communications/delivery-receipts', $setup['headers'])
+    app('auth')->forgetGuards();
+    $this->getJson('/api/v1/communications/delivery-receipts', $headers)
         ->assertUnprocessable();
+
+    app('auth')->forgetGuards();
+    $this->getJson($url, [...$setup['headers'], 'Authorization' => 'Bearer '.$setup['token']])
+        ->assertForbidden();
 });
