@@ -4,9 +4,9 @@ namespace App\Providers;
 
 use App\Contracts\Tenancy\TenantContext;
 use App\Domain\Communication\Contracts\SendqonSendMaterial;
+use App\Domain\Communication\Providers\DatabaseSendqonSendMaterial;
 use App\Domain\Finance\Contracts\FinanceReceiptRenderer;
 use App\Domain\Finance\Support\PrivateFinanceReceiptRenderer;
-use App\Domain\Communication\Providers\DatabaseSendqonSendMaterial;
 use App\Domain\Identity\Contracts\MfaChallengeBroker;
 use App\Domain\Identity\Support\EncryptedTotpChallengeBroker;
 use App\Domain\Intelligence\Contracts\EducationalAiProvider;

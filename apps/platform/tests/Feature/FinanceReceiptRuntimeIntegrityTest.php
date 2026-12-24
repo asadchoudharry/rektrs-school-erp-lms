@@ -171,9 +171,7 @@ it('rejects a receipt artifact whose stored bytes no longer match its checksum',
     expect(fn () => app(DownloadFinanceReceipt::class)->handle($runtime['actor'], $job->getKey()))->toThrow(HttpException::class);
 });
 
-/**
- * @param array<string, mixed> $runtime
- */
+/** @param array<string, mixed> $runtime */
 function createReadyFinanceReceiptForTest(array $runtime, string $suffix): FinanceReceiptJob
 {
     Queue::fake();
