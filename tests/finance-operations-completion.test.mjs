@@ -39,6 +39,9 @@ test("fee assignment is published-plan-only, currency-safe and idempotent", asyn
   assert.match(action, /Only a published fee plan may be assigned/);
   assert.match(action, /Fee plan and family account currencies must match/);
   assert.match(action, /where\('assignment_key'/);
+  assert.match(action, /request_fingerprint_version' => 2/);
+  assert.match(action, /legacyRequestFingerprint/);
+  assert.match(action, /Hash the caller's stable intent/);
   assert.match(action, /replayed' => true/);
   assert.match(action, /finance\.fee_plan\.assigned/);
 });
@@ -154,4 +157,64 @@ test("interactive finance operations and delivery evidence expose honest boundar
   assert.match(acceptance, /Phase 5 is \*\*in progress[\s\S]*acceptance remain pending/i);
   assert.match(phaseStatus, /official provider sandbox fixtures/);
   assert.match(acceptance, /Official raw sandbox fixtures/);
+});
+
+
+test("bulk fee assignment is bounded, atomic, replay-safe and contract-aligned", async () => {
+  const [action, lock, request, controller, routes, openapi, typescript, dart] = await Promise.all([
+    text("apps/platform/app/Domain/Finance/Actions/BulkAssignFeePlan.php"),
+    text("apps/platform/app/Domain/Finance/Support/FeeAssignmentIdentityLock.php"),
+    text("apps/platform/app/Http/Requests/BulkAssignFeePlanRequest.php"),
+    text("apps/platform/app/Http/Controllers/Api/V1/Finance/FinanceOperationsController.php"),
+    text("apps/platform/routes/api.php"),
+    text("packages/api-contracts/openapi.yaml"),
+    text("packages/api-contracts/generated/typescript/admissions-finance-client.ts"),
+    text("apps/mobile/lib/api/generated/admissions_finance_api.dart"),
+  ]);
+
+  assert.match(action, /use App\\Contracts\\Tenancy\\TenantContext/);
+  assert.match(action, /app\(TenantContext::class\)/);
+  assert.match(action, /count\(\$items\) > 100/);
+  assert.match(action, /lockHashes\(\$tenantId, \$assignmentHashes\)/);
+  assert.match(action, /orderBy\('id'\)/);
+  assert.match(action, /DB::transaction/);
+  assert.match(action, /created_count/);
+  assert.match(action, /replayed_count/);
+  assert.match(lock, /sort\(\$hashes, SORT_STRING\)/);
+  assert.match(lock, /pg_advisory_xact_lock/);
+  assert.match(request, /assignments\.\*\.assignment_key/);
+  assert.match(controller, /function bulkAssign/);
+  assert.match(routes, /finance\/fee-plans\/\{plan\}\/bulk-assignments/);
+  assert.match(openapi, /operationId: bulkAssignFeePlan/);
+  assert.match(typescript, /bulkAssignFeePlan\(/);
+  assert.match(dart, /bulkAssignFeePlan\(/);
+});
+
+
+test("fee-assignment replay suite covers versioned intent, fail-closed and bounded bulk edges", async () => {
+  const action = await text(
+    "apps/platform/app/Domain/Finance/Actions/AssignFeePlan.php",
+  );
+  const bulk = await text(
+    "apps/platform/app/Domain/Finance/Actions/BulkAssignFeePlan.php",
+  );
+  const tests = await text(
+    "apps/platform/tests/Feature/FeeAssignmentReplayIntegrityTest.php",
+  );
+
+  assert.match(action, /request_fingerprint_version' => 2/);
+  assert.match(action, /1 => \$this->legacyRequestFingerprint/);
+  assert.match(action, /2 => \$requestFingerprint/);
+  assert.match(action, /default => null/);
+  assert.match(action, /matchesAuditEvidence/);
+  assert.match(tests, /immutable assignment audit fingerprint evidence/);
+  assert.match(tests, /unknown fingerprint version/);
+  assert.match(tests, /different family account/);
+  assert.match(tests, /surrounding whitespace/);
+  assert.match(tests, /duplicate canonical assignment keys/);
+  assert.match(tests, /above one hundred rows/);
+  assert.match(tests, /fingerprint version in the immutable assignment audit event/);
+  assert.equal((tests.match(/\bit\(/g) || []).length, 23);
+  assert.equal((action.match(/request_fingerprint_version' => 2/g) || []).length, 2);
+  assert.match(bulk, /count\(\$items\) < 1 \|\| count\(\$items\) > 100/);
 });

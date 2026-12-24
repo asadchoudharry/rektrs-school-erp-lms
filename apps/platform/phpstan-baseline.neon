@@ -2017,12 +2017,6 @@ parameters:
 			path: app/Domain/PlatformBilling/Actions/ApprovePlanVersion.php
 
 		-
-			message: '#^Parameter \#1 \$boolean of function abort_unless expects bool, stdClass\|null given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Domain/PlatformBilling/Actions/ApproveSubscriptionChange.php
-
-		-
 			message: '#^Method App\\Domain\\PlatformBilling\\Actions\\IssuePlatformInvoice\:\:handle\(\) has parameter \$input with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -2053,28 +2047,10 @@ parameters:
 			path: app/Domain/PlatformBilling/Actions/RecordPlatformBillingReconciliation.php
 
 		-
-			message: '#^Method App\\Domain\\PlatformBilling\\Actions\\RequestSubscriptionChange\:\:handle\(\) has parameter \$input with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: app/Domain/PlatformBilling/Actions/RequestSubscriptionChange.php
-
-		-
-			message: '#^Parameter \#1 \$boolean of function abort_unless expects bool, stdClass\|null given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Domain/PlatformBilling/Actions/RequestSubscriptionChange.php
-
-		-
 			message: '#^Method App\\Domain\\PlatformBilling\\Actions\\StagePlanVersion\:\:handle\(\) has parameter \$input with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: app/Domain/PlatformBilling/Actions/StagePlanVersion.php
-
-		-
-			message: '#^Method App\\Domain\\PlatformBilling\\Support\\BillingEvidence\:\:checksum\(\) has parameter \$payload with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: app/Domain/PlatformBilling/Support/BillingEvidence.php
 
 		-
 			message: '#^Parameter \#1 \$boolean of function abort_unless expects bool, stdClass\|null given\.$#'

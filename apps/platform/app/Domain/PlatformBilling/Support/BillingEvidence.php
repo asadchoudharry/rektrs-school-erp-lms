@@ -13,6 +13,8 @@ final class BillingEvidence
     }
 
     /**
+     * @param  array<string, mixed>  $payload
+     *
      * @throws JsonException
      */
     public static function checksum(array $payload): string

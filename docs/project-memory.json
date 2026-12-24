@@ -165,7 +165,7 @@
         "runtime_qa": "repository_gate_passed_external_acceptance_pending",
         "approved_data": "fresh_data_acceptance_pending"
       },
-      "next": "Reconcile new family/fee fixtures, execute authenticated finance-role journeys and complete remaining assignment/load/provider acceptance.",
+      "next": "Fee assignment source includes atomic bounded bulk (1–100), tenant/key sorted advisory locks, sorted account locks, exact actor+intent fingerprint v2, backward-compatible v1 replay verification, and replay validation against immutable audit evidence (tenant/action/aggregate/fingerprint version/key hash/fingerprint). Missing, malformed, mismatched or unknown audit evidence fails closed; legacy v1 audit metadata without version remains compatible. FeeAssignmentReplayIntegrityTest.php contains 23 authored Pest cases. PlatformSubscriptionProrationTest.php contains 12 authored Pest cases. All 35 are NOT EXECUTED: container.exec returned ClientError before output for Bash, direct php -v and /bin/sh. GitHub MCP exposes no workflow dispatch; GitHub Actions remain unused under the owner's no-Actions direction. Hostinger Direct exposes no general shell runner. Runtime/PostgreSQL/RLS/Valkey execution, real concurrent bulk HTTP stress, Pint/PHPStan, proration invoice/ledger posting, fresh finance data acceptance and finance-role browser UAT remain pending.",
       "paths": [
         "app/admissions-finance-workspace.tsx",
         "app/admissions-finance-runtime.ts",
@@ -173,7 +173,24 @@
         "packages/api-contracts/generated/typescript/admissions-finance-client.ts",
         "apps/mobile/lib/api/generated/admissions_finance_api.dart",
         "tests/admissions-finance-connected-vertical.test.mjs",
-        "docs/PHASE_5_ACCEPTANCE.md"
+        "docs/PHASE_5_ACCEPTANCE.md",
+        "apps/platform/app/Domain/Finance/Actions/AssignFeePlan.php",
+        "apps/platform/tests/Feature/FeeAssignmentReplayIntegrityTest.php",
+        "apps/platform/app/Domain/Finance/Actions/BulkAssignFeePlan.php",
+        "apps/platform/app/Domain/Finance/Support/FeeAssignmentIdentityLock.php",
+        "apps/platform/app/Http/Requests/BulkAssignFeePlanRequest.php",
+        "apps/platform/app/Http/Controllers/Api/V1/Finance/FinanceOperationsController.php",
+        "apps/platform/routes/api.php",
+        "packages/api-contracts/openapi.yaml",
+        "tests/finance-operations-completion.test.mjs",
+        "apps/platform/app/Domain/PlatformBilling/Actions/RequestSubscriptionChange.php",
+        "apps/platform/app/Domain/PlatformBilling/Support/SubscriptionProrationCalculator.php",
+        "apps/platform/tests/Feature/PlatformSubscriptionProrationTest.php",
+        "docs/PHASE_2_PLATFORM_BILLING_ACCEPTANCE.md",
+        "docs/SUPERVISOR_CYCLE_657_REPORT.md",
+        "docs/SUPERVISOR_CYCLE_667_REPORT.md",
+        "docs/SUPERVISOR_CYCLE_668_REPORT.md",
+        "docs/SUPERVISOR_CYCLE_671_REPORT.md"
       ],
       "active": false
     },

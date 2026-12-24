@@ -1,8 +1,8 @@
 # Phase 2 platform subscription and billing acceptance
 
-Status: **In progress — subscription/billing source completion slice complete**
+Status: **In progress — subscription/billing source complete; time-based proration hardening added, runtime verification pending**
 
-Date: 29 July 2026
+Date: 14 December 2026
 
 ## Accepted in this checkpoint
 
@@ -59,3 +59,22 @@ Date: 29 July 2026
 
 This source-completion checkpoint must not be presented as live billing,
 provider, tax, accounting or production migration acceptance.
+
+
+## 11 December 2026 — Time-based subscription proration source candidate
+
+Immediate plan changes now calculate the signed delta between current and target immutable plan-version prices in proportion to the remaining seconds in the current monthly or yearly service period. The billing period is derived from billing_anchor_at (or subscription creation timestamp for older subscriptions), using anchor-relative no-overflow calendar boundaries. Minor-unit arithmetic uses integer quotient/remainder and symmetric half-up rounding; no floating-point money is used. Downgrades produce negative credit evidence. Next-cycle changes carry zero immediate proration and schedule at the actual next billing boundary rather than an assumed one-month offset.
+
+Request-key serialization now precedes the absent-row read. New rows persist a stable intent checksum separately from time-dependent proration evidence, so an exact retry after time passes returns the original quote. Older rows without the intent checksum replay only when their original checksum can be reconstructed. Approval fails closed when the quoted billing period has expired or its period evidence is absent. The additive migration stores intent checksum, period start/end, calculation timestamp and anchor source. School fee ledgers remain a separate domain; PreSkool WFL-020 does not specify student-fee proration.
+
+Ten Laravel Pest cases are added for monthly upgrade, yearly leap-year downgrade, next-cycle boundary, exact replay after time passes, request-key drift, stale approval, cycle mismatch, anchor-relative month-end and signed half-up rounding. Execution is blocked/unverified: container.exec returns ClientError even for pwd and php -v; the connected GitHub MCP exposes no workflow-dispatch action, and no GitHub Actions minutes were spent. Do not treat source assertions as runtime acceptance.
+
+
+## 14 December 2026 — Supervisor cycle 657 verification boundary
+
+The subscription request now binds exact replay to the requesting actor, serializes absent request keys before lookup, rejects a second pending/scheduled request for the same subscription, and calculates signed monthly/yearly remaining-period deltas from the currently published plan-version price. Future-effective published versions are excluded from the current-price lookup. Immediate upgrades/downgrades and next-cycle boundaries use integer minor-unit arithmetic; the quoted period evidence is immutable on replay and stale approval fails closed. The 12-case Pest file covers monthly upgrade, yearly leap-year downgrade, next-cycle scheduling, replay after time passes, request-key drift, stale approval, cycle mismatch, month-end, symmetric rounding, one-pending-change, requester-bound replay and currently published price selection.
+
+Execution remains NOT RUN: local terminal access returned ClientError for Bash and /bin/sh probes. The connected GitHub tools expose no workflow-dispatch operation; existing workflow triggers target main/staging or pull requests into staging, not this chatgpt/* branch. No Actions minutes were spent. The subscription proration Pest tests, PostgreSQL execution, and approval-to-invoice/ledger posting remain unverified. See docs/SUPERVISOR_CYCLE_657_REPORT.md.
+
+
+Static review for supervisor cycle 664: 14/14 source assertions passed, including the published/retired effective-version lookup and future-effective-version regression. These checks do not replace PHP/Pest execution. Both 12-case Pest suites remain NOT EXECUTED.

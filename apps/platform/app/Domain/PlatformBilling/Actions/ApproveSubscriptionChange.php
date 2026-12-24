@@ -6,6 +6,7 @@ use App\Contracts\Tenancy\TenantContext;
 use App\Domain\ControlPlane\Models\AuditEvent;
 use App\Domain\PlatformBilling\Support\BillingEvidence;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
@@ -26,7 +27,9 @@ final class ApproveSubscriptionChange
                 ->where('id', $changeId)
                 ->lockForUpdate()
                 ->first();
-            abort_unless($change, 404);
+            if ($change === null) {
+                abort(404);
+            }
 
             $actorHash = BillingEvidence::actorHash($actor);
             if ($change->requested_by_hash === $actorHash) {
@@ -48,7 +51,9 @@ final class ApproveSubscriptionChange
                 ->where('id', $change->subscription_id)
                 ->lockForUpdate()
                 ->first();
-            abort_unless($subscription, 404);
+            if ($subscription === null) {
+                abort(404);
+            }
             if ((int) $subscription->version !== (int) $change->expected_subscription_version) {
                 throw ValidationException::withMessages([
                     'expected_subscription_version' => 'Subscription changed after this request was prepared.',
@@ -56,7 +61,49 @@ final class ApproveSubscriptionChange
             }
 
             $targetVersion = DB::table('plan_versions')->where('id', $change->to_plan_version_id)->first();
-            abort_unless($targetVersion?->status === 'published', 422, 'The target plan version is no longer published.');
+            if ($targetVersion === null || $targetVersion->status !== 'published') {
+                abort(422, 'The target plan version is no longer published.');
+            }
+            if (
+                $targetVersion->billing_cycle !== $subscription->cycle
+                || $targetVersion->currency !== $change->currency
+            ) {
+                throw ValidationException::withMessages([
+                    'plan_version' => 'Target plan cycle and currency no longer match the subscription.',
+                ]);
+            }
+
+            if (
+                $change->proration_period_starts_at === null
+                || $change->proration_period_ends_at === null
+                || $change->proration_calculated_at === null
+            ) {
+                throw ValidationException::withMessages([
+                    'proration' => 'This subscription change has no verifiable billing-period proration evidence; submit a new request.',
+                ]);
+            }
+
+            $periodEndsAt = CarbonImmutable::parse((string) $change->proration_period_ends_at);
+            $effectiveAt = CarbonImmutable::parse((string) $change->effective_at);
+            $now = CarbonImmutable::now();
+            if (
+                ($change->effective_timing === 'immediate' && $now >= $periodEndsAt)
+                || ($change->effective_timing === 'next_cycle' && $now >= $effectiveAt)
+            ) {
+                throw ValidationException::withMessages([
+                    'proration' => 'The quoted billing period has ended. Submit a new subscription change request.',
+                ]);
+            }
+
+            if (
+                $targetVersion->effective_at === null
+                || CarbonImmutable::parse((string) $targetVersion->effective_at) > $effectiveAt
+            ) {
+                throw ValidationException::withMessages([
+                    'plan_version' => 'Target plan version is not effective by the approved change date.',
+                ]);
+            }
+
             $immediate = $change->effective_timing === 'immediate';
 
             DB::table('subscriptions')->where('id', $subscription->id)->update([
@@ -122,7 +169,7 @@ final class ApproveSubscriptionChange
                 'occurred_at' => now(),
             ]);
 
-            return DB::table('subscription_change_requests')->where('id', $changeId)->first();
+            return DB::table('subscription_change_requests')->where('id', $changeId)->firstOrFail();
         }, attempts: 3);
     }
 }

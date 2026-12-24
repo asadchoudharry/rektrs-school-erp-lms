@@ -15,6 +15,14 @@ on:
       - "apps/platform/tests/**/*.php"
       - "apps/platform/pint.json"
       - ".github/workflows/php-style-fast.yml"
+  push:
+    # Exact-branch diagnostics complement the canonical runtime gate.
+    branches: [chatgpt/phase76-fee-assignment-replay-20261211]
+    paths:
+      - "apps/platform/app/**/*.php"
+      - "apps/platform/tests/**/*.php"
+      - "apps/platform/pint.json"
+      - ".github/workflows/php-style-fast.yml"
   workflow_dispatch:
 
 permissions:

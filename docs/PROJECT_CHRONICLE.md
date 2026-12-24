@@ -440,3 +440,60 @@ The isolated Digital ID branch adds a dedicated permission-scoped student/staff 
 ### M4 — mounted workspace and fresh-school evidence candidate (cycle 1016)
 
 Added an isolated real React/Vite workspace browser runner with synthetic HTTP state, and extended canonical self-service day-one Laravel acceptance through native student enrollment, staff activation, governed document maker/checker, QR release/verification, PDF render/release/download, replay and replacement. Student QR release responses now explicitly disable caching. Seven targeted Node tests and fixture compilation passed; browser launch was blocked by missing Chromium (official download HTTP 403), and Laravel runtime is pending due to absent PHP/Docker. Live owner/device evidence and PNG/logo remain external. No operational acceptance or deployment is claimed.
+### 2026-12-11 — Phase 76 fee-assignment replay and scope integrity source candidate
+
+Lane ownership sweep: admissions submit/decision/conversion is already implemented in Laravel and has prior dedicated acceptance work. P2's active branch/PR owns merchant credential/payment bootstrap, not fee-plan assignment. F3 finance-bootstrap has no ahead commits relative to current staging (its branch is already an ancestor); the finance-receipt workflow branch is identical to staging. No active PR/branch owns the fee-assignment replay gap identified in the Phase 5 register.
+
+The unowned slice is the existing `AssignFeePlan` Laravel action. Before this change, a reused tenant assignment key returned any existing assignment without checking the original actor or request, and a simultaneous absent-key create relied only on the unique index. The candidate serializes the tenant/key with PostgreSQL transaction advisory locking, persists a canonical request fingerprint in the existing JSONB evidence (no migration), binds replay to actor, plan/version, family account, tenant/institution/campus/session, student, dates, currency and policy reference, and fails closed for older assignments without a verifiable fingerprint. New assignments lock and revalidate the published plan and active family account, require institution/campus/session/currency consistency, and require a student-specific assignment to reference an active student in the selected family household. Audit evidence carries only the key hash and fingerprint.
+
+Added Pest feature coverage for first create/exact replay, actor and payload drift, legacy unverifiable key rejection, foreign institution/session/account scope, foreign household student rejection, and HTTP 201/200 replay status. **Execution status:** PHP/Pest tests were not run; `container.exec` returned `ClientError` even for `pwd`. GitHub MCP asadchoudharry route remained available; no GitHub Actions workflow was run. No migration or legacy-data import. Operational acceptance remains pending.
+
+### 2026-12-11 — Supervisor cycle 373: bulk fee assignment and subscription proration source work
+
+The lane-ownership sweep found no active PR for fee assignment bulk concurrency or platform subscription proration. P2 payment bootstrap remains merchant-credential work; the open PRs for comms, rewards and sports are separate. M4 Digital ID remains untouched.
+
+Fee assignment: Added an atomic Laravel bulk endpoint for a bounded selection of up to 100 family/student targets. A shared tenant/key advisory-lock service acquires SHA-256 identities in stable order; the batch locks family accounts in UUID order before the published plan; each row reuses the single-assignment exact actor/payload fingerprint and immutable audit. The transaction rolls back all newly created rows if any selected row fails scope/currency/household validation. OpenAPI, TypeScript and Flutter/Dart clients are updated. Pest coverage includes exact bulk replay, all-or-nothing rollback, duplicate-target rejection, HTTP 201/200 and a two-session PostgreSQL advisory-lock probe.
+
+SaaS proration: The Phase 2 source previously used full target-minus-current price for immediate changes and assumed now+one month for next-cycle changes. Added monthly/yearly time-weighted proration using current billing anchor, integer minor-unit quotient/remainder with half-up rounding, signed downgrade credit, stable intent checksum for replay, period-bound evidence and stale-approval rejection. Added an additive migration and ten Laravel Pest cases. The student-fee WFL-020 PreSkool workflow remains selection/month-based; no unsupported student-fee proration rule was invented.
+
+Execution blocker reported to supervisor: container.exec returns ClientError even for pwd and php -v. The connected GitHub account route remains functional for source pushes, but its available tools expose no workflow-dispatch action. Existing Actions minutes policy forbids pushing solely to trigger CI, so no Actions minutes were spent. PHP/Pest and the independent PostgreSQL session probe are written but not executed. Runtime, Dokploy, browser and real tenant-data acceptance remain unverified. No staging/main push, database reset, legacy import or paid service.
+
+
+### 2026-12-14 — Supervisor cycle 657: phase76 fee assignment and subscription proration
+
+The exact branch is chatgpt/phase76-fee-assignment-replay-20261211, parent tip 49292423cfa52ce80ad5f0fd5b9e37483a3ba4dc. Work remains on this branch only.
+
+Fee assignment source: added bounded (1–100 row) atomic bulk assignment with exact per-row actor/payload replay, stable tenant/key advisory locks, sorted family-account row locks, plan lock, scoped validation, and audit evidence. Added API route/controller, request validation, OpenAPI, TypeScript and Flutter/Dart methods. The single-assignment action now uses the shared lock helper. The Pest file contains 12 cases, including rollback, duplicate target, HTTP create/replay and an independent PostgreSQL lock-session probe.
+
+SaaS subscription proration source: replaced full-price delta with time-weighted monthly/yearly integer-minor-unit calculation, signed downgrade credit, no-overflow anchor-relative billing periods, deterministic half-up rounding, actor-bound request-key replay, one pending/scheduled change per subscription, current published plan-version pricing and stale-approval rejection. Added period evidence migration and 12 Pest cases. The calculated delta is persisted as request/approval evidence only; separate invoice/ledger posting is not included in this slice. Student-fee WFL-020 remains selection/month based; no student-fee proration rule was invented.
+
+Execution blocker: container.exec returned ClientError for pwd, PHP version and /bin/sh probes before any output. The connected GitHub identity remains asadchoudharry; GitHub workflow files contain workflow_dispatch, but the available connector tool catalog exposes no dispatch action. Existing push triggers target only main/staging; a PR into staging would consume Actions and conflicts with the owner's no-Actions-spend direction. No Actions minutes were spent. The branch's existing combined status contains only a failing Vercel check; no workflow run exists for the branch tip. Neither Pest file has executed. Do not claim READY until exact-commit PHP/Pest/PostgreSQL evidence exists.
+
+Static source review for cycle 664 executed 14 read-only assertions and passed 14/14. This is not a Pest or PHP runtime result.
+
+
+### 2026-12-14 — Supervisor cycle 667: fee-assignment replay fingerprint v2
+
+The fee-assignment request fingerprint is now versioned. New assignments persist v2 stable intent evidence based on tenant/institution/campus/session, actor, assignment key hash, fee-plan ID, family-account ID, optional student ID, dates and policy reference. Mutable plan/account attributes (plan version/status/currency and account status/currency/household) are not part of the retry identity. Thus an exact retry returns the already-committed assignment even if those referenced records subsequently change; a new assignment still passes current published-plan, active-account, currency and student-household validation before creation.
+
+Existing assignment rows without a fingerprint version use the previous v1 fingerprint calculation. Legacy rows with no verifiable fingerprint still fail closed; unknown fingerprint versions also fail closed. Audit evidence now records the fingerprint version. Bulk exact replay was extended to cover changed plan/account state, and coverage was added for v1 compatibility, stable v2 replay, same key in different tenants and mixed existing/new bulk outcomes.
+
+The fee-assignment Pest suite now contains 16 cases. Execution blocker remains exact: container.exec returned ClientError: Encountered exception: caas.internal.errors.ClientError before command output on both Bash and /bin/sh probes. No Pest case was executed. GitHub Actions were not used under the owner's earlier no-Actions direction. See docs/SUPERVISOR_CYCLE_667_REPORT.md.
+
+Cycle 667 read-only source review: 17/17 explicit assertions passed. This is not runtime/Pest evidence; all 16 fee-assignment Pest cases remain unexecuted.
+
+
+### 2026-12-14 — Supervisor cycle 668: fee-assignment replay edge coverage
+
+Extended FeeAssignmentReplayIntegrityTest.php from 16 to 22 authored cases. Added unknown fingerprint-version fail-closed behavior, same key with a different family account, whitespace-normalized exact replay, duplicate canonical assignment keys in bulk, rejection of batches above 100 rows, and immutable audit metadata fingerprint-version evidence. The action now writes fingerprint version 2 to both assignment evidence and the audit event metadata; the stable-intent method documentation was consolidated.
+
+Execution was retried using container.exec with bash and direct php commands; both returned ClientError before output. Hostinger Direct was searched for a VPS shell/console/command runner, but its available API only exposes VM management and app-specific actions, not arbitrary shell execution. GitHub Actions remain unused under the owner's standing no-Actions direction. All 22 fee-assignment Pest cases and 12 proration Pest cases remain NOT EXECUTED. No runtime evidence is claimed.
+
+Cycle 668 read-only source review: 23/23 assertions passed on the branch candidate. It is not PHP/Pest execution; the 22 fee-assignment cases and 12 proration cases remain NOT EXECUTED.
+
+
+### 2026-12-14 — Supervisor cycle 671: replay must match immutable audit evidence
+
+FeeAssignmentReplayIntegrityTest.php now contains 23 authored cases. The assignment replay path additionally verifies the original immutable audit event: tenant, action, aggregate type/id, fingerprint version, assignment-key hash and request fingerprint must match the assignment evidence. Legacy v1 audit metadata without an explicit version is treated as version 1; missing, malformed, mismatched or unknown evidence fails closed. The legacy compatibility test now models both the old assignment evidence and old audit metadata. Added a tampered-audit-fingerprint regression test.
+
+Execution remains blocked. container.exec returned ClientError before output for Bash, direct php -v and the earlier /bin/sh probe. GitHub MCP does not expose workflow dispatch; Actions remain unused under the owner's standing no-Actions direction. Hostinger Direct provides no general VPS shell/command operation. FeeAssignmentReplayIntegrityTest.php has 23 authored cases and PlatformSubscriptionProrationTest.php has 12; all 35 remain NOT EXECUTED. No Pest pass is claimed.

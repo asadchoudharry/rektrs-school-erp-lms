@@ -290,6 +290,10 @@ export type AssignFeePlanRequest = {
   policy_reference?: string | null;
 };
 
+export type BulkAssignFeePlanRequest = {
+  assignments: AssignFeePlanRequest[];
+};
+
 export type QueueFinanceReceiptRequest = {
   format: "pdf" | "thermal";
   locale?: "en" | "ur" | "ar";
@@ -457,6 +461,18 @@ export class AdmissionsFinanceApiClient {
       throw new Error("Assignment keys must contain at least 16 characters.");
     }
     return this.request("POST", `/api/v1/finance/fee-plans/${planId}/assignments`, body);
+  }
+
+  bulkAssignFeePlan(planId: UUID, body: BulkAssignFeePlanRequest): Promise<unknown> {
+    if (body.assignments.length < 1 || body.assignments.length > 100) {
+      throw new Error("Bulk fee assignments must contain between 1 and 100 rows.");
+    }
+    for (const assignment of body.assignments) {
+      if (assignment.assignment_key.trim().length < 16 || assignment.assignment_key.length > 160) {
+        throw new Error("Every bulk fee assignment requires a 16-160 character assignment key.");
+      }
+    }
+    return this.request("POST", "/api/v1/finance/fee-plans/" + planId + "/bulk-assignments", body);
   }
 
   queueFinanceReceipt(paymentId: UUID, body: QueueFinanceReceiptRequest): Promise<unknown> {
