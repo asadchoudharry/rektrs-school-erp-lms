@@ -5,6 +5,7 @@ import { mkdtemp, readdir, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
+import { discoverTenantTables } from "../scripts/expected-tenant-tables.mjs";
 
 const root = new URL("../", import.meta.url);
 const verifier = fileURLToPath(new URL("scripts/verify-runtime-evidence.sh", root));
@@ -119,6 +120,78 @@ function verify(directory, expectedCommit = commit, expectedRunId = runId) {
     encoding: "utf8",
   });
 }
+
+test("literal foreach and Blueprint helper declarations produce every tenant table", () => {
+  const migration = `
+    foreach (['fixture_loop_a', 'fixture_loop_b'] as $name) {
+        Schema::create($name, function (Blueprint $blueprint) use ($name): void {
+            $blueprint->uuid('tenant_id');
+        });
+    }
+    Schema::create('fixture_helper', function (Blueprint $table): void {
+        $this->scopeColumns($table);
+    });
+    Schema::create('fixture_global', function (Blueprint $table): void {
+        $table->uuid('id');
+    });
+    private function scopeColumns(Blueprint $table): void
+    {
+        $table->foreignUuid('tenant_id');
+    }
+  `;
+  assert.deepEqual([...discoverTenantTables(migration)].sort(), [
+    "fixture_helper", "fixture_loop_a", "fixture_loop_b",
+  ]);
+});
+
+test("unresolved dynamic table declarations fail closed", () => {
+  const migration = `
+    foreach ($this->tableNames() as $name) {
+        Schema::create($name, function (Blueprint $table): void {
+            $table->uuid('tenant_id');
+        });
+    }
+  `;
+  assert.throws(() => discoverTenantTables(migration), /Unresolved dynamic table declaration/);
+});
+
+test("unresolved Blueprint helpers fail closed", () => {
+  const migration = `
+    Schema::create('fixture_unknown', function (Blueprint $table): void {
+        $this->unknownColumns($table);
+    });
+  `;
+  assert.throws(() => discoverTenantTables(migration), /Unresolved Blueprint helper/);
+});
+
+test("migration manifest includes tenant ownership declared through shared columns and literal loops", () => {
+  for (const table of [
+    "cafeteria_menus", "cafeteria_menu_items", "cafeteria_meal_plans",
+    "sports", "teams", "team_memberships",
+    "question_bank_items", "question_bank_blueprints",
+    "question_bank_assemblies", "question_bank_item_results",
+    "student_digital_id_print_batches", "staff_digital_id_print_batches",
+  ]) {
+    assert.ok(tenantTables.includes(table), table);
+  }
+  assert.ok(!tenantTables.includes("self_service_onboarding_requests"));
+});
+
+test("a missing shared-column table is rejected even with valid checksums", async () => {
+  const directory = await makeEvidence({
+    "rls-policy-inventory.txt": rlsInventory.split("\n")
+      .filter((line) => !line.startsWith("cafeteria_menus|")).join("\n"),
+  });
+  assert.notEqual(verify(directory).status, 0);
+});
+
+test("an unexpected tenant table is rejected even with valid checksums", async () => {
+  const directory = await makeEvidence({
+    "rls-policy-inventory.txt": rlsInventory + "unexpected_table|t|t|1|tenant_isolation|PERMISSIVE|ALL|" +
+      canonicalPolicy + "|" + canonicalPolicy + "\n",
+  });
+  assert.notEqual(verify(directory).status, 0);
+});
 
 test("synthetic complete runtime evidence is promotable", async () => {
   const directory = await makeEvidence();
