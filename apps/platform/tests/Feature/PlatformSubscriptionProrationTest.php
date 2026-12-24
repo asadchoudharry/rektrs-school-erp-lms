@@ -47,6 +47,7 @@ function platformSubscriptionProrationFixture(
         'password' => 'fixture-password-not-a-secret',
         'platform_role' => 'platform_finance_admin',
         'email_verified_at' => now(),
+        'platform_mfa_verified_at' => now(),
     ]);
     $approver = User::query()->create([
         'name' => 'Platform Super Approver',
@@ -54,6 +55,7 @@ function platformSubscriptionProrationFixture(
         'password' => 'fixture-password-not-a-secret',
         'platform_role' => 'platform_super_admin',
         'email_verified_at' => now(),
+        'platform_mfa_verified_at' => now(),
     ]);
 
     $currentVersionId = (string) Str::uuid7();

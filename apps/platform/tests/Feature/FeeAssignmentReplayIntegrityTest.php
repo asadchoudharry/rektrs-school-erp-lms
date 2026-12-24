@@ -442,6 +442,8 @@ it('serves the fee assignment endpoint with created and exact-replay HTTP status
         ->assertOk()
         ->assertJsonPath('meta.replayed', true);
 
+    activateTestTenantContext($runtime);
+
     expect(DB::table('fee_assignments')->count())->toBe(1)
         ->and(DB::table('audit_events')->where('action', 'finance.fee_plan.assigned')->count())->toBe(1);
 });
@@ -625,6 +627,8 @@ it('serves bulk fee assignments with created and exact-replay HTTP results', fun
         ->assertOk()
         ->assertJsonPath('meta.created_count', 0)
         ->assertJsonPath('meta.replayed_count', 2);
+
+    activateTestTenantContext($runtime);
 
     expect(DB::table('fee_assignments')->count())->toBe(2)
         ->and(DB::table('audit_events')->where('action', 'finance.fee_plan.assigned')->count())->toBe(2);
