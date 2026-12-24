@@ -1052,6 +1052,12 @@ Route::prefix('v1')
         )
             ->whereUuid('payment')
             ->name('api.v1.finance.payments.receipt-jobs.store');
+        Route::get(
+            'finance/receipt-jobs/{receipt}/artifact',
+            [FinanceOperationsController::class, 'receiptArtifact'],
+        )
+            ->whereUuid('receipt')
+            ->name('api.v1.finance.receipt-jobs.artifact');
         Route::post(
             'finance/reminder-campaigns',
             [FinanceOperationsController::class, 'createReminder'],

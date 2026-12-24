@@ -92,6 +92,18 @@ test("runtime definition locks exact versions and records immutable image identi
   assert.match(schedulerService, /healthcheck:[\s\S]*artisan schedule:work/);
 });
 
+test("runtime test image includes aggregate wiring sources and a bounded PHP memory budget", () => {
+  const development = dockerfile.split("FROM php-base AS development")[1].split("FROM php-base AS production")[0];
+  const production = dockerfile.split("FROM php-base AS production")[1];
+  assert.match(development, /COPY scripts \/scripts/);
+  assert.match(development, /COPY scripts\/acceptance \.\/scripts\/acceptance/);
+  assert.match(development, /memory_limit=1G/);
+  assert.match(development, /\/usr\/local\/etc\/php\/conf\.d\/99-school-test-memory\.ini/);
+  assert.match(development, /ini_get\("memory_limit"\) !== "1G"/);
+  assert.doesNotMatch(production, /COPY scripts(?:\/acceptance)? |memory_limit=1G/);
+  assert.equal([...workflow.matchAll(/scripts\/acceptance\/\*\*/g)].length, 2);
+});
+
 test("application and test configuration fail closed on PostgreSQL", () => {
   assert.match(database, /'default' => env\('DB_CONNECTION', 'pgsql'\)/);
   assert.deepEqual([...database.matchAll(/'driver' => '([^']+)'/g)].map((match) => match[1]), ["pgsql"]);

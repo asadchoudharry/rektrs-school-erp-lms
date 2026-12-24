@@ -524,7 +524,59 @@ function FamilyLedgerCard({ detail }: { detail: FamilyDetail | null }) {
 }
 
 function CollectionsTab({ session, detail, context, onRefresh }: { session: SchoolSession; detail: FamilyDetail | null; context: WorkspaceContext | null; onRefresh: () => Promise<void> }) {
-  return <div className="school-finance-stack">{!detail ? <WorkspaceCard><EmptyState title="Select a family account first" detail="Open the Family Ledger tab and choose the account that should receive the invoice or payment." /></WorkspaceCard> : <><div className="school-finance-two-column"><InvoiceForm session={session} detail={detail} context={context} onRefresh={onRefresh} /><PaymentForm session={session} detail={detail} context={context} onRefresh={onRefresh} /></div><WorkspaceCard><header className="school-finance-card-head"><div><small>RECEIPT GENERATION</small><h3>Posted payments</h3><p>Receipt rendering is an audited asynchronous job; payment truth remains in the posted ledger.</p></div><PermissionBadge allowed={Boolean(context?.capabilities.queue_receipt)} label="Receipt jobs" /></header><div className="school-finance-compact-list">{detail.payments.map((payment) => <article key={payment.id}><span><strong>{payment.receipt_number}</strong><small>{humanize(payment.channel)} · {formatDateTime(payment.received_at)}</small></span><span><b>{money(payment.amount_minor, payment.currency)}</b><small>{humanize(payment.status)}</small></span>{context?.capabilities.queue_receipt ? <button className="mini" type="button" onClick={() => void queueReceipt(session, payment.id, onRefresh)}>Queue PDF receipt</button> : <Status value={payment.status} />}</article>)}</div></WorkspaceCard></>}</div>;
+  return <div className="school-finance-stack">{!detail ? <WorkspaceCard><EmptyState title="Select a family account first" detail="Open the Family Ledger tab and choose the account that should receive the invoice or payment." /></WorkspaceCard> : <><div className="school-finance-two-column"><InvoiceForm session={session} detail={detail} context={context} onRefresh={onRefresh} /><PaymentForm session={session} detail={detail} context={context} onRefresh={onRefresh} /></div><WorkspaceCard><header className="school-finance-card-head"><div><small>RECEIPT GENERATION</small><h3>Posted payments</h3><p>Receipt rendering is an audited asynchronous job; payment truth remains in the posted ledger.</p></div><PermissionBadge allowed={Boolean(context?.capabilities.queue_receipt)} label="Receipt jobs" /></header><div className="school-finance-compact-list">{detail.payments.map((payment) => <article key={payment.id}><span><strong>{payment.receipt_number}</strong><small>{humanize(payment.channel)} · {formatDateTime(payment.received_at)}</small></span><span><b>{money(payment.amount_minor, payment.currency)}</b><small>{humanize(payment.status)}</small></span>{context?.capabilities.queue_receipt && payment.status === "posted" ? <ReceiptPrintButton session={session} paymentId={payment.id} onRefresh={onRefresh} /> : <Status value={payment.status} />}</article>)}</div></WorkspaceCard></>}</div>;
+}
+
+function ReceiptPrintButton({ session, paymentId, onRefresh }: { session: SchoolSession; paymentId: string; onRefresh: () => Promise<void> }) {
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const print = async () => {
+    const printWindow = window.open("about:blank", "_blank");
+    if (!printWindow) { setMessage("Allow pop-ups to print the receipt."); return; }
+    printWindow.opener = null;
+    printWindow.document.title = "Preparing payment receipt";
+    printWindow.document.body.textContent = "Preparing your receipt PDF…";
+    setBusy(true);
+    setMessage("");
+    try {
+      const queued = await session.clients.admissionsFinance.queueFinanceReceipt(paymentId, {
+        format: "pdf", locale: "en", purpose: "Family payment receipt",
+      }) as { data?: { id?: string } };
+      const receiptJobId = queued.data?.id;
+      if (!receiptJobId) throw new Error("The receipt service did not return a receipt job reference.");
+      const pdf = await waitForFinanceReceiptPdf(session, receiptJobId);
+      const url = URL.createObjectURL(pdf);
+      printWindow.onload = () => {
+        printWindow.focus();
+        printWindow.print();
+        window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+      };
+      printWindow.location.href = url;
+      setMessage("Receipt opened in the browser print dialog.");
+      await onRefresh();
+    } catch (cause) {
+      printWindow.close();
+      setMessage(messageFrom(cause, "Unable to prepare the payment receipt."));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return <span className="school-finance-mini-actions">
+    <button className="mini" type="button" disabled={busy} onClick={() => void print()}>{busy ? "Preparing PDF…" : "Print PDF"}</button>
+    {message && <small role="status">{message}</small>}
+  </span>;
+}
+
+async function waitForFinanceReceiptPdf(session: SchoolSession, receiptJobId: string): Promise<Blob> {
+  for (let attempt = 0; attempt < 30; attempt += 1) {
+    try { return await session.clients.admissionsFinance.getFinanceReceiptArtifact(receiptJobId); }
+    catch (cause) {
+      const status = (cause as Error & { status?: number }).status;
+      if (status !== 409) throw cause;
+      await new Promise<void>((resolve) => window.setTimeout(resolve, 1000));
+    }
+  }
+  throw new Error("Receipt rendering is taking longer than expected. Try printing again shortly.");
 }
 
 function InvoiceForm({ session, detail, context, onRefresh }: { session: SchoolSession; detail: FamilyDetail; context: WorkspaceContext | null; onRefresh: () => Promise<void> }) {
@@ -679,10 +731,6 @@ async function publishExistingPlan(session: SchoolSession, plan: FeePlan, onRefr
   await onRefresh();
 }
 
-async function queueReceipt(session: SchoolSession, paymentId: string, onRefresh: () => Promise<void>) {
-  await session.clients.admissionsFinance.queueFinanceReceipt(paymentId, { format: "pdf", locale: "en", purpose: "Family payment receipt" });
-  await onRefresh();
-}
 
 function Metric({ label, value, detail }: { label: string; value: string | number; detail: string }) { return <article><small>{label}</small><strong>{value}</strong><span>{detail}</span></article>; }
 function WorkspaceCard({ children, className = "" }: { children: React.ReactNode; className?: string }) { return <section className={`school-finance-card ${className}`.trim()}>{children}</section>; }
