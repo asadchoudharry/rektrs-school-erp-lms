@@ -3,6 +3,7 @@
 use App\Domain\Communication\Models\CommunicationCampaign;
 use App\Domain\Communication\Models\CommunicationDelivery;
 use App\Domain\Communication\Models\CommunicationDeliveryAttempt;
+use App\Domain\Finance\Models\PaymentGatewayCredentialToken;
 use App\Domain\Finance\Models\PaymentGatewayProfile;
 use App\Domain\Identity\Models\TenantMembership;
 use App\Models\User;
@@ -34,6 +35,7 @@ function p1ReceiptSetup(string $label): array
         'status' => 'active',
         'accepted_at' => now(),
     ]);
+    $reference = (string) Str::uuid7();
     $profile = PaymentGatewayProfile::query()->create([
         'institution_id' => $context['institution_id'],
         'campus_id' => $context['campus_id'],
@@ -41,13 +43,21 @@ function p1ReceiptSetup(string $label): array
         'mode' => 'sandbox',
         'status' => 'active',
         'merchant_reference_hash' => hash('sha256', 'synthetic-merchant'),
-        'secret_reference' => 'encrypted:synthetic',
-        'encrypted_credentials' => ['merchant' => 'synthetic', 'secret' => $secret],
+        'secret_reference' => $reference,
         'allowed_currencies' => ['PKR'],
         'capabilities' => ['sms.send'],
         'configuration_version' => 1,
         'system_actor_id' => $worker->getKey(),
         'verified_at' => now(),
+    ]);
+    PaymentGatewayCredentialToken::query()->create([
+        'id' => $reference,
+        'tenant_id' => $context['tenant_id'],
+        'institution_id' => $context['institution_id'],
+        'payment_gateway_profile_id' => $profile->getKey(),
+        'encrypted_payload' => ['merchant' => 'synthetic', 'secret' => $secret],
+        'status' => 'consumed',
+        'expires_at' => now()->addMinutes(15),
     ]);
     $token = $worker->createToken(
         'sendqon-delivery-'.$profile->getKey(),

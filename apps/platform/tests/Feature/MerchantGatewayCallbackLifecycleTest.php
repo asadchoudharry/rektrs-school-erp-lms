@@ -1,7 +1,9 @@
 <?php
 
+use App\Domain\Finance\Actions\IssueGatewayCredentialToken;
 use App\Domain\Finance\Contracts\MerchantGatewayAdapter;
 use App\Domain\Finance\Models\PaymentGatewayProfile;
+use App\Domain\Finance\Support\GatewayCredentialVault;
 use App\Domain\Finance\Support\MerchantGatewayRegistry;
 use App\Domain\Identity\Models\TenantMembership;
 use App\Models\User;
@@ -25,12 +27,12 @@ it('accepts signed non-paid callbacks exactly once and rejects stale or rotated 
     {
         public function verifyConfiguration(PaymentGatewayProfile $profile): bool
         {
-            return is_array($profile->getAttribute('encrypted_credentials'));
+            return is_array(app(GatewayCredentialVault::class)->resolve($profile));
         }
 
         public function verifyEvent(PaymentGatewayProfile $profile, array $payload, string $signature): ?array
         {
-            $credentials = $profile->getAttribute('encrypted_credentials');
+            $credentials = app(GatewayCredentialVault::class)->resolve($profile);
             if (! is_array($credentials) || ! hash_equals(
                 hash_hmac('sha256', json_encode($payload, JSON_THROW_ON_ERROR), (string) $credentials['secret']),
                 $signature,
@@ -65,12 +67,17 @@ it('accepts signed non-paid callbacks exactly once and rejects stale or rotated 
     $id = $this->postJson($base, ['provider' => 'stripe', 'mode' => 'sandbox', 'allowed_currencies' => ['PKR']], $headers)
         ->assertCreated()->json('data.id');
     $profile = $base.'/'.$id;
+    activateTestTenantContext($scope);
+    $credentialToken = app(IssueGatewayCredentialToken::class)->handle($id, 'fixture-merchant', $secret)['token'];
     $this->postJson($profile.'/credentials', [
         'configuration_version' => 1,
-        'merchant_reference' => 'fixture-merchant',
-        'secret' => $secret,
+        'credential_token' => $credentialToken,
         'service_actor_id' => $worker->getKey(),
-    ], $headers)->assertOk()->assertJsonPath('data.configuration_version', 2);
+    ], $headers)->assertOk()->assertJsonPath('data.configuration_version', 2)
+        ->assertJsonMissingPath('data.encrypted_credentials')
+        ->assertJsonMissingPath('data.secret_reference');
+    activateTestTenantContext($scope);
+    expect(PaymentGatewayProfile::query()->findOrFail($id)->getRawOriginal('encrypted_credentials'))->toBeNull();
     $issued = $this->postJson($profile.'/service-actors', ['configuration_version' => 2], $headers)->assertCreated();
     $serviceActor = User::query()->findOrFail($issued->json('data.service_actor_id'));
     $token = $issued->json('data.token');
@@ -102,12 +109,16 @@ it('accepts signed non-paid callbacks exactly once and rejects stale or rotated 
 
     $this->app['auth']->forgetGuards();
     Sanctum::actingAs($scope['actor'], ['tenant:'.$scope['tenant_id'], 'tenant:access']);
+    $this->postJson($profile.'/transitions', ['operation' => 'disable', 'configuration_version' => 2], $headers)->assertOk();
+    activateTestTenantContext($scope);
+    $replacementToken = app(IssueGatewayCredentialToken::class)->handle($id, 'fixture-merchant', $replacement)['token'];
     $this->postJson($profile.'/credentials', [
         'configuration_version' => 2,
-        'merchant_reference' => 'fixture-merchant',
-        'secret' => $replacement,
+        'credential_token' => $replacementToken,
         'service_actor_id' => $serviceActor->getKey(),
-    ], $headers)->assertOk()->assertJsonPath('data.configuration_version', 3)->assertJsonPath('data.status', 'disabled');
+    ], $headers)->assertOk()->assertJsonPath('data.configuration_version', 3)->assertJsonPath('data.status', 'disabled')
+        ->assertJsonMissingPath('data.encrypted_credentials')
+        ->assertJsonMissingPath('data.secret_reference');
     $this->postJson($profile.'/transitions', ['operation' => 'verify', 'configuration_version' => 3], $headers)->assertOk();
     $this->postJson($profile.'/transitions', ['operation' => 'enable', 'configuration_version' => 3], $headers)->assertOk();
 

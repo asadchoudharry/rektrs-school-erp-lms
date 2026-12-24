@@ -7,6 +7,7 @@ use App\Domain\Communication\Models\CommunicationDeliveryAttempt;
 use App\Domain\Communication\Models\CommunicationMessageTemplate;
 use App\Domain\Communication\Providers\DatabaseSendqonSendMaterial;
 use App\Domain\Communication\Providers\SendqonSmsTransport;
+use App\Domain\Finance\Models\PaymentGatewayCredentialToken;
 use App\Domain\Finance\Models\PaymentGatewayProfile;
 use App\Domain\Sis\Models\Guardian;
 use App\Domain\Sis\Models\Household;
@@ -83,7 +84,17 @@ it('sends end-to-end using the tenant encrypted Sendqon credential and tenant gu
     $context = runtimeTenantContext('p1-db-binding-send');
     p1Profile($context);
     $gateway = PaymentGatewayProfile::query()->where('provider', 'sendqon')->firstOrFail();
-    $gateway->forceFill(['encrypted_credentials' => ['merchant' => 'tenant-merchant', 'secret' => 'tenant-secret-token']])->save();
+    $reference = (string) Str::uuid7();
+    PaymentGatewayCredentialToken::query()->create([
+        'id' => $reference,
+        'tenant_id' => $context['tenant_id'],
+        'institution_id' => $context['institution_id'],
+        'payment_gateway_profile_id' => $gateway->getKey(),
+        'encrypted_payload' => ['merchant' => 'tenant-merchant', 'secret' => 'tenant-secret-token'],
+        'status' => 'consumed',
+        'expires_at' => now()->addMinutes(15),
+    ]);
+    $gateway->forceFill(['secret_reference' => $reference, 'encrypted_credentials' => null])->save();
 
     $household = Household::query()->create([
         'institution_id' => $context['institution_id'], 'household_number' => 'P1-HH',

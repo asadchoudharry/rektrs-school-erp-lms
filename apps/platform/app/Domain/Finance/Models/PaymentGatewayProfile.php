@@ -2,7 +2,9 @@
 
 namespace App\Domain\Finance\Models;
 
+use App\Domain\Finance\Support\GatewayCredentialVault;
 use App\Domain\Shared\Models\TenantModel;
+use Illuminate\Support\Str;
 
 final class PaymentGatewayProfile extends TenantModel
 {
@@ -11,9 +13,14 @@ final class PaymentGatewayProfile extends TenantModel
     /** @return array<string, mixed>|null */
     public function decryptedCredentials(): ?array
     {
-        $value = $this->getAttribute('encrypted_credentials');
+        $reference = $this->getAttribute('secret_reference');
+        if ($this->provider === 'sendqon' && is_string($reference) && Str::isUuid($reference)) {
+            return app(GatewayCredentialVault::class)->resolve($this);
+        }
 
-        return is_array($value) ? $value : null;
+        $credentials = $this->getAttribute('encrypted_credentials');
+
+        return is_array($credentials) ? $credentials : null;
     }
 
     protected function casts(): array

@@ -42,7 +42,7 @@ final class SendqonDeliveryCallbackController extends Controller
             abort_unless($token->name === 'sendqon-delivery-'.$credentialProfile->getKey()
                 && $token->can('tenant:'.$context->tenantId())
                 && $token->can('communications.delivery_events.ingest'), 403);
-            abort_unless($credentialProfile->encrypted_credentials !== null, 422);
+            abort_unless($credentialProfile->decryptedCredentials() !== null, 422);
             $verifier = new ProfileBoundSendqonReceiptVerifier($profile, (int) $input['configuration_version']);
             $result = $reconcile->handle($actor, SendqonSmsProfile::CODE, $input['payload'], $input['signature'], $verifier);
 

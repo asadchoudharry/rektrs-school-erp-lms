@@ -5,6 +5,7 @@ namespace App\Domain\Finance\Actions;
 use App\Contracts\Tenancy\TenantContext;
 use App\Domain\ControlPlane\Models\AuditEvent;
 use App\Domain\Finance\Models\PaymentGatewayProfile;
+use App\Domain\Finance\Support\GatewayCredentialVault;
 use App\Domain\Finance\Support\MerchantGatewayRegistry;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -41,7 +42,7 @@ final class ManageMerchantGateway
                 throw ValidationException::withMessages(['mode' => 'Production gateway activation is not authorized.']);
             }
             $before = ['status' => $profile->status, 'configuration_version' => $version];
-            if ($profile->secret_reference === 'unprovisioned' && in_array($operation, ['verify', 'enable'], true)) {
+            if (in_array($operation, ['verify', 'enable'], true) && ! app(GatewayCredentialVault::class)->configured($profile)) {
                 throw ValidationException::withMessages(['profile' => 'Merchant credentials and service actor must be provisioned first.']);
             }
             switch ($operation) {

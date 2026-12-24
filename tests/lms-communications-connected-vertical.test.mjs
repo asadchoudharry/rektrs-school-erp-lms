@@ -107,3 +107,23 @@ test("template admin and Sendqon sandbox use tenant-scoped governed operations",
     assert.ok(openapi.includes("operationId: " + method));
   }
 });
+
+test("Sendqon provisioning and receipt verification share the reference-bound credential vault", async () => {
+  const [controller, issuer, provision, profile, callback, verifier] = await Promise.all([
+    read("apps/platform/app/Http/Controllers/Api/V1/Communication/CommunicationAdminController.php"),
+    read("apps/platform/app/Domain/Finance/Actions/IssueGatewayCredentialToken.php"),
+    read("apps/platform/app/Domain/Finance/Actions/ProvisionMerchantCredentials.php"),
+    read("apps/platform/app/Domain/Finance/Models/PaymentGatewayProfile.php"),
+    read("apps/platform/app/Http/Controllers/Api/V1/Communication/SendqonDeliveryCallbackController.php"),
+    read("apps/platform/app/Domain/Communication/Support/ProfileBoundSendqonReceiptVerifier.php"),
+  ]);
+  assert.match(controller, /DB::transaction\(function \(\) use \([^)]*\$issue, \$provision\)[\s\S]*\$issued = \$issue->handle\([\s\S]*return \$provision->handle\([\s\S]*\$issued\['token'\],[\s\S]*\$input\['service_actor_id'\],[\s\S]*\}, attempts: 3\)/);
+  assert.match(issuer, /where\('tenant_id', \$tenantId\)/);
+  assert.match(issuer, /whereNull\('campus_id'\)->orWhere\('campus_id', \$context->campusId\(\)\)/);
+  assert.match(provision, /'encrypted_credentials' => null/);
+  assert.match(provision, /'status' => 'revoked'/);
+  assert.match(profile, /Str::isUuid\(\$reference\)[\s\S]*GatewayCredentialVault::class\)->resolve\(\$this\)/);
+  assert.match(callback, /decryptedCredentials\(\) !== null/);
+  assert.match(verifier, /\$profile->decryptedCredentials\(\)/);
+  assert.doesNotMatch(verifier, /getAttribute\('encrypted_credentials'\)/);
+});
