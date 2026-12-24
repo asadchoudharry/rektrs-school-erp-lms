@@ -37,7 +37,7 @@ final class StudentDigitalIdController extends Controller
     {
         $result = $cards->releaseQr($request->user(), $card, $this->key($request));
 
-        return response()->json($result, $result['replayed'] ? 200 : 200);
+        return response()->json($result)->header('Cache-Control', 'no-store');
     }
 
     public function bulkPrint(Request $request, StudentDigitalIdCards $cards): JsonResponse

@@ -114,3 +114,34 @@ test("M4 connected route mounts dedicated scoped workspace and does not inject p
   assert.match(workspace,/api\.printView\(/);
   assert.doesNotMatch(workspace,/dangerouslySetInnerHTML|srcDoc|localStorage|sessionStorage/);
 });
+
+test("M4 acceptance runners are wired to the real mounted workspace and native fresh-school flow", async () => {
+  const read = name => readFile(new URL(name, import.meta.url), "utf8");
+  const [pkg, runner, fixture, journey, fresh] = await Promise.all([
+    read("../package.json"),
+    read("../scripts/acceptance/m4-digital-id-browser.mjs"),
+    read("../scripts/acceptance/m4-digital-id-browser/fixture.tsx"),
+    read("../scripts/acceptance/m4-digital-id-browser/journey.py"),
+    read("../apps/platform/tests/Feature/FreshSchoolDayOneAcceptanceTest.php"),
+  ]);
+  assert.equal(JSON.parse(pkg).scripts["test:m4-browser"], "node scripts/acceptance/m4-digital-id-browser.mjs");
+  assert.match(runner, /await build\(/);
+  assert.match(fixture, /import SchoolDigitalIdWorkspace from "\.\.\/\.\.\/\.\.\/app\/school-digital-id-workspace"/);
+  assert.match(fixture, /<SchoolDigitalIdWorkspace key=\{key\} session=\{current\}/);
+  for (const name of ["test_student", "test_staff", "test_read_only_and_denied", "test_school_switch_drops_pending_and_sensitive_state"]) {
+    assert.match(journey, new RegExp("def " + name + "\\("));
+  }
+  assert.match(journey, /chromium\.launch/);
+  assert.match(journey, /expect_download/);
+  assert.match(journey, /ThreadingHTTPServer\(\("127\.0\.0\.1", 0\)/);
+  assert.match(fresh, /\/api\/v1\/public\/self-service-signup/);
+  assert.match(fresh, /\/api\/v1\/identity\/mfa\/enrollments/);
+  assert.match(fresh, /\/api\/v1\/sis\/students/);
+  assert.match(fresh, /\/api\/v1\/operations\/employees/);
+  assert.match(fresh, /stageTemplate\(\$maker/);
+  assert.match(fresh, /approveTemplate\(/);
+  assert.match(fresh, /new RenderDigitalId\(/);
+  assert.match(fresh, /approveRelease\(/);
+  assert.match(fresh, /assertContent\(\(string\) \$pdf\)/);
+  assert.doesNotMatch(fresh, /DB::table\('tenant_document_(?:templates|release_approvals|artifacts)'\)->insert/);
+});

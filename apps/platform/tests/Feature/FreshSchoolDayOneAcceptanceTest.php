@@ -1,9 +1,14 @@
 <?php
 
+use App\Contracts\Tenancy\TenantContext;
 use App\Domain\Authentication\Support\TotpVerifier;
+use App\Domain\Documents\DigitalIdPdfRenderer;
+use App\Domain\Documents\GovernedDocumentOperations;
 use App\Domain\Onboarding\Support\SelfServiceIntakeScope;
+use App\Jobs\Documents\RenderDigitalId;
 use App\Jobs\ProvisionSelfServiceSchool;
 use App\Mail\SchoolOwnerClaimMail;
+use App\Models\User;
 use App\Support\Tenancy\PostgresTenantScope;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -11,11 +16,12 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 uses(RefreshDatabase::class);
 
-it('enrolls the first student and family as a self-service owner after MFA', function (): void {
+it('enrolls the first student and family as a self-service owner after MFA and accepts fresh school Digital ID journeys', function (): void {
     config([
         'onboarding.self_service' => true,
         'onboarding.claim_origin' => 'https://school.example.com',
@@ -92,6 +98,9 @@ it('enrolls the first student and family as a self-service owner after MFA', fun
         $this->assertDatabaseCount('guardians', 0);
         $this->assertDatabaseCount('student_guardians', 0);
         $this->assertDatabaseCount('enrollments', 0);
+        foreach (['employees', 'student_digital_id_cards', 'staff_digital_id_cards', 'legacy_record_links', 'tenant_import_plans', 'tenant_import_batches'] as $table) {
+            $this->assertDatabaseCount($table, 0);
+        }
         $this->assertDatabaseHas('tenant_memberships', ['tenant_id' => $tenantId, 'role_key' => 'tenant_owner', 'status' => 'pending_mfa']);
     } finally {
         app(PostgresTenantScope::class)->clear();
@@ -118,6 +127,10 @@ it('enrolls the first student and family as a self-service owner after MFA', fun
     $limitedHeaders = [...$headers, 'Authorization' => 'Bearer '.$limited->json('data.attributes.token')];
     Auth::forgetGuards();
     $this->getJson('/api/v1/sis/students', $limitedHeaders)->assertForbidden();
+    foreach (['/api/v1/sis/digital-id-cards', '/api/v1/operations/staff-digital-id-cards'] as $path) {
+        Auth::forgetGuards();
+        $this->getJson($path, $limitedHeaders)->assertForbidden();
+    }
     Auth::forgetGuards();
     $mfa = $this->postJson('/api/v1/identity/mfa/enrollments', ['method' => 'totp'], $limitedHeaders)->assertCreated();
     parse_str((string) parse_url($mfa->json('meta.activation_payload'), PHP_URL_QUERY), $factor);
@@ -136,6 +149,12 @@ it('enrolls the first student and family as a self-service owner after MFA', fun
     $headers['Authorization'] = 'Bearer '.$access->json('data.attributes.token');
     Auth::forgetGuards();
     $this->getJson('/api/v1/sis/students', $headers)->assertOk()->assertJsonPath('meta.total', 0);
+    foreach (['/api/v1/sis/digital-id-cards', '/api/v1/operations/staff-digital-id-cards'] as $path) {
+        Auth::forgetGuards();
+        $this->getJson($path, $headers)->assertOk()->assertJsonPath('total', 0)->assertJsonCount(0, 'data');
+    }
+    Auth::forgetGuards();
+    $this->getJson('/api/v1/operations/people', $headers)->assertOk()->assertJsonCount(0, 'data.attributes.employees');
     Auth::forgetGuards();
     $structure = $this->getJson('/api/v1/academics/structure', $headers)->assertOk()
         ->assertJsonPath('data.attributes.totals.active_enrollments', 0)->json('data.attributes');
@@ -191,5 +210,211 @@ it('enrolls the first student and family as a self-service owner after MFA', fun
         ]);
     } finally {
         app(PostgresTenantScope::class)->clear();
+    }
+
+    // Continue the same genuine self-service tenant, not runtimeTenantContext
+    // or a legacy import fixture. All person records are newly registered.
+    $this->withoutVite();
+    Storage::fake('local');
+    Auth::forgetGuards();
+    $employee = $this->postJson('/api/v1/operations/employees', [
+        'employee_number' => 'M4-EMP-00001',
+        'display_name' => 'Synthetic Staff',
+        'department_code' => 'ACADEMIC',
+        'designation_code' => 'TEACHER',
+        'employment_type' => 'permanent',
+        'joined_on' => now()->toDateString(),
+        'event_key' => 'fresh-m4-employee-'.Str::uuid7(),
+        'evidence_checksum' => hash('sha256', 'synthetic employee registration'),
+    ], $headers)->assertCreated()->assertJsonPath('data.status', 'onboarding');
+    $employeeId = (string) $employee->json('data.id');
+    Auth::forgetGuards();
+    $this->postJson('/api/v1/operations/employees/'.$employeeId.'/transitions', [
+        'event_key' => 'fresh-m4-activate-'.Str::uuid7(),
+        'to_status' => 'active',
+        'reason_code' => 'synthetic_activation',
+        'evidence_checksum' => hash('sha256', 'synthetic employee activation'),
+        'occurred_at' => now()->toIso8601String(),
+    ], $headers)->assertOk()->assertJsonPath('data.status', 'active');
+
+    // Use the genuine governed document actions and separate synthetic
+    // platform maker/checker. No direct approval or artifact rows are inserted.
+    $maker = User::query()->create([
+        'name' => 'Synthetic Document Maker',
+        'email' => 'm4-maker@example.test',
+        'password' => Str::random(48),
+        'platform_role' => 'platform_document_admin',
+        'status' => 'active',
+        'email_verified_at' => now(),
+        'platform_mfa_verified_at' => now(),
+    ]);
+    $checker = User::query()->create([
+        'name' => 'Synthetic Document Checker',
+        'email' => 'm4-checker@example.test',
+        'password' => Str::random(48),
+        'platform_role' => 'platform_super_admin',
+        'status' => 'active',
+        'email_verified_at' => now(),
+        'platform_mfa_verified_at' => now(),
+    ]);
+    $scope = app(PostgresTenantScope::class);
+    $tenantContext = app(TenantContext::class);
+    $enterScope = function () use ($scope, $tenantContext, $tenantId, $institution, $campus): void {
+        $scope->clear();
+        $tenantContext->clear();
+        $scope->activate($tenantId);
+        $tenantContext->initialize($tenantId, $institution['id'], $campus['id']);
+    };
+    $leaveScope = function () use ($scope, $tenantContext): void {
+        $scope->clear();
+        $tenantContext->clear();
+    };
+
+    foreach ([
+        ['kind' => 'student', 'subject' => $studentId, 'field' => 'student_id', 'number' => 'STU-2026-27-00001',
+            'cards' => '/api/v1/sis/digital-id-cards', 'templates' => '/api/v1/sis/digital-id-card-templates'],
+        ['kind' => 'staff', 'subject' => $employeeId, 'field' => 'employee_id', 'number' => 'M4-EMP-00001',
+            'cards' => '/api/v1/operations/staff-digital-id-cards', 'templates' => '/api/v1/operations/staff-digital-id-card-templates'],
+    ] as $journey) {
+        $kind = $journey['kind'];
+        $cards = $journey['cards'];
+        $templates = $journey['templates'];
+        $enterScope();
+        try {
+            $documents = app(GovernedDocumentOperations::class);
+            $template = $documents->stageTemplate($maker, [
+                'template_key' => 'm4-fresh-tenant-'.$kind.'-template',
+                'version' => 1,
+                'document_type' => $kind.'_id',
+                'locale' => 'en',
+                'page_profile' => 'label',
+                'allowed_formats' => ['pdf'],
+                'required_fields' => [$kind === 'student' ? 'student_number' : 'employee_number'],
+                'digital_id_artwork' => 'preskool-blue',
+                'layout_checksum' => hash('sha256', DigitalIdPdfRenderer::LAYOUT),
+                'policy_checksum' => hash('sha256', 'synthetic m4 policy'),
+            ])['data'];
+            $templateId = (string) $template->id;
+            expect($template->status)->toBe('staged');
+        } finally {
+            $leaveScope();
+        }
+        Auth::forgetGuards();
+        $this->getJson($templates, $headers)->assertOk()->assertJsonMissing(['id' => $templateId]);
+        $enterScope();
+        try {
+            expect(app(GovernedDocumentOperations::class)->approveTemplate(
+                $checker, $templateId, hash('sha256', 'synthetic m4 template approval'),
+            )->status)->toBe('approved');
+        } finally {
+            $leaveScope();
+        }
+        Auth::forgetGuards();
+        $this->getJson($templates, $headers)->assertOk()->assertJsonFragment(['id' => $templateId]);
+        $issue = [
+            $journey['field'] => $journey['subject'],
+            'template_id' => $templateId,
+            'valid_until' => now()->addYear()->toDateString(),
+        ];
+        $issueHeaders = [...$headers, 'Idempotency-Key' => 'm4-fresh-issue-'.Str::uuid7()];
+        Auth::forgetGuards();
+        $card = $this->postJson($cards, $issue, $issueHeaders)->assertCreated()
+            ->assertJsonPath('data.status', 'active')->assertJsonMissingPath('data.qr_payload');
+        $cardId = (string) $card->json('data.id');
+        Auth::forgetGuards();
+        $this->postJson($cards, $issue, $issueHeaders)->assertOk()
+            ->assertJsonPath('data.id', $cardId)->assertJsonPath('replayed', true);
+        Auth::forgetGuards();
+        $this->getJson($cards, $headers)->assertOk()->assertJsonPath('total', 1)
+            ->assertJsonPath('data.0.id', $cardId)->assertJsonPath('data.0.subject_number', $journey['number'])
+            ->assertJsonStructure(['data' => [['qr_released_at', 'subject_number', 'status']]])
+            ->assertJsonPath('data.0.qr_released_at', null)
+            ->assertJsonMissingPath('data.0.qr_payload')->assertJsonMissingPath('data.0.qr_token');
+        $printHeaders = [...$headers, 'Idempotency-Key' => 'm4-fresh-print-'.Str::uuid7()];
+        Auth::forgetGuards();
+        $this->postJson($cards.'/'.$cardId.'/print', [], $printHeaders)->assertStatus(409);
+        $releaseHeaders = [...$headers, 'Idempotency-Key' => 'm4-fresh-release-'.Str::uuid7()];
+        Auth::forgetGuards();
+        $release = $this->postJson($cards.'/'.$cardId.'/qr-release', [], $releaseHeaders)->assertOk();
+        expect(strtolower((string) $release->headers->get('cache-control')))->toContain('no-store');
+        $qr = (string) $release->json('data.qr_payload');
+        expect($qr)->not->toBeEmpty();
+        Auth::forgetGuards();
+        $this->postJson($cards.'/'.$cardId.'/qr-release', [], $releaseHeaders)->assertOk()
+            ->assertJsonPath('data.qr_payload', $qr)->assertJsonPath('replayed', true);
+        Auth::forgetGuards();
+        $this->postJson($cards.'/qr-verify', ['qr_payload' => $qr], $headers)->assertOk()->assertExactJson(['valid' => true]);
+        Auth::forgetGuards();
+        $print = $this->postJson($cards.'/'.$cardId.'/print', [], $printHeaders)->assertAccepted()
+            ->assertJsonPath('data.status', 'queued');
+        $renderId = (string) $print->json('data.render_id');
+        Auth::forgetGuards();
+        $this->postJson($cards.'/'.$cardId.'/print', [], $printHeaders)->assertOk()
+            ->assertJsonPath('data.render_id', $renderId)->assertJsonPath('replayed', true);
+        $view = $cards.'/'.$cardId.'/renders/'.$renderId.'/print';
+        $download = $cards.'/'.$cardId.'/renders/'.$renderId.'/download';
+        Auth::forgetGuards();
+        $this->get($view, $headers)->assertStatus(409);
+
+        // Execute the same queued job implementation in the isolated test
+        // transaction; the canonical runtime gate separately proves the worker.
+        $leaveScope();
+        app()->call([new RenderDigitalId($tenantId, $institution['id'], $renderId, $kind), 'handle']);
+        Auth::forgetGuards();
+        $this->get($download, $headers)->assertStatus(409);
+        $enterScope();
+        try {
+            $artifact = DB::table('tenant_document_artifacts')->where('render_job_id', $renderId)->firstOrFail();
+            expect($artifact->status)->toBe('quarantined');
+            $pdf = Storage::disk('local')->get('digital-id/'.$tenantId.'/'.$renderId.'.pdf');
+            expect($pdf)->toBeString()->toStartWith('%PDF-')
+                ->and(hash('sha256', (string) $pdf))->toBe($artifact->content_checksum);
+            expect(app(GovernedDocumentOperations::class)->approveRelease(
+                $checker, (string) $artifact->id, hash('sha256', 'synthetic m4 artifact approval'),
+            )->status)->toBe('released');
+        } finally {
+            $leaveScope();
+        }
+        Auth::forgetGuards();
+        $this->postJson($cards.'/'.$cardId.'/print', [], $printHeaders)->assertOk()
+            ->assertJsonPath('data.render_id', $renderId)->assertJsonPath('data.status', 'rendered');
+        Auth::forgetGuards();
+        $this->get($view, $headers)->assertOk()
+            ->assertSee('id="digital-id-pdf"', false)
+            ->assertSee('data:application/pdf;base64,'.base64_encode((string) $pdf), false)
+            ->assertHeader('cache-control', 'no-store, private');
+        Auth::forgetGuards();
+        $this->get($download, $headers)->assertOk()->assertHeader('content-type', 'application/pdf')
+            ->assertHeader('cache-control', 'no-store, private')->assertContent((string) $pdf);
+
+        $bulkHeaders = [...$headers, 'Idempotency-Key' => 'm4-fresh-bulk-'.Str::uuid7()];
+        Auth::forgetGuards();
+        $bulk = $this->postJson($cards.'/bulk-print', ['card_ids' => [$cardId]], $bulkHeaders)->assertAccepted();
+        Auth::forgetGuards();
+        $this->postJson($cards.'/bulk-print', ['card_ids' => [$cardId]], $bulkHeaders)->assertOk()
+            ->assertJsonPath('data.0.render_id', $bulk->json('data.0.render_id'))->assertJsonPath('replayed', true);
+        Auth::forgetGuards();
+        $this->postJson($cards, $issue, [...$headers, 'Idempotency-Key' => 'm4-fresh-replace-'.Str::uuid7()])
+            ->assertCreated();
+        Auth::forgetGuards();
+        $this->postJson($cards.'/qr-verify', ['qr_payload' => $qr], $headers)->assertOk()->assertExactJson(['valid' => false]);
+        Auth::forgetGuards();
+        $this->get($download, $headers)->assertStatus(409);
+    }
+    $enterScope();
+    try {
+        foreach (['students', 'employees', 'households', 'guardians', 'enrollments'] as $table) {
+            $this->assertDatabaseCount($table, 1);
+        }
+        foreach (['student_digital_id_cards', 'staff_digital_id_cards'] as $table) {
+            $this->assertDatabaseCount($table, 2);
+            $this->assertDatabaseHas($table, ['status' => 'replaced']);
+            $this->assertDatabaseHas($table, ['status' => 'active']);
+        }
+        foreach (['legacy_record_links', 'tenant_import_plans', 'tenant_import_batches'] as $table) {
+            $this->assertDatabaseCount($table, 0);
+        }
+    } finally {
+        $leaveScope();
     }
 });
