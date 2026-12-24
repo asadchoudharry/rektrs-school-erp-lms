@@ -14,7 +14,7 @@ const tenantTables = new Set();
 
 for (const migration of migrations) {
   const source = await readFile(new URL(migration, migrationDirectory), "utf8");
-  for (const table of tenantTablesIn(source)) tenantTables.add(table);
+  for (const table of tenantTablesIn(source, migration)) tenantTables.add(table);
 }
 
 if (tenantTables.size === 0) {

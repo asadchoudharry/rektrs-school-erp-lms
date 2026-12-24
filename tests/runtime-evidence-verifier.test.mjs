@@ -247,3 +247,23 @@ test("source manifest includes both loop-declared Digital ID print batch tables"
   assert.ok(tenantTables.includes("student_digital_id_print_batches"));
   assert.ok(tenantTables.includes("staff_digital_id_print_batches"));
 });
+
+test("a missing helper-created tenant table is rejected despite valid remaining policies", async () => {
+  const directory = await makeEvidence({
+    "rls-policy-inventory.txt": rlsInventory.split("\n")
+      .filter((line) => !line.startsWith("cafeteria_menus|")).join("\n"),
+  });
+  const verification = verify(directory);
+  assert.notEqual(verification.status, 0);
+  assert.match(verification.stderr, /exact tenant-table source manifest/);
+});
+
+test("an unexpected tenant table is rejected even with a valid canonical policy", async () => {
+  const directory = await makeEvidence({
+    "rls-policy-inventory.txt": rlsInventory +
+      `unexpected_tenant_table|t|t|1|tenant_isolation|PERMISSIVE|ALL|${canonicalPolicy}|${canonicalPolicy}\n`,
+  });
+  const verification = verify(directory);
+  assert.notEqual(verification.status, 0);
+  assert.match(verification.stderr, /exact tenant-table source manifest/);
+});

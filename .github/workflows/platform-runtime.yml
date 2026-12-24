@@ -12,6 +12,7 @@ on:
       - "scripts/runtime-acceptance.sh"
       - "scripts/verify-runtime-evidence.sh"
       - "scripts/expected-tenant-tables.mjs"
+      - "scripts/tenant-table-inventory.mjs"
       - ".github/workflows/platform-runtime.yml"
   push:
     branches: [main, staging, "chatgpt/**"]
@@ -24,6 +25,7 @@ on:
       - "scripts/runtime-acceptance.sh"
       - "scripts/verify-runtime-evidence.sh"
       - "scripts/expected-tenant-tables.mjs"
+      - "scripts/tenant-table-inventory.mjs"
       - ".github/workflows/platform-runtime.yml"
   workflow_dispatch:
 

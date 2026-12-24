@@ -57,7 +57,7 @@ final class DocumentCenterController extends Controller
     {
         $result = $operations->captureSnapshot($request->user(), $request->validate([
             'snapshot_key' => ['required', 'string', 'min:16', 'max:180'],
-            'domain' => ['required', Rule::in(['students', 'finance', 'attendance', 'exams', 'lms', 'hr', 'inventory'])],
+            'domain' => ['required', Rule::in(['students', 'finance', 'attendance', 'exams', 'lms', 'hr', 'inventory', 'accreditation'])],
             'purpose' => ['required', 'string', 'min:3', 'max:80'],
             'data_classification' => ['required', Rule::in(['internal', 'confidential', 'restricted'])],
             'subject_scope_hash' => ['required', 'regex:/^[a-f0-9]{64}$/'],
