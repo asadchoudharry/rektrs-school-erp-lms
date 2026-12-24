@@ -45,7 +45,11 @@ RUN composer install \
     --no-scripts
 
 FROM php-base AS development
+# Keep the full Pest suite within a bounded CLI budget; production is unchanged.
+RUN printf '%s\n' 'memory_limit=512M' > "$PHP_INI_DIR/conf.d/zz-acceptance-memory.ini"
 COPY apps/platform ./
+# The aggregate wiring tests resolve repository-level scripts above /app.
+COPY scripts/acceptance/ /scripts/acceptance/
 COPY --from=dependencies /app/vendor ./vendor
 COPY --from=assets /build/public/build ./public/build
 RUN test -f .env || cp .env.example .env
