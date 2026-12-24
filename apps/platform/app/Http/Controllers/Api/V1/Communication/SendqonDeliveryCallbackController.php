@@ -40,9 +40,7 @@ final class SendqonDeliveryCallbackController extends Controller
             $permissions = $membership->getAttribute('permissions');
             abort_unless(is_array($permissions) && array_values($permissions) === ['communications.delivery_events.ingest'], 403);
             $token = $actor->currentAccessToken();
-            abort_unless($token instanceof PersonalAccessToken && $token->name === 'sendqon-delivery-'.$credentialProfile->getKey()
-                && $token->can('tenant:'.$context->tenantId())
-                && $token->can('communications.delivery_events.ingest'), 403);
+            abort_unless($this->hasDeliveryAccess($token, (string) $credentialProfile->getKey(), $context->tenantId()), 403);
             abort_unless($credentialProfile->encrypted_credentials !== null, 422);
             $verifier = new ProfileBoundSendqonReceiptVerifier($profile, (int) $input['configuration_version']);
             $result = $reconcile->handle($actor, SendqonSmsProfile::CODE, $input['payload'], $input['signature'], $verifier);
@@ -52,5 +50,13 @@ final class SendqonDeliveryCallbackController extends Controller
                 'meta' => ['replayed' => $result['replayed'], 'applied' => $result['applied']],
             ]);
         }, attempts: 3);
+    }
+
+    private function hasDeliveryAccess(mixed $token, string $profileId, string $tenantId): bool
+    {
+        return $token instanceof PersonalAccessToken
+            && $token->name === 'sendqon-delivery-'.$profileId
+            && $token->can('tenant:'.$tenantId)
+            && $token->can('communications.delivery_events.ingest');
     }
 }
