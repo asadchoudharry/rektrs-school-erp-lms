@@ -124,6 +124,7 @@ it('renders a private PDF artifact with SHA-256 through the registered receipt w
         ->and($job->artifact_disk)->toBe('local')
         ->and($job->artifact_mime)->toBe('application/pdf')
         ->and(str_starts_with($content, '%PDF-1.4'))->toBeTrue()
+        ->and($content)->toContain('Date: 2026-01-02 03:04')
         ->and(strlen($content))->toBe((int) $job->artifact_size_bytes)
         ->and(hash('sha256', $content))->toBe($job->artifact_checksum);
 });
@@ -194,7 +195,7 @@ function createReadyFinanceReceiptForTest(array $runtime, string $suffix): Finan
         'amount_minor' => 25000,
         'unallocated_minor' => 25000,
         'status' => 'posted',
-        'received_at' => now(),
+        'received_at' => '2026-01-02 03:04:00',
         'received_by' => $runtime['actor']->getKey(),
     ]);
     $job = app(QueueFinanceReceipt::class)->handle($runtime['actor'], $payment, [

@@ -7,6 +7,7 @@ use App\Domain\ControlPlane\Models\AuditEvent;
 use App\Domain\Finance\Models\FinancePayment;
 use App\Domain\Finance\Models\FinanceReceiptJob;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
@@ -69,7 +70,7 @@ final class DownloadFinanceReceipt
                 'aggregate_type' => 'finance_receipt_job',
                 'aggregate_id' => $job->getKey(),
                 'after' => ['status' => 'ready', 'checksum' => $job->artifact_checksum, 'size_bytes' => $job->artifact_size_bytes],
-                'metadata' => ['purpose' => $job->purpose, 'expires_at' => $job->expires_at?->toIso8601String()],
+                'metadata' => ['purpose' => $job->purpose, 'expires_at' => CarbonImmutable::parse($job->expires_at)->toIso8601String()],
                 'occurred_at' => now(),
             ]);
             $number = preg_replace('/[^A-Za-z0-9._-]/', '-', $payment->receipt_number);

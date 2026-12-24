@@ -6,6 +6,7 @@ use App\Domain\Finance\Contracts\FinanceReceiptRenderer;
 use App\Domain\Finance\Models\FamilyAccount;
 use App\Domain\Finance\Models\FinancePayment;
 use App\Domain\Finance\Models\FinanceReceiptJob;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
@@ -42,7 +43,7 @@ final class PrivateFinanceReceiptRenderer implements FinanceReceiptRenderer
             [$school, 15],
             ['PAYMENT RECEIPT', 12],
             ['Receipt: '.$payment->receipt_number, 10],
-            ['Date: '.($payment->received_at?->format('Y-m-d H:i') ?? (string) $payment->received_at), 9],
+            ['Date: '.CarbonImmutable::parse($payment->received_at)->format('Y-m-d H:i'), 9],
             ['Family account: '.$account->account_number, 9],
             ['Payment channel: '.strtoupper(str_replace('_', ' ', $payment->channel)), 9],
             ['Provider: '.$payment->provider, 9],
