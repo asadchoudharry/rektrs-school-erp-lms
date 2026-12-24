@@ -8,6 +8,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Laravel\Sanctum\Contracts\HasAbilities;
 
 final class CommunicationDeliveryReceiptQueryController extends Controller
 {
@@ -20,9 +21,7 @@ final class CommunicationDeliveryReceiptQueryController extends Controller
 
         $token = $actor->currentAccessToken();
         abort_unless(
-            $token
-                && $token->can('tenant:'.$context->tenantId())
-                && $token->can('tenant:access'),
+            $this->hasTenantAccess($token, $context->tenantId()),
             403,
         );
         abort_unless(
@@ -101,5 +100,12 @@ final class CommunicationDeliveryReceiptQueryController extends Controller
                 'last_page' => $page->lastPage(),
             ],
         ]);
+    }
+
+    private function hasTenantAccess(mixed $token, string $tenantId): bool
+    {
+        return $token instanceof HasAbilities
+            && $token->can('tenant:'.$tenantId)
+            && $token->can('tenant:access');
     }
 }
