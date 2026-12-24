@@ -1,0 +1,3 @@
+# M2 Sports slice 2
+
+Backend source candidate. Adds sporting events, competition entries (one existing team per named event entry), and team practice schedules. Reuses Slice 1 institution scope, read/create permissions, idempotency and audit. Events select an existing sport; competition and practice derive sport from existing team. Practice overlap prohibited per team; adjacent windows permitted. Explicit offset timestamps required. No seed, legacy import, external provider or frontend. Vendor sports.html and detailed FC-4 still unavailable in prior lane evidence; competition cardinality, venue, results, cancellation and recurrence policies are not inferred as vendor requirements. Supervisor canonical gate and role acceptance pending; no local runtime evidence claimed.

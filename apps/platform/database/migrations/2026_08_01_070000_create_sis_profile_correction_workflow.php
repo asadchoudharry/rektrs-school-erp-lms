@@ -4,7 +4,6 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use RuntimeException;
 
 return new class extends Migration
 {
@@ -56,15 +55,15 @@ return new class extends Migration
         }
 
         DB::statement(
-            "CREATE UNIQUE INDEX sis_profile_correction_one_pending_student " .
+            'CREATE UNIQUE INDEX sis_profile_correction_one_pending_student '.
             "ON sis_profile_correction_requests (tenant_id, student_id) WHERE status = 'pending'",
         );
         DB::statement('ALTER TABLE sis_profile_correction_requests ENABLE ROW LEVEL SECURITY');
         DB::statement('ALTER TABLE sis_profile_correction_requests FORCE ROW LEVEL SECURITY');
         DB::statement(
-            'CREATE POLICY tenant_isolation ON sis_profile_correction_requests ' .
-            'AS PERMISSIVE FOR ALL ' .
-            "USING (tenant_id::text = nullif(current_setting('app.tenant_id', true), '')) " .
+            'CREATE POLICY tenant_isolation ON sis_profile_correction_requests '.
+            'AS PERMISSIVE FOR ALL '.
+            "USING (tenant_id::text = nullif(current_setting('app.tenant_id', true), '')) ".
             "WITH CHECK (tenant_id::text = nullif(current_setting('app.tenant_id', true), ''))",
         );
     }

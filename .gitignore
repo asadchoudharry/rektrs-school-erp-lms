@@ -41,7 +41,7 @@ next-env.d.ts
 /dist/
 /.wrangler/
 /.sites-runtime/
-/artifacts/runtime-acceptance/
+/artifacts/runtime-acceptance/\n/artifacts/legacy-migration/
 /backups/
 /outputs/
 /work/

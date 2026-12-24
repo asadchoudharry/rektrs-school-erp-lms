@@ -42,3 +42,7 @@ verification.
 | Vendor/Service Provider | Master rebuild specification | specified; source verification pending |
 | Government/Regulator/Accreditation Auditor | Master rebuild specification | specified; source verification pending |
 | Custom tenant-defined role | Master rebuild specification | specified; source verification pending |
+
+## Rewards permissions
+
+Institution administrators: rewards.points.read, rewards.points.award, rewards.badges.read, rewards.badges.manage, rewards.badges.award, rewards.leaderboard.read. Teachers: rewards.points.award and rewards.badges.award only for active assigned sections. Explicit membership permissions remain mandatory; no existing membership is automatically elevated. Other roles have no rewards authority in this slice.

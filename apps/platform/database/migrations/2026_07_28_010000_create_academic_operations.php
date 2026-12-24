@@ -235,9 +235,9 @@ return new class extends Migration
 
         if (DB::getDriverName() === 'pgsql') {
             DB::statement(
-                "CREATE UNIQUE INDEX attendance_registers_daily_unique ".
-                "ON attendance_registers (tenant_id, academic_section_id, attendance_on, scope) ".
-                "WHERE subject_offering_id IS NULL",
+                'CREATE UNIQUE INDEX attendance_registers_daily_unique '.
+                'ON attendance_registers (tenant_id, academic_section_id, attendance_on, scope) '.
+                'WHERE subject_offering_id IS NULL',
             );
 
             foreach ($this->tenantTables() as $table) {

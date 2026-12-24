@@ -18,6 +18,7 @@ final class ConvertAcceptedAdmissionRequest extends FormRequest
             && $user->can('finance.family_accounts.manage');
     }
 
+    /** @return array<string, mixed> */
     public function rules(): array
     {
         $context = app(TenantContext::class);

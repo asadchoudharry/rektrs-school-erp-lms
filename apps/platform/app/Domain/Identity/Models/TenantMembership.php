@@ -3,8 +3,8 @@
 namespace App\Domain\Identity\Models;
 
 use App\Domain\Shared\Models\TenantModel;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 final class TenantMembership extends TenantModel
 {

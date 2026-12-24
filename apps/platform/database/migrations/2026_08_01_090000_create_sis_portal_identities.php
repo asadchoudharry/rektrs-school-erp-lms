@@ -36,7 +36,7 @@ return new class extends Migration
             DB::statement('ALTER TABLE sis_portal_identities ENABLE ROW LEVEL SECURITY');
             DB::statement('ALTER TABLE sis_portal_identities FORCE ROW LEVEL SECURITY');
             DB::statement(
-                "CREATE POLICY tenant_isolation ON sis_portal_identities ".
+                'CREATE POLICY tenant_isolation ON sis_portal_identities '.
                 "USING (tenant_id::text = current_setting('app.tenant_id', true)) ".
                 "WITH CHECK (tenant_id::text = current_setting('app.tenant_id', true))",
             );

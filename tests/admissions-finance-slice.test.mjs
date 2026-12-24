@@ -232,7 +232,7 @@ test("product exposes interactive Phase 5 workflows and honest acceptance bounda
   assert.match(delivery, /Admissions, fees, payments & finance/);
   assert.match(deliveryWorkspace, /PHASE 6 LMS, LIVE CLASS & COMMUNICATION SLICE/i);
   assert.match(delivery, /title: "Admissions, fees, payments & finance"[\s\S]*status: "In progress"/);
-  assert.match(acceptance, /source controls are implemented and executable runtime acceptance is pending/i);
+  assert.match(acceptance, /Phase 5 is \*\*in progress[\s\S]*acceptance remain pending/i);
   assert.match(adr, /append-only/i);
   assert.match(acceptance, /Pending PostgreSQL\/Pest\/RLS/);
 });

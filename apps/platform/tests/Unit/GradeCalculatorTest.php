@@ -3,7 +3,7 @@
 use App\Domain\AcademicOperations\Support\GradeCalculator;
 
 test('grade calculator uses scaled integers and inclusive boundaries', function (): void {
-    $calculator = new GradeCalculator();
+    $calculator = new GradeCalculator;
     $bands = [
         ['code' => 'A+', 'min_basis_points' => 9000, 'points_scaled' => 400],
         ['code' => 'A', 'min_basis_points' => 8000, 'points_scaled' => 360],
@@ -28,7 +28,7 @@ test('grade calculator uses scaled integers and inclusive boundaries', function 
 });
 
 test('grade calculator rejects excess marks and excessive precision', function (): void {
-    $calculator = new GradeCalculator();
+    $calculator = new GradeCalculator;
     $bands = [['code' => 'F', 'min_basis_points' => 0]];
 
     expect(fn () => $calculator->calculate('100.01', '100.00', $bands))

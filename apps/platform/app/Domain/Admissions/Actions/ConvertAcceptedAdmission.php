@@ -29,7 +29,7 @@ final class ConvertAcceptedAdmission
     ) {}
 
     /**
-     * @param array<string, mixed> $input
+     * @param  array<string, mixed>  $input
      * @return array{conversion:AdmissionEnrollmentConversion,application:AdmissionApplication,household:Household,guardian:Guardian,student:Student,enrollment:Enrollment,family_account:FamilyAccount,replayed:bool}
      */
     public function handle(

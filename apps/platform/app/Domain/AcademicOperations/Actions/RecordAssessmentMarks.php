@@ -16,12 +16,10 @@ use Illuminate\Validation\ValidationException;
 
 final class RecordAssessmentMarks
 {
-    public function __construct(private readonly GradeCalculator $calculator)
-    {
-    }
+    public function __construct(private readonly GradeCalculator $calculator) {}
 
     /**
-     * @param list<array<string, mixed>> $rows
+     * @param  list<array<string, mixed>>  $rows
      * @return list<AssessmentResult>
      */
     public function handle(User $actor, ExamAssessment $assessment, array $rows): array

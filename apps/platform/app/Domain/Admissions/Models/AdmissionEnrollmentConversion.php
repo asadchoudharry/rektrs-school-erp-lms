@@ -14,6 +14,7 @@ final class AdmissionEnrollmentConversion extends TenantModel
         ];
     }
 
+    /** @return BelongsTo<AdmissionApplication, $this> */
     public function application(): BelongsTo
     {
         return $this->belongsTo(AdmissionApplication::class, 'admission_application_id');

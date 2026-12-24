@@ -25,4 +25,3 @@ final class TenantResource extends JsonResource
         ];
     }
 }
-

@@ -2,13 +2,16 @@
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 uses(RefreshDatabase::class);
 
 /** @param array<string, mixed> $context */
 function academicSisEnrollmentSequence(array $context, string $code, string $prefix): string
 {
-    $id = (string) \Illuminate\Support\Str::uuid7();
+    activateTestTenantContext($context);
+
+    $id = (string) Str::uuid7();
     DB::table('tenant_number_sequences')->insert([
         'id' => $id,
         'tenant_id' => $context['tenant_id'],
@@ -44,6 +47,7 @@ it('creates an academic session in the active campus context', function (): void
         ->assertJsonPath('data.attributes.code', '2026-27')
         ->assertJsonPath('data.attributes.is_current', true);
 
+    activateTestTenantContext($context);
     $this->assertDatabaseHas('audit_events', [
         'tenant_id' => $context['tenant_id'],
         'action' => 'academics.session.created',
@@ -98,6 +102,7 @@ it('enrolls, promotes and transitions a student idempotently without erasing his
         ->assertOk()
         ->assertJsonPath('data.id', $studentId);
 
+    activateTestTenantContext($context);
     $this->assertDatabaseCount('households', 1);
     $this->assertDatabaseCount('guardians', 1);
     $this->assertDatabaseCount('students', 1);
@@ -140,6 +145,7 @@ it('enrolls, promotes and transitions a student idempotently without erasing his
     $currentEnrollmentId = $promoted->json('data.attributes.active_enrollment.id');
     $currentEnrollmentVersion = $promoted->json('data.attributes.active_enrollment.version');
 
+    activateTestTenantContext($context);
     $this->assertDatabaseCount('enrollments', 2);
     $this->assertDatabaseHas('student_lifecycle_events', [
         'student_id' => $studentId,
@@ -149,6 +155,23 @@ it('enrolls, promotes and transitions a student idempotently without erasing his
         'tenant_id' => $context['tenant_id'],
         'action' => 'sis.student.promoted',
         'aggregate_id' => $studentId,
+    ]);
+
+    $targetSectionId = (string) Str::uuid7();
+    $academicClassId = (string) DB::table('academic_sections')
+        ->where('id', $context['section_id'])
+        ->value('academic_class_id');
+    DB::table('academic_sections')->insert([
+        'id' => $targetSectionId,
+        'tenant_id' => $context['tenant_id'],
+        'campus_id' => $context['campus_id'],
+        'academic_class_id' => $academicClassId,
+        'code' => 'B',
+        'name' => 'Section B',
+        'capacity' => 35,
+        'status' => 'active',
+        'created_at' => now(),
+        'updated_at' => now(),
     ]);
 
     $targetSessionId = $next->json('data.id');
@@ -161,9 +184,9 @@ it('enrolls, promotes and transitions a student idempotently without erasing his
         'expected_enrollment_version' => $currentEnrollmentVersion,
         'target_campus_id' => $context['campus_id'],
         'target_academic_session_id' => $targetSessionId,
-        'target_academic_section_id' => $context['section_id'],
+        'target_academic_section_id' => $targetSectionId,
         'effective_on' => '2027-09-01',
-        'roll_number' => '07-A-02',
+        'roll_number' => '07-B-02',
         'reason' => 'Approved section transfer',
     ];
 
@@ -200,6 +223,7 @@ it('enrolls, promotes and transitions a student idempotently without erasing his
         ->assertJsonPath('data.attributes.status', 'withdrawn')
         ->assertJsonPath('data.attributes.active_enrollment', null);
 
+    activateTestTenantContext($context);
     $withdrawnEnrollment = DB::table('enrollments')
         ->where('student_id', $studentId)
         ->where('status', 'withdrawn')
@@ -212,9 +236,9 @@ it('enrolls, promotes and transitions a student idempotently without erasing his
             'expected_enrollment_version' => $withdrawnEnrollment->version,
             'target_campus_id' => $context['campus_id'],
             'target_academic_session_id' => $targetSessionId,
-            'target_academic_section_id' => $context['section_id'],
+            'target_academic_section_id' => $targetSectionId,
             'effective_on' => '2027-11-01',
-            'roll_number' => '07-A-03',
+            'roll_number' => '07-B-03',
             'reason' => 'Approved return',
         ],
         [
@@ -225,6 +249,7 @@ it('enrolls, promotes and transitions a student idempotently without erasing his
         ->assertCreated()
         ->assertJsonPath('data.attributes.status', 'active');
 
+    activateTestTenantContext($context);
     $readmittedEnrollment = DB::table('enrollments')
         ->where('student_id', $studentId)
         ->where('status', 'active')
@@ -247,6 +272,7 @@ it('enrolls, promotes and transitions a student idempotently without erasing his
         ->assertJsonPath('data.attributes.status', 'graduated')
         ->assertJsonPath('data.attributes.active_enrollment', null);
 
+    activateTestTenantContext($context);
     $this->assertDatabaseCount('enrollments', 4);
     $this->assertDatabaseCount('sis_student_lifecycle_operation_receipts', 5);
     foreach (['transferred', 'withdrawn', 'readmitted', 'graduated'] as $eventType) {

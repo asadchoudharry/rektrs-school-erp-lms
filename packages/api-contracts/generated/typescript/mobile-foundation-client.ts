@@ -144,7 +144,7 @@ export class MobileFoundationClient {
   constructor(
     private readonly baseUrl: string,
     private readonly context: MobileApiContext,
-    private readonly transport: typeof fetch = fetch,
+    private readonly transport: typeof fetch = (input, init) => globalThis.fetch(input, init),
   ) {}
 
   getOverview(): Promise<MobileOverviewDocument> {

@@ -59,7 +59,9 @@ final class StudentDirectoryController extends Controller
             ->where('institution_id', app(TenantContext::class)->institutionId())
             ->where('alias_student_id', $student)
             ->first();
-        $resolvedStudentId = $alias?->canonical_student_id ?? $student;
+        $resolvedStudentId = $alias instanceof StudentIdentityAlias
+            ? (string) $alias->canonical_student_id
+            : $student;
         $record = Student::query()
             ->where('institution_id', app(TenantContext::class)->institutionId())
             ->with([

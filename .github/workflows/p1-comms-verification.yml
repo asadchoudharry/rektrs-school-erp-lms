@@ -1,0 +1,40 @@
+name: P1 communications verification
+
+on:
+  push:
+    branches:
+      - chatgpt/p1-comms
+    paths:
+      - "apps/platform/**"
+      - "packages/api-contracts/**"
+      - "app/school-lms-communications-workspace.tsx"
+      - "tests/lms-communications-connected-vertical.test.mjs"
+      - ".github/workflows/p1-comms-verification.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: p1-comms-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  source-regression:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Execute connected vertical regression tests
+        run: node --test tests/lms-communications-connected-vertical.test.mjs
+
+  laravel-pint-phpstan-pest:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Execute Laravel Pint, Larastan and Pest against PostgreSQL and Valkey
+        run: |
+          set -euo pipefail
+          docker compose --project-name "p1-comms-${GITHUB_RUN_ID}" -f compose.runtime.yaml run --rm test

@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
-const [controller, routes, gates, openapi, webClient, dartClient, runtime, workspace, delivery, memory, audit] = await Promise.all([
+const [controller, routes, gates, openapi, webClient, dartClient, runtime, schoolSession, sharedSessionModal, workspace, delivery, memory, audit] = await Promise.all([
   read("../apps/platform/app/Http/Controllers/Api/V1/Release/ReleaseReadinessQueryController.php"),
   read("../apps/platform/routes/api.php"),
   read("../apps/platform/app/Providers/AppServiceProvider.php"),
@@ -11,6 +11,8 @@ const [controller, routes, gates, openapi, webClient, dartClient, runtime, works
   read("../packages/api-contracts/generated/typescript/release-readiness-client.ts"),
   read("../apps/mobile/lib/api/generated/release_readiness_api.dart"),
   read("../app/release-runtime.ts"),
+  read("../app/school-session.tsx"),
+  read("../app/shared-school-session-modal.tsx"),
   read("../app/release-workspace.tsx"),
   read("../app/delivery-workspace.tsx"),
   read("../docs/project-memory.json"),
@@ -37,8 +39,8 @@ test("seven release reads stay aligned across Laravel, OpenAPI, TypeScript and D
   for (const method of ["overview", "migrations", "evidence", "restores", "uat", "candidates", "cutovers"]) {
     assert.match(routes, new RegExp(`ReleaseReadinessQueryController::class, '${method}'`));
   }
-  assert.equal((openapi.match(/^      operationId:/gm) ?? []).length, 397);
-  assert.equal((openapi.match(/^    get:/gm) ?? []).length, 72);
+  assert.equal((openapi.match(/^      operationId:/gm) ?? []).length, 408);
+  assert.equal((openapi.match(/^    get:/gm) ?? []).length, 76);
 });
 
 test("release reads are staff-only, tenant-scoped and permission gated", () => {
@@ -66,10 +68,20 @@ test("release documents withhold checksum, actor, backup, command and provider s
   ]) assert.doesNotMatch(controller, new RegExp(`select\\(\\[[^\\]]*'${forbidden}'`, "s"));
 });
 
-test("connected release runtime is memory-only and never substitutes rehearsal rows", () => {
-  assert.match(runtime, /school-erp-web-release-governance/);
-  assert.match(runtime, /The issued token does not match the selected tenant/);
-  assert.doesNotMatch(runtime + workspace, /localStorage|sessionStorage|indexedDB/i);
+test("connected release governance reuses the memory-only shared school session and never substitutes rehearsal rows", () => {
+  assert.match(schoolSession, /school-erp-web-shared-session/);
+  assert.match(schoolSession, /The issued token does not match the selected school/);
+  assert.match(runtime, /releaseRuntimeFromSchoolSession\(session: SchoolSession\)/);
+  assert.match(runtime, /accessToken: session\.accessToken/);
+  assert.match(runtime, /tenantId: session\.tenantId/);
+  assert.match(runtime, /institutionId: session\.institutionId/);
+  assert.match(runtime, /campusId: session\.campusId/);
+  assert.match(workspace, /useSchoolSession/);
+  assert.match(workspace, /SharedSchoolSessionModal/);
+  assert.match(workspace, /releaseRuntimeFromSchoolSession\(session\)/);
+  assert.match(sharedSessionModal, /Context UUIDs are selected from the authenticated discovery response instead of being typed manually/);
+  assert.doesNotMatch(runtime + schoolSession + workspace, /localStorage|sessionStorage|indexedDB/i);
+  assert.doesNotMatch(workspace, /connectReleaseRuntime|ReleaseRuntimeCredentials|>Tenant UUID<|>Institution UUID<|Laravel API URL/);
   assert.match(workspace, /Promise\.allSettled/);
   assert.match(workspace, /Connected mode never substitutes rehearsal data/);
   assert.match(workspace, /This release view is not authorized/);
@@ -78,12 +90,18 @@ test("connected release runtime is memory-only and never substitutes rehearsal r
 });
 
 test("delivery truth separates source-connected progress from operational acceptance", () => {
-  assert.match(delivery, /397 operations · 72 reads/);
+  assert.match(delivery, /404 operations · 76 reads/);
   assert.match(delivery, /9 source-connected verticals/);
   assert.match(workspace, /9 \/ 9/);
   assert.match(workspace, /0 \/ 9/);
-  assert.match(memory, /"latest_verified_checkpoint": 61/);
-  assert.match(memory, /"id": "migration_release"[\s\S]*"read_api": "source_complete_vertical"[\s\S]*"connected_ui": "source_connected_partial"/);
-  assert.match(audit, /all nine indexed verticals now have source-connected runtime adapters/);
+  assert.match(memory, /"latest_verified_checkpoint": 72/);
+  const registry = JSON.parse(memory);
+  const setup = registry.modules.find((module) => module.id === "migration_release");
+  assert.equal(registry.project.data_strategy.mode, "fresh_saas");
+  assert.equal(registry.project.data_strategy.legacy_student_import, "disabled");
+  assert.equal(registry.project.data_strategy.legacy_related_data_import, "disabled");
+  assert.equal(setup.layers.read_api, "source_complete_fresh_platform_setup_owner_acceptance_pending");
+  assert.equal(setup.layers.connected_ui, "source_connected_platform_fresh_setup_owner_acceptance_pending");
+  assert.match(audit, /all nine indexed verticals have source-connected runtime adapters/);
   assert.match(audit, /zero modules have passed/);
 });

@@ -11,6 +11,8 @@ const [
   webClient,
   dartClient,
   webRuntime,
+  schoolSession,
+  sharedSessionModal,
   workspace,
   connectedFlutter,
   flutterHome,
@@ -25,6 +27,8 @@ const [
   read("../packages/api-contracts/generated/typescript/mobile-foundation-client.ts"),
   read("../apps/mobile/lib/api/generated/mobile_foundation_api.dart"),
   read("../app/mobile-runtime.ts"),
+  read("../app/school-session.tsx"),
+  read("../app/shared-school-session-modal.tsx"),
   read("../app/mobile-workspace.tsx"),
   read("../apps/mobile/lib/features/journeys/connected_mobile_workspace.dart"),
   read("../apps/mobile/lib/features/home/mobile_home_shell.dart"),
@@ -53,8 +57,8 @@ test("seven mobile reads stay aligned across Laravel, OpenAPI, TypeScript and Da
   for (const route of ["mobile/overview", "sync-state", "push-state", "handoffs-media", "mobile/journeys", "mobile/release-readiness"]) {
     assert.match(routes, new RegExp(route.replaceAll("/", "\\/")));
   }
-  assert.equal((openapi.match(/^      operationId:/gm) ?? []).length, 397);
-  assert.equal((openapi.match(/^    get:/gm) ?? []).length, 72);
+  assert.equal((openapi.match(/^      operationId:/gm) ?? []).length, 408);
+  assert.equal((openapi.match(/^    get:/gm) ?? []).length, 76);
 });
 
 test("mobile reads are user-owned, portal-aware and minimum disclosure", () => {
@@ -83,10 +87,20 @@ test("mobile permissions are explicitly defined instead of relying on undefined 
   ]) assert.match(gates, new RegExp(`'${ability.replaceAll(".", "\\.")}'`));
 });
 
-test("web mobile workspace uses memory-only runtime and never falls back after connection", () => {
-  assert.match(webRuntime, /accessToken: payload\.data\.attributes\.token/);
-  assert.doesNotMatch(webRuntime + workspace, /localStorage|sessionStorage|indexedDB/i);
-  assert.match(workspace, /Connect mobile control/);
+test("web mobile workspace reuses the memory-only shared school session and never falls back after connection", () => {
+  assert.match(schoolSession, /school-erp-web-shared-session/);
+  assert.match(webRuntime, /mobileRuntimeFromSchoolSession\(session: SchoolSession\)/);
+  assert.match(webRuntime, /accessToken: session\.accessToken/);
+  assert.match(webRuntime, /tenantId: session\.tenantId/);
+  assert.match(webRuntime, /institutionId: session\.institutionId/);
+  assert.match(webRuntime, /campusId: session\.campusId/);
+  assert.match(workspace, /useSchoolSession/);
+  assert.match(workspace, /SharedSchoolSessionModal/);
+  assert.match(workspace, /mobileRuntimeFromSchoolSession\(session\)/);
+  assert.match(workspace, /await disconnectSchool\(\)/);
+  assert.match(sharedSessionModal, /Context UUIDs are selected from the authenticated discovery response instead of being typed manually/);
+  assert.doesNotMatch(webRuntime + schoolSession + workspace, /localStorage|sessionStorage|indexedDB/i);
+  assert.doesNotMatch(workspace, /connectMobileRuntime|MobileRuntimeCredentials|>Tenant UUID<|>Institution UUID<|>Campus UUID<|Laravel API URL/);
   assert.match(workspace, /Connected mode never substitutes sample rows/);
   assert.match(workspace, /Promise\.allSettled/);
   for (const view of ["ConnectedMobileView", "getSyncState", "getPushState", "getHandoffsMedia", "getReleaseReadiness"]) {
@@ -107,9 +121,10 @@ test("Flutter has an injectable connected gateway and platform secure session va
 });
 
 test("delivery truth counts mobile as source-connected without claiming device acceptance", () => {
-  assert.match(delivery, /397 operations · 72 reads/);
+  assert.match(delivery, /404 operations · 76 reads/);
   assert.match(delivery, /9 source-connected verticals/);
-  assert.match(audit, /397 Laravel API operations/);
+  assert.match(audit, /404 Laravel API operations/);
   assert.match(audit, /Flutter mobile[\s\S]*Seven user-owned and role-scoped reads implemented[\s\S]*Partial connected source adapter/);
   assert.match(audit, /zero modules have passed/);
 });
+

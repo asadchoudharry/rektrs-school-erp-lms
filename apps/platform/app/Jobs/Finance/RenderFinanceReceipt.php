@@ -31,8 +31,7 @@ final class RenderFinanceReceipt implements ShouldQueue
         TenantContext $context,
         PostgresTenantScope $databaseScope,
         FinanceReceiptRenderer $renderer,
-    ): void
-    {
+    ): void {
         $context->initialize($this->tenantId, $this->institutionId, $this->campusId);
         $databaseScope->activate($this->tenantId);
 
@@ -41,6 +40,7 @@ final class RenderFinanceReceipt implements ShouldQueue
                 $job = FinanceReceiptJob::query()->lockForUpdate()->findOrFail($this->receiptJobId);
                 if ($job->expires_at?->isPast()) {
                     $job->update(['status' => 'expired', 'failure_code' => 'artifact_window_expired', 'failed_at' => now()]);
+
                     return;
                 }
                 if (! in_array($job->status, ['queued', 'retrying'], true)) {

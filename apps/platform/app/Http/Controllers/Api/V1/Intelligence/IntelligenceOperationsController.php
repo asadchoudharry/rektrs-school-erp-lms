@@ -2,12 +2,13 @@
 
 namespace App\Http\Controllers\Api\V1\Intelligence;
 
-use App\Domain\Intelligence\Actions\CreateLearnerRiskSignal;
 use App\Domain\Intelligence\Actions\ActivateInstitutionPack;
 use App\Domain\Intelligence\Actions\AuthorizeAiRetrieval;
 use App\Domain\Intelligence\Actions\ConfigureAiRuntimePolicy;
+use App\Domain\Intelligence\Actions\CreateLearnerRiskSignal;
 use App\Domain\Intelligence\Actions\DecideExtensionInstallation;
 use App\Domain\Intelligence\Actions\DecideExtensionPackage;
+use App\Domain\Intelligence\Actions\IssueVerifiableCredential;
 use App\Domain\Intelligence\Actions\RecordAiEvaluation;
 use App\Domain\Intelligence\Actions\RecordAiPromotionSuite;
 use App\Domain\Intelligence\Actions\RecordAnalyticsSnapshot;
@@ -16,7 +17,6 @@ use App\Domain\Intelligence\Actions\RegisterExtensionPackage;
 use App\Domain\Intelligence\Actions\RequestExtensionInstallation;
 use App\Domain\Intelligence\Actions\ReviewLearnerRiskSignal;
 use App\Domain\Intelligence\Actions\RunRoleAssistant;
-use App\Domain\Intelligence\Actions\IssueVerifiableCredential;
 use App\Domain\Intelligence\Models\AiAssistantProfile;
 use App\Domain\Intelligence\Models\AnalyticsMetricDefinition;
 use App\Domain\Intelligence\Models\ExtensionInstallation;
@@ -30,6 +30,7 @@ use App\Http\Requests\ConfigureAiRuntimePolicyRequest;
 use App\Http\Requests\CreateLearnerRiskSignalRequest;
 use App\Http\Requests\DecideExtensionInstallationRequest;
 use App\Http\Requests\DecideExtensionPackageRequest;
+use App\Http\Requests\IssueVerifiableCredentialRequest;
 use App\Http\Requests\RecordAiEvaluationRequest;
 use App\Http\Requests\RecordAiPromotionSuiteRequest;
 use App\Http\Requests\RecordAnalyticsSnapshotRequest;
@@ -38,7 +39,6 @@ use App\Http\Requests\RegisterExtensionPackageRequest;
 use App\Http\Requests\RequestExtensionInstallationRequest;
 use App\Http\Requests\ReviewLearnerRiskSignalRequest;
 use App\Http\Requests\RunRoleAssistantRequest;
-use App\Http\Requests\IssueVerifiableCredentialRequest;
 use Illuminate\Http\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 

@@ -10,8 +10,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\ConvertAcceptedAdmissionRequest;
 use App\Http\Requests\SubmitAdmissionApplicationRequest;
 use App\Http\Requests\TransitionAdmissionApplicationRequest;
-use App\Http\Resources\AdmissionEnrollmentConversionResource;
 use App\Http\Resources\AdmissionApplicationResource;
+use App\Http\Resources\AdmissionEnrollmentConversionResource;
 use Illuminate\Http\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 

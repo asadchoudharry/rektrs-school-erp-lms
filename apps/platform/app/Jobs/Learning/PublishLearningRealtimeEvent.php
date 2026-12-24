@@ -32,8 +32,7 @@ final class PublishLearningRealtimeEvent implements ShouldQueue
         TenantContext $context,
         PostgresTenantScope $databaseScope,
         LearningRealtimePublisher $publisher,
-    ): void
-    {
+    ): void {
         $context->initialize($this->tenantId, $this->institutionId, $this->campusId);
         $databaseScope->activate($this->tenantId);
 
@@ -42,6 +41,7 @@ final class PublishLearningRealtimeEvent implements ShouldQueue
                 $event = LearningRealtimeEvent::query()->lockForUpdate()->findOrFail($this->eventId);
                 if ($event->expires_at?->isPast()) {
                     $event->update(['status' => 'expired']);
+
                     return;
                 }
                 if (! in_array($event->status, ['queued', 'retrying'], true)) {

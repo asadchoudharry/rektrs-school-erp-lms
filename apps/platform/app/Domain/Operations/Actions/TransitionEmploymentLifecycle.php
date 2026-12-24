@@ -38,7 +38,7 @@ final class TransitionEmploymentLifecycle
             }
 
             $locked = Employee::query()->lockForUpdate()->findOrFail($employee->getKey());
-            if (!in_array($input['to_status'], self::ALLOWED[$locked->status] ?? [], true)) {
+            if (! in_array($input['to_status'], self::ALLOWED[$locked->status] ?? [], true)) {
                 throw ValidationException::withMessages([
                     'to_status' => "Employment cannot transition from {$locked->status} to {$input['to_status']}.",
                 ]);

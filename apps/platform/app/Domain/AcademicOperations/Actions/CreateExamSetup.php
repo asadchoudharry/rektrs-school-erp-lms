@@ -6,6 +6,7 @@ use App\Contracts\Tenancy\TenantContext;
 use App\Domain\AcademicOperations\Models\AssessmentExtension;
 use App\Domain\AcademicOperations\Models\Exam;
 use App\Domain\AcademicOperations\Models\ExamAssessment;
+use App\Domain\AcademicOperations\Support\ExamAssessmentScope;
 use App\Domain\ControlPlane\Models\AuditEvent;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -14,7 +15,7 @@ use Illuminate\Validation\ValidationException;
 
 final class CreateExamSetup
 {
-    /** @param array<string, mixed> $input */
+    /** @param  array<string, mixed>  $input */
     public function handle(User $actor, array $input): Exam
     {
         Gate::forUser($actor)->authorize('exams.setup.manage');
@@ -35,6 +36,55 @@ final class CreateExamSetup
             $institutionId,
             $sessionId,
         ): Exam {
+            $scope = app(ExamAssessmentScope::class);
+
+            $seenOfferings = [];
+            foreach ($input['assessments'] as $index => $assessmentInput) {
+                $offeringId = strtolower($assessmentInput['subject_offering_id']);
+                if (isset($seenOfferings[$offeringId])) {
+                    throw ValidationException::withMessages([
+                        "assessments.{$index}.subject_offering_id" => 'Each subject offering may appear only once per exam.',
+                    ]);
+                }
+                $seenOfferings[$offeringId] = true;
+
+                $maximum = $this->scaleMarks($assessmentInput['maximum_marks']);
+                $pass = $this->scaleMarks($assessmentInput['pass_marks']);
+                if ($maximum <= 0) {
+                    throw ValidationException::withMessages([
+                        "assessments.{$index}.maximum_marks" => 'Maximum marks must be greater than zero.',
+                    ]);
+                }
+                if ($pass < 0 || $pass > $maximum) {
+                    throw ValidationException::withMessages([
+                        "assessments.{$index}.pass_marks" => 'Pass marks must be between zero and maximum marks.',
+                    ]);
+                }
+
+                $section = $scope->sections()
+                    ->where('academic_sections.id', $assessmentInput['academic_section_id'])
+                    ->lockForUpdate()
+                    ->first();
+
+                if ($section === null) {
+                    throw ValidationException::withMessages([
+                        "assessments.{$index}.academic_section_id" => 'Select a section in the exam scope.',
+                    ]);
+                }
+
+                $offering = $scope->offerings()
+                    ->where('subject_offerings.id', $assessmentInput['subject_offering_id'])
+                    ->where('subject_offerings.academic_section_id', $assessmentInput['academic_section_id'])
+                    ->lockForUpdate()
+                    ->first();
+
+                if ($offering === null) {
+                    throw ValidationException::withMessages([
+                        "assessments.{$index}.subject_offering_id" => 'Select a subject offering in the exam session and section.',
+                    ]);
+                }
+            }
+
             $exam = Exam::query()->create([
                 'institution_id' => $institutionId,
                 'campus_id' => $campusId,

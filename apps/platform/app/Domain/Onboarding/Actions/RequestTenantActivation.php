@@ -5,7 +5,7 @@ namespace App\Domain\Onboarding\Actions;
 use App\Contracts\Tenancy\TenantContext;
 use App\Domain\ControlPlane\Models\AuditEvent;
 use App\Domain\Onboarding\Support\OnboardingEvidence;
-use App\Domain\Onboarding\Support\OnboardingSteps;
+use App\Domain\Onboarding\Support\OnboardingReadiness;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -27,6 +27,23 @@ final class RequestTenantActivation
                 ->where('tenant_id', $tenantId)
                 ->lockForUpdate()
                 ->firstOrFail();
+            if ($run->status !== 'activated') {
+                OnboardingReadiness::assertReady($run);
+            }
+            // Fresh schools derive the readiness fingerprint from their locked,
+            // server-verified launch preflight. No client-supplied hash can
+            // substitute for real readiness or influence activation evidence.
+            if ($run->data_setup_mode === 'fresh_start') {
+                $verified = DB::table('tenant_onboarding_steps')->where('tenant_id', $tenantId)
+                    ->where('tenant_onboarding_run_id', $run->id)->where('step_key', 'launch_readiness')
+                    ->where('status', 'completed')->value('evidence_checksum');
+                if (! is_string($verified) || preg_match('/^[a-f0-9]{64}$/', $verified) !== 1) {
+                    throw ValidationException::withMessages([
+                        'activation' => 'A server-verified launch preflight is required.',
+                    ]);
+                }
+                $input['readiness_checksum'] = $verified;
+            }
             $existing = DB::table('tenant_activation_requests')
                 ->where('tenant_id', $tenantId)
                 ->where('request_key', $input['request_key'])
@@ -43,23 +60,16 @@ final class RequestTenantActivation
                 return ['request' => $existing, 'replayed' => true];
             }
 
-            $completedSteps = DB::table('tenant_onboarding_steps')
-                ->where('tenant_onboarding_run_id', $run->id)
-                ->where('status', 'completed')
-                ->distinct()
-                ->count('step_key');
-            $approvedImport = DB::table('tenant_import_plans')
-                ->where('tenant_onboarding_run_id', $run->id)
-                ->where('status', 'approved')
-                ->exists();
-
-            if (
-                $completedSteps !== count(OnboardingSteps::REQUIRED)
-                || (int) $run->blocking_item_count !== 0
-                || ! $approvedImport
-            ) {
+            if ($run->status === 'activated') {
                 throw ValidationException::withMessages([
-                    'activation' => 'All seven steps, an approved import plan and zero blockers are required.',
+                    'activation' => 'An activated school cannot create another activation request.',
+                ]);
+            }
+
+            if (DB::table('tenant_activation_requests')->where('tenant_id', $tenantId)
+                ->where('tenant_onboarding_run_id', $run->id)->where('status', 'pending_approval')->exists()) {
+                throw ValidationException::withMessages([
+                    'request_key' => 'A pending activation request already exists. Refresh the current school setup.',
                 ]);
             }
 

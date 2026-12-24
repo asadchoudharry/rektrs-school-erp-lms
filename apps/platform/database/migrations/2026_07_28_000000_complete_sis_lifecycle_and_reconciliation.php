@@ -15,13 +15,13 @@ return new class extends Migration
         });
 
         DB::statement(
-            "CREATE UNIQUE INDEX enrollments_one_active_student_session ".
-            "ON enrollments (tenant_id, academic_session_id, student_id) ".
+            'CREATE UNIQUE INDEX enrollments_one_active_student_session '.
+            'ON enrollments (tenant_id, academic_session_id, student_id) '.
             "WHERE status = 'active' AND ended_on IS NULL",
         );
         DB::statement(
-            "CREATE UNIQUE INDEX enrollments_one_active_roll_number ".
-            "ON enrollments (tenant_id, academic_session_id, academic_section_id, roll_number) ".
+            'CREATE UNIQUE INDEX enrollments_one_active_roll_number '.
+            'ON enrollments (tenant_id, academic_session_id, academic_section_id, roll_number) '.
             "WHERE status = 'active' AND ended_on IS NULL AND roll_number IS NOT NULL",
         );
 

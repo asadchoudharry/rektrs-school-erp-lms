@@ -1,0 +1,7 @@
+# P1 Slice 2 handover
+
+Sendqon source contract: asadchoudharry/Sendqon main Documentation/md/api.md, Retry a Provider SMS: POST /api/v1/messages/sms, Bearer workspace key, to/body, Idempotency-Key, 202 data.id. Replay window 24 hours. No live send performed.
+
+This is a fail-closed send-path candidate, not a live provider binding. SendqonSendMaterial must be implemented using governed tenant secret resolution and authorized recipient/template resolution. Neither exists in the inspected school source; no default or raw configuration fallback is supplied. The hash comparison assumes normalized E.164 and SHA-256 of rendered body; verify against real resolver before enabling. No actual fee-reminder bridge exists in ScheduleFeeReminderCampaign; do not claim that journey. No controlled live number or credentials supplied. No spend authorized. Only synthetic announcement tests included. Unknown or interrupted sends require reconciliation; no auto-resend. Provider identifier retained as hash only; receipt polling needs further work. Quiet-hour deferrals after claim need a recovery scheduler. Existing generic adapter contract cannot represent provider acceptance without conflating it with sent; dedicated transport is used for SMS only.
+
+Supervisor canonical gate pending; no local runs or CI reruns. PreSkool staging pages directory and planning directory accessible; no communication-specific HTML in representative pages; no UI changes.

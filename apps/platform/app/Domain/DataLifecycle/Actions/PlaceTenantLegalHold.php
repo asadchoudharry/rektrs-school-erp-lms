@@ -49,6 +49,7 @@ final class PlaceTenantLegalHold
                         'hold_key' => 'Legal-hold key was replayed with different evidence.',
                     ]);
                 }
+
                 return ['hold' => $existing, 'replayed' => true];
             }
 

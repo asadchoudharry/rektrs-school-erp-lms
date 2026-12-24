@@ -17,7 +17,16 @@ final class GovernedDocumentOperations
     {
         Gate::forUser($actor)->authorize('platform.documents.templates.manage');
 
-        return DB::transaction(function () use ($actor, $input): array {
+        $artwork = $input['digital_id_artwork'] ?? null;
+        if ($artwork !== null && (! in_array($input['document_type'], ['student_id', 'staff_id'], true)
+            || ! in_array($artwork, DigitalIdPdfRenderer::ARTWORK, true))) {
+            throw ValidationException::withMessages(['digital_id_artwork' => 'Select a supported digital ID artwork.']);
+        }
+        if ($artwork !== null) {
+            $input['layout_checksum'] = hash('sha256', DigitalIdPdfRenderer::LAYOUT.'|'.$artwork);
+        }
+
+        return DB::transaction(function () use ($actor, $input, $artwork): array {
             $tenantId = $this->tenantContext->tenantId();
             $keyHash = $this->hash($input['template_key']);
             $existing = DB::table('tenant_document_templates')
@@ -29,7 +38,8 @@ final class GovernedDocumentOperations
 
             if ($existing) {
                 if ($existing->layout_checksum !== $input['layout_checksum']
-                    || $existing->policy_checksum !== $input['policy_checksum']) {
+                    || $existing->policy_checksum !== $input['policy_checksum']
+                    || $existing->digital_id_artwork !== $artwork) {
                     throw ValidationException::withMessages([
                         'template_key' => 'Template version replay has a different layout or policy checksum.',
                     ]);
@@ -50,6 +60,7 @@ final class GovernedDocumentOperations
                 'allowed_formats' => json_encode(array_values($input['allowed_formats']), JSON_THROW_ON_ERROR),
                 'required_fields' => json_encode(array_values($input['required_fields']), JSON_THROW_ON_ERROR),
                 'layout_checksum' => $input['layout_checksum'],
+                'digital_id_artwork' => $artwork,
                 'policy_checksum' => $input['policy_checksum'],
                 'requested_by_hash' => $this->actorHash($actor),
                 'status' => 'staged',
@@ -94,6 +105,43 @@ final class GovernedDocumentOperations
     {
         Gate::forUser($actor)->authorize('platform.documents.snapshots.capture');
 
+        return $this->persistSnapshot($actor, $input);
+    }
+
+    /**
+     * @param  array<string, mixed>  $input
+     * @return array<string, mixed>
+     */
+    public function captureStudentIdSnapshotForPrint(User $actor, array $input): array
+    {
+        Gate::forUser($actor)->authorize('sis.student_id.print');
+        if (($input['domain'] ?? null) !== 'students' || ($input['purpose'] ?? null) !== 'student_id') {
+            throw ValidationException::withMessages(['purpose' => 'Only student ID snapshots are permitted.']);
+        }
+
+        return $this->persistSnapshot($actor, $input);
+    }
+
+    /**
+     * @param  array<string, mixed>  $input
+     * @return array<string, mixed>
+     */
+    public function captureStaffIdSnapshotForPrint(User $actor, array $input): array
+    {
+        Gate::forUser($actor)->authorize('operations.staff_id.print');
+        if (($input['domain'] ?? null) !== 'hr' || ($input['purpose'] ?? null) !== 'staff_id') {
+            throw ValidationException::withMessages(['purpose' => 'Only staff ID snapshots are permitted.']);
+        }
+
+        return $this->persistSnapshot($actor, $input);
+    }
+
+    /**
+     * @param  array<string, mixed>  $input
+     * @return array<string, mixed>
+     */
+    private function persistSnapshot(User $actor, array $input): array
+    {
         return DB::transaction(function () use ($actor, $input): array {
             if ($input['source_record_count'] !== $input['frozen_record_count']) {
                 throw ValidationException::withMessages([
@@ -149,6 +197,59 @@ final class GovernedDocumentOperations
     {
         Gate::forUser($actor)->authorize('platform.documents.renders.queue');
 
+        return $this->persistRender($actor, $input);
+    }
+
+    /**
+     * @param  array<string, mixed>  $input
+     * @return array<string, mixed>
+     */
+    public function queueStudentIdRender(User $actor, array $input): array
+    {
+        Gate::forUser($actor)->authorize('sis.student_id.print');
+        $template = DB::table('tenant_document_templates')
+            ->where('tenant_id', $this->tenantContext->tenantId())
+            ->where('id', $input['template_id'])
+            ->where('document_type', 'student_id')->firstOrFail();
+        $snapshot = DB::table('tenant_document_snapshots')
+            ->where('tenant_id', $this->tenantContext->tenantId())
+            ->where('id', $input['snapshot_id'])
+            ->where('domain', 'students')->where('purpose', 'student_id')->firstOrFail();
+        if ($input['output_format'] !== 'pdf' || $template->status !== 'approved' || $snapshot->snapshot_checksum !== $input['render_input_checksum']) {
+            throw ValidationException::withMessages(['render' => 'Student ID render evidence is incompatible.']);
+        }
+
+        return $this->persistRender($actor, $input);
+    }
+
+    /**
+     * @param  array<string, mixed>  $input
+     * @return array<string, mixed>
+     */
+    public function queueStaffIdRender(User $actor, array $input): array
+    {
+        Gate::forUser($actor)->authorize('operations.staff_id.print');
+        $template = DB::table('tenant_document_templates')
+            ->where('tenant_id', $this->tenantContext->tenantId())
+            ->where('id', $input['template_id'])
+            ->where('document_type', 'staff_id')->firstOrFail();
+        $snapshot = DB::table('tenant_document_snapshots')
+            ->where('tenant_id', $this->tenantContext->tenantId())
+            ->where('id', $input['snapshot_id'])
+            ->where('domain', 'hr')->where('purpose', 'staff_id')->firstOrFail();
+        if ($input['output_format'] !== 'pdf' || $template->status !== 'approved' || $snapshot->snapshot_checksum !== $input['render_input_checksum']) {
+            throw ValidationException::withMessages(['render' => 'Staff ID render evidence is incompatible.']);
+        }
+
+        return $this->persistRender($actor, $input);
+    }
+
+    /**
+     * @param  array<string, mixed>  $input
+     * @return array<string, mixed>
+     */
+    private function persistRender(User $actor, array $input): array
+    {
         return DB::transaction(function () use ($actor, $input): array {
             $tenantId = $this->tenantContext->tenantId();
             $template = DB::table('tenant_document_templates')

@@ -3,17 +3,17 @@
 import {
   Activity, AlertTriangle, ArrowRight, BadgeCheck, BarChart3, BrainCircuit, Cable, CheckCircle2,
   ChevronRight, CircleAlert, DatabaseZap, Fingerprint, Gauge, KeyRound, Languages, LoaderCircle,
-  LockKeyhole, PackageCheck, RefreshCcw, ShieldCheck, Sparkles, Target, UserCheck, Workflow, X,
+  LockKeyhole, PackageCheck, RefreshCcw, ShieldCheck, Sparkles, Target, UserCheck, Workflow,
 } from "lucide-react";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type {
-  AiGovernanceDocument, AnalyticsMetricsDocument, CredentialStatusDocument, ExtensionCatalogDocument,
+  AiGovernanceDocument, AiProviderCredentialDocument, AnalyticsMetricsDocument, CredentialStatusDocument, ExtensionCatalogDocument,
   ExtensionInstallationsDocument, IntelligenceOverviewDocument, LearnerSignalsDocument,
 } from "../packages/api-contracts/generated/typescript/analytics-ai-client";
-import {
-  connectIntelligenceRuntime, type ConnectedIntelligenceRuntime, type IntelligenceRuntimeCredentials,
-} from "./analytics-ai-runtime";
-import { defaultRuntimeBaseUrl } from "./runtime-origin";
+import type { ConnectedIntelligenceRuntime } from "./analytics-ai-runtime";
+import type { SchoolSession } from "./school-session";
+import { useSchoolSession } from "./school-session";
+import SharedSchoolSessionModal from "./shared-school-session-modal";
 
 type IntelligenceTab = "command" | "analytics" | "signals" | "copilot" | "extensions" | "trust" | "governance";
 type RuntimeState = { loading: boolean; error: string };
@@ -48,40 +48,18 @@ function IntelStatus({ children, tone = "blue" }: { children: React.ReactNode; t
   return <span className={`intel-status intel-${tone}`}>{children}</span>;
 }
 
-function RuntimeModal({ open, onClose, onConnected }: {
-  open: boolean; onClose: () => void; onConnected: (runtime: ConnectedIntelligenceRuntime) => Promise<void>;
-}) {
-  const [credentials, setCredentials] = useState<IntelligenceRuntimeCredentials>({
-    baseUrl: defaultRuntimeBaseUrl(), email: "", password: "", mfaCode: "", tenantId: "", institutionId: "", campusId: "",
-  });
-  const [state, setState] = useState(emptyState);
-  if (!open) return null;
-  const update = (key: keyof IntelligenceRuntimeCredentials, value: string) => setCredentials((current) => ({ ...current, [key]: value }));
-  const submit = async (event: React.FormEvent) => {
-    event.preventDefault(); setState({ loading: true, error: "" });
-    try {
-      const runtime = await connectIntelligenceRuntime(credentials); await onConnected(runtime);
-      setCredentials((current) => ({ ...current, password: "", mfaCode: "" })); setState(emptyState); onClose();
-    } catch (cause) { setState({ loading: false, error: cause instanceof Error ? cause.message : "Unable to connect intelligence." }); }
+function intelligenceRuntimeFromSchoolSession(session: SchoolSession): ConnectedIntelligenceRuntime {
+  return {
+    client: session.clients.intelligence,
+    context: {
+      accessToken: session.accessToken,
+      tenantId: session.tenantId,
+      institutionId: session.institutionId,
+      campusId: session.campusId,
+    },
+    baseUrl: session.baseUrl,
+    expiresAt: session.expiresAt,
   };
-  return <div className="modal-layer sis-modal-layer" role="dialog" aria-modal="true" aria-label="Connect analytics and extensions runtime">
-    <button className="modal-backdrop" onClick={onClose} aria-label="Close runtime connection" />
-    <form className="sis-modal sis-runtime-modal" onSubmit={submit}>
-      <div className="sis-modal-head"><span><BarChart3 size={20} /></span><div><strong>Connect intelligence control</strong><small>Use an authorized analyst, school leader or platform-governance account.</small></div><button type="button" onClick={onClose} aria-label="Close"><X size={18} /></button></div>
-      <div className="sis-form-grid">
-        <label className="wide"><span>Laravel API URL</span><input required value={credentials.baseUrl} onChange={(event) => update("baseUrl", event.target.value)} placeholder="https://school-api.example.com" /></label>
-        <label><span>Email</span><input required type="email" value={credentials.email} onChange={(event) => update("email", event.target.value)} /></label>
-        <label><span>Password</span><input required type="password" value={credentials.password} onChange={(event) => update("password", event.target.value)} /></label>
-        <label><span>MFA code</span><input inputMode="numeric" value={credentials.mfaCode} onChange={(event) => update("mfaCode", event.target.value)} /></label>
-        <label><span>Tenant UUID</span><input required value={credentials.tenantId} onChange={(event) => update("tenantId", event.target.value)} /></label>
-        <label><span>Institution UUID</span><input required value={credentials.institutionId} onChange={(event) => update("institutionId", event.target.value)} /></label>
-        <label className="wide"><span>Campus UUID</span><input required value={credentials.campusId} onChange={(event) => update("campusId", event.target.value)} /></label>
-      </div>
-      <div className="sis-form-notice"><LockKeyhole size={16} /><span>Password and token stay only in memory. Portal users, raw AI content and direct learner identities are denied.</span></div>
-      {state.error && <div className="sis-runtime-error"><CircleAlert size={16} /><span>{state.error}</span></div>}
-      <div className="sis-modal-actions"><button type="button" onClick={onClose}>Cancel</button><button disabled={state.loading}>{state.loading ? <LoaderCircle className="spin" size={16} /> : <Cable size={16} />} Connect authorized role</button></div>
-    </form>
-  </div>;
 }
 
 function RehearsalBoundary({ onConnect }: { onConnect: () => void }) {
@@ -141,6 +119,49 @@ function SignalsView({ document, runtime, onRefresh }: { document: LearnerSignal
   return <div className="intel-stack">{state.error && <div className="sis-runtime-error"><CircleAlert size={16} /><span>{state.error}</span></div>}<section className="panel intel-signal-list"><div className="intel-panel-head"><div><h2>Explainable learner signals</h2><p>Pseudonymous support queue · no learner ID, factors or free text returned</p></div><IntelStatus tone="amber">{rows.filter((row) => row.status === "pending_review").length} pending</IntelStatus></div>{rows.map((row) => <div className="intel-connected-signal" key={row.id}><span className={`intel-score ${row.score_basis_points >= 7500 ? "rose" : row.score_basis_points >= 5000 ? "amber" : "blue"}`}>{Math.round(row.score_basis_points / 100)}</span><span><strong>{titleCase(row.signal_type)} support signal</strong><small>Explanation {row.explanation_version} · expires {new Date(row.expires_at).toLocaleDateString("en-PK")}</small></span><IntelStatus tone={row.status === "pending_review" ? "amber" : row.status === "monitor" ? "green" : "blue"}>{titleCase(row.status)}</IntelStatus><div><button disabled={state.loading || row.status !== "pending_review" || !document.data.attributes.capabilities.review_signal} onClick={() => decide(row.id, "dismissed")}>Dismiss</button><button disabled={state.loading || row.status !== "pending_review" || !document.data.attributes.capabilities.review_signal} onClick={() => decide(row.id, "monitor")}><UserCheck size={14} /> Human review</button></div></div>)}{rows.length === 0 && <div className="fin-empty-state"><Target size={24} /><strong>No support signal is visible</strong><small>The selected campus has no authorized signal row.</small></div>}</section><section className="family-runtime-note"><ShieldCheck size={16} /><div><strong>Automatic consequence: {document.data.attributes.automatic_consequence}</strong><p>Grades, discipline, finance, admission, health and safeguarding decisions remain human-only.</p></div></section></div>;
 }
 
+function AiProviderSettings({ runtime }: { runtime: ConnectedIntelligenceRuntime }) {
+  const [document, setDocument] = useState<AiProviderCredentialDocument | null>(null);
+  const [model, setModel] = useState("");
+  const [credential, setCredential] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [refresh, setRefresh] = useState(0);
+  useEffect(() => {
+    let active = true;
+    void runtime.client.getAiProviderCredential().then((value) => {
+      if (!active) return;
+      setDocument(value);
+      setModel(value.data.configuration?.model_key ?? value.data.provider_catalog[0]?.free_tier_models[0] ?? "");
+      setError("");
+    }).catch(() => { if (active) setError("Provider settings unavailable or not authorized."); });
+    return () => { active = false; };
+  }, [runtime, refresh]);
+  const save = async () => {
+    if (!document || !model || !credential || busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      await runtime.client.storeAiProviderCredential({ model_key: model, api_key: credential, configuration_version: document.data.configuration?.configuration_version ?? 0 });
+      setCredential("");
+      setRefresh((value) => value + 1);
+    } catch { setCredential(""); setError("Unable to save provider settings. Refresh and retry."); }
+    finally { setBusy(false); }
+  };
+  return <section className="panel intel-lineage">
+    <div className="intel-panel-head"><div><h2>Tenant AI provider settings</h2><p>Credentials are encrypted; execution remains disabled pending independent free-tier verification.</p></div><KeyRound size={20} /></div>
+    {error && <p role="alert">{error} <button type="button" onClick={() => setRefresh((value) => value + 1)}>Refresh</button></p>}
+    {!document && !error && <p role="status">Loading provider settings…</p>}
+    {document && <form onSubmit={(event) => { event.preventDefault(); void save(); }}>
+      <p>{document.data.provider_catalog[0]?.label}</p>
+      <label>Model <select value={model} onChange={(event) => setModel(event.target.value)} disabled={busy}>{document.data.provider_catalog.flatMap((provider) => provider.free_tier_models).map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
+      <p>{document.data.configuration ? "Credential stored · " + document.data.configuration.credential_mask : "No credential configured"}</p>
+      <label>API credential <input type="password" autoComplete="new-password" value={credential} onChange={(event) => setCredential(event.target.value)} minLength={20} maxLength={4096} required disabled={busy} /></label>
+      <button className="button secondary" type="submit" disabled={busy || credential.length < 20 || !model}>{busy ? "Saving…" : "Save encrypted credential"}</button>
+      <p>Execution disabled. No external requests or paid fallback.</p>
+    </form>}
+  </section>;
+}
+
 function AiGovernanceView({ document }: { document: AiGovernanceDocument }) {
   const data = document.data.attributes;
   return <div className="intel-stack"><section className="intel-kpis">{[
@@ -171,7 +192,8 @@ function TrustView({ credentials, ai }: { credentials: CredentialStatusDocument;
   ].map(([label, value, detail, tone]) => <article className={`panel intel-kpi intel-kpi-${tone}`} key={label}><small>{label}</small><strong>{value}</strong><p>{detail}</p></article>)}</section><section className="panel intel-trend-panel"><div className="intel-panel-head"><div><h2>Verifiable credential status</h2><p>No learner, achievement or cryptographic proof reference is returned</p></div><Fingerprint size={20} /></div><div className="ops-table-wrap"><table className="ops-table"><thead><tr><th>Type</th><th>Schema</th><th>Issuer</th><th>Issued</th><th>Expires</th><th>Status</th></tr></thead><tbody>{credentials.data.attributes.credentials.map((row) => <tr key={row.id}><td>{titleCase(row.credential_type)}</td><td>{row.schema_version}</td><td>{row.issuer_reference}</td><td>{new Date(row.issued_at).toLocaleDateString("en-PK")}</td><td>{row.expires_at ? new Date(row.expires_at).toLocaleDateString("en-PK") : "No expiry"}</td><td><IntelStatus tone={row.status === "issued" ? "green" : "rose"}>{titleCase(row.status)}</IntelStatus></td></tr>)}</tbody></table></div></section></div>;
 }
 
-export default function AnalyticsAiWorkspace({ activeModule, onOpenDelivery }: { activeModule: string; onOpenDelivery: () => void }) {
+export default function AnalyticsAiWorkspace({ activeModule, onOpenDelivery }: { activeModule: string; onOpenDelivery?: () => void }) {
+  const { session, disconnect: disconnectSchool } = useSchoolSession();
   const [tab, setTab] = useState<IntelligenceTab>(tabForModule[activeModule] ?? "command");
   const [runtime, setRuntime] = useState<ConnectedIntelligenceRuntime | null>(null); const [documents, setDocuments] = useState<Documents>({});
   const [modal, setModal] = useState(false); const [state, setState] = useState(emptyState);
@@ -184,11 +206,34 @@ export default function AnalyticsAiWorkspace({ activeModule, onOpenDelivery }: {
     const next: Documents = {}; const errors: string[] = []; results.forEach((result, index) => { if (result.status === "fulfilled") Object.assign(next, { [keys[index]]: result.value }); else errors.push(result.reason instanceof Error ? result.reason.message : `Unable to load ${keys[index]}.`); });
     setDocuments(next); setState({ loading: false, error: errors.length === results.length ? errors[0] : errors.length ? `${errors.length} restricted view${errors.length === 1 ? "" : "s"} could not be loaded.` : "" });
   }, []);
-  const connect = async (connected: ConnectedIntelligenceRuntime) => { setRuntime(connected); await load(connected); };
-  const disconnect = () => { setRuntime(null); setDocuments({}); setState(emptyState); };
+  useEffect(() => {
+    let cancelled = false;
+    const synchronizeSession = async () => {
+      await Promise.resolve();
+      if (cancelled) return;
+      setDocuments({});
+      if (!session) {
+        setRuntime(null);
+        setState(emptyState);
+        return;
+      }
+      const connected = intelligenceRuntimeFromSchoolSession(session);
+      setRuntime(connected);
+      await load(connected);
+    };
+    void synchronizeSession();
+    return () => { cancelled = true; };
+  }, [session, load]);
+
+  const disconnect = async () => {
+    setDocuments({});
+    setRuntime(null);
+    setState(emptyState);
+    await disconnectSchool();
+  };
   return <div className="intel-workspace">
-    <RuntimeModal open={modal} onClose={() => setModal(false)} onConnected={connect} />
-    <header className="intel-heading"><div><div className="eyebrow"><span>Phase 8</span><ChevronRight size={13} /><span>Analytics, AI & extensions</span></div><h1>{title}</h1><p>Explainable management intelligence, supervised assistants and signed extensions.</p></div><div><IntelStatus tone={runtime ? "green" : "violet"}>{runtime ? "API connected" : "Source implemented · runtime pending"}</IntelStatus>{runtime ? <button className="button secondary" onClick={disconnect}>Disconnect</button> : <button className="button secondary" onClick={() => setModal(true)}><Cable size={15} /> Connect</button>}<button className="button secondary" onClick={onOpenDelivery}>Delivery evidence <ArrowRight size={15} /></button></div></header>
+    <SharedSchoolSessionModal open={modal} onClose={() => setModal(false)} />
+    <header className="intel-heading"><div><div className="eyebrow"><span>Phase 8</span><ChevronRight size={13} /><span>Analytics, AI & extensions</span></div><h1>{title}</h1><p>Explainable management intelligence, supervised assistants and signed extensions.</p></div><div><IntelStatus tone={runtime ? "green" : "violet"}>{runtime ? "API connected" : "Source implemented · runtime pending"}</IntelStatus>{runtime ? <button className="button secondary" onClick={disconnect}>Disconnect</button> : <button className="button secondary" onClick={() => setModal(true)}><Cable size={15} /> Connect</button>}{onOpenDelivery && <button className="button secondary" onClick={onOpenDelivery}>Delivery evidence <ArrowRight size={15} /></button>}</div></header>
     <nav className="intel-tabs" aria-label="Analytics and AI tabs">{tabs.map(({ id, label, icon: Icon }) => <button className={tab === id ? "active" : ""} key={id} onClick={() => setTab(id)}><Icon size={15} /><span>{label}</span></button>)}</nav>
     {state.loading && <div className="ops-loading"><LoaderCircle className="spin" size={22} /><span>Loading authorized intelligence…</span></div>}
     {state.error && <div className="sis-runtime-error"><CircleAlert size={16} /><span>{state.error}</span>{runtime && <button onClick={() => load(runtime)}><RefreshCcw size={14} /> Retry</button>}</div>}
@@ -200,6 +245,7 @@ export default function AnalyticsAiWorkspace({ activeModule, onOpenDelivery }: {
     {runtime && !state.loading && tab === "extensions" && documents.catalog && documents.installations && <ExtensionsView catalog={documents.catalog} installations={documents.installations} runtime={runtime} onRefresh={() => load(runtime)} />}
     {runtime && !state.loading && tab === "trust" && documents.credentials && documents.ai && <TrustView credentials={documents.credentials} ai={documents.ai} />}
     {runtime && !state.loading && tab === "governance" && documents.ai && <AiGovernanceView document={documents.ai} />}
+    {session && runtime && !state.loading && tab === "governance" && (session.abilities.includes("permission:intelligence.runtime_policies.manage") || session.abilities.includes("permission:*")) && <AiProviderSettings key={session.tenantId + ":" + session.institutionId + ":" + session.campusId} runtime={runtime} />}
     {runtime && !state.loading && !({ command: documents.overview, analytics: documents.analytics, signals: documents.signals, copilot: documents.ai, extensions: documents.catalog && documents.installations, trust: documents.credentials && documents.ai, governance: documents.ai } as Record<IntelligenceTab, unknown>)[tab] && <div className="fin-empty-state"><LockKeyhole size={24} /><strong>This view is not authorized</strong><small>Other successfully loaded intelligence views remain available without rehearsal fallback.</small></div>}
     <footer className="intel-trust-strip"><span><ShieldCheck size={16} /><strong>Tenant isolated</strong><small>Institution + campus scope</small></span><span><UserCheck size={16} /><strong>Human authority</strong><small>No autonomous high-impact decisions</small></span><span><Fingerprint size={16} /><strong>Content minimized</strong><small>No raw AI or learner identity</small></span><span><Activity size={16} /><strong>Runtime honest</strong><small>Denied and empty stay visible</small></span></footer>
   </div>;

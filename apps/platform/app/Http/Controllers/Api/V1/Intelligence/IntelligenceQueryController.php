@@ -6,6 +6,7 @@ use App\Contracts\Tenancy\TenantContext;
 use App\Domain\Identity\Models\TenantMembership;
 use App\Domain\Sis\Models\SisPortalIdentity;
 use App\Http\Controllers\Controller;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -211,14 +212,16 @@ final class IntelligenceQueryController extends Controller
         ];
     }
 
-    private function metrics(array $scope)
+    /** @param array<string, mixed> $scope */
+    private function metrics(array $scope): Builder
     {
         return DB::table('analytics_metric_definitions as metrics')->where('metrics.tenant_id', $scope['tenant_id'])
             ->where(fn ($query) => $query->whereNull('metrics.institution_id')->orWhere('metrics.institution_id', $scope['institution_id']))
             ->where(fn ($query) => $query->whereNull('metrics.campus_id')->orWhere('metrics.campus_id', $scope['campus_id']));
     }
 
-    private function snapshots(array $scope)
+    /** @param array<string, mixed> $scope */
+    private function snapshots(array $scope): Builder
     {
         return DB::table('analytics_snapshots as snapshots')->join('analytics_metric_definitions as metrics', 'metrics.id', '=', 'snapshots.analytics_metric_definition_id')
             ->where('snapshots.tenant_id', $scope['tenant_id'])
@@ -226,38 +229,44 @@ final class IntelligenceQueryController extends Controller
             ->where(fn ($query) => $query->whereNull('metrics.campus_id')->orWhere('metrics.campus_id', $scope['campus_id']));
     }
 
-    private function signals(array $scope)
+    /** @param array<string, mixed> $scope */
+    private function signals(array $scope): Builder
     {
         return DB::table('learner_risk_signals as signals')->where('signals.tenant_id', $scope['tenant_id'])
             ->where('signals.institution_id', $scope['institution_id'])->where('signals.campus_id', $scope['campus_id']);
     }
 
-    private function profiles(array $scope)
+    /** @param array<string, mixed> $scope */
+    private function profiles(array $scope): Builder
     {
         return DB::table('ai_assistant_profiles as profiles')->where('profiles.tenant_id', $scope['tenant_id'])
             ->where(fn ($query) => $query->whereNull('profiles.institution_id')->orWhere('profiles.institution_id', $scope['institution_id']));
     }
 
-    private function runtimePolicies(array $scope)
+    /** @param array<string, mixed> $scope */
+    private function runtimePolicies(array $scope): Builder
     {
         return DB::table('ai_runtime_policies as policies')->join('ai_assistant_profiles as profiles', 'profiles.id', '=', 'policies.ai_assistant_profile_id')
             ->where('policies.tenant_id', $scope['tenant_id'])
             ->where(fn ($query) => $query->whereNull('profiles.institution_id')->orWhere('profiles.institution_id', $scope['institution_id']));
     }
 
-    private function runs(array $scope)
+    /** @param array<string, mixed> $scope */
+    private function runs(array $scope): Builder
     {
         return DB::table('ai_interaction_runs as runs')->where('runs.tenant_id', $scope['tenant_id'])
             ->where('runs.institution_id', $scope['institution_id'])
             ->where(fn ($query) => $query->whereNull('runs.campus_id')->orWhere('runs.campus_id', $scope['campus_id']));
     }
 
-    private function packages(array $scope)
+    /** @param array<string, mixed> $scope */
+    private function packages(array $scope): Builder
     {
         return DB::table('extension_packages as packages')->where('packages.tenant_id', $scope['tenant_id']);
     }
 
-    private function installations(array $scope)
+    /** @param array<string, mixed> $scope */
+    private function installations(array $scope): Builder
     {
         return DB::table('extension_installations as installations')->where('installations.tenant_id', $scope['tenant_id'])
             ->where('installations.institution_id', $scope['institution_id'])
@@ -296,7 +305,10 @@ final class IntelligenceQueryController extends Controller
         ];
     }
 
-    /** @param array<string,mixed> $scope @param array<string,mixed> $attributes */
+    /**
+     * @param  array<string, mixed>  $scope
+     * @param  array<string, mixed>  $attributes
+     */
     private function document(string $type, array $scope, array $attributes): JsonResponse
     {
         return response()->json(['data' => [
@@ -307,8 +319,13 @@ final class IntelligenceQueryController extends Controller
     /** @return array<mixed> */
     private function jsonArray(mixed $value): array
     {
-        if (is_array($value)) return $value;
-        if (is_string($value)) return json_decode($value, true) ?: [];
+        if (is_array($value)) {
+            return $value;
+        }
+        if (is_string($value)) {
+            return json_decode($value, true) ?: [];
+        }
+
         return [];
     }
 }

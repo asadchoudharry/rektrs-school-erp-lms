@@ -13,4 +13,3 @@ it('fails closed and cannot switch tenant during a request', function (): void {
     expect(fn () => $context->initialize('019c1234-0000-7000-8000-000000000002'))
         ->toThrow(LogicException::class);
 });
-

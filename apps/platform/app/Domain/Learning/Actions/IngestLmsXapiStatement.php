@@ -13,7 +13,7 @@ use Illuminate\Validation\ValidationException;
 final class IngestLmsXapiStatement
 {
     /** @param array<string, mixed> $input
-     *  @return array{statement: LmsXapiStatement, replayed: bool}
+     * @return array{statement: LmsXapiStatement, replayed: bool}
      */
     public function handle(User $actor, array $input): array
     {

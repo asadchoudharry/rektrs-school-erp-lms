@@ -12,7 +12,7 @@ use Illuminate\Validation\ValidationException;
 final class UpsertTenantRole
 {
     /**
-     * @param array{role_key:string,name:string,permissions:list<string>,expected_version:?int} $input
+     * @param  array{role_key:string,name:string,permissions:list<string>,expected_version:?int}  $input
      * @return array{role:TenantRole,created:bool}
      */
     public function handle(User $actor, array $input): array
@@ -20,6 +20,9 @@ final class UpsertTenantRole
         Gate::forUser($actor)->authorize('identity.roles.manage');
 
         $permissions = array_values(array_unique($input['permissions']));
+        if ($input['role_key'] === 'teacher' && (in_array('rewards.points.award', $permissions, true) || in_array('rewards.badges.award', $permissions, true))) {
+            $permissions = array_values(array_unique([...$permissions, 'rewards.points.read', 'rewards.badges.read', 'rewards.leaderboard.read']));
+        }
         sort($permissions);
         if (in_array('*', $permissions, true)) {
             throw ValidationException::withMessages([

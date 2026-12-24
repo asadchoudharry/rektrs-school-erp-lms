@@ -22,7 +22,7 @@ final class SubmitAdmissionApplication
     ) {}
 
     /**
-     * @param array<string, mixed> $input
+     * @param  array<string, mixed>  $input
      * @return array{application:AdmissionApplication,replayed:bool}
      */
     public function handle(User $actor, array $input, string $idempotencyKey): array

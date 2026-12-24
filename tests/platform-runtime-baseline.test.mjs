@@ -131,7 +131,7 @@ test("authenticated tenant selection is membership-bound with explicit entry exc
   assert.match(bootstrap, /prependToPriorityList\(\s*SubstituteBindings::class,\s*ResolveTenantContext::class/s);
   assert.match(invitationAccess, /hash_equals\(\$invitation->token_hash/);
   assert.match(invitationAccess, /recipient_email_hash/);
-  assert.match(runtimeTests, /Sanctum::actingAs\(\$tenantA\['actor'\]\)/);
+  assert.match(runtimeTests, /Sanctum::actingAs\(\$tenantA\['actor'\],\s*\["tenant:\{\$tenantA\['tenant_id'\]\}",\s*'tenant:access'\]\)/);
   assert.match(runtimeTests, /->assertForbidden\(\)/);
 });
 

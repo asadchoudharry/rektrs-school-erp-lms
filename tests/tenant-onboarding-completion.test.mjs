@@ -65,10 +65,10 @@ test("onboarding migration creates five forced-RLS evidence tables", () => {
   assert.match(migration, /current_setting\('app\.tenant_id', true\)/);
 });
 
-test("tenant provisioning is fail-closed in onboarding with three locked steps", () => {
+test("tenant provisioning is fail-closed in onboarding with four locked fresh setup steps", () => {
   assert.match(provision, /'status' => 'onboarding'/);
-  assert.match(provision, /OnboardingSteps::REQUIRED/);
-  assert.match(provision, /'completed_step_count' => 3/);
+  assert.match(provision, /OnboardingSteps::FRESH_START/);
+  assert.match(provision, /'completed_step_count' => 4/);
   assert.match(provision, /organization/);
   assert.match(provision, /region_locale/);
   assert.match(provision, /commercial_contract/);
@@ -88,7 +88,7 @@ test("import and activation use exact controls plus maker-checker separation", (
   assert.match(importAction, /source_row_count/);
   assert.match(importAction, /mapping_checksum/);
   assert.match(importReview, /request and approval require different actors/);
-  assert.match(requestActivation, /All seven steps, an approved import plan and zero blockers are required/);
+  assert.match(requestActivation, /OnboardingReadiness::assertReady/);
   assert.match(approveActivation, /Activation request and approval require different actors/);
   assert.match(approveActivation, /DB::table\('tenants'\).*'status' => 'active'/s);
   assert.match(reconciliationAction, /required_step_count.*completed_step_count/s);
@@ -123,18 +123,18 @@ test("Laravel, OpenAPI, TypeScript and Dart expose six onboarding completion ope
   assert.match(provider, /platform\.onboarding\.approve/);
 });
 
-test("SaaS Admin exposes an interactive seven-step institution setup command center", () => {
+test("SaaS Admin directs setup actions to the authenticated platform console", () => {
   for (const label of [
     "Institution setup command center",
     "Seven-step activation contract",
-    "Import template & rehearsal",
+    "Fresh database setup",
     "Maker-checker activation",
-    "Source evidence only — runtime activation pending",
+    "Setup reference — open the authenticated console",
   ]) {
     assert.match(workspace, new RegExp(label.replaceAll("&", "\\&")));
   }
-  assert.match(workspace, /setOnboardingProgress/);
-  assert.match(workspace, /setActivationState/);
+  assert.match(workspace, /href="\/platform-admin"/);
+  assert.doesNotMatch(workspace, /setOnboardingProgress|setActivationState|advanceActivation/);
   assert.match(delivery, /Tenant onboarding and provisioning completion/);
   assert.match(delivery, /Tenant onboarding and provisioning completion[\s\S]*state: "Source complete"/);
 });
@@ -179,3 +179,4 @@ test("acceptance and migration map keep runtime activation explicitly open", asy
   assert.match(migrationMap, /Do not migrate/);
   assert.match(migrationMap, /\*\*not ready for production\*\*/);
 });
+

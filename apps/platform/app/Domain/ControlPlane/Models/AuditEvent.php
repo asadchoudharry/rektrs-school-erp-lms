@@ -16,4 +16,3 @@ final class AuditEvent extends ControlPlaneModel
         ];
     }
 }
-

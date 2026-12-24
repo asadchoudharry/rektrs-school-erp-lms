@@ -9,7 +9,7 @@ use Illuminate\Support\Str;
 final class AuthenticationAudit
 {
     /**
-     * @param array<string, bool|int|string|null> $metadata
+     * @param  array<string, bool|int|string|null>  $metadata
      */
     public function record(
         string $eventType,

@@ -39,16 +39,31 @@ final class GovernedConfigurationOperations
         return DB::transaction(function () use ($actor, $input): array {
             $tenantId = $this->tenantContext->tenantId();
             $keyHash = $this->hash($input['set_key']);
+            $this->advisoryLock("configuration-set:{$tenantId}:{$keyHash}");
+
             $existing = DB::table('tenant_configuration_sets')
                 ->where('tenant_id', $tenantId)
                 ->where('set_key_hash', $keyHash)
                 ->lockForUpdate()
                 ->first();
             if ($existing) {
+                $existingScopeId = $existing->scope_id === null ? null : (string) $existing->scope_id;
+                $requestedScopeId = $input['scope_id'] ?? null;
+                $schemaEvidenceMatches = $this->receiptEvidenceMatches(
+                    'configuration.set.created',
+                    'configuration_set',
+                    (string) $existing->id,
+                    null,
+                    $input['schema_checksum'],
+                );
+
                 if ($existing->domain_code !== $input['domain_code']
-                    || $existing->schema_version !== $input['schema_version']) {
+                    || $existing->scope_type !== $input['scope_type']
+                    || $existingScopeId !== $requestedScopeId
+                    || $existing->schema_version !== $input['schema_version']
+                    || ! $schemaEvidenceMatches) {
                     throw ValidationException::withMessages([
-                        'set_key' => 'Configuration-set replay has conflicting domain or schema evidence.',
+                        'set_key' => 'Configuration-set replay has conflicting domain, scope or schema evidence.',
                     ]);
                 }
 
@@ -80,7 +95,42 @@ final class GovernedConfigurationOperations
         $this->assertNoSecretKeys($input['configuration']);
 
         return DB::transaction(function () use ($actor, $setId, $input): array {
+            $tenantId = $this->tenantContext->tenantId();
             $set = DB::table('tenant_configuration_sets')->where('id', $setId)->lockForUpdate()->firstOrFail();
+            if (! $this->receiptEvidenceMatches(
+                'configuration.set.created',
+                'configuration_set',
+                (string) $set->id,
+                null,
+                $input['schema_checksum'],
+            )) {
+                throw ValidationException::withMessages([
+                    'schema_checksum' => 'Configuration version must use the schema checksum bound to its configuration set.',
+                ]);
+            }
+
+            $this->advisoryLock("configuration-version:{$tenantId}:{$input['configuration_checksum']}");
+            $existing = DB::table('tenant_configuration_versions')
+                ->where('tenant_id', $tenantId)
+                ->where('configuration_checksum', $input['configuration_checksum'])
+                ->lockForUpdate()
+                ->first();
+            if ($existing) {
+                $storedConfiguration = json_decode((string) $existing->configuration_json, true, 512, JSON_THROW_ON_ERROR);
+                if ((string) $existing->configuration_set_id !== (string) $set->id
+                    || (int) $existing->version !== (int) $input['version']
+                    || ! hash_equals((string) $existing->schema_checksum, $input['schema_checksum'])
+                    || $storedConfiguration != $input['configuration']
+                    || ! $this->sameInstant($existing->effective_from, $input['effective_from'] ?? null)
+                    || ! $this->sameInstant($existing->effective_until, $input['effective_until'] ?? null)) {
+                    throw ValidationException::withMessages([
+                        'configuration_checksum' => 'Configuration-version replay has conflicting set, version, schema, payload or effective-period evidence.',
+                    ]);
+                }
+
+                return ['data' => $existing, 'replayed' => true];
+            }
+
             $latest = (int) DB::table('tenant_configuration_versions')
                 ->where('configuration_set_id', $set->id)
                 ->max('version');
@@ -89,21 +139,14 @@ final class GovernedConfigurationOperations
                     'version' => 'Configuration versions must advance monotonically without gaps.',
                 ]);
             }
-            $existing = DB::table('tenant_configuration_versions')
-                ->where('tenant_id', $this->tenantContext->tenantId())
-                ->where('configuration_checksum', $input['configuration_checksum'])
-                ->first();
-            if ($existing) {
-                return ['data' => $existing, 'replayed' => true];
-            }
 
             $id = (string) Str::uuid7();
             DB::table('tenant_configuration_versions')->insert([
                 'id' => $id,
-                'tenant_id' => $this->tenantContext->tenantId(),
+                'tenant_id' => $tenantId,
                 'configuration_set_id' => $set->id,
                 'version' => $input['version'],
-                'configuration_json' => json_encode($input['configuration']),
+                'configuration_json' => json_encode($input['configuration'], JSON_THROW_ON_ERROR),
                 'configuration_checksum' => $input['configuration_checksum'],
                 'schema_checksum' => $input['schema_checksum'],
                 'requested_by_hash' => $this->actorHash($actor),
@@ -122,24 +165,39 @@ final class GovernedConfigurationOperations
     public function previewImpact(User $actor, string $versionId, array $input): object
     {
         Gate::forUser($actor)->authorize('platform.configuration.manage');
-        $version = DB::table('tenant_configuration_versions')->where('id', $versionId)->firstOrFail();
-        if ($version->status !== 'staged'
-            || ! hash_equals($version->configuration_checksum, $input['configuration_checksum'])
-            || $input['affected_record_count'] < 0
-            || $input['blocking_item_count'] > 0) {
-            throw ValidationException::withMessages([
-                'impact' => 'Configuration impact preview requires exact staged evidence and zero blockers.',
+
+        return DB::transaction(function () use ($actor, $versionId, $input): object {
+            $version = DB::table('tenant_configuration_versions')->where('id', $versionId)->lockForUpdate()->firstOrFail();
+
+            if (in_array($version->status, ['impact_verified', 'approved', 'published'], true)) {
+                if (hash_equals((string) $version->configuration_checksum, $input['configuration_checksum'])
+                    && hash_equals((string) $version->impact_checksum, $input['impact_checksum'])) {
+                    return $version;
+                }
+
+                throw ValidationException::withMessages([
+                    'impact' => 'Configuration impact replay has conflicting checksum evidence.',
+                ]);
+            }
+
+            if ($version->status !== 'staged'
+                || ! hash_equals($version->configuration_checksum, $input['configuration_checksum'])
+                || $input['affected_record_count'] < 0
+                || $input['blocking_item_count'] > 0) {
+                throw ValidationException::withMessages([
+                    'impact' => 'Configuration impact preview requires exact staged evidence and zero blockers.',
+                ]);
+            }
+
+            DB::table('tenant_configuration_versions')->where('id', $versionId)->update([
+                'impact_checksum' => $input['impact_checksum'],
+                'status' => 'impact_verified',
+                'updated_at' => now(),
             ]);
-        }
+            $this->receipt($actor, 'configuration.impact.verified', 'configuration_version', $versionId, $input['impact_checksum']);
 
-        DB::table('tenant_configuration_versions')->where('id', $versionId)->update([
-            'impact_checksum' => $input['impact_checksum'],
-            'status' => 'impact_verified',
-            'updated_at' => now(),
-        ]);
-        $this->receipt($actor, 'configuration.impact.verified', 'configuration_version', $versionId, $input['impact_checksum']);
-
-        return DB::table('tenant_configuration_versions')->where('id', $versionId)->first();
+            return DB::table('tenant_configuration_versions')->where('id', $versionId)->first();
+        }, attempts: 3);
     }
 
     public function approveVersion(User $actor, string $versionId, array $input): object
@@ -149,6 +207,25 @@ final class GovernedConfigurationOperations
         return DB::transaction(function () use ($actor, $versionId, $input): object {
             $version = DB::table('tenant_configuration_versions')->where('id', $versionId)->lockForUpdate()->firstOrFail();
             $actorHash = $this->actorHash($actor);
+
+            if (in_array($version->status, ['approved', 'published'], true)) {
+                if ((string) $version->approved_by_hash === $actorHash
+                    && hash_equals((string) $version->impact_checksum, $input['impact_checksum'])
+                    && $this->receiptEvidenceMatches(
+                        'configuration.version.approved',
+                        'configuration_version',
+                        $versionId,
+                        $actorHash,
+                        $input['approval_evidence_checksum'],
+                    )) {
+                    return $version;
+                }
+
+                throw ValidationException::withMessages([
+                    'version' => 'Configuration approval replay has conflicting actor or evidence.',
+                ]);
+            }
+
             if ($version->status !== 'impact_verified'
                 || hash_equals($version->requested_by_hash, $actorHash)
                 || ! hash_equals((string) $version->impact_checksum, $input['impact_checksum'])) {
@@ -174,6 +251,25 @@ final class GovernedConfigurationOperations
 
         return DB::transaction(function () use ($actor, $versionId, $input): object {
             $version = DB::table('tenant_configuration_versions')->where('id', $versionId)->lockForUpdate()->firstOrFail();
+            $actorHash = $this->actorHash($actor);
+
+            if ($version->status === 'published') {
+                if (hash_equals((string) $version->configuration_checksum, $input['configuration_checksum'])
+                    && $this->receiptEvidenceMatches(
+                        'configuration.version.published',
+                        'configuration_version',
+                        $versionId,
+                        $actorHash,
+                        $input['publication_evidence_checksum'],
+                    )) {
+                    return $version;
+                }
+
+                throw ValidationException::withMessages([
+                    'version' => 'Configuration publication replay has conflicting actor or evidence.',
+                ]);
+            }
+
             if ($version->status !== 'approved'
                 || ! hash_equals($version->configuration_checksum, $input['configuration_checksum'])
                 || Carbon::parse($input['published_at'])->isFuture()) {
@@ -188,7 +284,7 @@ final class GovernedConfigurationOperations
                 ->update(['status' => 'superseded', 'updated_at' => now()]);
             DB::table('tenant_configuration_versions')->where('id', $versionId)->update([
                 'status' => 'published',
-                'published_at' => $input['published_at'],
+                'published_at' => now(),
                 'updated_at' => now(),
             ]);
             DB::table('tenant_configuration_sets')->where('id', $version->configuration_set_id)->update([
@@ -228,7 +324,7 @@ final class GovernedConfigurationOperations
                 'tenant_id' => $this->tenantContext->tenantId(),
                 'catalog_id' => $catalogId,
                 'value_code' => $input['value_code'],
-                'localized_labels' => json_encode($input['localized_labels']),
+                'localized_labels' => json_encode($input['localized_labels'], JSON_THROW_ON_ERROR),
                 'sort_order' => $input['sort_order'],
                 'selectable' => $input['selectable'],
                 'value_checksum' => $input['value_checksum'],
@@ -248,16 +344,22 @@ final class GovernedConfigurationOperations
         Gate::forUser($actor)->authorize('platform.configuration.number.allocate');
 
         return DB::transaction(function () use ($actor, $sequenceId, $input): array {
+            $tenantId = $this->tenantContext->tenantId();
             $keyHash = $this->hash($input['allocation_key']);
+            $this->advisoryLock("number-allocation:{$tenantId}:{$keyHash}");
+
             $existing = DB::table('tenant_number_allocations')
-                ->where('tenant_id', $this->tenantContext->tenantId())
+                ->where('tenant_id', $tenantId)
                 ->where('allocation_key_hash', $keyHash)
                 ->lockForUpdate()
                 ->first();
             if ($existing) {
-                if ((string) $existing->aggregate_id !== $input['aggregate_id']) {
+                if ((string) $existing->sequence_id !== $sequenceId
+                    || (string) $existing->aggregate_id !== $input['aggregate_id']
+                    || (string) $existing->period_key !== $input['period_key']
+                    || ! hash_equals((string) $existing->allocation_checksum, $input['allocation_checksum'])) {
                     throw ValidationException::withMessages([
-                        'allocation_key' => 'Number-allocation replay belongs to a different aggregate.',
+                        'allocation_key' => 'Number-allocation replay belongs to a different aggregate or has conflicting sequence, period or checksum evidence.',
                     ]);
                 }
 
@@ -280,7 +382,7 @@ final class GovernedConfigurationOperations
             $id = (string) Str::uuid7();
             DB::table('tenant_number_allocations')->insert([
                 'id' => $id,
-                'tenant_id' => $this->tenantContext->tenantId(),
+                'tenant_id' => $tenantId,
                 'sequence_id' => $sequence->id,
                 'allocation_key_hash' => $keyHash,
                 'aggregate_id' => $input['aggregate_id'],
@@ -308,13 +410,23 @@ final class GovernedConfigurationOperations
         Gate::forUser($actor)->authorize('platform.configuration.drift.record');
 
         return DB::transaction(function () use ($actor, $input): array {
+            $tenantId = $this->tenantContext->tenantId();
             $keyHash = $this->hash($input['probe_key']);
+            $this->advisoryLock("configuration-drift:{$tenantId}:{$keyHash}");
+
             $existing = DB::table('tenant_configuration_drift_receipts')
-                ->where('tenant_id', $this->tenantContext->tenantId())
+                ->where('tenant_id', $tenantId)
                 ->where('probe_key_hash', $keyHash)
+                ->lockForUpdate()
                 ->first();
             if ($existing) {
-                if (! hash_equals($existing->evidence_checksum, $input['evidence_checksum'])) {
+                if ((string) $existing->configuration_version_id !== $input['configuration_version_id']
+                    || (string) $existing->environment !== $input['environment']
+                    || ! hash_equals((string) $existing->expected_checksum, $input['expected_checksum'])
+                    || ! hash_equals((string) $existing->observed_checksum, $input['observed_checksum'])
+                    || ! hash_equals((string) $existing->evidence_checksum, $input['evidence_checksum'])
+                    || ! $this->sameInstant($existing->observed_at, $input['observed_at'])
+                    || ! $this->sameInstant($existing->expires_at, $input['expires_at'])) {
                     throw ValidationException::withMessages([
                         'probe_key' => 'Drift-probe replay has conflicting evidence.',
                     ]);
@@ -322,6 +434,13 @@ final class GovernedConfigurationOperations
 
                 return ['data' => $existing, 'replayed' => true];
             }
+
+            DB::table('tenant_configuration_versions')
+                ->where('id', $input['configuration_version_id'])
+                ->where('status', 'published')
+                ->lockForUpdate()
+                ->firstOrFail();
+
             if (Carbon::parse($input['expires_at'])->greaterThan(Carbon::parse($input['observed_at'])->addMinutes(30))) {
                 throw ValidationException::withMessages([
                     'expires_at' => 'Configuration drift evidence must expire within 30 minutes.',
@@ -332,7 +451,7 @@ final class GovernedConfigurationOperations
             $id = (string) Str::uuid7();
             DB::table('tenant_configuration_drift_receipts')->insert([
                 'id' => $id,
-                'tenant_id' => $this->tenantContext->tenantId(),
+                'tenant_id' => $tenantId,
                 'probe_key_hash' => $keyHash,
                 'configuration_version_id' => $input['configuration_version_id'],
                 'environment' => $input['environment'],
@@ -364,16 +483,44 @@ final class GovernedConfigurationOperations
         }
 
         return DB::transaction(function () use ($actor, $input): array {
+            $tenantId = $this->tenantContext->tenantId();
             $keyHash = $this->hash($input['run_key']);
+            $this->advisoryLock("configuration-reconciliation:{$tenantId}:{$keyHash}");
+
             $existing = DB::table('tenant_configuration_reconciliations')
-                ->where('tenant_id', $this->tenantContext->tenantId())
+                ->where('tenant_id', $tenantId)
                 ->where('run_key_hash', $keyHash)
+                ->lockForUpdate()
                 ->first();
             if ($existing) {
-                if (! hash_equals($existing->report_checksum, $input['report_checksum'])) {
-                    throw ValidationException::withMessages([
-                        'run_key' => 'Reconciliation replay has conflicting report evidence.',
-                    ]);
+                foreach ([
+                    'configuration_set_count',
+                    'published_version_count',
+                    'reference_value_count',
+                    'sequence_count',
+                    'allocation_count',
+                    'drift_receipt_count',
+                    'control_count',
+                    'passed_control_count',
+                    'blocking_item_count',
+                ] as $field) {
+                    if ((int) $existing->{$field} !== (int) $input[$field]) {
+                        throw ValidationException::withMessages([
+                            'run_key' => 'Reconciliation replay has conflicting report evidence.',
+                        ]);
+                    }
+                }
+                foreach ([
+                    'configuration_control_checksum',
+                    'reference_control_checksum',
+                    'sequence_control_checksum',
+                    'report_checksum',
+                ] as $field) {
+                    if (! hash_equals((string) $existing->{$field}, $input[$field])) {
+                        throw ValidationException::withMessages([
+                            'run_key' => 'Reconciliation replay has conflicting report evidence.',
+                        ]);
+                    }
                 }
 
                 return ['data' => $existing, 'replayed' => true];
@@ -382,7 +529,7 @@ final class GovernedConfigurationOperations
             $id = (string) Str::uuid7();
             DB::table('tenant_configuration_reconciliations')->insert([
                 'id' => $id,
-                'tenant_id' => $this->tenantContext->tenantId(),
+                'tenant_id' => $tenantId,
                 'run_key_hash' => $keyHash,
                 ...collect($input)->except(['run_key'])->all(),
                 'created_at' => now(),
@@ -413,6 +560,43 @@ final class GovernedConfigurationOperations
                 'configuration' => 'Configuration payloads may contain secret references, never secret material.',
             ]);
         }
+    }
+
+    private function advisoryLock(string $key): void
+    {
+        if (DB::getDriverName() === 'pgsql') {
+            DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', [$key]);
+        }
+    }
+
+    private function receiptEvidenceMatches(
+        string $event,
+        string $aggregateType,
+        string $aggregateId,
+        ?string $actorHash,
+        string $checksum,
+    ): bool {
+        $query = DB::table('tenant_configuration_audit_receipts')
+            ->where('tenant_id', $this->tenantContext->tenantId())
+            ->where('event_code', $event)
+            ->where('aggregate_type', $aggregateType)
+            ->where('aggregate_id', $aggregateId)
+            ->where('evidence_checksum', $checksum);
+
+        if ($actorHash !== null) {
+            $query->where('actor_hash', $actorHash);
+        }
+
+        return $query->exists();
+    }
+
+    private function sameInstant(mixed $stored, mixed $requested): bool
+    {
+        if ($stored === null || $requested === null) {
+            return $stored === null && $requested === null;
+        }
+
+        return Carbon::parse((string) $stored)->equalTo(Carbon::parse((string) $requested));
     }
 
     private function receipt(User $actor, string $event, string $aggregateType, string $aggregateId, string $checksum): void

@@ -24,7 +24,9 @@ const [
   serviceDesk,
   fixtureText,
   queryController,
-  runtime,
+  schoolSession,
+  sharedSessionModal,
+  schoolShell,
   gateProvider,
 ] = await Promise.all([
   read("../apps/platform/database/migrations/2026_07_28_080000_complete_operational_modules.php"),
@@ -46,7 +48,9 @@ const [
   read("../apps/platform/app/Domain/Operations/Actions/RegisterServiceDeskTicket.php"),
   read("../tools/data-reconciliation/fixtures/smart-school-operational-modules-sanitized-sample.json"),
   read("../apps/platform/app/Http/Controllers/Api/V1/Operations/OperationsQueryController.php"),
-  read("../app/operations-runtime.ts"),
+  read("../app/school-session.tsx"),
+  read("../app/shared-school-session-modal.tsx"),
+  read("../app/school-app-shell.tsx"),
   read("../apps/platform/app/Providers/AppServiceProvider.php"),
 ]);
 const fixture = JSON.parse(fixtureText);
@@ -193,14 +197,18 @@ test("minimum-disclosure operations reads exclude provider and identity secrets"
   assert.match(queryController, /visitor_identity_disclosed.*false/);
 });
 
-test("connected operations session is memory-only and never falls back to rehearsal actions", () => {
-  assert.match(runtime, /school-erp-web-operations/);
-  assert.match(runtime, /The issued token does not match the selected tenant/);
-  assert.doesNotMatch(runtime, /localStorage|sessionStorage|indexedDB/);
+test("connected operations reuses the memory-only shared school session and never falls back to rehearsal actions", () => {
+  assert.match(schoolSession, /school-erp-web-shared-session/);
+  assert.match(schoolSession, /The issued token does not match the selected school/);
+  assert.doesNotMatch(schoolSession, /localStorage|sessionStorage|indexedDB/);
+  assert.match(sharedSessionModal, /Context UUIDs are selected from the authenticated discovery response instead of being typed manually/);
+  assert.match(workspace, /useSchoolSession/);
+  assert.doesNotMatch(workspace, /connectOperationsRuntime/);
   assert.match(workspace, /No rehearsal records were substituted/);
   assert.match(workspace, /Connected mode never substitutes sample counts or fake custody/);
   assert.match(workspace, /7 API views connected/);
   assert.match(workspace, /Device ingestion only/);
+  assert.match(schoolShell, /<OperationsWorkspace activeModule=\{route\.id\}/);
 });
 
 test("interactive extended controls and Delivery Center expose the categorical runtime checkpoint", () => {
@@ -217,7 +225,7 @@ test("interactive extended controls and Delivery Center expose the categorical r
   ]) {
     assert.match(workspace, new RegExp(label.replace("&", "\\&")));
   }
-  assert.match(workspace, /Connected UI ready/);
+  assert.match(workspace, /Shared session ready/);
   assert.match(workspace, /Purpose-limited operations boundary/);
   assert.match(delivery, /title: "Operational modules"[\s\S]*status: "In progress"/);
   assert.match(delivery, /Phase 7 runtime acceptance/);

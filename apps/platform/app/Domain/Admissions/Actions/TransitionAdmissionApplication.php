@@ -30,6 +30,35 @@ final class TransitionAdmissionApplication
         return DB::transaction(function () use ($actor, $application, $input): AdmissionApplication {
             $locked = AdmissionApplication::query()->lockForUpdate()->findOrFail($application->getKey());
             $target = $input['status'];
+            $requestChecksum = $this->requestChecksum([
+                'tenant_id' => app(TenantContext::class)->tenantId(),
+                'application_id' => (string) $locked->getKey(),
+                'actor_id' => (string) $actor->getKey(),
+                'input' => $input,
+            ]);
+
+            if ($locked->status === $target) {
+                $receipt = AuditEvent::query()
+                    ->where('tenant_id', app(TenantContext::class)->tenantId())
+                    ->where('action', 'admission.application.transitioned')
+                    ->where('aggregate_type', 'admission_application')
+                    ->where('aggregate_id', $locked->getKey())
+                    ->where('actor_id', $actor->getKey())
+                    ->orderByDesc('occurred_at')
+                    ->first();
+                $metadata = $receipt?->getAttribute('metadata');
+                $recordedChecksum = is_array($metadata)
+                    ? ($metadata['request_checksum'] ?? null)
+                    : null;
+
+                if (is_string($recordedChecksum) && hash_equals($recordedChecksum, $requestChecksum)) {
+                    return $locked->refresh();
+                }
+
+                throw ValidationException::withMessages([
+                    'status' => 'Admission transition replay does not match the original decision evidence or actor.',
+                ]);
+            }
 
             if (! in_array($target, self::TRANSITIONS[$locked->status] ?? [], true)) {
                 throw ValidationException::withMessages([
@@ -39,7 +68,7 @@ final class TransitionAdmissionApplication
 
             if (
                 in_array($target, ['offered', 'rejected', 'accepted'], true)
-                && $locked->submitted_by === $actor->getKey()
+                && (string) $locked->submitted_by === (string) $actor->getKey()
             ) {
                 throw ValidationException::withMessages([
                     'actor' => 'Maker-checker control requires a different admissions decision maker.',
@@ -74,10 +103,37 @@ final class TransitionAdmissionApplication
                 'aggregate_id' => $locked->getKey(),
                 'before' => ['status' => $from],
                 'after' => ['status' => $target],
-                'metadata' => ['maker_checker_enforced' => true],
+                'metadata' => [
+                    'maker_checker_enforced' => true,
+                    'request_checksum' => $requestChecksum,
+                ],
             ]);
 
             return $locked->refresh();
         });
+    }
+
+    /** @param array<string, mixed> $payload */
+    private function requestChecksum(array $payload): string
+    {
+        return hash('sha256', json_encode($this->canonicalize($payload), JSON_THROW_ON_ERROR));
+    }
+
+    private function canonicalize(mixed $value): mixed
+    {
+        if (! is_array($value)) {
+            return $value;
+        }
+
+        if (array_is_list($value)) {
+            return array_map(fn (mixed $item): mixed => $this->canonicalize($item), $value);
+        }
+
+        ksort($value, SORT_STRING);
+        foreach ($value as $key => $item) {
+            $value[$key] = $this->canonicalize($item);
+        }
+
+        return $value;
     }
 }

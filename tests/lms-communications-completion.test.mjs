@@ -249,7 +249,10 @@ test("interactive workspace and delivery evidence expose the honest Phase 6 comp
   assert.match(workspace, /Certificate trust desk/);
   assert.match(workspace, /Delivery workers/);
   assert.match(delivery, /title: "LMS, live classes & communication"[\s\S]*status: "In progress"/);
-  assert.match(acceptance, /source controls are implemented and executable runtime acceptance is pending/i);
+  assert.match(acceptance, /source controls and the canonical shared-session[\s\S]*workspace are runtime-verified/i);
   assert.match(phaseStatus, /source completion slice complete/);
-  assert.match(acceptance, /Official provider and interoperability conformance fixtures/);
+  assert.match(acceptance, /provider, approved-data and authenticated[\s\S]*role\/browser acceptance remain pending/i);
+  assert.match(acceptance, /official SCORM conformance, xAPI\/LRS and LTI 1\.3/i);
+  assert.match(acceptance, /email\/SMS\/WhatsApp\/push delivery adapters/i);
+  assert.match(acceptance, /Production posture remains \*\*NO-GO\*\*/i);
 });

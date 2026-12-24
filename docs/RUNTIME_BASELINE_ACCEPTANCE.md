@@ -1,12 +1,20 @@
 # Platform runtime baseline acceptance
 
-Last updated: 1 August 2026.
+Last updated: 12 August 2026.
 
 ## Decision
 
 The reproducible runtime package is source-complete, but R1 remains **in
 progress** until the integrated PostgreSQL/Valkey acceptance command succeeds
 in a Docker-capable runner.
+
+The first Dokploy staging run on 12 August reached migration discovery and
+created Laravel's migration repository table. Application migrations did not
+start because PHP 8.4 reported six global-namespace `use RuntimeException;`
+imports as ineffective and Laravel promoted the warning to an exception. The
+imports are now removed, throws use explicit `\RuntimeException` references,
+and a full-directory regression test prevents recurrence. This is a resolved
+source blocker, not runtime acceptance; corrected-image redeployment is pending.
 
 ## Implemented boundary
 

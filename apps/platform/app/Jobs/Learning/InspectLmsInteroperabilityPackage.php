@@ -32,8 +32,7 @@ final class InspectLmsInteroperabilityPackage implements ShouldQueue
         TenantContext $context,
         PostgresTenantScope $databaseScope,
         LmsPackageInspector $inspector,
-    ): void
-    {
+    ): void {
         $context->initialize($this->tenantId, $this->institutionId, $this->campusId);
         $databaseScope->activate($this->tenantId);
 

@@ -11,4 +11,3 @@ final class Campus extends ControlPlaneModel
         return $this->belongsTo(Institution::class);
     }
 }
-

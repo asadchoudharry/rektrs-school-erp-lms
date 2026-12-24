@@ -15,7 +15,7 @@ use Illuminate\Validation\ValidationException;
 final class RecordLtiLaunch
 {
     /** @param array<string, mixed> $input
-     *  @return array{launch: LmsLtiLaunch, replayed: bool}
+     * @return array{launch: LmsLtiLaunch, replayed: bool}
      */
     public function handle(
         User $actor,

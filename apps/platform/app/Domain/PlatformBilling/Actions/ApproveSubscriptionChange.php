@@ -8,6 +8,7 @@ use App\Domain\PlatformBilling\Support\BillingEvidence;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 final class ApproveSubscriptionChange
@@ -79,7 +80,7 @@ final class ApproveSubscriptionChange
                 $limits = json_decode((string) $targetVersion->limits, true, flags: JSON_THROW_ON_ERROR);
                 foreach ($entitlements as $featureKey) {
                     DB::table('feature_entitlements')->insert([
-                        'id' => (string) \Illuminate\Support\Str::uuid7(),
+                        'id' => (string) Str::uuid7(),
                         'tenant_id' => $tenantId,
                         'feature_key' => $featureKey,
                         'enabled' => true,

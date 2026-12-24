@@ -57,6 +57,7 @@ final class RecordTenantDestructionReceipt
                         'receipt_key' => 'Destruction receipt was replayed with different provider evidence.',
                     ]);
                 }
+
                 return ['receipt' => $existing, 'replayed' => true];
             }
 

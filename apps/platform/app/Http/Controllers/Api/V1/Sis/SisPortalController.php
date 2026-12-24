@@ -10,6 +10,7 @@ use App\Http\Requests\LinkSisPortalIdentityRequest;
 use App\Http\Resources\StudentResource;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -82,7 +83,7 @@ final class SisPortalController extends Controller
         ], $result['replayed'] ? Response::HTTP_OK : Response::HTTP_CREATED);
     }
 
-    /** @return array<string, mixed> */
+    /** @return array<int|string, mixed> */
     private function studentRelations(): array
     {
         return [
@@ -101,7 +102,16 @@ final class SisPortalController extends Controller
             return $document;
         }
 
-        $document['attributes']['guardians'] = collect($document['attributes']['guardians'])
+        $guardians = $document['attributes']['guardians'] ?? [];
+        if ($guardians instanceof Collection) {
+            $guardians = $guardians->all();
+        }
+        if (! is_array($guardians)) {
+            $guardians = [];
+        }
+        /** @var list<array{id:mixed}> $guardianRows */
+        $guardianRows = array_values(array_filter($guardians, fn (mixed $guardian): bool => is_array($guardian) && array_key_exists('id', $guardian)));
+        $document['attributes']['guardians'] = collect($guardianRows)
             ->filter(fn (array $guardian): bool => $guardian['id'] === $identity->guardian_id)
             ->values()
             ->all();

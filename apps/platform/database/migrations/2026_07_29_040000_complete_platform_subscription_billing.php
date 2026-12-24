@@ -114,7 +114,7 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->foreignUuid('tenant_id')->constrained()->cascadeOnDelete();
             $table->foreignUuid('platform_invoice_id')->nullable()->constrained('platform_invoices')->restrictOnDelete();
-            $table->foreignUuid('reversal_of_id')->nullable()->constrained('platform_ledger_entries')->restrictOnDelete();
+            $table->uuid('reversal_of_id')->nullable();
             $table->string('entry_key', 180);
             $table->string('account_code', 64);
             $table->string('direction', 8);
@@ -124,7 +124,16 @@ return new class extends Migration
             $table->timestampTz('occurred_at');
             $table->timestampTz('created_at')->useCurrent();
             $table->unique(['tenant_id', 'entry_key']);
+            $table->unique(['tenant_id', 'id'], 'platform_ledger_tenant_entry_unique');
             $table->index(['tenant_id', 'platform_invoice_id', 'occurred_at']);
+            $table->index(['tenant_id', 'reversal_of_id'], 'platform_ledger_reversal_lookup');
+        });
+
+        Schema::table('platform_ledger_entries', function (Blueprint $table): void {
+            $table->foreign(['tenant_id', 'reversal_of_id'], 'platform_ledger_reversal_tenant_fk')
+                ->references(['tenant_id', 'id'])
+                ->on('platform_ledger_entries')
+                ->restrictOnDelete();
         });
 
         Schema::create('platform_gateway_events', function (Blueprint $table): void {

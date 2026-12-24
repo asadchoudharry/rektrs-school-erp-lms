@@ -127,6 +127,20 @@ it('binds institution tokens to one active membership and denies a foreign tenan
     ]);
     $scope->clear();
 
+    // Elevated administrator roles cannot bypass TOTP with password-only login.
+    $this->postJson('/api/v1/auth/tokens', [
+        'email' => 'admin@example.test',
+        'password' => 'Cobalt!Harbor-8341',
+        'device_name' => 'admin-without-factor',
+        'tenant_id' => $tenantA,
+    ])->assertUnprocessable();
+
+    // The original cross-school boundary test uses a non-MFA-required registrar.
+    $scope->activate($tenantA);
+    DB::table('tenant_memberships')->where('user_id', $user->getKey())
+        ->update(['role_key' => 'registrar']);
+    $scope->clear();
+
     $tokenResponse = $this->postJson('/api/v1/auth/tokens', [
         'email' => 'admin@example.test',
         'password' => 'Cobalt!Harbor-8341',
@@ -144,4 +158,46 @@ it('binds institution tokens to one active membership and denies a foreign tenan
         ->withHeader('X-Tenant-ID', $tenantB)
         ->postJson('/api/v1/identity/mfa/enrollments', ['method' => 'totp'])
         ->assertForbidden();
+});
+
+it('rate-limits repeated credential attempts with 429 while credential denial stays 422', function (): void {
+    $totp = app(TotpVerifier::class);
+    $secret = $totp->generateSecret();
+    $code = $totp->codeAt($secret, time());
+    app(BootstrapPlatformOwner::class)->handle(
+        'Throttle Owner',
+        'throttle-owner@example.test',
+        'Violet!Orbit-5729',
+        $secret,
+        $code,
+    );
+
+    // The documented window is 5 credential requests per minute per
+    // email+IP (AppServiceProvider); the OpenAPI contract lists 429 as
+    // this endpoint's own response, distinct from a 422 denial. Each of
+    // the first five wrong-password attempts reaches the credential
+    // check and is denied there.
+    foreach (range(1, 5) as $attempt) {
+        $this->postJson('/api/v1/auth/tokens', [
+            'email' => 'throttle-owner@example.test',
+            'password' => 'wrong-password-'.$attempt,
+            'device_name' => 'throttle-probe',
+        ])->assertUnprocessable()
+            ->assertJsonValidationErrorFor('email');
+    }
+
+    // The sixth attempt inside the same window is answered by the
+    // transport limiter before it can reach the credential check.
+    $this->postJson('/api/v1/auth/tokens', [
+        'email' => 'throttle-owner@example.test',
+        'password' => 'wrong-password-6',
+        'device_name' => 'throttle-probe',
+    ])->assertTooManyRequests();
+
+    // The two mechanisms stay distinct: only the five attempts that
+    // reached the action recorded failures, and five failures do not
+    // trip the separate account lockout (10 failures, 15 minutes).
+    $owner = User::query()->where('email', 'throttle-owner@example.test')->firstOrFail();
+    expect((int) $owner->failed_authentication_count)->toBe(5)
+        ->and($owner->locked_until)->toBeNull();
 });

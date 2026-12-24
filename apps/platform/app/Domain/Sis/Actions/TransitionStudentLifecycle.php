@@ -66,7 +66,7 @@ final class TransitionStudentLifecycle
     ) {}
 
     /**
-     * @param array<string, mixed> $input
+     * @param  array<string, mixed>  $input
      * @return array{student:Student,replayed:bool}
      */
     public function handle(
@@ -435,7 +435,7 @@ final class TransitionStudentLifecycle
     }
 
     /**
-     * @param array<string, mixed> $input
+     * @param  array<string, mixed>  $input
      * @return array{campus_id:string,session_id:string,section_id:string}
      */
     private function validatedTarget(
@@ -493,7 +493,7 @@ final class TransitionStudentLifecycle
     }
 
     /**
-     * @param array{campus_id:string,session_id:string,section_id:string} $target
+     * @param  array{campus_id:string,session_id:string,section_id:string}  $target
      */
     private function assertMeaningfulTarget(
         string $transition,
@@ -518,7 +518,7 @@ final class TransitionStudentLifecycle
     }
 
     /**
-     * @param array{campus_id:string,session_id:string,section_id:string} $target
+     * @param  array{campus_id:string,session_id:string,section_id:string}  $target
      */
     private function lockRollNumber(
         string $tenantId,

@@ -16,7 +16,10 @@ use Illuminate\Validation\ValidationException;
 
 final class RequestStudentHouseholdTransfer
 {
-    /** @return array{request:StudentHouseholdTransferRequest,replayed:bool} */
+    /**
+     * @param  array<string, mixed>  $input
+     * @return array{request:StudentHouseholdTransferRequest,replayed:bool}
+     */
     public function handle(User $actor, string $studentId, array $input, string $idempotencyKey): array
     {
         Gate::forUser($actor)->authorize('sis.households.transfer.request');
@@ -144,6 +147,7 @@ final class RequestStudentHouseholdTransfer
         }, attempts: 3);
     }
 
+    /** @param array<string, mixed> $input */
     private function assertInput(array $input, string $idempotencyKey): void
     {
         if (strlen($idempotencyKey) < 16 || strlen($idempotencyKey) > 180) {

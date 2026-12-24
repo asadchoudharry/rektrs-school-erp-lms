@@ -1,12 +1,13 @@
 {
   "source_name": "smart-school-7.2-sanitized",
-  "source_fingerprint": "b124fc50074abb1f0a3dd568fa6111d98126198637ca63c7559e2454ac297cc3",
+  "source_fingerprint": "0238cec39b5ed226c5bec70d889fe51204bb5526ddc429130ae476a0acbcdcce",
   "sanitized_at": "2026-07-28T00:00:00Z",
   "contains_direct_identifiers": false,
   "expected_counts": {
     "sessions": 2,
     "classes": 2,
     "sections": 2,
+    "class_sections": 2,
     "students": 3,
     "student_sessions": 4
   },
@@ -14,18 +15,20 @@
     "sessions": 2,
     "classes": 2,
     "sections": 2,
+    "class_sections": 2,
     "students": 3,
     "student_sessions": 4
   },
   "checks": [
     {
-      "name": "Unique legacy row IDs",
+      "name": "Unique legacy row IDs per source table",
       "status": "passed",
-      "source_count": 13,
-      "target_count": 13,
+      "source_count": 15,
+      "target_count": 15,
       "difference": 0,
       "details": {
-        "duplicate_groups": 0
+        "duplicate_groups": 0,
+        "duplicate_rows": 0
       }
     },
     {
@@ -59,7 +62,37 @@
       }
     },
     {
-      "name": "Enrollment sections references",
+      "name": "Class-section classes references",
+      "status": "passed",
+      "source_count": 2,
+      "target_count": 2,
+      "difference": 0,
+      "details": {
+        "orphan_rows": 0
+      }
+    },
+    {
+      "name": "Class-section sections references",
+      "status": "passed",
+      "source_count": 2,
+      "target_count": 2,
+      "difference": 0,
+      "details": {
+        "orphan_rows": 0
+      }
+    },
+    {
+      "name": "Unique class-section pairs",
+      "status": "passed",
+      "source_count": 2,
+      "target_count": 2,
+      "difference": 0,
+      "details": {
+        "duplicate_groups": 0
+      }
+    },
+    {
+      "name": "Enrollment class-section references",
       "status": "passed",
       "source_count": 4,
       "target_count": 4,
@@ -79,26 +112,17 @@
       }
     },
     {
-      "name": "Section class references",
-      "status": "passed",
-      "source_count": 2,
-      "target_count": 2,
-      "difference": 0,
-      "details": {
-        "orphan_rows": 0
-      }
-    },
-    {
       "name": "Required source collections",
       "status": "passed",
-      "source_count": 5,
-      "target_count": 5,
+      "source_count": 6,
+      "target_count": 6,
       "difference": 0,
       "details": {
         "collections": [
           "sessions",
           "classes",
           "sections",
+          "class_sections",
           "students",
           "student_sessions"
         ]
@@ -148,8 +172,8 @@
     }
   ],
   "summary": {
-    "checks_total": 9,
-    "checks_passed": 6,
+    "checks_total": 11,
+    "checks_passed": 8,
     "checks_blocked": 3,
     "review_items": 3,
     "ready_for_import": false

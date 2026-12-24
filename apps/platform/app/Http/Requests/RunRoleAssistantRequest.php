@@ -27,7 +27,7 @@ final class RunRoleAssistantRequest extends FormRequest
             'evidence_references' => ['required', 'array', 'min:1', 'max:8'],
             'evidence_references.*' => ['required', 'regex:/^[a-z0-9._:-]{4,120}$/'],
             'estimated_input_tokens' => ['required', 'integer', 'between:1,100000'],
-            'reserved_cost_microunits' => ['required', 'integer', 'between:1,1000000000'],
+            'reserved_cost_microunits' => ['required', 'integer', 'in:0'],
             'input_checksum' => ['required', 'regex:/^[a-f0-9]{64}$/'],
             'expires_at' => ['required', 'date', 'after:now'],
         ];

@@ -104,8 +104,8 @@ test("sanitized sample reconciliation deterministically blocks duplicates and or
   );
   const report = reconcileSisExport(fixture);
 
-  assert.equal(report.summary.checks_total, 9);
-  assert.equal(report.summary.checks_passed, 6);
+  assert.equal(report.summary.checks_total, 11);
+  assert.equal(report.summary.checks_passed, 8);
   assert.equal(report.summary.checks_blocked, 3);
   assert.equal(report.summary.review_items, 3);
   assert.equal(report.summary.ready_for_import, false);
@@ -121,6 +121,41 @@ test("sanitized sample reconciliation deterministically blocks duplicates and or
   );
 });
 
+
+test("legacy IDs are table-scoped and Smart School class-section joins are explicit", () => {
+  const report = reconcileSisExport({
+    sessions: [{ id: "1", code: "2026-27" }],
+    classes: [{ id: "1", code: "G06" }],
+    sections: [{ id: "1", code: "A" }],
+    class_sections: [
+      { id: "1", class_id: "1", section_id: "1" },
+    ],
+    students: [
+      { id: "1", student_number: "SAN-001" },
+    ],
+    student_sessions: [
+      {
+        id: "1",
+        student_id: "1",
+        session_id: "1",
+        class_id: "1",
+        section_id: "1",
+        status: "active",
+      },
+    ],
+  });
+
+  assert.equal(report.summary.ready_for_import, true);
+  assert.equal(
+    report.checks.find((item) => item.name === "Unique legacy row IDs per source table")?.status,
+    "passed",
+  );
+  assert.equal(
+    report.checks.find((item) => item.name === "Enrollment class-section references")?.status,
+    "passed",
+  );
+});
+
 test("reconciliation rejects direct identifier fields before producing a report", () => {
   assert.throws(
     () =>
@@ -128,6 +163,7 @@ test("reconciliation rejects direct identifier fields before producing a report"
         sessions: [],
         classes: [],
         sections: [],
+        class_sections: [],
         students: [{ id: "student-1", email: "blocked@example.test" }],
         student_sessions: [],
       }),
@@ -173,7 +209,7 @@ test("product UI exposes lifecycle controls and deterministic rehearsal evidence
   assert.match(workspace, /runtime\.client\.readmitStudent/);
   assert.match(workspace, /Open annual promotion/);
   assert.match(workspace, /DETERMINISTIC SAMPLE REHEARSAL/);
-  assert.match(workspace, /9 checks executed · 3 blockers routed to review/);
+  assert.match(workspace, /11 checks executed · 3 blockers routed to review/);
   assert.match(delivery, /Complete lifecycle state machine/);
   assert.match(delivery, /Typed TypeScript and Dart clients/);
   assert.match(delivery, /title: "Academic foundation & SIS"[\s\S]*status: "In progress"/);

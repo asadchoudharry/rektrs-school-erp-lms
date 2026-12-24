@@ -50,9 +50,13 @@ final class AcceptTenantInvitation
                 ]);
             }
 
-            $membership = TenantMembership::query()->updateOrCreate(
-                ['user_id' => $actor->getKey()],
+            if (TenantMembership::query()->where('user_id', $actor->getKey())->exists()) {
+                throw ValidationException::withMessages(['invitation_token' => 'An established membership cannot be changed by invitation acceptance.']);
+            }
+
+            $membership = TenantMembership::query()->create(
                 [
+                    'user_id' => $actor->getKey(),
                     'role_key' => $invitation->role_key,
                     'permissions' => $invitation->permissions,
                     'status' => $invitation->mfa_required ? 'pending_mfa' : 'active',

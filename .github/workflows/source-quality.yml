@@ -3,8 +3,14 @@ name: Source quality
 on:
   pull_request:
     branches: [main, staging]
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
   push:
     branches: [main, staging]
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
   workflow_dispatch:
 
 permissions:

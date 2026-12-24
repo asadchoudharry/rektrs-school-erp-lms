@@ -17,4 +17,3 @@ final class Institution extends ControlPlaneModel
         return $this->hasMany(Campus::class);
     }
 }
-

@@ -4,6 +4,11 @@
 export type UUID = string;
 export type ISODateTime = string;
 
+export type CommunicationTemplate = { id: UUID; template_key: string; channel: "sms"; body: string; content_checksum: string; status: "draft" | "published"; version: number; created_by: UUID | null; published_by: UUID | null; published_at: ISODateTime | null; can_edit: boolean; can_publish: boolean };
+export type CommunicationTemplateDocument = { data: CommunicationTemplate[] };
+export type CreateCommunicationTemplateRequest = { template_key: string; channel: "sms"; body: string };
+export type ProvisionSendqonSandboxRequest = { api_token: string; merchant_reference: string; service_actor_id: UUID };
+
 export type LearningContext = {
   accessToken: string;
   tenantId: UUID;
@@ -236,7 +241,7 @@ export class LmsCommunicationsApiClient {
   constructor(
     private readonly baseUrl: string,
     private readonly context: LearningContext,
-    private readonly transport: HttpTransport = fetch,
+    private readonly transport: HttpTransport = (input, init) => globalThis.fetch(input, init),
   ) {}
 
   getLearningOverview(): Promise<LearningOverviewDocument> {
@@ -313,6 +318,30 @@ export class LmsCommunicationsApiClient {
       `/api/v1/live-classes/sessions/${sessionId}/attendance-events`,
       body,
     );
+  }
+
+  getCommunicationTemplates(): Promise<CommunicationTemplateDocument> {
+    return this.request("GET", "/api/v1/communications/templates");
+  }
+
+  createCommunicationTemplate(body: CreateCommunicationTemplateRequest): Promise<{ data: CommunicationTemplate }> {
+    return this.request("POST", "/api/v1/communications/templates", body);
+  }
+
+  updateCommunicationTemplate(templateId: UUID, body: { body: string }): Promise<{ data: CommunicationTemplate }> {
+    return this.request("PUT", `/api/v1/communications/templates/${templateId}`, body);
+  }
+
+  publishCommunicationTemplate(templateId: UUID): Promise<{ data: CommunicationTemplate }> {
+    return this.request("POST", `/api/v1/communications/templates/${templateId}/publish`, {});
+  }
+
+  getSendqonSandboxProfile(): Promise<{ data: { profile: { id: UUID; mode: "sandbox"; status: string; verified_at: ISODateTime | null; has_credentials: boolean; configuration_version: number } | null; service_actors: Array<{ id: UUID; label: string }> } }> {
+    return this.request("GET", "/api/v1/communications/providers/sendqon/sandbox");
+  }
+
+  provisionSendqonSandbox(body: ProvisionSendqonSandboxRequest): Promise<{ data: { id: UUID; mode: "sandbox"; status: "disabled"; has_credentials: boolean; verified_at: null; configuration_version: number } }> {
+    return this.request("PUT", "/api/v1/communications/providers/sendqon/sandbox", body);
   }
 
   createCommunicationCampaign(body: CreateCommunicationCampaignRequest): Promise<unknown> {

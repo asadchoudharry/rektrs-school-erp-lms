@@ -1,0 +1,5 @@
+# M1 rewards slice 1
+
+Candidate source only. Manual positive awards, institution administrator with explicit permission or existing wildcard; no teacher assignment rule, UI, badges, leaderboard, H5P or notification wiring in this slice. No seeded records. Key hashes persist indefinitely with actor/context/payload fingerprint. PostgreSQL trigger guards scope and immutability. Existing school session and membership middleware retained. Maximum 1,000,000 points and 250-character reason are provisional technical bounds.
+
+Supervisor runs Pint, Larastan and Pest. T05 tests uniqueness, not simultaneous independent connections; true concurrent replay acceptance remains outstanding. T21 tests enclosing transaction rollback, not an injected audit-write failure. T25 tests response shape, not generated client parity or formal schema validation. Generated clients and role catalogue/entitlement mapping require follow-up before connected UI. No acceptance or deployment claim. Do not drop a populated ledger as routine rollback.

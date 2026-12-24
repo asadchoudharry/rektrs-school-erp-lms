@@ -23,4 +23,3 @@ abstract class ControlPlaneModel extends Model
         });
     }
 }
-

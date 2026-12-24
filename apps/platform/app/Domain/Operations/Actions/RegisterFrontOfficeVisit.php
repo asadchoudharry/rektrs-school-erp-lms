@@ -6,6 +6,7 @@ use App\Contracts\Tenancy\TenantContext;
 use App\Domain\ControlPlane\Models\AuditEvent;
 use App\Domain\Operations\Models\FrontOfficeVisit;
 use App\Models\User;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
@@ -25,12 +26,36 @@ final class RegisterFrontOfficeVisit
             ?? throw ValidationException::withMessages(['context' => 'Campus context is required.']);
 
         return DB::transaction(function () use ($actor, $campusId, $context, $input, $institutionId): array {
+            DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', [$context->tenantId().':front-office-visit-key:'.$input['visit_key']]);
+            DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', [$context->tenantId().':front-office-pass-number:'.$input['gate_pass_number']]);
+
             $existing = FrontOfficeVisit::query()
                 ->where('visit_key', $input['visit_key'])
                 ->lockForUpdate()
                 ->first();
             if ($existing) {
+                if (
+                    $existing->institution_id !== $institutionId
+                    || $existing->campus_id !== $campusId
+                    || $existing->recorded_by !== $actor->getKey()
+                    || $existing->visitor_reference_hash !== $input['visitor_reference_hash']
+                    || $existing->contact_reference_hash !== ($input['contact_reference_hash'] ?? null)
+                    || $existing->purpose_code !== $input['purpose_code']
+                    || $existing->host_user_id !== ($input['host_user_id'] ?? null)
+                    || $existing->gate_pass_number !== $input['gate_pass_number']
+                    || $existing->allowed_areas !== $input['allowed_areas']
+                    || $existing->consent_basis !== $input['consent_basis']
+                    || ! Carbon::parse($existing->expected_at)->equalTo(Carbon::parse($input['expected_at']))
+                    || ! Carbon::parse($existing->retention_expires_at)->equalTo(Carbon::parse($input['retention_expires_at']))
+                ) {
+                    throw ValidationException::withMessages(['visit_key' => 'Visit registration replay differs from the original request.']);
+                }
+
                 return ['visit' => $existing, 'replayed' => true];
+            }
+
+            if (FrontOfficeVisit::query()->where('gate_pass_number', $input['gate_pass_number'])->exists()) {
+                throw ValidationException::withMessages(['gate_pass_number' => 'This gate pass number is already issued in the tenant.']);
             }
 
             $visit = FrontOfficeVisit::query()->create([

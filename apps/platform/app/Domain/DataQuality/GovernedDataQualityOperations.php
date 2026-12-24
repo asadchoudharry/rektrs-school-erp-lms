@@ -295,24 +295,27 @@ final class GovernedDataQualityOperations
     public function triageException(User $actor, string $exceptionId, array $input): object
     {
         Gate::forUser($actor)->authorize('platform.data_quality.triage');
-        $exception = DB::table('tenant_data_quality_exceptions')->where('id', $exceptionId)->firstOrFail();
-        if (! in_array($exception->status, ['open', 'assigned'], true)
-            || ! hash_equals($exception->evidence_checksum, $input['evidence_checksum'])) {
-            throw ValidationException::withMessages([
-                'exception' => 'Exception triage requires an open record and its exact evidence checksum.',
+
+        return DB::transaction(function () use ($actor, $exceptionId, $input): object {
+            $exception = DB::table('tenant_data_quality_exceptions')->where('id', $exceptionId)->lockForUpdate()->firstOrFail();
+            if (! in_array($exception->status, ['open', 'assigned'], true)
+                || ! hash_equals($exception->evidence_checksum, $input['evidence_checksum'])) {
+                throw ValidationException::withMessages([
+                    'exception' => 'Exception triage requires an open record and its exact evidence checksum.',
+                ]);
+            }
+
+            DB::table('tenant_data_quality_exceptions')->where('id', $exceptionId)->update([
+                'assigned_steward_hash' => $this->hash($input['steward_reference']),
+                'disposition_code' => $input['disposition_code'],
+                'status' => $input['disposition_code'] === 'accept_with_evidence' ? 'accepted' : 'assigned',
+                'resolved_at' => $input['disposition_code'] === 'accept_with_evidence' ? now() : null,
+                'updated_at' => now(),
             ]);
-        }
+            $this->receipt($actor, 'data_quality.exception.triaged', 'data_quality_exception', $exceptionId, $input['triage_evidence_checksum']);
 
-        DB::table('tenant_data_quality_exceptions')->where('id', $exceptionId)->update([
-            'assigned_steward_hash' => $this->hash($input['steward_reference']),
-            'disposition_code' => $input['disposition_code'],
-            'status' => $input['disposition_code'] === 'accept_with_evidence' ? 'accepted' : 'assigned',
-            'resolved_at' => $input['disposition_code'] === 'accept_with_evidence' ? now() : null,
-            'updated_at' => now(),
-        ]);
-        $this->receipt($actor, 'data_quality.exception.triaged', 'data_quality_exception', $exceptionId, $input['triage_evidence_checksum']);
-
-        return DB::table('tenant_data_quality_exceptions')->where('id', $exceptionId)->first();
+            return DB::table('tenant_data_quality_exceptions')->where('id', $exceptionId)->first();
+        }, attempts: 3);
     }
 
     public function decideDuplicateCluster(User $actor, string $clusterId, array $input): object
@@ -353,11 +356,14 @@ final class GovernedDataQualityOperations
             $existing = DB::table('tenant_data_remediation_plans')
                 ->where('tenant_id', $this->tenantContext->tenantId())
                 ->where('plan_key_hash', $keyHash)
+                ->lockForUpdate()
                 ->first();
             if ($existing) {
-                if (! hash_equals($existing->preview_checksum, $input['preview_checksum'])) {
+                if (! hash_equals($existing->preview_checksum, $input['preview_checksum'])
+                    || ! hash_equals($existing->rollback_checkpoint_checksum, $input['rollback_checkpoint_checksum'])
+                    || (int) $existing->expected_action_count !== (int) $input['expected_action_count']) {
                     throw ValidationException::withMessages([
-                        'plan_key' => 'Remediation-plan replay has conflicting preview evidence.',
+                        'plan_key' => 'Remediation-plan replay has conflicting execution evidence.',
                     ]);
                 }
 
@@ -394,25 +400,28 @@ final class GovernedDataQualityOperations
     public function approveRemediationPlan(User $actor, string $planId, array $input): object
     {
         Gate::forUser($actor)->authorize('platform.data_quality.approve');
-        $plan = DB::table('tenant_data_remediation_plans')->where('id', $planId)->lockForUpdate()->firstOrFail();
-        if ($plan->status !== 'pending_approval'
-            || hash_equals($plan->requested_by_hash, $this->actorHash($actor))
-            || Carbon::parse($plan->expires_at)->isPast()
-            || ! hash_equals($plan->preview_checksum, $input['preview_checksum'])
-            || ! hash_equals($plan->rollback_checkpoint_checksum, $input['rollback_checkpoint_checksum'])) {
-            throw ValidationException::withMessages([
-                'plan' => 'Remediation approval requires unexpired preview, rollback evidence and a separate actor.',
+
+        return DB::transaction(function () use ($actor, $planId, $input): object {
+            $plan = DB::table('tenant_data_remediation_plans')->where('id', $planId)->lockForUpdate()->firstOrFail();
+            if ($plan->status !== 'pending_approval'
+                || hash_equals($plan->requested_by_hash, $this->actorHash($actor))
+                || Carbon::parse($plan->expires_at)->isPast()
+                || ! hash_equals($plan->preview_checksum, $input['preview_checksum'])
+                || ! hash_equals($plan->rollback_checkpoint_checksum, $input['rollback_checkpoint_checksum'])) {
+                throw ValidationException::withMessages([
+                    'plan' => 'Remediation approval requires unexpired preview, rollback evidence and a separate actor.',
+                ]);
+            }
+
+            DB::table('tenant_data_remediation_plans')->where('id', $planId)->update([
+                'approved_by_hash' => $this->actorHash($actor),
+                'status' => 'approved',
+                'updated_at' => now(),
             ]);
-        }
+            $this->receipt($actor, 'data_quality.remediation.approved', 'data_remediation_plan', $planId, $input['approval_evidence_checksum']);
 
-        DB::table('tenant_data_remediation_plans')->where('id', $planId)->update([
-            'approved_by_hash' => $this->actorHash($actor),
-            'status' => 'approved',
-            'updated_at' => now(),
-        ]);
-        $this->receipt($actor, 'data_quality.remediation.approved', 'data_remediation_plan', $planId, $input['approval_evidence_checksum']);
-
-        return DB::table('tenant_data_remediation_plans')->where('id', $planId)->first();
+            return DB::table('tenant_data_remediation_plans')->where('id', $planId)->first();
+        }, attempts: 3);
     }
 
     public function recordRemediationAction(User $actor, string $planId, array $input): array
@@ -421,6 +430,26 @@ final class GovernedDataQualityOperations
 
         return DB::transaction(function () use ($actor, $planId, $input): array {
             $plan = DB::table('tenant_data_remediation_plans')->where('id', $planId)->lockForUpdate()->firstOrFail();
+
+            $existing = DB::table('tenant_data_remediation_actions')
+                ->where('tenant_id', $this->tenantContext->tenantId())
+                ->where('execution_receipt_checksum', $input['execution_receipt_checksum'])
+                ->lockForUpdate()
+                ->first();
+            if ($existing) {
+                if ((string) $existing->plan_id !== $planId
+                    || (int) $existing->sequence !== (int) $input['sequence']
+                    || (int) $existing->affected_row_count !== (int) $input['affected_row_count']
+                    || ! hash_equals($existing->before_checksum, $input['before_checksum'])
+                    || ! hash_equals($existing->after_checksum, $input['after_checksum'])) {
+                    throw ValidationException::withMessages([
+                        'execution_receipt_checksum' => 'Remediation-action replay has conflicting execution evidence.',
+                    ]);
+                }
+
+                return ['data' => $existing, 'replayed' => true];
+            }
+
             if ($plan->status !== 'approved' || Carbon::parse($plan->expires_at)->isPast()) {
                 throw ValidationException::withMessages([
                     'plan' => 'Only an unexpired approved remediation plan may execute.',
@@ -431,14 +460,6 @@ final class GovernedDataQualityOperations
                 throw ValidationException::withMessages([
                     'sequence' => 'Remediation actions must be bounded and strictly monotonic.',
                 ]);
-            }
-
-            $existing = DB::table('tenant_data_remediation_actions')
-                ->where('tenant_id', $this->tenantContext->tenantId())
-                ->where('execution_receipt_checksum', $input['execution_receipt_checksum'])
-                ->first();
-            if ($existing) {
-                return ['data' => $existing, 'replayed' => true];
             }
 
             $id = (string) Str::uuid7();
@@ -484,6 +505,7 @@ final class GovernedDataQualityOperations
             $existing = DB::table('tenant_data_quality_reconciliations')
                 ->where('tenant_id', $this->tenantContext->tenantId())
                 ->where('reconciliation_key_hash', $keyHash)
+                ->lockForUpdate()
                 ->first();
             if ($existing) {
                 if (! hash_equals($existing->report_checksum, $input['report_checksum'])) {

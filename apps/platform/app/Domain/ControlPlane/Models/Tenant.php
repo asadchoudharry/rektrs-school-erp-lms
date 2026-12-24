@@ -25,4 +25,3 @@ final class Tenant extends ControlPlaneModel
         return $this->hasMany(Institution::class);
     }
 }
-

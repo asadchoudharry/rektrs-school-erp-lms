@@ -18,6 +18,8 @@ if [[ ! -x "${vinext}" ]]; then
   exit 69
 fi
 
+node "${script_dir}/write-release-marker.mjs"
+
 echo "Running bounded vinext build..."
 timeout \
   --signal=TERM \

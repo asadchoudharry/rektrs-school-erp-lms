@@ -54,14 +54,18 @@ final class AdmissionsFinanceQueryController extends Controller
         $perPage = (int) ($validated['per_page'] ?? 25);
         $query = $this->admissionScope($scope)
             ->leftJoin('academic_classes as classes', 'classes.id', '=', 'admission_applications.academic_class_id');
-        if (isset($validated['status'])) $query->where('admission_applications.status', $validated['status']);
-        if (isset($validated['source'])) $query->where('admission_applications.source', $validated['source']);
+        if (isset($validated['status'])) {
+            $query->where('admission_applications.status', $validated['status']);
+        }
+        if (isset($validated['source'])) {
+            $query->where('admission_applications.source', $validated['source']);
+        }
         if (isset($validated['q'])) {
             $term = '%'.str_replace(['%', '_'], ['\\%', '\\_'], $validated['q']).'%';
             $query->where(function (Builder $query) use ($term): void {
-                $query->whereILike('admission_applications.application_number', $term)
-                    ->orWhereILike('admission_applications.applicant_name', $term)
-                    ->orWhereILike('admission_applications.guardian_name', $term);
+                $query->whereLike('admission_applications.application_number', $term)
+                    ->orWhereLike('admission_applications.applicant_name', $term)
+                    ->orWhereLike('admission_applications.guardian_name', $term);
             });
         }
         $total = (clone $query)->count('admission_applications.id');
@@ -112,10 +116,10 @@ final class AdmissionsFinanceQueryController extends Controller
                 'role_scope' => $scope['role_scope'],
                 'family_accounts' => count($accountIds),
                 'invoices' => (clone $documents)->count(),
-                'billed_minor' => (int) ((clone $documents)->sum('total_minor') ?? 0),
-                'open_minor' => (int) ((clone $documents)->sum('open_minor') ?? 0),
+                'billed_minor' => (int) (clone $documents)->sum('total_minor'),
+                'open_minor' => (int) (clone $documents)->sum('open_minor'),
                 'overdue_documents' => (clone $documents)->where('open_minor', '>', 0)->whereDate('due_on', '<', now()->toDateString())->count(),
-                'collected_minor' => (int) ((clone $payments)->where('status', 'posted')->sum('amount_minor') ?? 0),
+                'collected_minor' => (int) (clone $payments)->where('status', 'posted')->sum('amount_minor'),
                 'pending_adjustments' => $scope['role_scope'] === 'institution'
                     ? DB::table('fee_concessions')->whereIn('family_account_id', $accountIds)->where('status', 'pending')->count()
                         + DB::table('finance_refunds')->whereIn('finance_payment_id', (clone $payments)->select('id'))->where('status', 'pending')->count()
@@ -139,7 +143,9 @@ final class AdmissionsFinanceQueryController extends Controller
         $query = DB::table('fee_plans')->where('institution_id', $scope['institution_id'])
             ->where('academic_session_id', $scope['academic_session_id'])
             ->where(fn (Builder $query) => $query->where('campus_id', $scope['campus_id'])->orWhereNull('campus_id'));
-        if (isset($validated['status'])) $query->where('status', $validated['status']);
+        if (isset($validated['status'])) {
+            $query->where('status', $validated['status']);
+        }
         $total = (clone $query)->count();
         $plans = $query->select(['id', 'academic_class_id', 'name', 'code', 'currency', 'billing_frequency', 'status', 'version', 'published_at', 'created_at'])
             ->orderByDesc('created_at')->offset(($page - 1) * $perPage)->limit($perPage)->get();
@@ -172,7 +178,7 @@ final class AdmissionsFinanceQueryController extends Controller
         $perPage = (int) ($validated['per_page'] ?? 25);
         $documents = DB::table('finance_documents')->select('family_account_id')
             ->selectRaw('COUNT(*) as invoice_count, COALESCE(SUM(total_minor), 0) as billed_minor, COALESCE(SUM(open_minor), 0) as open_minor')
-            ->selectRaw("SUM(CASE WHEN open_minor > 0 AND due_on < CURRENT_DATE THEN 1 ELSE 0 END) as overdue_count")
+            ->selectRaw('SUM(CASE WHEN open_minor > 0 AND due_on < CURRENT_DATE THEN 1 ELSE 0 END) as overdue_count')
             ->groupBy('family_account_id');
         $payments = DB::table('finance_payments')->where('status', 'posted')->select('family_account_id')
             ->selectRaw('COALESCE(SUM(amount_minor), 0) as collected_minor')->groupBy('family_account_id');
@@ -181,10 +187,12 @@ final class AdmissionsFinanceQueryController extends Controller
             ->leftJoinSub($documents, 'document_summary', 'document_summary.family_account_id', '=', 'accounts.id')
             ->leftJoinSub($payments, 'payment_summary', 'payment_summary.family_account_id', '=', 'accounts.id')
             ->where('accounts.institution_id', $scope['institution_id'])->whereIn('accounts.id', $scope['account_ids']);
-        if (isset($validated['status'])) $query->where('accounts.status', $validated['status']);
+        if (isset($validated['status'])) {
+            $query->where('accounts.status', $validated['status']);
+        }
         if (isset($validated['q'])) {
             $term = '%'.str_replace(['%', '_'], ['\\%', '\\_'], $validated['q']).'%';
-            $query->where(fn (Builder $query) => $query->whereILike('accounts.account_number', $term)->orWhereILike('households.display_name', $term));
+            $query->where(fn (Builder $query) => $query->whereLike('accounts.account_number', $term)->orWhereLike('households.display_name', $term));
         }
         $total = (clone $query)->count('accounts.id');
         $accounts = $query->select([
@@ -332,6 +340,7 @@ final class AdmissionsFinanceQueryController extends Controller
         if (Gate::forUser($request->user())->allows('finance.family_accounts.read')) {
             $scope['role_scope'] = 'institution';
             $scope['account_ids'] = DB::table('family_accounts')->where('institution_id', $scope['institution_id'])->pluck('id')->all();
+
             return $scope;
         }
         Gate::forUser($request->user())->authorize('sis.portal.self');
@@ -344,13 +353,20 @@ final class AdmissionsFinanceQueryController extends Controller
         $scope['account_ids'] = is_string($householdId)
             ? DB::table('family_accounts')->where('institution_id', $scope['institution_id'])->where('household_id', $householdId)->pluck('id')->all()
             : [];
+
         return $scope;
     }
 
-    /** @param Collection<int,string> $accountIds */
+    /**
+     * @param  Collection<int,string>  $accountIds
+     * @return Collection<array-key, Collection<int, non-empty-array<string, mixed>>>
+     */
     private function accountStudents(Collection $accountIds): Collection
     {
-        if ($accountIds->isEmpty()) return collect();
+        if ($accountIds->isEmpty()) {
+            return collect();
+        }
+
         return DB::table('family_accounts as accounts')->join('students', 'students.household_id', '=', 'accounts.household_id')
             ->whereIn('accounts.id', $accountIds)->select(['accounts.id as family_account_id', 'students.id', 'students.student_number', 'students.given_name', 'students.middle_name', 'students.family_name', 'students.status'])
             ->orderBy('students.given_name')->get()->map(fn ($row): array => [...((array) $row), 'name' => trim(implode(' ', array_filter([$row->given_name, $row->middle_name, $row->family_name])))])
@@ -361,6 +377,7 @@ final class AdmissionsFinanceQueryController extends Controller
     private function capabilities(Request $request): array
     {
         $gate = Gate::forUser($request->user());
+
         return [
             'submit_application' => $gate->allows('admissions.applications.create'),
             'decide_application' => $gate->allows('admissions.applications.decide'),
@@ -379,9 +396,14 @@ final class AdmissionsFinanceQueryController extends Controller
     /** @return list<mixed> */
     private function jsonArray(mixed $value): array
     {
-        if (is_array($value)) return array_values($value);
-        if (! is_string($value) || $value === '') return [];
+        if (is_array($value)) {
+            return array_values($value);
+        }
+        if (! is_string($value) || $value === '') {
+            return [];
+        }
         $decoded = json_decode($value, true);
+
         return is_array($decoded) ? array_values($decoded) : [];
     }
 

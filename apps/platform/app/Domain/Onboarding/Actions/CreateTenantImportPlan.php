@@ -26,6 +26,11 @@ final class CreateTenantImportPlan
                 ->where('tenant_id', $tenantId)
                 ->lockForUpdate()
                 ->firstOrFail();
+            if ($run->data_setup_mode === 'fresh_start') {
+                throw ValidationException::withMessages([
+                    'import_plan' => 'Fresh SaaS school activation does not accept legacy data import plans.',
+                ]);
+            }
             $existing = DB::table('tenant_import_plans')
                 ->where('tenant_id', $tenantId)
                 ->where('import_key', $input['import_key'])

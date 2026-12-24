@@ -37,8 +37,7 @@ final class TotpVerifier
         string $code,
         ?int $timestamp = null,
         int $window = 1,
-    ): ?int
-    {
+    ): ?int {
         $normalizedCode = preg_replace('/\s+/', '', $code) ?? '';
         if (! preg_match('/^\d{6}$/', $normalizedCode)) {
             return null;
@@ -66,11 +65,11 @@ final class TotpVerifier
         $key = $this->base32Decode($secret);
         $counterBytes = pack('N2', intdiv($counter, 4_294_967_296), $counter % 4_294_967_296);
         $hash = hash_hmac('sha1', $counterBytes, $key, true);
-        $offset = ord($hash[19]) & 0x0f;
-        $binary = ((ord($hash[$offset]) & 0x7f) << 24)
-            | ((ord($hash[$offset + 1]) & 0xff) << 16)
-            | ((ord($hash[$offset + 2]) & 0xff) << 8)
-            | (ord($hash[$offset + 3]) & 0xff);
+        $offset = ord($hash[19]) & 0x0F;
+        $binary = ((ord($hash[$offset]) & 0x7F) << 24)
+            | ((ord($hash[$offset + 1]) & 0xFF) << 16)
+            | ((ord($hash[$offset + 2]) & 0xFF) << 8)
+            | (ord($hash[$offset + 3]) & 0xFF);
 
         return str_pad((string) ($binary % 1_000_000), 6, '0', STR_PAD_LEFT);
     }

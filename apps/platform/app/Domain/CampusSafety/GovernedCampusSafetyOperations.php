@@ -25,12 +25,14 @@ final class GovernedCampusSafetyOperations
                 $query->where($filter, $filters[$filter]);
             }
         }
+
         return $query->paginate((int) ($filters['per_page'] ?? 25));
     }
 
     public function stagePolicy(User $actor, array $input): array
     {
         Gate::forUser($actor)->authorize('campus_safety.manage');
+
         return DB::transaction(function () use ($actor, $input): array {
             $tenantId = $this->tenantContext->tenantId();
             $keyHash = $this->hash($input['policy_key']);
@@ -40,6 +42,7 @@ final class GovernedCampusSafetyOperations
                 if (! hash_equals($existing->incident_rules_checksum, $input['incident_rules_checksum'])) {
                     throw ValidationException::withMessages(['policy_key' => 'Campus-safety policy replay conflicts with governed evidence.']);
                 }
+
                 return ['data' => $existing, 'replayed' => true];
             }
             $latest = (int) DB::table('campus_safety_policy_versions')->where('tenant_id', $tenantId)->max('version');
@@ -58,6 +61,7 @@ final class GovernedCampusSafetyOperations
                 'effective_at' => $input['effective_at'] ?? null, 'created_at' => now(), 'updated_at' => now(),
             ]);
             $this->receipt($actor, 'campus_safety.policy.staged', 'safety_policy', $id, $input['incident_rules_checksum']);
+
             return ['data' => DB::table('campus_safety_policy_versions')->where('id', $id)->first(), 'replayed' => false];
         }, attempts: 3);
     }
@@ -65,6 +69,7 @@ final class GovernedCampusSafetyOperations
     public function approvePolicy(User $actor, string $policyId, array $input): object
     {
         Gate::forUser($actor)->authorize('campus_safety.approve');
+
         return DB::transaction(function () use ($actor, $policyId, $input): object {
             $policy = DB::table('campus_safety_policy_versions')->where('id', $policyId)->lockForUpdate()->firstOrFail();
             $actorHash = $this->actorHash($actor);
@@ -80,6 +85,7 @@ final class GovernedCampusSafetyOperations
                 'approved_by_hash' => $actorHash, 'status' => 'published', 'updated_at' => now(),
             ]);
             $this->receipt($actor, 'campus_safety.policy.published', 'safety_policy', $policyId, $input['approval_evidence_checksum']);
+
             return DB::table('campus_safety_policy_versions')->where('id', $policyId)->first();
         }, attempts: 3);
     }
@@ -87,6 +93,7 @@ final class GovernedCampusSafetyOperations
     public function registerRiskPlan(User $actor, array $input): array
     {
         Gate::forUser($actor)->authorize('campus_safety.plan');
+
         return $this->idempotentInsert($actor, 'campus_safety_risk_plans', 'plan_key_hash', $input['plan_key'], [
             'campus_id' => $input['campus_id'], 'hazard_code' => $input['hazard_code'],
             'zone_roster_checksum' => $input['zone_roster_checksum'], 'route_map_checksum' => $input['route_map_checksum'],
@@ -99,6 +106,7 @@ final class GovernedCampusSafetyOperations
     {
         Gate::forUser($actor)->authorize('campus_safety.drill');
         $this->activePlan($input['risk_plan_id'], $input['campus_id']);
+
         return $this->idempotentInsert($actor, 'campus_safety_drills', 'drill_key_hash', $input['drill_key'], [
             'campus_id' => $input['campus_id'], 'risk_plan_id' => $input['risk_plan_id'],
             'drill_type' => $input['drill_type'], 'status' => 'scheduled',
@@ -109,6 +117,7 @@ final class GovernedCampusSafetyOperations
     public function completeDrill(User $actor, string $drillId, array $input): object
     {
         Gate::forUser($actor)->authorize('campus_safety.drill');
+
         return DB::transaction(function () use ($actor, $drillId, $input): object {
             $drill = DB::table('campus_safety_drills')->where('id', $drillId)->lockForUpdate()->firstOrFail();
             if (! in_array($drill->status, ['scheduled', 'active'], true)) {
@@ -117,7 +126,7 @@ final class GovernedCampusSafetyOperations
             $expected = 0;
             $accounted = 0;
             foreach ($input['observations'] as $observation) {
-                if ($observation['accounted_count'] + $observation['exception_count'] !== $observation['expected_count']) {
+                if ($observation['expected_count'] !== $observation['accounted_count'] + $observation['exception_count']) {
                     throw ValidationException::withMessages(['observations' => 'Every drill zone must balance expected, accounted and exception totals.']);
                 }
                 $expected += $observation['expected_count'];
@@ -138,6 +147,7 @@ final class GovernedCampusSafetyOperations
                 'completion_checksum' => $input['completion_checksum'], 'updated_at' => now(),
             ]);
             $this->receipt($actor, 'campus_safety.drill.completed', 'safety_drill', $drillId, $input['completion_checksum']);
+
             return DB::table('campus_safety_drills')->where('id', $drillId)->first();
         }, attempts: 3);
     }
@@ -146,11 +156,14 @@ final class GovernedCampusSafetyOperations
     {
         Gate::forUser($actor)->authorize('campus_safety.command');
         $this->activePlan($input['risk_plan_id'], $input['campus_id']);
+
         return DB::transaction(function () use ($actor, $input): array {
             $keyHash = $this->hash($input['incident_key']);
             $existing = DB::table('campus_safety_incidents')->where('tenant_id', $this->tenantContext->tenantId())
                 ->where('incident_key_hash', $keyHash)->lockForUpdate()->first();
-            if ($existing) return ['data' => $existing, 'replayed' => true];
+            if ($existing) {
+                return ['data' => $existing, 'replayed' => true];
+            }
             $id = (string) Str::uuid7();
             DB::table('campus_safety_incidents')->insert([
                 'id' => $id, 'tenant_id' => $this->tenantContext->tenantId(), 'campus_id' => $input['campus_id'],
@@ -167,6 +180,7 @@ final class GovernedCampusSafetyOperations
                 'created_at' => now(), 'updated_at' => now(),
             ]);
             $this->receipt($actor, 'campus_safety.incident.opened', 'safety_incident', $id, $input['summary_checksum']);
+
             return ['data' => DB::table('campus_safety_incidents')->where('id', $id)->first(), 'replayed' => false];
         }, attempts: 3);
     }
@@ -174,6 +188,7 @@ final class GovernedCampusSafetyOperations
     public function transitionIncident(User $actor, string $incidentId, array $input): object
     {
         Gate::forUser($actor)->authorize('campus_safety.command');
+
         return DB::transaction(function () use ($actor, $incidentId, $input): object {
             $incident = DB::table('campus_safety_incidents')->where('id', $incidentId)->lockForUpdate()->firstOrFail();
             $latest = (int) DB::table('campus_safety_incident_events')->where('incident_id', $incidentId)->max('sequence');
@@ -203,6 +218,7 @@ final class GovernedCampusSafetyOperations
                 'updated_at' => now(),
             ]);
             $this->receipt($actor, 'campus_safety.incident.transitioned', 'safety_incident', $incidentId, $input['evidence_checksum']);
+
             return DB::table('campus_safety_incidents')->where('id', $incidentId)->first();
         }, attempts: 3);
     }
@@ -210,9 +226,10 @@ final class GovernedCampusSafetyOperations
     public function captureAccountability(User $actor, string $incidentId, array $input): array
     {
         Gate::forUser($actor)->authorize('campus_safety.accountability');
-        if ($input['safe_count'] + $input['assisted_count'] + $input['missing_count'] + $input['unknown_count'] !== $input['expected_count']) {
+        if ($input['expected_count'] !== $input['safe_count'] + $input['assisted_count'] + $input['missing_count'] + $input['unknown_count']) {
             throw ValidationException::withMessages(['expected_count' => 'Accountability snapshot must balance safe, assisted, missing and unknown totals exactly.']);
         }
+
         return $this->idempotentInsert($actor, 'campus_safety_accountability_snapshots', 'snapshot_key_hash', $input['snapshot_key'], [
             'incident_id' => $incidentId, 'expected_count' => $input['expected_count'], 'safe_count' => $input['safe_count'],
             'assisted_count' => $input['assisted_count'], 'missing_count' => $input['missing_count'],
@@ -229,11 +246,14 @@ final class GovernedCampusSafetyOperations
         if ((int) $snapshot->missing_count < 1) {
             throw ValidationException::withMessages(['source_snapshot_id' => 'Missing-person escalation requires a snapshot with a missing count.']);
         }
+
         return DB::transaction(function () use ($actor, $incidentId, $input): array {
             $personHash = $this->hash($input['person_reference']);
             $existing = DB::table('campus_safety_missing_person_cases')->where('incident_id', $incidentId)
                 ->where('person_reference_hash', $personHash)->lockForUpdate()->first();
-            if ($existing) return ['data' => $existing, 'replayed' => true];
+            if ($existing) {
+                return ['data' => $existing, 'replayed' => true];
+            }
             $id = (string) Str::uuid7();
             DB::table('campus_safety_missing_person_cases')->insert([
                 'id' => $id, 'tenant_id' => $this->tenantContext->tenantId(), 'incident_id' => $incidentId,
@@ -243,6 +263,7 @@ final class GovernedCampusSafetyOperations
                 'resolved_at' => $input['resolved_at'] ?? null, 'created_at' => now(), 'updated_at' => now(),
             ]);
             $this->receipt($actor, 'campus_safety.missing_person.recorded', 'missing_person_case', $id, $input['evidence_checksum']);
+
             return ['data' => DB::table('campus_safety_missing_person_cases')->where('id', $id)->first(), 'replayed' => false];
         }, attempts: 3);
     }
@@ -250,6 +271,7 @@ final class GovernedCampusSafetyOperations
     public function openReunification(User $actor, string $incidentId, array $input): array
     {
         Gate::forUser($actor)->authorize('campus_safety.reunification');
+
         return $this->idempotentInsert($actor, 'campus_safety_reunification_sessions', 'session_key_hash', $input['session_key'], [
             'incident_id' => $incidentId, 'site_code' => $input['site_code'],
             'guardian_rules_checksum' => $input['guardian_rules_checksum'], 'status' => 'open',
@@ -264,11 +286,14 @@ final class GovernedCampusSafetyOperations
         if ($session->status !== 'open' || empty($input['authority_evidence_checksum'])) {
             throw ValidationException::withMessages(['session' => 'Reunification release requires an open session and verified guardian authority evidence.']);
         }
+
         return DB::transaction(function () use ($actor, $sessionId, $input): array {
             $studentHash = $this->hash($input['student_reference']);
             $existing = DB::table('campus_safety_reunification_receipts')->where('session_id', $sessionId)
                 ->where('student_reference_hash', $studentHash)->lockForUpdate()->first();
-            if ($existing) return ['data' => $existing, 'replayed' => true];
+            if ($existing) {
+                return ['data' => $existing, 'replayed' => true];
+            }
             $id = (string) Str::uuid7();
             DB::table('campus_safety_reunification_receipts')->insert([
                 'id' => $id, 'tenant_id' => $this->tenantContext->tenantId(), 'session_id' => $sessionId,
@@ -278,6 +303,7 @@ final class GovernedCampusSafetyOperations
                 'released_at' => $input['released_at'], 'created_at' => now(), 'updated_at' => now(),
             ]);
             $this->receipt($actor, 'campus_safety.reunification.released', 'reunification_receipt', $id, $input['release_checksum']);
+
             return ['data' => DB::table('campus_safety_reunification_receipts')->where('id', $id)->first(), 'replayed' => false];
         }, attempts: 3);
     }
@@ -288,6 +314,7 @@ final class GovernedCampusSafetyOperations
         if (hash_equals($this->actorHash($actor), $this->hash($input['prepared_by_reference']))) {
             throw ValidationException::withMessages(['prepared_by_reference' => 'Emergency public updates require a separate authorized approver.']);
         }
+
         return $this->idempotentInsert($actor, 'campus_safety_public_updates', 'update_key_hash', $input['update_key'], [
             'incident_id' => $incidentId, 'audience_code' => $input['audience_code'],
             'channel_set_checksum' => $input['channel_set_checksum'], 'message_checksum' => $input['message_checksum'],
@@ -302,6 +329,7 @@ final class GovernedCampusSafetyOperations
         if ($incident->command_state !== 'resolved' || hash_equals($this->actorHash($actor), $this->hash($input['owner_reference']))) {
             throw ValidationException::withMessages(['incident' => 'After-action closure requires a resolved incident and independent approval.']);
         }
+
         return $this->idempotentInsert($actor, 'campus_safety_after_action_reviews', 'incident_id', $incidentId, [
             'incident_id' => $incidentId, 'findings_checksum' => $input['findings_checksum'],
             'actions_checksum' => $input['actions_checksum'], 'owner_hash' => $this->hash($input['owner_reference']),
@@ -315,6 +343,7 @@ final class GovernedCampusSafetyOperations
         if ($input['control_count'] !== 21 || $input['passed_control_count'] !== 21 || $input['blocking_item_count'] !== 0) {
             throw ValidationException::withMessages(['controls' => 'Campus-safety reconciliation requires exact control totals and zero blockers.']);
         }
+
         return $this->idempotentInsert($actor, 'campus_safety_reconciliations', 'reconciliation_key_hash', $input['reconciliation_key'], [
             'snapshot_checksum' => $input['snapshot_checksum'], 'plan_count' => $input['plan_count'],
             'drill_count' => $input['drill_count'], 'incident_count' => $input['incident_count'],
@@ -342,13 +371,16 @@ final class GovernedCampusSafetyOperations
             $keyValue = $hashKey ? $this->hash($key) : $key;
             $existing = DB::table($table)->where('tenant_id', $this->tenantContext->tenantId())
                 ->where($keyColumn, $keyValue)->lockForUpdate()->first();
-            if ($existing) return ['data' => $existing, 'replayed' => true];
+            if ($existing) {
+                return ['data' => $existing, 'replayed' => true];
+            }
             $id = (string) Str::uuid7();
             DB::table($table)->insert(array_merge([
                 'id' => $id, 'tenant_id' => $this->tenantContext->tenantId(), $keyColumn => $keyValue,
                 'created_at' => now(), 'updated_at' => now(),
             ], $values));
             $this->receipt($actor, $event, $type, $id, $checksum);
+
             return ['data' => DB::table($table)->where('id', $id)->first(), 'replayed' => false];
         }, attempts: 3);
     }
@@ -359,6 +391,7 @@ final class GovernedCampusSafetyOperations
         if ($plan->status !== 'active' || $plan->campus_id !== $campusId || Carbon::parse($plan->review_due_on)->isPast()) {
             throw ValidationException::withMessages(['risk_plan_id' => 'Campus incident and drill execution require an active, campus-scoped, in-review risk plan.']);
         }
+
         return $plan;
     }
 

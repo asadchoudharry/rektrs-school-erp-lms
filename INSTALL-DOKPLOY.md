@@ -2,8 +2,7 @@
 
 This repository is prepared for a private GitHub to Dokploy deployment at
 `https://staging.rektrs.com`. Dokploy/Traefik terminates HTTPS and routes the
-domain to the internal `gateway` service on port `8080`. Caddy then sends API
-and health paths to Laravel and all other paths to the Vinext frontend.
+domain to the internal `gateway` service on port `8080`. Caddy then sends API, health, the native owner-onboarding route (`/school-owner/onboarding`), and Laravel Vite assets (`/build/*`) to Laravel; other paths go to the Vinext frontend.
 
 ## 1. DNS
 
@@ -98,6 +97,12 @@ Run an external smoke check from a trusted terminal:
 bash deploy/dokploy/healthcheck.sh
 ```
 
+The frontend also publishes the non-secret release marker at
+`https://staging.rektrs.com/.well-known/rektrs-release.json`. Its
+`checkpoint` and `source_checkpoint` values must match
+`docs/project-memory.json` for the candidate being tested. A healthy endpoint
+with an older marker is not evidence that the new checkpoint deployed.
+
 ## 6. Automatic updates
 
 Dokploy watches only the `staging` branch. The intended flow is:
@@ -107,9 +112,11 @@ feature/* -> checks/review -> staging -> Dokploy auto-deploy -> UAT -> main
 ```
 
 `main` is the stable source baseline and must not be selected for this staging
-service. A failed deployment must not be promoted; inspect the individual
-service logs and redeploy the previous accepted commit after evaluating any
-database migration compatibility.
+service. The `Staging live smoke` GitHub workflow follows every `staging`
+push, waits for the live release marker to match the current checkpoint, then
+records `/up` and frontend evidence. A failed deployment or failed marker
+match must not be promoted; inspect the individual service logs and redeploy the
+previous accepted commit after evaluating any database migration compatibility.
 
 ## 7. Persistent data and backups
 
@@ -126,8 +133,9 @@ credentials, Firebase files or real school data.
 
 ## Acceptance boundary
 
-The repository contains the checkpoint 61 source and Dokploy deployment
+The repository contains the current checkpoint source and Dokploy deployment
 contract. A successful container start begins runtime acceptance; it does not
-make the platform production-ready. Approved data reconciliation,
+make the platform production-ready. Fresh tenant and newly created school-data acceptance,
 provider/device verification, security/performance/accessibility testing,
 backup/restore proof and authenticated role UAT remain mandatory.
+

@@ -14,7 +14,7 @@ use Illuminate\Validation\ValidationException;
 final class RecordLiveAttendanceEvent
 {
     /**
-     * @param array<string, mixed> $input
+     * @param  array<string, mixed>  $input
      * @return array{event:LiveClassAttendanceEvent,replayed:bool}
      */
     public function handle(User $actor, LiveClassSession $session, array $input): array
