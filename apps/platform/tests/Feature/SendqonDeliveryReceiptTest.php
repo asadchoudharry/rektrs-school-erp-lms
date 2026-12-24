@@ -16,15 +16,13 @@ use Tests\TestCase;
 
 uses(RefreshDatabase::class);
 
-const P1_RECEIPT_SECRET = 'placeholder-sendqon-secret';
-
 function p1ReceiptSetup(string $label): array
 {
     $context = runtimeTenantContext($label);
-    $secret = P1_RECEIPT_SECRET;
+    $secret = Str::random(64);
     $worker = User::query()->create([
         'name' => 'Synthetic delivery worker',
-        'email' => Str::uuid7().'@example.test',
+        'email' => Str::uuid7().'@example.com',
         'password' => Str::random(64),
         'status' => 'active',
     ]);
@@ -72,7 +70,7 @@ function p1ReceiptDelivery(array $setup, string $messageId, string $status = 'pr
 {
     $approver = User::query()->create([
         'name' => 'Synthetic approver',
-        'email' => Str::uuid7().'@example.test',
+        'email' => Str::uuid7().'@example.com',
         'password' => 'not-used-in-test',
         'status' => 'active',
     ]);
@@ -297,4 +295,65 @@ it('P1-R06 never regresses an already delivered message', function (): void {
     app(PostgresTenantScope::class)->activate($setup['tenant_id']);
     expect(DB::table('communication_delivery_receipts')->where('provider_message_id_hash', hash('sha256', $messageId))->count())->toBe(2);
     app(PostgresTenantScope::class)->clear();
+});
+
+it('P1-R07 returns the bounded receipt history projection with pagination and status filters', function (): void {
+    $setup = p1ReceiptSetup('p1-receipt-history');
+    $messageId = 'fixture-message-history';
+    $delivery = p1ReceiptDelivery($setup, $messageId);
+    p1ReceiptPost($this, $setup, p1ReceiptBody(
+        ['id' => 'fixture-event-history-pending', 'message_id' => $messageId, 'status' => 'pending'],
+        $setup['secret'],
+    ))->assertOk();
+    $receiptId = p1ReceiptPost($this, $setup, p1ReceiptBody(
+        ['id' => 'fixture-event-history-delivered', 'message_id' => $messageId, 'status' => 'delivered'],
+        $setup['secret'],
+    ))->assertOk()->json('data.id');
+
+    // Rehydrate the administrator so database defaults are loaded, and exercise
+    // the same persisted Sanctum authentication path as a real history request.
+    $admin = $setup['actor']->refresh();
+    expect($admin->status)->toBe('active');
+    $adminToken = $admin->createToken(
+        'receipt-history-test',
+        ['tenant:'.$setup['tenant_id'], 'tenant:access'],
+        now()->addHour(),
+    )->plainTextToken;
+    $headers = [...$setup['headers'], 'Authorization' => 'Bearer '.$adminToken];
+
+    $url = '/api/v1/communications/delivery-receipts?'.http_build_query([
+        'delivery_id' => $delivery->getKey(),
+        'per_page' => 1,
+    ]);
+    app('auth')->forgetGuards();
+    $this->getJson($url, $headers)
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('meta.total', 2)
+        ->assertJsonPath('meta.per_page', 1)
+        ->assertJsonPath('meta.last_page', 2);
+
+    app('auth')->forgetGuards();
+    $this->getJson($url.'&status=delivered', $headers)
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.id', $receiptId)
+        ->assertJsonPath('data.0.delivery_id', (string) $delivery->getKey())
+        ->assertJsonPath('data.0.campaign_id', (string) $delivery->communication_campaign_id)
+        ->assertJsonPath('data.0.campaign_name', 'Synthetic campaign')
+        ->assertJsonPath('data.0.provider', 'sendqon')
+        ->assertJsonPath('data.0.status', 'delivered')
+        ->assertJsonPath('data.0.delivery_status', 'delivered')
+        ->assertJsonPath('data.0.failure_code', null)
+        ->assertJsonMissingPath('data.0.provider_event_id')
+        ->assertJsonMissingPath('data.0.provider_message_id_hash')
+        ->assertJsonPath('meta.total', 1);
+
+    app('auth')->forgetGuards();
+    $this->getJson('/api/v1/communications/delivery-receipts', $headers)
+        ->assertUnprocessable();
+
+    app('auth')->forgetGuards();
+    $this->getJson($url, [...$setup['headers'], 'Authorization' => 'Bearer '.$setup['token']])
+        ->assertForbidden();
 });

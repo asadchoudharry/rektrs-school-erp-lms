@@ -830,6 +830,7 @@ final class AppServiceProvider extends ServiceProvider
             'communications.templates.manage',
             'communications.templates.publish',
             'communications.providers.manage',
+            'communications.delivery_receipts.read',
             'cafeteria.catalog.read',
             'cafeteria.catalog.manage',
             'cafeteria.orders.serve',
